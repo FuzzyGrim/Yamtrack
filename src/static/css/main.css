@@ -829,6 +829,9 @@
     flex: 1;
   }
   .shrink-0 {
+  .flex-auto {
+    flex: auto;
+  }
     flex-shrink: 0;
   }
   .grow {
@@ -2493,9 +2496,15 @@
       margin-inline: 0px;
     }
     .md\:mb-8 {
+    .md\:mr-0 {
+      margin-right: 0px;
+    }
       margin-bottom: calc(var(--spacing) * 8);
     }
     .md\:hidden {
+    .md\:ml-2 {
+      margin-left: calc(var(--spacing) * 2);
+    }
       display: none;
     }
     .md\:h-40 {
@@ -2520,6 +2529,9 @@
       max-width: calc(var(--spacing) * 62.5);
     }
     .md\:translate-x-0 {
+    .md\:flex-none {
+      flex: none;
+    }
       --tw-translate-x: 0px;
       translate: var(--tw-translate-x) var(--tw-translate-y);
     }
@@ -2545,9 +2557,16 @@
       padding-inline: 0px;
     }
     .md\:text-start {
+    .md\:px-4 {
+      padding-inline: calc(var(--spacing) * 4);
+    }
       text-align: start;
     }
   }
+    .md\:text-base {
+      font-size: var(--text-base);
+      line-height: var(--tw-leading, var(--text-base--line-height));
+    }
   @media (width >= 64rem) {
     .lg\:sticky {
       position: sticky;
