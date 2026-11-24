@@ -1,0 +1,1940 @@
+from datetime import UTC, datetime, timedelta
+from unittest.mock import patch
+from uuid import UUID
+
+from django.utils import timezone
+
+from api.helpers import MEDIA_STATUS_MAP, error_response
+from app.models import TV, Episode, MediaTypes, Movie, Season, Sources, Status
+
+from .base import YamtrackApiTestCase
+from .helpers import (
+    check_changes_history_record_structure,
+    check_complete_media_structure,
+    check_consumption_structure,
+    check_media_structure,
+    check_minimized_lists_structure,
+    check_pagination_structure,
+)
+
+
+class MediaCoreTests(YamtrackApiTestCase):
+    """Validate media endpoint behavior for core media types."""
+
+    def setUp(self):
+        """Set up."""
+        super().setUp()
+
+    def test_media_list_get_returns_paginated_payload(self):
+        """Media list endpoint should return standard pagination payload."""
+        response = self.call_api("get", "api_media_list", headers=self.auth_headers)
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertIn("pagination", payload)
+        check_pagination_structure(
+            self,
+            payload["pagination"],
+            total=sum(
+                len(items)
+                for media_type, items in self.items_by_type.items()
+                if media_type not in {MediaTypes.SEASON.value, MediaTypes.EPISODE.value}
+            ),
+            limit=20,
+            offset=0,
+        )
+        self.assertIn("results", payload)
+        for item in payload["results"]:
+            check_media_structure(self, item)
+
+    def test_media_list_get_with_type_filter_returns_filtered_results(self):
+        """Media list endpoint should filter results by media type."""
+        response = self.call_api(
+            "get",
+            "api_media_list",
+            params={"media_type": MediaTypes.TV.value},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertIn("pagination", payload)
+        self.assertIn("results", payload)
+        check_pagination_structure(
+            self,
+            payload["pagination"],
+            total=len(self.tv_medias),
+            limit=20,
+            offset=0,
+        )
+        for item in payload["results"]:
+            check_media_structure(self, item)
+            self.assertEqual(item["item"]["media_type"], MediaTypes.TV.value)
+
+    def test_media_list_get_with_status_filter_returns_filtered_results(self):
+        """Media list endpoint should filter results by status."""
+        completed_movie = self.movie_medias[0]
+        completed_movie.status = Status.COMPLETED.value
+        completed_movie.save(update_fields=["status"])
+
+        response = self.call_api(
+            "get",
+            "api_media_list",
+            params={
+                "media_type": MediaTypes.MOVIE.value,
+                "status": "3",
+            },
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertIn("results", payload)
+        self.assertGreaterEqual(len(payload["results"]), 1)
+        for item in payload["results"]:
+            check_media_structure(self, item)
+            self.assertEqual(item["item"]["media_type"], MediaTypes.MOVIE.value)
+            self.assertEqual(item["status"], 3)
+
+    def test_media_list_get_with_search_filter_returns_filtered_results(self):
+        """Media list endpoint should filter results by search query."""
+        response = self.call_api(
+            "get",
+            "api_media_list",
+            params={
+                "media_type": MediaTypes.MOVIE.value,
+                "search": "Movie 1",
+            },
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertIn("results", payload)
+        self.assertGreaterEqual(len(payload["results"]), 1)
+        for item in payload["results"]:
+            check_media_structure(self, item)
+            self.assertIn("movie 1", item["item"]["title"].lower())
+
+    def test_media_list_get_with_sort_filter_returns_sorted_results(self):
+        """Media list endpoint should sort results when requested."""
+        response = self.call_api(
+            "get",
+            "api_media_list",
+            params={"media_type": MediaTypes.MOVIE.value, "sort": "title_desc"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        titles = [item["item"]["title"] for item in payload["results"]]
+        self.assertEqual(titles, sorted(titles, reverse=True))
+
+    def test_media_list_get_with_exclude_filter_excludes_type(self):
+        """Media list endpoint should exclude requested media types."""
+        response = self.call_api(
+            "get",
+            "api_media_list",
+            params={"exclude": MediaTypes.MOVIE.value},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        for item in payload["results"]:
+            check_media_structure(self, item)
+            self.assertNotEqual(item["item"]["media_type"], MediaTypes.MOVIE.value)
+
+    def test_media_list_get_invalid_status_returns_bad_request(self):
+        """Media list endpoint should reject unsupported status values."""
+        response = self.call_api(
+            "get",
+            "api_media_list",
+            params={"status": "abc"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_media_list_get_invalid_sort_returns_bad_request(self):
+        """Media list endpoint should reject unsupported sort values."""
+        response = self.call_api(
+            "get",
+            "api_media_list",
+            params={"sort": "unknown_desc"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def _set_movie_fields(self, field, values):
+        """Set a field on the tracked movies, in fixture order."""
+        for media, value in zip(self.movie_medias, values, strict=True):
+            setattr(media, field, value)
+            media.save()
+
+    def _get_movie_titles(self, sort):
+        """Return the movie titles listed with the given sort."""
+        response = self.call_api(
+            "get",
+            "api_media_type_list",
+            args=(MediaTypes.MOVIE.value,),
+            params={"sort": sort},
+            headers=self.auth_headers,
+        )
+        self.assertEqual(response.status_code, 200)
+        return [item["item"]["title"] for item in response.json()["results"]]
+
+    def test_media_type_list_sort_field_with_underscore(self):
+        """Sorts whose field contains an underscore should be parsed correctly."""
+        now = timezone.now()
+        self._set_movie_fields(
+            "start_date",
+            [now - timedelta(days=1), now - timedelta(days=3), now - timedelta(days=2)],
+        )
+
+        self.assertEqual(
+            self._get_movie_titles("start_date_asc"),
+            ["Movie 2", "Movie 3", "Movie 1"],
+        )
+        self.assertEqual(
+            self._get_movie_titles("start_date_desc"),
+            ["Movie 1", "Movie 3", "Movie 2"],
+        )
+
+    def test_media_type_list_sort_respects_direction(self):
+        """Sorts applied in descending order by the db should honor `_asc`."""
+        self._set_movie_fields("score", [5, 9, 7])
+
+        self.assertEqual(
+            self._get_movie_titles("score_asc"),
+            ["Movie 1", "Movie 3", "Movie 2"],
+        )
+        self.assertEqual(
+            self._get_movie_titles("score_desc"),
+            ["Movie 2", "Movie 3", "Movie 1"],
+        )
+        # Without a direction the sort is ascending
+        self.assertEqual(
+            self._get_movie_titles("score"),
+            ["Movie 1", "Movie 3", "Movie 2"],
+        )
+
+    def test_media_type_list_sort_keeps_nulls_last(self):
+        """Db sorts should keep null values last in both directions."""
+        self._set_movie_fields("score", [5, None, 7])
+
+        self.assertEqual(
+            self._get_movie_titles("score_asc"),
+            ["Movie 1", "Movie 3", "Movie 2"],
+        )
+        self.assertEqual(
+            self._get_movie_titles("score_desc"),
+            ["Movie 3", "Movie 1", "Movie 2"],
+        )
+
+    def test_media_list_all_types_sort_by_score_keeps_nulls_last(self):
+        """Mixed media sorts should be supported and keep null values last."""
+        self._set_movie_fields("score", [5, 9, 7])
+
+        response = self.call_api(
+            "get",
+            "api_media_list",
+            params={"sort": "score_desc", "limit": 200},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        scores = [item["score"] for item in response.json()["results"]]
+        self.assertEqual(scores[:3], [9, 7, 5])
+        self.assertTrue(all(score is None for score in scores[3:]))
+
+    def test_media_type_list_episode_sorts(self):
+        """Episode lists should support their own sorts and reject the others."""
+        response = self.call_api(
+            "get",
+            "api_media_type_list",
+            args=(MediaTypes.EPISODE.value,),
+            params={"sort": "episode_number_desc"},
+            headers=self.auth_headers,
+        )
+        self.assertEqual(response.status_code, 200)
+        episode_numbers = [
+            item["item"]["episode_number"] for item in response.json()["results"]
+        ]
+        self.assertEqual(episode_numbers, sorted(episode_numbers, reverse=True))
+        for item in response.json()["results"]:
+            self.assertEqual(item["status"], MEDIA_STATUS_MAP["Completed"])
+            self.assertEqual(item["progress"], 1)
+
+        response = self.call_api(
+            "get",
+            "api_media_type_list",
+            args=(MediaTypes.EPISODE.value,),
+            params={"sort": "score"},
+            headers=self.auth_headers,
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_media_type_list_invalid_type_returns_bad_request(self):
+        """Media-type list endpoint should reject unsupported media types."""
+        response = self.call_api(
+            "get",
+            "api_media_type_list",
+            args=("invalid",),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_media_type_list_get_returns_paginated_payload(self):
+        """Media-type list endpoint should return standard pagination payload."""
+        response = self.call_api(
+            "get",
+            "api_media_type_list",
+            args=(MediaTypes.MOVIE.value,),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertIn("pagination", payload)
+        check_pagination_structure(
+            self,
+            payload["pagination"],
+            total=len(self.movie_medias),
+            limit=20,
+            offset=0,
+        )
+        self.assertIn("results", payload)
+        for item in payload["results"]:
+            check_media_structure(self, item)
+
+    def test_media_type_list_get_with_search_filter_returns_filtered_results(self):
+        """Media-type list endpoint should filter by search query."""
+        response = self.call_api(
+            "get",
+            "api_media_type_list",
+            args=(MediaTypes.MOVIE.value,),
+            params={"search": "Movie 1"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertIn("results", payload)
+        self.assertGreaterEqual(len(payload["results"]), 1)
+        for item in payload["results"]:
+            check_media_structure(self, item)
+            self.assertIn("movie 1", item["item"]["title"].lower())
+
+    def test_media_type_list_get_with_sort_filter_returns_sorted_results(self):
+        """Media-type list endpoint should sort by requested field."""
+        response = self.call_api(
+            "get",
+            "api_media_type_list",
+            args=(MediaTypes.MOVIE.value,),
+            params={"sort": "title_desc"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        titles = [item["item"]["title"] for item in payload["results"]]
+        self.assertEqual(titles, sorted(titles, reverse=True))
+
+    def test_media_type_list_get_with_status_filter_returns_filtered_results(self):
+        """Media-type list endpoint should filter by status."""
+        completed_movie = self.movie_medias[0]
+        completed_movie.status = Status.COMPLETED.value
+        completed_movie.save(update_fields=["status"])
+
+        response = self.call_api(
+            "get",
+            "api_media_type_list",
+            args=(MediaTypes.MOVIE.value,),
+            params={"status": "3"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertIn("results", payload)
+        self.assertGreaterEqual(len(payload["results"]), 1)
+        for item in payload["results"]:
+            check_media_structure(self, item)
+            self.assertEqual(item["status"], 3)
+
+    def test_media_type_list_post_creates_media(self):
+        """Media-type create endpoint should create new media items."""
+        response = self.call_api(
+            "post",
+            "api_media_type_list",
+            args=(MediaTypes.MOVIE.value,),
+            payload={
+                "source": "manual",
+                "title": "Manual Movie",
+                "image": "https://example.com/poster.jpg",
+                "status": 3,
+            },
+            headers=self.auth_headers,
+        )
+        self.assertEqual(response.status_code, 201)
+        payload = response.json()
+
+        check_media_structure(self, payload)
+        manual_media_id = payload["item"]["media_id"]
+        self.assertEqual(str(UUID(manual_media_id)), manual_media_id)
+        self.assertEqual(payload["item"]["source"], "manual")
+        self.assertEqual(payload["item"]["media_type"], MediaTypes.MOVIE.value)
+        self.assertEqual(payload["status"], 3)
+        self.assertEqual(
+            Movie.objects.get(item__media_id=manual_media_id).status,
+            Status.COMPLETED.value,
+        )
+
+    def _post_manual(self, media_type, payload, headers=None):
+        return self.call_api(
+            "post",
+            "api_media_type_list",
+            args=(media_type,),
+            payload={"source": "manual", **payload},
+            headers=headers or self.auth_headers,
+        )
+
+    def test_media_type_list_post_manual_season_and_episode_with_parents(self):
+        """Manual seasons and episodes should be linked to their parent media."""
+        response = self._post_manual(MediaTypes.TV.value, {"title": "Manual Show"})
+        self.assertEqual(response.status_code, 201)
+        tv_id = response.json()["consumption_id"]
+
+        response = self._post_manual(
+            MediaTypes.SEASON.value,
+            {"title": "S1", "season_number": 1, "parent_tv": tv_id},
+        )
+        self.assertEqual(response.status_code, 201)
+        season_id = response.json()["consumption_id"]
+        self.assertEqual(Season.objects.get(id=season_id).related_tv_id, tv_id)
+
+        with patch(
+            "app.providers.services.get_media_metadata",
+            return_value={"season/1": {"episodes": []}},
+        ):
+            response = self._post_manual(
+                MediaTypes.EPISODE.value,
+                {"title": "E1", "episode_number": 1, "parent_season": season_id},
+            )
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(
+            Episode.objects.filter(
+                related_season_id=season_id,
+                item__episode_number=1,
+            ).exists(),
+        )
+
+    def test_media_type_list_post_manual_season_rejects_invalid_parent(self):
+        """Manual seasons should reject a missing parent or one of another user."""
+        response = self._post_manual(
+            MediaTypes.TV.value,
+            {"title": "Other Show"},
+            headers=self.auth_headers2,
+        )
+        self.assertEqual(response.status_code, 201)
+        other_tv_id = response.json()["consumption_id"]
+
+        invalid_payloads = [
+            {"title": "S1", "season_number": 1},
+            {"title": "S1", "season_number": 1, "parent_tv": other_tv_id},
+            {"title": "S1", "season_number": 1, "parent_tv": self.tv_medias[0].id},
+        ]
+        for payload in invalid_payloads:
+            with self.subTest(payload=payload):
+                response = self._post_manual(MediaTypes.SEASON.value, payload)
+                self.assertEqual(response.status_code, 400)
+
+    def test_media_type_list_post_provider_rejects_invalid_source(self):
+        """Tracking from a provider should reject sources invalid for the type."""
+        response = self.call_api(
+            "post",
+            "api_media_type_list",
+            args=(MediaTypes.MOVIE.value,),
+            payload={"source": Sources.MAL.value, "media_id": "501"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_media_type_list_post_provider_rejects_season_and_episode(self):
+        """Tracking seasons and episodes from a provider isn't supported yet."""
+        for media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
+            with self.subTest(media_type=media_type):
+                response = self.call_api(
+                    "post",
+                    "api_media_type_list",
+                    args=(media_type,),
+                    payload={
+                        "source": Sources.TMDB.value,
+                        "media_id": "1001",
+                        "season_number": 1,
+                        "episode_number": 1,
+                    },
+                    headers=self.auth_headers,
+                )
+
+                self.assertEqual(response.status_code, 400)
+
+    def test_media_type_list_post_provider_already_tracked_returns_conflict(self):
+        """Tracking again a media allowed only once per user should return 409."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        response = self.call_api(
+            "post",
+            "api_media_type_list",
+            args=(MediaTypes.TV.value,),
+            payload={"source": tv_item.source, "media_id": tv_item.media_id},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            TV.objects.filter(item=tv_item, user=self.user1).count(),
+            1,
+        )
+
+    def test_media_type_list_post_invalid_type_returns_bad_request(self):
+        """Media-type create endpoint should reject unsupported media types."""
+        response = self.call_api(
+            "post",
+            "api_media_type_list",
+            args=("invalid",),
+            payload={"source": "tmdb", "media_id": "501"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_media_type_list_post_missing_body_returns_bad_request(self):
+        """Media-type create endpoint should reject missing payloads."""
+        response = self.call_api(
+            "post",
+            "api_media_type_list",
+            args=(MediaTypes.MOVIE.value,),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_media_type_list_post_missing_media_id_returns_bad_request(self):
+        """Provider-backed create should require media_id."""
+        response = self.call_api(
+            "post",
+            "api_media_type_list",
+            args=(MediaTypes.MOVIE.value,),
+            payload={"source": "tmdb"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_detail_get_returns_expected_shape(self, mock_metadata):
+        """Media detail GET should return a complete serialized payload."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        mock_metadata.return_value = {
+            "media_id": 1,
+            "source": "tmdb",
+            "source_url": "https://www.themoviedb.org/tv/1",
+            "media_type": "tv",
+            "title": "Pride",
+            "max_progress": 11,
+            "image": "https://image.tmdb.org/t/p/w500/rnahKduAA2VZFgrXemu97Fh6OD2.jpg",
+            "synopsis": "Haru Satonaka is the captain of an ice-hockey team, a star...",
+            "genres": ["Drama"],
+            "score": 7.8,
+            "score_count": 30,
+            "details": {
+                "format": "TV",
+                "first_air_date": "2004-01-12",
+                "last_air_date": "2004-03-22",
+                "status": "Ended",
+                "seasons": 1,
+                "episodes": 11,
+                "runtime": "1h 0m",
+                "studios": ["Fuji Television Network"],
+                "country": "Japan",
+                "languages": ["Japanese"],
+            },
+            "related": {
+                "seasons": [
+                    {
+                        "source": "tmdb",
+                        "media_type": "season",
+                        "image": "https://image.tmdb.org/t/p/w500/nCcGD18HmDFunCl8KBigqUPlIi8.jpg",
+                        "media_id": 1,
+                        "title": "Pride",
+                        "season_number": 1,
+                        "season_title": "Season 1",
+                        "first_air_date": "2004-01-12",
+                        "max_progress": 11,
+                    }
+                ],
+                "recommendations": [
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/7t6iXlbfoBSfVyINLRHms5kqfze.jpg",
+                        "media_id": 281401,
+                        "title": "Finding Her Edge",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/poQgqeiKzA50etdQoJxELMA6M4s.jpg",
+                        "media_id": 68780,
+                        "title": "Star",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/qmQqRCHIdlQvnbFG3xh4OnkznVJ.jpg",
+                        "media_id": 78749,
+                        "title": "Transit Girls",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/g1sYAQt0OeCxzyfagSEqxUlsLnt.jpg",
+                        "media_id": 271607,
+                        "title": "The Fragrant Flower Blooms with Dignity",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/S0xduJgRyZCDVzTjtZVuHIGlhj.jpg",
+                        "media_id": 156510,
+                        "title": "Bibliophile Princess",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/i6gZ7fVpLBK3l5FkxCzMtEtT7Bz.jpg",
+                        "media_id": 2822,
+                        "title": "Felicity",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/tOKUKERvfaOf7Dy2IAKT5HYYXJJ.jpg",
+                        "media_id": 133908,
+                        "title": "SkyMed",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/7Zm7epVFEovMEVLpM6FvrjhaNXn.jpg",
+                        "media_id": 881,
+                        "title": "Days of Our Lives",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/lU2oU80UhGREf1dJBRb756KWEWJ.jpg",
+                        "media_id": 37565,
+                        "title": "Tsubasa RESERVoir CHRoNiCLE",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/mN3kMuh7Cy9byeySK6pymnpIOZO.jpg",
+                        "media_id": 1054,
+                        "title": "The Young and the Restless",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/ys1VsQYMNMlQIKt3eCx2DWUZcxW.jpg",
+                        "media_id": 36837,
+                        "title": "His and Her Circumstances",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/vxtmMvfTOYRL4fQn9B8Pla6oH2N.jpg",
+                        "media_id": 22104,
+                        "title": "Touch",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/mxkKDJNZg9z9WHC98qTGALPHlKL.jpg",
+                        "media_id": 42893,
+                        "title": "Hotaru no Hikari: It's Only a Little Light in My...",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/qetD01amQRFX5ibXQ7rWLe6togE.jpg",
+                        "media_id": 287591,
+                        "title": "In the Clear Moonlit Dusk",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/zvUrE0KPWxKDPLtJWAfDIcdP7zl.jpg",
+                        "media_id": 68786,
+                        "title": "Hirugao: Love Affairs in the Afternoon",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/5k7bkqolsaJVCj321gLkuikk2Ax.jpg",
+                        "media_id": 232926,
+                        "title": "7th Time Loop: The Villainess Enjoys a Carefree...",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/nASkt8izgpR4toMYgiAnxfjWcE2.jpg",
+                        "media_id": 94245,
+                        "title": "Swagger",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/iKMCbTAkEgvA97M8Isdqp4t12Cf.jpg",
+                        "media_id": 92875,
+                        "title": "Sanditon",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/vycEpFfopE9M6AjCEubMOnrYSKm.jpg",
+                        "media_id": 5325,
+                        "title": "Army Wives",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/ejqfETzpBBnR89btARDKrLsv8dp.jpg",
+                        "media_id": 72026,
+                        "title": "Love and Lies",
+                    },
+                ],
+            },
+            "tvdb_id": 84831,
+            "external_links": {
+                "IMDb": "https://www.imdb.com/title/tt0416409/",
+                "TVDB": "https://www.thetvdb.com/dereferrer/series/84831",
+                "Wikidata": "https://www.wikidata.org/wiki/Q2040235",
+            },
+            "last_episode_season": 1,
+            "next_episode_season": None,
+            "providers": {
+                "JP": {
+                    "link": "https://www.themoviedb.org/tv/1/watch?locale=JP",
+                    "flatrate": [
+                        {
+                            "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+                            "provider_id": 8,
+                            "provider_name": "Netflix",
+                            "display_priority": 0,
+                        },
+                        {
+                            "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+                            "provider_id": 1796,
+                            "provider_name": "Netflix Standard with Ads",
+                            "display_priority": 24,
+                        },
+                        {
+                            "logo_path": "/8QWktqRs0xcar91ncdWx1EJkTuY.jpg",
+                            "provider_id": 2498,
+                            "provider_name": "FOD Channel Amazon Channel",
+                            "display_priority": 48,
+                        },
+                        {
+                            "logo_path": "/9EWAEok40O0HVhV0MYJmlE4LhGy.jpg",
+                            "provider_id": 2683,
+                            "provider_name": "FOD",
+                            "display_priority": 80,
+                        },
+                    ],
+                }
+            },
+        }
+
+        response = self.call_api(
+            "get",
+            "api_media_detail",
+            args=(MediaTypes.TV.value, tv_item.source, tv_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        check_complete_media_structure(self, payload)
+
+    def test_media_detail_get_invalid_type_returns_bad_request(self):
+        """Media detail endpoint should reject unsupported media types."""
+        response = self.call_api(
+            "get",
+            "api_media_detail",
+            args=("invalid", "tmdb", 501),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_media_detail_get_invalid_media_id_returns_internal_server_error(self):
+        """Media detail endpoint currently returns 500 for invalid provider ids."""
+        response = self.call_api(
+            "get",
+            "api_media_detail",
+            args=(MediaTypes.MOVIE.value, "tmdb", 999999),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 500)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_detail_patch_updates_media_fields(self, mock_metadata):
+        """Media detail PATCH should update mutable media fields."""
+        status = 2
+        score = 8
+        notes = "Great TV show!"
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        mock_metadata.return_value = {
+            "media_id": 1,
+            "source": "tmdb",
+            "source_url": "https://www.themoviedb.org/tv/1",
+            "media_type": "tv",
+            "title": "Pride",
+            "max_progress": 11,
+            "image": "https://image.tmdb.org/t/p/w500/rnahKduAA2VZFgrXemu97Fh6OD2.jpg",
+            "synopsis": "Haru Satonaka is the captain of an ice-hockey team, a star...",
+            "genres": ["Drama"],
+            "score": 7.8,
+            "score_count": 30,
+            "details": {
+                "format": "TV",
+                "first_air_date": "2004-01-12",
+                "last_air_date": "2004-03-22",
+                "status": "Ended",
+                "seasons": 1,
+                "episodes": 11,
+                "runtime": "1h 0m",
+                "studios": ["Fuji Television Network"],
+                "country": "Japan",
+                "languages": ["Japanese"],
+            },
+            "related": {
+                "seasons": [
+                    {
+                        "source": "tmdb",
+                        "media_type": "season",
+                        "image": "https://image.tmdb.org/t/p/w500/nCcGD18HmDFunCl8KBigqUPlIi8.jpg",
+                        "media_id": 1,
+                        "title": "Pride",
+                        "season_number": 1,
+                        "season_title": "Season 1",
+                        "first_air_date": "2004-01-12",
+                        "max_progress": 11,
+                    }
+                ],
+                "recommendations": [
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/7t6iXlbfoBSfVyINLRHms5kqfze.jpg",
+                        "media_id": 281401,
+                        "title": "Finding Her Edge",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/poQgqeiKzA50etdQoJxELMA6M4s.jpg",
+                        "media_id": 68780,
+                        "title": "Star",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/qmQqRCHIdlQvnbFG3xh4OnkznVJ.jpg",
+                        "media_id": 78749,
+                        "title": "Transit Girls",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/g1sYAQt0OeCxzyfagSEqxUlsLnt.jpg",
+                        "media_id": 271607,
+                        "title": "The Fragrant Flower Blooms with Dignity",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/S0xduJgRyZCDVzTjtZVuHIGlhj.jpg",
+                        "media_id": 156510,
+                        "title": "Bibliophile Princess",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/i6gZ7fVpLBK3l5FkxCzMtEtT7Bz.jpg",
+                        "media_id": 2822,
+                        "title": "Felicity",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/tOKUKERvfaOf7Dy2IAKT5HYYXJJ.jpg",
+                        "media_id": 133908,
+                        "title": "SkyMed",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/7Zm7epVFEovMEVLpM6FvrjhaNXn.jpg",
+                        "media_id": 881,
+                        "title": "Days of Our Lives",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/lU2oU80UhGREf1dJBRb756KWEWJ.jpg",
+                        "media_id": 37565,
+                        "title": "Tsubasa RESERVoir CHRoNiCLE",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/mN3kMuh7Cy9byeySK6pymnpIOZO.jpg",
+                        "media_id": 1054,
+                        "title": "The Young and the Restless",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/ys1VsQYMNMlQIKt3eCx2DWUZcxW.jpg",
+                        "media_id": 36837,
+                        "title": "His and Her Circumstances",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/vxtmMvfTOYRL4fQn9B8Pla6oH2N.jpg",
+                        "media_id": 22104,
+                        "title": "Touch",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/mxkKDJNZg9z9WHC98qTGALPHlKL.jpg",
+                        "media_id": 42893,
+                        "title": "Hotaru no Hikari: It's Only a Little Light in My...",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/qetD01amQRFX5ibXQ7rWLe6togE.jpg",
+                        "media_id": 287591,
+                        "title": "In the Clear Moonlit Dusk",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/zvUrE0KPWxKDPLtJWAfDIcdP7zl.jpg",
+                        "media_id": 68786,
+                        "title": "Hirugao: Love Affairs in the Afternoon",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/5k7bkqolsaJVCj321gLkuikk2Ax.jpg",
+                        "media_id": 232926,
+                        "title": "7th Time Loop: The Villainess Enjoys a Carefree...",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/nASkt8izgpR4toMYgiAnxfjWcE2.jpg",
+                        "media_id": 94245,
+                        "title": "Swagger",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/iKMCbTAkEgvA97M8Isdqp4t12Cf.jpg",
+                        "media_id": 92875,
+                        "title": "Sanditon",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/vycEpFfopE9M6AjCEubMOnrYSKm.jpg",
+                        "media_id": 5325,
+                        "title": "Army Wives",
+                    },
+                    {
+                        "source": "tmdb",
+                        "media_type": "tv",
+                        "image": "https://image.tmdb.org/t/p/w500/ejqfETzpBBnR89btARDKrLsv8dp.jpg",
+                        "media_id": 72026,
+                        "title": "Love and Lies",
+                    },
+                ],
+            },
+            "tvdb_id": 84831,
+            "external_links": {
+                "IMDb": "https://www.imdb.com/title/tt0416409/",
+                "TVDB": "https://www.thetvdb.com/dereferrer/series/84831",
+                "Wikidata": "https://www.wikidata.org/wiki/Q2040235",
+            },
+            "last_episode_season": 1,
+            "next_episode_season": None,
+            "providers": {
+                "JP": {
+                    "link": "https://www.themoviedb.org/tv/1/watch?locale=JP",
+                    "flatrate": [
+                        {
+                            "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+                            "provider_id": 8,
+                            "provider_name": "Netflix",
+                            "display_priority": 0,
+                        },
+                        {
+                            "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+                            "provider_id": 1796,
+                            "provider_name": "Netflix Standard with Ads",
+                            "display_priority": 24,
+                        },
+                        {
+                            "logo_path": "/8QWktqRs0xcar91ncdWx1EJkTuY.jpg",
+                            "provider_id": 2498,
+                            "provider_name": "FOD Channel Amazon Channel",
+                            "display_priority": 48,
+                        },
+                        {
+                            "logo_path": "/9EWAEok40O0HVhV0MYJmlE4LhGy.jpg",
+                            "provider_id": 2683,
+                            "provider_name": "FOD",
+                            "display_priority": 80,
+                        },
+                    ],
+                }
+            },
+        }
+
+        response = self.call_api(
+            "patch",
+            "api_media_detail",
+            args=(MediaTypes.TV.value, tv_item.source, tv_item.media_id),
+            payload={"status": status, "score": score, "notes": notes},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        check_complete_media_structure(self, payload)
+        self.assertEqual(payload["consumptions"][0]["status"], status)
+        self.assertEqual(payload["consumptions"][0]["score"], score)
+        self.assertEqual(payload["consumptions"][0]["notes"], notes)
+
+    def test_media_detail_patch_invalid_type_returns_bad_request(self):
+        """Media detail PATCH should reject unsupported media types."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        response = self.call_api(
+            "patch",
+            "api_media_detail",
+            args=("invalid", movie_item.source, movie_item.media_id),
+            payload={"status": 3},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_media_detail_patch_invalid_media_id_returns_not_found(self):
+        """Media detail PATCH should return not found for unknown provider ids."""
+        response = self.call_api(
+            "patch",
+            "api_media_detail",
+            args=(MediaTypes.MOVIE.value, "tmdb", 999999),
+            payload={"status": 3},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_media_detail_patch_with_unknown_field_returns_bad_request(self):
+        """Media PATCH should reject fields outside the allowed whitelist."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        response = self.call_api(
+            "patch",
+            "api_media_detail",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            payload={"unknown_field": "value"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("no valid fields", response.json().get("detail", "").lower())
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_detail_patch_null_clears_nullable_field(self, mock_metadata):
+        """Media PATCH with a null value should clear a nullable field."""
+        movie = self.movie_medias[0]
+        mock_metadata.return_value = {
+            "media_id": movie.item.media_id,
+            "source": movie.item.source,
+            "media_type": MediaTypes.MOVIE.value,
+            "title": movie.item.title,
+            "max_progress": 1,
+            "related": {},
+        }
+        movie.score = 7
+        movie.save()
+
+        response = self.call_api(
+            "patch",
+            "api_media_detail",
+            args=(MediaTypes.MOVIE.value, movie.item.source, movie.item.media_id),
+            payload={"score": None},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        movie.refresh_from_db()
+        self.assertIsNone(movie.score)
+
+    def test_media_detail_patch_rejects_end_date_before_stored_start_date(self):
+        """Media PATCH should validate end_date against the stored start_date."""
+        movie = self.movie_medias[0]
+        movie.start_date = datetime(2024, 6, 1, tzinfo=UTC)
+        movie.save(update_fields=["start_date"])
+
+        response = self.call_api(
+            "patch",
+            "api_media_detail",
+            args=(MediaTypes.MOVIE.value, movie.item.source, movie.item.media_id),
+            payload={"end_date": "2024-01-01"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("end_date", response.json()["errors"])
+        movie.refresh_from_db()
+        self.assertIsNone(movie.end_date)
+
+    def test_media_detail_patch_null_on_non_nullable_field_returns_bad_request(self):
+        """Media PATCH should reject a null value for a non-nullable field."""
+        movie = self.movie_medias[0]
+        response = self.call_api(
+            "patch",
+            "api_media_detail",
+            args=(MediaTypes.MOVIE.value, movie.item.source, movie.item.media_id),
+            payload={"status": None},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("status", response.json()["errors"])
+
+    @patch("app.providers.services.get_media_metadata", side_effect=Exception("boom"))
+    def test_media_detail_patch_provider_error_does_not_save(self, _mock_metadata):
+        """Media PATCH shouldn't save changes when the provider request fails."""
+        movie = self.movie_medias[0]
+        response = self.call_api(
+            "patch",
+            "api_media_detail",
+            args=(MediaTypes.MOVIE.value, movie.item.source, movie.item.media_id),
+            payload={"score": 4},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 500)
+        movie.refresh_from_db()
+        self.assertNotEqual(movie.score, 4)
+
+    @patch("app.providers.services.get_media_metadata", side_effect=Exception("boom"))
+    def test_server_error_hides_exception_without_debug(self, _mock_metadata):
+        """Server errors shouldn't expose the exception message without DEBUG."""
+        movie = self.movie_medias[0]
+        args = (MediaTypes.MOVIE.value, movie.item.source, movie.item.media_id)
+
+        with self.settings(DEBUG=False), self.assertLogs("api.helpers", "ERROR"):
+            response = self.call_api(
+                "get", "api_media_detail", args=args, headers=self.auth_headers
+            )
+        self.assertEqual(response.status_code, 500)
+        self.assertNotIn("boom", response.content.decode())
+
+    def test_error_response_adds_exception_only_with_debug(self):
+        """The exception message should be returned only when DEBUG is enabled."""
+        # The helper is tested directly, since enabling DEBUG during a request
+        # activates the debug toolbar, whose urls are registered only at startup
+        exc = Exception("boom")
+
+        with self.settings(DEBUG=False):
+            response = error_response("Not found.", 404, exc)
+        self.assertEqual(response.data, {"detail": "Not found."})
+
+        with self.settings(DEBUG=True):
+            response = error_response("Not found.", 404, exc)
+        self.assertEqual(response.data, {"detail": "Not found.", "debug": "boom"})
+
+    def test_media_changes_history_returns_paginated_payload(self):
+        """Changes history endpoint should return change entries."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        response = self.call_api(
+            "get",
+            "api_media_changes_history",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertIn("pagination", payload)
+        check_pagination_structure(
+            self,
+            payload["pagination"],
+            total=3,
+            limit=20,
+            offset=0,
+        )
+        self.assertIn("results", payload)
+        for item in payload["results"]:
+            check_changes_history_record_structure(self, item)
+
+    def test_media_changes_history_invalid_type_returns_bad_request(self):
+        """Changes history endpoint should reject unsupported media types."""
+        response = self.call_api(
+            "get",
+            "api_media_changes_history",
+            args=("invalid", "tmdb", 501),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_media_changes_history_invalid_media_id_returns_not_found(self):
+        """Changes history endpoint should return not found for unknown provider ids."""
+        response = self.call_api(
+            "get",
+            "api_media_changes_history",
+            args=(MediaTypes.MOVIE.value, "tmdb", 999999),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_media_consumption_history_returns_paginated_payload(self):
+        """Consumption history endpoint should return consumption entries."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        response = self.call_api(
+            "get",
+            "api_media_consumption_history",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertIn("pagination", payload)
+        check_pagination_structure(
+            self,
+            payload["pagination"],
+            total=1,
+            limit=20,
+            offset=0,
+        )
+        self.assertIn("results", payload)
+        for item in payload["results"]:
+            check_consumption_structure(self, item)
+
+    def test_media_consumption_history_invalid_type_returns_bad_request(self):
+        """Consumption history endpoint should reject unsupported media types."""
+        response = self.call_api(
+            "get",
+            "api_media_consumption_history",
+            args=("invalid", "tmdb", 501),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_media_consumption_history_invalid_media_id_returns_not_found(self):
+        """Consumption history endpoint should return not found for unknown ids."""
+        response = self.call_api(
+            "get",
+            "api_media_consumption_history",
+            args=(MediaTypes.MOVIE.value, "tmdb", 999999),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_media_consumption_entry_detail_delete_removes_history_entry(self):
+        """Entry-detail DELETE should remove an existing consumption row."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        consumption_id = self.movie_medias[0].id
+        response = self.call_api(
+            "delete",
+            "api_media_consumption_entry_detail",
+            args=(
+                MediaTypes.MOVIE.value,
+                movie_item.source,
+                movie_item.media_id,
+                consumption_id,
+            ),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 204)
+
+        get_response = self.call_api(
+            "get",
+            "api_media_consumption_entry_detail",
+            args=(
+                MediaTypes.MOVIE.value,
+                movie_item.source,
+                movie_item.media_id,
+                consumption_id,
+            ),
+            headers=self.auth_headers,
+        )
+        self.assertEqual(get_response.status_code, 404)
+
+    def test_media_consumption_entry_detail_get_returns_expected_structure(self):
+        """Entry-detail endpoint should return a complete serialized payload."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        consumption_id = self.movie_medias[0].id
+        response = self.call_api(
+            "get",
+            "api_media_consumption_entry_detail",
+            args=(
+                MediaTypes.MOVIE.value,
+                movie_item.source,
+                movie_item.media_id,
+                consumption_id,
+            ),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        check_consumption_structure(self, payload)
+
+    def test_media_consumption_entry_detail_get_preserves_actual_progress(self):
+        """Entry-detail endpoint should return the stored non-binary progress value."""
+        game_item = self.items_by_type[MediaTypes.GAME.value][0]
+        game_media = self.game_medias[0]
+        game_media.progress = 120
+        game_media.status = Status.IN_PROGRESS.value
+        game_media.save(update_fields=["progress", "status"])
+
+        response = self.call_api(
+            "get",
+            "api_media_consumption_entry_detail",
+            args=(
+                MediaTypes.GAME.value,
+                game_item.source,
+                game_item.media_id,
+                game_media.id,
+            ),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        check_consumption_structure(self, payload)
+        self.assertEqual(payload["progress"], 120)
+        self.assertEqual(payload["status"], 1)
+
+    def test_media_consumption_entry_detail_invalid_type_methods(self):
+        """Entry-detail endpoints should reject unsupported media types."""
+        for method in ["get", "patch", "delete"]:
+            response = self.call_api(
+                method,
+                "api_media_consumption_entry_detail",
+                args=("invalid", "tmdb", 501, 1),
+                payload={"notes": "x"} if method == "patch" else None,
+                headers=self.auth_headers,
+            )
+            self.assertEqual(response.status_code, 400)
+
+    def test_media_consumption_entry_detail_invalid_media_id_methods(self):
+        """Entry-detail endpoints should return not found for unknown media ids."""
+        for method in ["get", "patch", "delete"]:
+            response = self.call_api(
+                method,
+                "api_media_consumption_entry_detail",
+                args=(MediaTypes.MOVIE.value, "tmdb", 999999, 1),
+                payload={"notes": "x"} if method == "patch" else None,
+                headers=self.auth_headers,
+            )
+            self.assertEqual(response.status_code, 404)
+
+    def test_media_consumption_entry_detail_invalid_consumption_id_methods(self):
+        """Entry-detail endpoints return not found for unknown consumption ids."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        invalid_consumption_id = 999999
+
+        for method in ["get", "patch", "delete"]:
+            response = self.call_api(
+                method,
+                "api_media_consumption_entry_detail",
+                args=(
+                    MediaTypes.MOVIE.value,
+                    movie_item.source,
+                    movie_item.media_id,
+                    invalid_consumption_id,
+                ),
+                payload={"notes": "x"} if method == "patch" else None,
+                headers=self.auth_headers,
+            )
+            self.assertEqual(response.status_code, 404)
+
+    def test_media_consumption_entry_detail_patch_updates_history_entry(self):
+        """Entry-detail PATCH should persist valid updates."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        consumption_id = self.movie_medias[0].id
+        response = self.call_api(
+            "patch",
+            "api_media_consumption_entry_detail",
+            args=(
+                MediaTypes.MOVIE.value,
+                movie_item.source,
+                movie_item.media_id,
+                consumption_id,
+            ),
+            payload={"notes": "updated-from-test"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        check_consumption_structure(self, payload)
+        self.assertEqual(payload["notes"], "updated-from-test")
+
+    def test_media_consumption_patch_rejects_end_date_before_stored_start_date(self):
+        """History PATCH should validate end_date against the stored start_date."""
+        movie = self.movie_medias[0]
+        movie.start_date = datetime(2024, 6, 1, tzinfo=UTC)
+        movie.save(update_fields=["start_date"])
+
+        response = self.call_api(
+            "patch",
+            "api_media_consumption_entry_detail",
+            args=(
+                MediaTypes.MOVIE.value,
+                movie.item.source,
+                movie.item.media_id,
+                movie.id,
+            ),
+            payload={"end_date": "2024-01-01"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("end_date", response.json()["errors"])
+        movie.refresh_from_db()
+        self.assertIsNone(movie.end_date)
+
+    def test_media_consumption_entry_detail_patch_accepts_datetime_strings(self):
+        """Entry-detail PATCH should accept ISO datetime values for date fields."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        consumption_id = self.movie_medias[0].id
+        response = self.call_api(
+            "patch",
+            "api_media_consumption_entry_detail",
+            args=(
+                MediaTypes.MOVIE.value,
+                movie_item.source,
+                movie_item.media_id,
+                consumption_id,
+            ),
+            payload={
+                "start_date": "2023-10-01T00:00:00Z",
+                "end_date": "2023-10-02T15:30:00Z",
+            },
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        check_consumption_structure(self, payload)
+        self.assertTrue(payload["start_date"].startswith("2023-10-01T00:00:00"))
+        self.assertTrue(payload["end_date"].startswith("2023-10-02T15:30:00"))
+
+    def test_media_consumption_patch_uses_server_timezone_for_naive_dates(self):
+        """Entry-detail PATCH should parse naive dates in the server timezone."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        movie_media = self.movie_medias[0]
+        with timezone.override("America/New_York"):
+            response = self.call_api(
+                "patch",
+                "api_media_consumption_entry_detail",
+                args=(
+                    MediaTypes.MOVIE.value,
+                    movie_item.source,
+                    movie_item.media_id,
+                    movie_media.id,
+                ),
+                payload={
+                    "start_date": "2026-03-10",
+                    "end_date": "2026-03-10T10:00:00",
+                },
+                headers=self.auth_headers,
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["start_date"], "2026-03-10T04:00:00Z")
+        self.assertEqual(response.json()["end_date"], "2026-03-10T14:00:00Z")
+        movie_media.refresh_from_db()
+        self.assertEqual(movie_media.start_date, datetime(2026, 3, 10, 4, tzinfo=UTC))
+        self.assertEqual(movie_media.end_date, datetime(2026, 3, 10, 14, tzinfo=UTC))
+
+    def test_media_consumption_entry_detail_patch_invalid_payload_returns_bad_request(
+        self,
+    ):
+        """Entry-detail PATCH should reject invalid payload values."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        consumption_id = self.movie_medias[0].id
+        response = self.call_api(
+            "patch",
+            "api_media_consumption_entry_detail",
+            args=(
+                MediaTypes.MOVIE.value,
+                movie_item.source,
+                movie_item.media_id,
+                consumption_id,
+            ),
+            payload={"end_date": "invalid-date"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_media_lists_get_returns_lists(self):
+        """Media list relation endpoint should return associated lists."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+
+        response = self.call_api(
+            "get",
+            "api_media_lists",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertIn("results", payload)
+        self.assertEqual(len(payload["results"]), 1)
+        for item in payload["results"]:
+            check_minimized_lists_structure(self, item)
+
+    def test_media_lists_get_invalid_media_id_returns_empty_results(self):
+        """Media list relation endpoint return empty results for unknown media."""
+        response = self.call_api(
+            "get",
+            "api_media_lists",
+            args=(MediaTypes.MOVIE.value, "tmdb", 999999),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["results"], [])
+
+    def test_media_lists_invalid_type_methods(self):
+        """Media list relation endpoints should reject unsupported media types."""
+        get_response = self.call_api(
+            "get",
+            "api_media_lists",
+            args=("invalid", "tmdb", 501),
+            headers=self.auth_headers,
+        )
+        self.assertEqual(get_response.status_code, 400)
+
+        list_id = self.lists_by_name["favorites"].id
+        put_response = self.call_api(
+            "put",
+            "api_media_list_detail",
+            args=("invalid", "tmdb", 501, list_id),
+            payload={},
+            headers=self.auth_headers,
+        )
+        self.assertEqual(put_response.status_code, 400)
+
+        delete_response = self.call_api(
+            "delete",
+            "api_media_list_detail",
+            args=("invalid", "tmdb", 501, list_id),
+            headers=self.auth_headers,
+        )
+        self.assertEqual(delete_response.status_code, 400)
+
+    def test_media_list_detail_delete_removes_media_from_list(self):
+        """Media list detail DELETE should remove media from an existing list."""
+        list_id = self.lists_by_name["favorites"].id
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+
+        response = self.call_api(
+            "delete",
+            "api_media_list_detail",
+            args=(
+                MediaTypes.MOVIE.value,
+                movie_item.source,
+                movie_item.media_id,
+                list_id,
+            ),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 204)
+        get_response = self.call_api(
+            "get",
+            "api_media_lists",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers,
+        )
+        self.assertEqual(get_response.status_code, 200)
+        self.assertEqual(get_response.json()["results"], [])
+
+    def test_media_list_detail_delete_invalid_media_id_returns_not_found(self):
+        """Media list detail DELETE should reject unknown media ids."""
+        list_id = self.lists_by_name["favorites"].id
+        response = self.call_api(
+            "delete",
+            "api_media_list_detail",
+            args=(MediaTypes.MOVIE.value, "tmdb", 999999, list_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_media_list_detail_delete_invalid_list_id_returns_not_found(self):
+        """Media list detail DELETE should reject unknown list ids."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        response = self.call_api(
+            "delete",
+            "api_media_list_detail",
+            args=(
+                MediaTypes.MOVIE.value,
+                movie_item.source,
+                movie_item.media_id,
+                999999,
+            ),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_media_list_detail_put_adds_media_to_list(self):
+        """Media list detail PUT should add media when missing from list."""
+        list_id = self.lists_by_name["favorites"].id
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][1]
+
+        response = self.call_api(
+            "put",
+            "api_media_list_detail",
+            args=(
+                MediaTypes.MOVIE.value,
+                movie_item.source,
+                movie_item.media_id,
+                list_id,
+            ),
+            payload={},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        get_response = self.call_api(
+            "get",
+            "api_media_lists",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers,
+        )
+        self.assertEqual(get_response.status_code, 200)
+        payload = get_response.json()
+        self.assertIn("results", payload)
+        for item in payload["results"]:
+            check_minimized_lists_structure(self, item)
+            self.assertEqual(item["list_id"], list_id)
+
+    def test_media_list_detail_put_invalid_media_id_returns_not_found(self):
+        """Media list detail PUT should reject unknown media ids."""
+        list_id = self.lists_by_name["favorites"].id
+        response = self.call_api(
+            "put",
+            "api_media_list_detail",
+            args=(MediaTypes.MOVIE.value, "tmdb", 999999, list_id),
+            payload={},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_media_list_detail_put_invalid_list_id_returns_not_found(self):
+        """Media list detail PUT should reject unknown list ids."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][1]
+        response = self.call_api(
+            "put",
+            "api_media_list_detail",
+            args=(
+                MediaTypes.MOVIE.value,
+                movie_item.source,
+                movie_item.media_id,
+                999999,
+            ),
+            payload={},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_recommendations_returns_related_items(self, mock_metadata):
+        """Recommendations endpoint should return provider recommendations."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        recommended_item = self.items_by_type[MediaTypes.MOVIE.value][1]
+        mock_metadata.return_value = {
+            "related": {
+                "recommendations": [
+                    {
+                        "media_id": recommended_item.media_id,
+                        "source": recommended_item.source,
+                        "media_type": recommended_item.media_type,
+                        "title": recommended_item.title,
+                        "image": recommended_item.image,
+                    },
+                ],
+            },
+        }
+
+        response = self.call_api(
+            "get",
+            "api_media_recommendations",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(len(payload), 1)
+        self.assertEqual(payload[0]["media_id"], recommended_item.media_id)
+        self.assertEqual(payload[0]["title"], recommended_item.title)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_recommendations_returns_string_media_ids(self, mock_metadata):
+        """Recommendations should return string media ids like the other endpoints."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        mock_metadata.return_value = {
+            "related": {
+                "recommendations": [
+                    {
+                        "media_id": 167,
+                        "source": Sources.TMDB.value,
+                        "media_type": MediaTypes.MOVIE.value,
+                        "title": "La Femme Nikita",
+                        "image": None,
+                    },
+                ],
+            },
+        }
+
+        response = self.call_api(
+            "get",
+            "api_media_recommendations",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()[0]["media_id"], "167")
+
+    def test_media_recommendations_invalid_type_returns_bad_request(self):
+        """Recommendations endpoint should reject unsupported media types."""
+        response = self.call_api(
+            "get",
+            "api_media_recommendations",
+            args=("invalid", "tmdb", 501),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    @patch("app.providers.services.get_media_metadata", side_effect=Exception("boom"))
+    def test_media_recommendations_invalid_media_id_returns_internal_server_error(
+        self,
+        _mock_metadata,
+    ):
+        """Recommendations endpoint should surface provider lookup failures."""
+        response = self.call_api(
+            "get",
+            "api_media_recommendations",
+            args=(MediaTypes.MOVIE.value, "tmdb", 999999),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 500)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_seasons_get_returns_expected_structure(self, mock_metadata):
+        """Media seasons endpoint should return paginated media payload."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        mock_metadata.return_value = {
+            "related": {
+                "seasons": [
+                    {
+                        "season_number": 1,
+                        "season_title": "Season 1",
+                        "image": "https://example.com/season-1.jpg",
+                    },
+                    {
+                        "season_number": 2,
+                        "season_title": "Season 2",
+                        "image": "https://example.com/season-2.jpg",
+                    },
+                ],
+            },
+        }
+
+        response = self.call_api(
+            "get",
+            "api_media_seasons",
+            args=(MediaTypes.TV.value, tv_item.source, tv_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertIn("pagination", payload)
+        check_pagination_structure(
+            self,
+            payload["pagination"],
+            total=2,
+            limit=20,
+            offset=0,
+        )
+        self.assertIn("results", payload)
+        self.assertEqual(len(payload["results"]), 2)
+        for item in payload["results"]:
+            check_media_structure(self, item)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_detail_tv_marks_tracked_related_seasons(self, mock_metadata):
+        """TV detail should flag the user's tracked seasons in related.seasons."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        mock_metadata.return_value = {
+            "media_id": tv_item.media_id,
+            "source": tv_item.source,
+            "media_type": MediaTypes.TV.value,
+            "title": tv_item.title,
+            "related": {
+                "seasons": [
+                    {"season_number": number, "season_title": f"Season {number}"}
+                    for number in (1, 2, 4)
+                ],
+            },
+        }
+
+        response = self.call_api(
+            "get",
+            "api_media_detail",
+            args=(MediaTypes.TV.value, tv_item.source, tv_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        seasons = response.json()["related"]["seasons"]
+        tracked_by_number = {
+            season["item"]["season_number"]: season["tracked"] for season in seasons
+        }
+        self.assertEqual(tracked_by_number, {1: True, 2: True, 4: False})
+
+    def test_media_seasons_invalid_type_returns_bad_request(self):
+        """Media seasons endpoint should reject non-tv media types."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        response = self.call_api(
+            "get",
+            "api_media_seasons",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    @patch("app.providers.services.get_media_metadata", side_effect=Exception("boom"))
+    def test_media_seasons_invalid_media_id_returns_internal_server_error(
+        self,
+        _mock_metadata,
+    ):
+        """Media seasons endpoint should surface provider lookup failures."""
+        response = self.call_api(
+            "get",
+            "api_media_seasons",
+            args=(MediaTypes.TV.value, "tmdb", 999999),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 500)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_sync_returns_accepted_and_updates_item(self, mock_metadata):
+        """Sync endpoint should refresh metadata and return accepted."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        mock_metadata.return_value = {
+            "title": "Movie 1 Synced",
+            "image": "https://example.com/movie-1-synced.jpg",
+        }
+
+        response = self.call_api(
+            "post",
+            "api_media_sync",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 202)
+        payload = response.json()
+        self.assertIn("Metadata synced successfully", payload["detail"])
+
+        movie_item.refresh_from_db()
+        self.assertEqual(movie_item.title, "Movie 1 Synced")
+        self.assertEqual(movie_item.image, "https://example.com/movie-1-synced.jpg")
+
+    @patch("app.providers.services.get_media_metadata", side_effect=Exception("boom"))
+    def test_media_sync_invalid_media_id_returns_internal_server_error(
+        self, _mock_metadata
+    ):
+        """Sync endpoint should surface provider lookup failures."""
+        response = self.call_api(
+            "post",
+            "api_media_sync",
+            args=(MediaTypes.MOVIE.value, "tmdb", 999999),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 500)
+
+    def test_media_sync_invalid_type_returns_bad_request(self):
+        """Sync endpoint should reject unsupported media types."""
+        response = self.call_api(
+            "post",
+            "api_media_sync",
+            args=("invalid", "tmdb", 501),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_media_sync_rejects_manual_source(self):
+        """Sync endpoint should reject manual items."""
+        response = self.call_api(
+            "post",
+            "api_media_sync",
+            args=(MediaTypes.MOVIE.value, Sources.MANUAL.value, 701),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
