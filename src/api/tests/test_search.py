@@ -122,11 +122,43 @@ class SearchTests(YamtrackApiTestCase):
             limit=5,
             offset=2,
             user=self.user1,
+            show_adult_titles=True,
         )
 
         payload = response.json()
         self.assertEqual(payload["pagination"]["limit"], 5)
         self.assertEqual(payload["pagination"]["offset"], 2)
+
+    @patch("app.providers.services.search")
+    def test_search_respects_show_adult_titles_preference(self, mock_search):
+        """Search endpoint should hide adult titles when the user disabled them."""
+        self.user1.show_adult_titles = False
+        self.user1.save(update_fields=["show_adult_titles"])
+        mock_search.return_value = {
+            "results": [_search_result(1, "Example")],
+            "total_results": 1,
+            "total_pages": 1,
+        }
+
+        response = self.call_api(
+            "get",
+            "api_search_provider",
+            args=("movie",),
+            params={"search": "matrix"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        mock_search.assert_called_once_with(
+            "movie",
+            "matrix",
+            1,
+            None,
+            limit=20,
+            offset=0,
+            user=self.user1,
+            show_adult_titles=False,
+        )
 
     @patch("app.providers.services.search")
     def test_search_enforces_max_limit(self, mock_search):

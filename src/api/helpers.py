@@ -758,6 +758,7 @@ def fetch_search_results(
             limit=limit,
             offset=offset,
             user=user,
+            show_adult_titles=user.show_adult_titles,
         )
         if not isinstance(last_response, dict) or "results" not in last_response:
             break
