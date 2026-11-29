@@ -6,7 +6,7 @@
 {% block title %}
   {{ media.title }}
   {% if media.media_type == MediaTypes.SEASON.value %}S{{ media.season_number }}{% endif %}
-  - Yamtrack
+  - {{ SITE_NAME }}
 {% endblock title %}
 
 {% block content %}
