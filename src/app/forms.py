@@ -21,6 +21,7 @@ from app.models import (
     Movie,
     Season,
     Sources,
+    Status,
 )
 
 
@@ -293,6 +294,27 @@ class MovieForm(MediaForm):
             "end_date",
             "notes",
         ]
+
+    def __init__(self, *args, **kwargs):
+        """Lead the status choices with Want to watch and Watched.
+
+        The other statuses stay valid; the track modal tucks them behind a
+        "More…" option until one is needed.
+        """
+        super().__init__(*args, **kwargs)
+        movie_labels = config.MOVIE_STATUS_LABELS
+        status_field = self.fields["status"]
+        status_field.choices = list(movie_labels.items()) + [
+            (value, label)
+            for value, label in Status.choices
+            if value not in movie_labels
+        ]
+        status_field.widget.attrs.update(
+            {
+                "data-short-choices": ",".join(movie_labels),
+                "data-more-label": gettext("More…"),
+            },
+        )
 
 
 class GameForm(MediaForm):

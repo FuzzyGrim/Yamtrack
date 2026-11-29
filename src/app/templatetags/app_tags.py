@@ -10,7 +10,7 @@ from django.utils.translation import pgettext
 from unidecode import unidecode
 
 from app import config, helpers
-from app.models import MediaTypes, Sources, Status
+from app.models import MediaTypes, Sources
 from users.models import WATCH_PROVIDER_REGION_UNSET
 
 register = template.Library()
@@ -273,9 +273,9 @@ def media_type_readable_plural(media_type):
 
 
 @register.filter
-def media_status_readable(media_status):
-    """Return the readable media status."""
-    return Status(media_status).label
+def media_status_readable(media_status, media_type=None):
+    """Return the readable media status, worded for the media type if given."""
+    return config.get_status_label(media_status, media_type)
 
 
 @register.filter

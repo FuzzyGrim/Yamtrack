@@ -7,7 +7,7 @@ from django.utils import timezone, translation
 from django.utils.translation import pgettext
 
 from app import config
-from app.models import Item, MediaTypes, Sources
+from app.models import Item, MediaTypes, Sources, Status
 from app.templatetags import app_tags
 
 
@@ -121,6 +121,45 @@ class AppTagsTests(TestCase):
         # Test all media types from the MediaTypes class
         for media_type, label in MediaTypes.choices:
             self.assertEqual(app_tags.media_type_readable(media_type), label)
+
+    def test_media_status_readable_planning_movie_is_want_to_watch(self):
+        """A planned movie reads as Want to watch."""
+        self.assertEqual(
+            app_tags.media_status_readable(
+                Status.PLANNING.value, MediaTypes.MOVIE.value
+            ),
+            "Want to watch",
+        )
+
+    def test_media_status_readable_completed_movie_is_watched(self):
+        """A completed movie reads as Watched."""
+        self.assertEqual(
+            app_tags.media_status_readable(
+                Status.COMPLETED.value, MediaTypes.MOVIE.value
+            ),
+            "Watched",
+        )
+
+    def test_media_status_readable_paused_movie_is_unchanged(self):
+        """Movie statuses other than Planning and Completed keep their label."""
+        self.assertEqual(
+            app_tags.media_status_readable(Status.PAUSED.value, MediaTypes.MOVIE.value),
+            "Paused",
+        )
+
+    def test_media_status_readable_planning_tv_is_unchanged(self):
+        """Other media types keep the default Planning label."""
+        self.assertEqual(
+            app_tags.media_status_readable(Status.PLANNING.value, MediaTypes.TV.value),
+            "Planning",
+        )
+
+    def test_media_status_readable_without_media_type(self):
+        """The filter still works with only the status argument."""
+        self.assertEqual(
+            app_tags.media_status_readable(Status.PLANNING.value),
+            "Planning",
+        )
 
     def test_media_type_readable_plural(self):
         """Test the media_type_readable_plural filter."""
