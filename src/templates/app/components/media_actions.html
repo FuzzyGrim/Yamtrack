@@ -2,7 +2,8 @@
 {% load i18n %}
 
 {# Add to lists, activity history and sync. The caller sets the layout through #}
-{# container_classes and button_classes; short_labels shortens the button text. #}
+{# container_classes and button_classes; icon_box_classes sizes the icon boxes #}
+{# (w-8 h-8 by default) and short_labels shortens the button text. #}
 <div class="bg-[#2a2f35] rounded-lg overflow-hidden {{ container_classes }} divide-white/5">
   {# Custom Lists #}
   <div x-data="{ listsOpen: false }">
@@ -13,7 +14,7 @@
             hx-target="#{% component_id 'lists' media %}"
             hx-trigger="click once"
             @click="listsOpen = true">
-      <span class="flex items-center justify-center w-8 h-8 rounded-md bg-emerald-600/15 text-emerald-400 shrink-0">
+      <span class="flex items-center justify-center {{ icon_box_classes|default:"w-8 h-8" }} rounded-md bg-emerald-600/15 text-emerald-400 shrink-0">
         {% include "app/icons/list-add.svg" with classes="w-4 h-4" %}
       </span>
       <span class="font-medium">
@@ -44,7 +45,7 @@
             hx-target="#{% component_id 'history' media %}"
             hx-trigger="click once"
             @click="historyOpen = true">
-      <span class="flex items-center justify-center w-8 h-8 rounded-md bg-amber-600/15 text-amber-400 shrink-0">
+      <span class="flex items-center justify-center {{ icon_box_classes|default:"w-8 h-8" }} rounded-md bg-amber-600/15 text-amber-400 shrink-0">
         {% include "app/icons/history.svg" with classes="w-4 h-4" %}
       </span>
       <span class="font-medium">
@@ -78,7 +79,7 @@
           x-data="{ loading: false }"
           @click="loading = true"
           :disabled="loading">
-    <span class="flex items-center justify-center w-8 h-8 rounded-md bg-fuchsia-600/15 text-fuchsia-400 shrink-0">
+    <span class="flex items-center justify-center {{ icon_box_classes|default:"w-8 h-8" }} rounded-md bg-fuchsia-600/15 text-fuchsia-400 shrink-0">
       <span class="flex" :class="{ 'animate-spin': loading }">
         {% include "app/icons/circle-spinning-clockwise.svg" with classes="w-4 h-4" %}
       </span>

@@ -91,15 +91,17 @@
         </div>
 
         {% if condensed_header and media_type == MediaTypes.MOVIE.value %}
-          {# Movies show the date watched and the actions instead of the history #}
-          <div class="mt-4 self-stretch flex flex-col gap-4">
+          {# Movies show the date watched and the actions instead of the history. #}
+          {# Like the show's history, the column stretches to the poster's bottom #}
+          {# edge and the actions share the height left after the Watched line. #}
+          <div class="mt-4 self-stretch flex flex-col gap-2">
             {% if current_instance.end_date %}
-              <div class="bg-[#2a2f35] rounded-lg p-3">
-                <p class="text-xs text-gray-400">{% trans "Watched" %}</p>
-                <p class="text-sm text-gray-200">{{ current_instance.end_date|datetime_format:user }}</p>
+              <div class="bg-[#2a2f35] rounded-lg px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <span class="text-gray-400">{% trans "Watched" %}</span>
+                <span class="text-gray-200 truncate">{{ current_instance.end_date|datetime_format:user }}</span>
               </div>
             {% endif %}
-            {% include "app/components/media_actions.html" with container_classes="mt-auto divide-y" button_classes="w-full flex items-center gap-2 px-3 py-2 text-xs" short_labels=True %}
+            {% include "app/components/media_actions.html" with container_classes="flex-1 grid grid-rows-3 divide-y" button_classes="w-full h-full flex items-center gap-2 px-3 py-1 text-xs" icon_box_classes="w-6 h-6" short_labels=True %}
           </div>
         {% elif condensed_header %}
           {# Stretches to the poster's bottom edge; the history spreads its rows to fill it #}
