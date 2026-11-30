@@ -3,11 +3,11 @@
 
 {# Your History #}
 {% if current_instance.start_date or current_instance.end_date or current_instance.notes or current_instance.progress and media.media_type != MediaTypes.MOVIE.value %}
-  <h2 class="{% if season_slices is not None %}text-sm font-semibold text-gray-400 mb-2{% else %}text-xl font-bold mb-4{% endif %}">{% trans "Your History" %}</h2>
+  <h2 class="{% if condensed_header %}text-sm font-semibold text-gray-400 mb-2{% else %}text-xl font-bold mb-4{% endif %}">{% trans "Your History" %}</h2>
 
-  <div class="bg-[#2a2f35] {% if season_slices is not None %}flex-1 flex flex-col p-3 text-start{% else %}p-4 mb-6 text-center md:text-start{% endif %} rounded-lg">
+  <div class="bg-[#2a2f35] {% if condensed_header %}flex-1 flex flex-col p-3 text-start{% else %}p-4 mb-6 text-center md:text-start{% endif %} rounded-lg">
     {# Show tracker mode stacks the history beside the poster #}
-    {% if season_slices is not None %}
+    {% if condensed_header %}
       <div class="flex-1 flex flex-col justify-between gap-2">
         <div>
           <p class="text-xs text-gray-400">{% trans "Started" %}</p>
