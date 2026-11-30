@@ -16,7 +16,7 @@ from app.models import (
 )
 
 # The label of the Watched row condensed movie pages show beside the poster
-WATCHED_ROW_LABEL = '<p class="text-xs text-gray-400">Watched</p>'
+WATCHED_ROW_LABEL = '<span class="text-gray-400">Watched</span>'
 
 
 class MediaDetailsViewTests(TestCase):
