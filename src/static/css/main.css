@@ -858,6 +858,9 @@
   .flex-1 {
     flex: 1;
   }
+  .flex-auto {
+    flex: auto;
+  }
   .shrink-0 {
     flex-shrink: 0;
   }
@@ -2599,11 +2602,17 @@
     .md\:mx-0 {
       margin-inline: 0px;
     }
+    .md\:mr-0 {
+      margin-right: 0px;
+    }
     .md\:mb-6 {
       margin-bottom: calc(var(--spacing) * 6);
     }
     .md\:mb-8 {
       margin-bottom: calc(var(--spacing) * 8);
+    }
+    .md\:ml-2 {
+      margin-left: calc(var(--spacing) * 2);
     }
     .md\:block {
       display: block;
@@ -2632,6 +2641,9 @@
     .md\:max-w-62\.5 {
       max-width: calc(var(--spacing) * 62.5);
     }
+    .md\:flex-none {
+      flex: none;
+    }
     .md\:translate-x-0 {
       --tw-translate-x: 0px;
       translate: var(--tw-translate-x) var(--tw-translate-y);
@@ -2657,6 +2669,9 @@
     .md\:px-0 {
       padding-inline: 0px;
     }
+    .md\:px-4 {
+      padding-inline: calc(var(--spacing) * 4);
+    }
     .md\:px-8 {
       padding-inline: calc(var(--spacing) * 8);
     }
@@ -2665,6 +2680,10 @@
     }
     .md\:text-start {
       text-align: start;
+    }
+    .md\:text-base {
+      font-size: var(--text-base);
+      line-height: var(--tw-leading, var(--text-base--line-height));
     }
   }
   @media (width >= 64rem) {
