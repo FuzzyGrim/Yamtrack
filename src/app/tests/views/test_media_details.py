@@ -311,3 +311,25 @@ class MediaDetailsViewTests(TestCase):
         )
 
         self.assertNotContains(response, "h-1.25")
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_planned_movie_button_reads_want_to_watch(self, mock_get_metadata):
+        """A planned movie shows Want to watch on its status button."""
+        response = self._get_tracked_movie_details(
+            mock_get_metadata,
+            Status.PLANNING.value,
+        )
+
+        self.assertContains(response, "Want to watch")
+        self.assertNotContains(response, "Planning")
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_completed_movie_button_reads_watched(self, mock_get_metadata):
+        """A completed movie shows Watched on its status button."""
+        response = self._get_tracked_movie_details(
+            mock_get_metadata,
+            Status.COMPLETED.value,
+        )
+
+        self.assertContains(response, "Watched")
+        self.assertNotContains(response, ">Completed<")

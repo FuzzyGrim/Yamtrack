@@ -1,5 +1,6 @@
 from django.urls import reverse
 from django.utils.http import urlencode
+from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from app.models import MediaTypes, Sources, Status
@@ -347,6 +348,14 @@ STATUS_CONFIG = {
     },
 }
 
+# Movies name the two statuses most people use after what they mean for a
+# film. The stored values stay the same, so only the labels change. The order
+# here is the order the movie status dropdown lists them in.
+MOVIE_STATUS_LABELS = {
+    Status.PLANNING.value: _("Want to watch"),
+    Status.COMPLETED.value: _("Watched"),
+}
+
 # --- Journal Accent Configuration ---
 # The journal badge is a filled circle with a white icon, so it uses each
 # status's stronger background and its icon from STATUS_CONFIG. Only the
@@ -493,6 +502,13 @@ def get_status_button_color(status):
 def get_status_icon(status):
     """Get the icon template for a status."""
     return get_status_property(status, "icon")
+
+
+def get_status_label(status, media_type=None):
+    """Get the readable label for a status, using movie labels for movies."""
+    if media_type == MediaTypes.MOVIE.value and status in MOVIE_STATUS_LABELS:
+        return MOVIE_STATUS_LABELS[status]
+    return Status(status).label
 
 
 def get_journal_accent(accent):
