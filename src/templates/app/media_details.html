@@ -34,7 +34,7 @@
                   hx-trigger="click"
                   @click="trackOpen = true">
             {% if user_medias %}
-              {{ current_instance.status|media_status_readable }}
+              {{ current_instance.status|media_status_readable:media_type }}
             {% else %}
               {% trans "Add to tracker" %}
             {% endif %}
@@ -365,7 +365,7 @@
                         <span class="text-gray-400">–</span>
                       {% endif %}
                       <span class="text-gray-500">·</span>
-                      <span class="text-gray-300 truncate">{{ user_media.status|media_status_readable }}</span>
+                      <span class="text-gray-300 truncate">{{ user_media.status|media_status_readable:media_type }}</span>
                     </div>
 
                     <div x-data="{ trackOpen: false }" class="shrink-0">
