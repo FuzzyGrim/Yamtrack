@@ -828,10 +828,10 @@
   .flex-1 {
     flex: 1;
   }
-  .shrink-0 {
   .flex-auto {
     flex: auto;
   }
+  .shrink-0 {
     flex-shrink: 0;
   }
   .grow {
@@ -2495,16 +2495,16 @@
     .md\:mx-0 {
       margin-inline: 0px;
     }
-    .md\:mb-8 {
     .md\:mr-0 {
       margin-right: 0px;
     }
+    .md\:mb-8 {
       margin-bottom: calc(var(--spacing) * 8);
     }
-    .md\:hidden {
     .md\:ml-2 {
       margin-left: calc(var(--spacing) * 2);
     }
+    .md\:hidden {
       display: none;
     }
     .md\:h-40 {
@@ -2528,10 +2528,10 @@
     .md\:max-w-62\.5 {
       max-width: calc(var(--spacing) * 62.5);
     }
-    .md\:translate-x-0 {
     .md\:flex-none {
       flex: none;
     }
+    .md\:translate-x-0 {
       --tw-translate-x: 0px;
       translate: var(--tw-translate-x) var(--tw-translate-y);
     }
@@ -2556,17 +2556,17 @@
     .md\:px-0 {
       padding-inline: 0px;
     }
-    .md\:text-start {
     .md\:px-4 {
       padding-inline: calc(var(--spacing) * 4);
     }
+    .md\:text-start {
       text-align: start;
     }
-  }
     .md\:text-base {
       font-size: var(--text-base);
       line-height: var(--tw-leading, var(--text-base--line-height));
     }
+  }
   @media (width >= 64rem) {
     .lg\:sticky {
       position: sticky;
