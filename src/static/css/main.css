@@ -645,10 +645,10 @@
   .h-80 {
     height: calc(var(--spacing) * 80);
   }
-  .h-full {
   .h-dvh {
     height: 100dvh;
   }
+  .h-full {
     height: 100%;
   }
   .h-px {
@@ -1716,10 +1716,10 @@
   .pb-5 {
     padding-bottom: calc(var(--spacing) * 5);
   }
-  .pl-3 {
   .pb-\[calc\(1rem\+env\(safe-area-inset-bottom\)\)\] {
     padding-bottom: calc(1rem + env(safe-area-inset-bottom));
   }
+  .pl-3 {
     padding-left: calc(var(--spacing) * 3);
   }
   .pl-5 {
