@@ -22,6 +22,7 @@ from app import (
     helpers,
     history_processor,
     media_sections,
+    season_slices,
     sync,
     tracking,
 )
@@ -423,6 +424,26 @@ def media_details(request, source, media_type, media_id, title):  # noqa: ARG001
     else:
         watch_providers = None
 
+    # Show tracker mode lists seasons as expandable slices instead of cards
+    season_slice_list = None
+    if (
+        media_type == MediaTypes.TV.value
+        and request.user.is_authenticated
+        and request.user.show_tracker_mode
+    ):
+        season_slice_list = [
+            season_slices.build_season_slice(related["item"], related["media"])
+            for related in media_metadata.get("related", {}).get("seasons", [])
+        ]
+        # Links from Up Next and Upcoming open their season and episode
+        open_season = request.GET.get("season")
+        for season_slice in season_slice_list:
+            season_slice["expanded"] = (
+                str(season_slice["data"]["season_number"]) == open_season
+            )
+            if season_slice["expanded"]:
+                season_slice["open_episode"] = request.GET.get("episode")
+
     context = {
         "media": media_metadata,
         "media_type": media_type,
@@ -430,8 +451,75 @@ def media_details(request, source, media_type, media_id, title):  # noqa: ARG001
         "current_instance": current_instance,
         "watch_providers": watch_providers,
         "watch_provider_region": request.user.watch_provider_region,
+        "season_slices": season_slice_list,
     }
     return render(request, "app/media_details.html", context)
+
+
+@require_GET
+def season_slice(request, source, media_id, season_number):
+    """Return a season slice expanded with its episodes.
+
+    An ``episode`` query parameter opens that episode's details popup.
+    """
+    return _render_season_slice(
+        request,
+        source,
+        media_id,
+        season_number,
+        open_episode=request.GET.get("episode"),
+    )
+
+
+@require_POST
+def season_slice_episode(request, source, media_id, season_number, episode_number):
+    """Watch or unwatch an episode from a season slice."""
+    action = request.POST.get("action")
+    if action not in season_slices.EPISODE_ACTIONS:
+        return HttpResponseBadRequest(_("Invalid action"))
+
+    season_slices.apply_episode_action(
+        request.user,
+        media_id,
+        source,
+        season_number,
+        episode_number,
+        action,
+    )
+    return _render_season_slice(
+        request,
+        source,
+        media_id,
+        season_number,
+        include_messages=True,
+    )
+
+
+def _render_season_slice(
+    request,
+    source,
+    media_id,
+    season_number,
+    *,
+    include_messages=False,
+    open_episode=None,
+):
+    season_slice = season_slices.get_season_slice(
+        request.user,
+        media_id,
+        source,
+        season_number,
+    )
+    return render(
+        request,
+        "app/components/season_slice.html",
+        {
+            "season_slice": season_slice,
+            "expanded": True,
+            "include_messages": include_messages,
+            "open_episode": open_episode,
+        },
+    )
 
 
 @require_GET
