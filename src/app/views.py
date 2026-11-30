@@ -439,13 +439,16 @@ def media_details(request, source, media_type, media_id, title):  # noqa: ARG001
     else:
         watch_providers = None
 
-    # Show tracker mode lists seasons as expandable slices instead of cards
-    season_slice_list = None
-    if (
-        media_type == MediaTypes.TV.value
+    # Show tracker mode condenses the header of show and movie pages
+    condensed_header = (
+        media_type in (MediaTypes.TV.value, MediaTypes.MOVIE.value)
         and request.user.is_authenticated
         and request.user.show_tracker_mode
-    ):
+    )
+
+    # Show tracker mode lists seasons as expandable slices instead of cards
+    season_slice_list = None
+    if condensed_header and media_type == MediaTypes.TV.value:
         season_slice_list = [
             season_slices.build_season_slice(related["item"], related["media"])
             for related in media_metadata.get("related", {}).get("seasons", [])
@@ -467,6 +470,7 @@ def media_details(request, source, media_type, media_id, title):  # noqa: ARG001
         "watch_providers": watch_providers,
         "watch_provider_region": request.user.watch_provider_region,
         "season_slices": season_slice_list,
+        "condensed_header": condensed_header,
     }
     return render(request, "app/media_details.html", context)
 
