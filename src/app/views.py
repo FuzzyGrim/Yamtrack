@@ -1,3 +1,4 @@
+import json
 import logging
 from pathlib import Path
 from urllib.parse import urlencode
@@ -17,9 +18,10 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from app import config, helpers, history_processor
+from app import config, helpers, history_processor, media_sections, season_slices
 from app import home as home_helpers
 from app import statistics as stats
+from app import up_next as up_next_helpers
 from app.forms import EpisodeForm, ManualItemForm, get_form_class
 from app.models import (
     TV,
@@ -40,6 +42,7 @@ from users.models import (
     HomeSortChoices,
     MediaSortChoices,
     MediaStatusChoices,
+    TVSortChoices,
     User,
 )
 
@@ -160,6 +163,51 @@ def progress_edit(request, media_type, instance_id):
     )
 
 
+@require_GET
+def up_next(request):
+    """Show the next released episode of each show in progress."""
+    return render(
+        request,
+        "app/up_next.html",
+        {"entries": up_next_helpers.get_up_next(request.user)},
+    )
+
+
+@require_POST
+def up_next_watch(request, instance_id, episode_number):
+    """Watch an episode of a season and return the updated Up Next row.
+
+    The ``watch_with_previous`` action also watches the unwatched episodes
+    before it.
+    """
+    season = helpers.get_owned_media_or_404(
+        request,
+        MediaTypes.SEASON.value,
+        instance_id,
+    )
+    action = request.POST.get("action", season_slices.WATCH)
+    if action not in (season_slices.WATCH, season_slices.WATCH_WITH_PREVIOUS):
+        return HttpResponseBadRequest("Invalid action")
+
+    season_slices.apply_episode_action(
+        request.user,
+        season.item.media_id,
+        season.item.source,
+        season.item.season_number,
+        episode_number,
+        action,
+    )
+
+    # Watching a finale can start the next season, which takes over the row
+    entry = up_next_helpers.get_show_entry(season.related_tv)
+
+    return render(
+        request,
+        "app/components/up_next_row.html",
+        {"entry": entry, "include_messages": True},
+    )
+
+
 @login_not_required
 @require_GET
 def media_list(request, username, media_type):
@@ -227,14 +275,19 @@ def media_list(request, username, media_type):
         search=search_query,
     )
 
-    # Paginate results
-    items_per_page = 32
-    paginator = Paginator(media_queryset, items_per_page)
-    media_page = paginator.get_page(page)
-
-    BasicMedia.objects.annotate_max_progress(
-        media_page.object_list,
+    # In show tracker mode, the user's own shows and movies grids are grouped
+    # into sections (Watching, Caught up, ...) when no status filter is applied
+    sections_mode = (
+        request.user == target_user
+        and request.user.show_tracker_mode
+        and media_type in (MediaTypes.TV.value, MediaTypes.MOVIE.value)
+        and layout == "grid"
+    )
+    media_page, sections = _get_media_list_page(
+        media_queryset,
         media_type,
+        page,
+        grouped=sections_mode and status_filter == MediaStatusChoices.ALL,
     )
 
     context = {
@@ -242,10 +295,22 @@ def media_list(request, username, media_type):
         "media_type_plural": app_tags.media_type_readable_plural(media_type).lower(),
         "media_list": media_page,
         "current_layout": layout,
-        "layout_class": ".media-grid" if layout == "grid" else "tbody",
+        "layout_class": (
+            "#media-content"
+            if sections_mode
+            else ".media-grid"
+            if layout == "grid"
+            else "tbody"
+        ),
+        "sections_mode": sections_mode,
+        "sections": sections,
         "current_sort": sort_filter,
         "current_status": status_filter,
-        "sort_choices": MediaSortChoices.choices,
+        "sort_choices": (
+            TVSortChoices.choices
+            if media_type == MediaTypes.TV.value
+            else MediaSortChoices.choices
+        ),
         "status_choices": MediaStatusChoices.choices,
         "target_user": target_user,
     }
@@ -258,21 +323,43 @@ def media_list(request, username, media_type):
         # Filtering from empty list
         if request.headers.get("HX-Target") == "empty_list":
             # If still empty, keep user in the same page
-            if not media_page.object_list:
+            if not sections and not media_page.object_list:
                 return HttpResponse(status=204)
             response = HttpResponse()
             response["HX-Redirect"] = reverse(
                 "medialist", args=[target_user.username, media_type]
             )
             return response
-        if layout == "grid":
-            template_name = "app/components/media_grid_items.html"
-        else:
-            template_name = "app/components/media_table_items.html"
+        template_name = _get_media_list_partial(request, layout, sections_mode)
     else:
         template_name = "app/media_list.html"
 
     return render(request, template_name, context)
+
+
+def _get_media_list_page(media_queryset, media_type, page, *, grouped):
+    """Return the media to show and, when grouped, its sections."""
+    if grouped:
+        media = list(media_queryset)
+        BasicMedia.objects.annotate_max_progress(media, media_type)
+        if media_type == MediaTypes.MOVIE.value:
+            return media, media_sections.build_movie_sections(media)
+        return media, media_sections.build_tv_sections(media)
+
+    items_per_page = 32
+    media_page = Paginator(media_queryset, items_per_page).get_page(page)
+    BasicMedia.objects.annotate_max_progress(media_page.object_list, media_type)
+    return media_page, None
+
+
+def _get_media_list_partial(request, layout, sections_mode):
+    """Return the template for an HTMX update of the media list."""
+    # Infinite scroll always appends grid items, even in sections mode
+    if sections_mode and "page" not in request.GET:
+        return "app/components/media_sections.html"
+    if layout == "grid":
+        return "app/components/media_grid_items.html"
+    return "app/components/media_table_items.html"
 
 
 @require_GET
@@ -350,6 +437,29 @@ def media_details(request, source, media_type, media_id, title):  # noqa: ARG001
     else:
         watch_providers = None
 
+    # Show tracker mode condenses the header of show and movie pages
+    condensed_header = (
+        media_type in (MediaTypes.TV.value, MediaTypes.MOVIE.value)
+        and request.user.is_authenticated
+        and request.user.show_tracker_mode
+    )
+
+    # Show tracker mode lists seasons as expandable slices instead of cards
+    season_slice_list = None
+    if condensed_header and media_type == MediaTypes.TV.value:
+        season_slice_list = [
+            season_slices.build_season_slice(related["item"], related["media"])
+            for related in media_metadata.get("related", {}).get("seasons", [])
+        ]
+        # Links from Up Next and Upcoming open their season and episode
+        open_season = request.GET.get("season")
+        for season_slice in season_slice_list:
+            season_slice["expanded"] = (
+                str(season_slice["data"]["season_number"]) == open_season
+            )
+            if season_slice["expanded"]:
+                season_slice["open_episode"] = request.GET.get("episode")
+
     context = {
         "media": media_metadata,
         "media_type": media_type,
@@ -357,13 +467,101 @@ def media_details(request, source, media_type, media_id, title):  # noqa: ARG001
         "current_instance": current_instance,
         "watch_providers": watch_providers,
         "watch_provider_region": request.user.watch_provider_region,
+        "season_slices": season_slice_list,
+        "condensed_header": condensed_header,
     }
     return render(request, "app/media_details.html", context)
 
 
 @require_GET
-def season_details(request, source, media_id, title, season_number):  # noqa: ARG001 For URL
+def season_slice(request, source, media_id, season_number):
+    """Return a season slice expanded with its episodes.
+
+    An ``episode`` query parameter opens that episode's details popup.
+    """
+    return _render_season_slice(
+        request,
+        source,
+        media_id,
+        season_number,
+        open_episode=request.GET.get("episode"),
+    )
+
+
+@require_POST
+def season_slice_episode(request, source, media_id, season_number, episode_number):
+    """Watch or unwatch an episode from a season slice."""
+    action = request.POST.get("action")
+    if action not in season_slices.EPISODE_ACTIONS:
+        return HttpResponseBadRequest(_("Invalid action"))
+
+    season_slices.apply_episode_action(
+        request.user,
+        media_id,
+        source,
+        season_number,
+        episode_number,
+        action,
+    )
+    return _render_season_slice(
+        request,
+        source,
+        media_id,
+        season_number,
+        include_messages=True,
+    )
+
+
+def _render_season_slice(
+    request,
+    source,
+    media_id,
+    season_number,
+    *,
+    include_messages=False,
+    open_episode=None,
+):
+    season_slice = season_slices.get_season_slice(
+        request.user,
+        media_id,
+        source,
+        season_number,
+    )
+    return render(
+        request,
+        "app/components/season_slice.html",
+        {
+            "season_slice": season_slice,
+            "expanded": True,
+            "include_messages": include_messages,
+            "open_episode": open_episode,
+        },
+    )
+
+
+@require_GET
+def season_details(request, source, media_id, title, season_number):
     """Return the details page for a season."""
+    # Show tracker mode opens seasons as slices on the show page. The slice's
+    # Season details link passes full=1 to still reach this page.
+    if (
+        request.user.is_authenticated
+        and request.user.show_tracker_mode
+        and not request.GET.get("full")
+    ):
+        show_url = reverse(
+            "media_details",
+            kwargs={
+                "source": source,
+                "media_type": MediaTypes.TV.value,
+                "media_id": media_id,
+                "title": title,
+            },
+        )
+        return redirect(
+            f"{show_url}?season={season_number}#season-slice-{season_number}",
+        )
+
     tv_with_seasons_metadata = services.get_media_metadata(
         "tv_with_seasons",
         media_id,
@@ -713,42 +911,12 @@ def episode_save(request):
         logger.error("Form validation failed: %s", form.errors)
         return HttpResponseBadRequest(_("Invalid form data"))
 
-    try:
-        related_season = Season.objects.get(
-            item__media_id=media_id,
-            item__source=source,
-            item__season_number=season_number,
-            item__episode_number=None,
-            user=request.user,
-        )
-    except Season.DoesNotExist:
-        tv_with_seasons_metadata = services.get_media_metadata(
-            "tv_with_seasons",
-            media_id,
-            source,
-            [season_number],
-        )
-        season_metadata = tv_with_seasons_metadata[f"season/{season_number}"]
-
-        item, _created = Item.objects.get_or_create(
-            media_id=media_id,
-            source=Sources.TMDB.value,
-            media_type=MediaTypes.SEASON.value,
-            season_number=season_number,
-            defaults={
-                "title": tv_with_seasons_metadata["title"],
-                "image": season_metadata["image"],
-            },
-        )
-        related_season = Season.objects.create(
-            item=item,
-            user=request.user,
-            score=None,
-            status=Status.IN_PROGRESS.value,
-            notes="",
-        )
-
-        logger.info("%s did not exist, it was created successfully.", related_season)
+    related_season = season_slices.get_or_create_season(
+        request.user,
+        media_id,
+        source,
+        season_number,
+    )
 
     related_season.watch(
         episode_number,
@@ -1100,3 +1268,17 @@ def service_worker():
         response = HttpResponse(f.read(), content_type="application/javascript")
         response["Service-Worker-Allowed"] = "/"
         return response
+
+
+@login_not_required
+@require_GET
+def web_manifest(request):  # noqa: ARG001
+    """Serve the web app manifest with the site name."""
+    manifest_path = Path(settings.STATICFILES_DIRS[0]) / "favicon" / "site.webmanifest"
+    with manifest_path.open() as f:
+        manifest = json.load(f)
+    # Keep the default names unless the site has been renamed
+    if settings.SITE_NAME != "Yamtrack":
+        manifest["name"] = settings.SITE_NAME
+        manifest["short_name"] = settings.SITE_NAME
+    return JsonResponse(manifest, content_type="application/manifest+json")

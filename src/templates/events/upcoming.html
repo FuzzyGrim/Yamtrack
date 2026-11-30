@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load app_tags %}
+{% load events_tags %}
+{% load i18n %}
+
+{% block title %}
+  {% trans "Upcoming" %} - {{ SITE_NAME }}
+{% endblock title %}
+
+{% block content %}
+  <div class="mx-auto max-w-2xl space-y-3">
+    <div class="text-center space-y-1 pb-3">
+      <h1 class="text-3xl font-bold">{% trans "Upcoming" %}</h1>
+      <a href="{% url 'calendar' %}"
+         class="text-sm text-indigo-400 hover:text-indigo-300">{% trans "Open full calendar" %}</a>
+    </div>
+
+    {% for day, entries in days %}
+      <div class="flex justify-center pt-2">
+        <span class="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide {% if day == today %}bg-indigo-600 text-white{% else %}bg-gray-600 text-gray-100{% endif %}">
+          {% if day == today %}
+            {% trans "Today" %}
+          {% elif day == tomorrow %}
+            {% trans "Tomorrow" %}
+          {% else %}
+            {% calendar_day_label day.day day.month day.year user %}
+          {% endif %}
+        </span>
+      </div>
+
+      {% for entry in entries %}
+        {% with release=entry.release %}
+          {% if entry.is_episode %}
+            {# Episodes open the show with their season expanded and their popup open #}
+            {% url 'media_details' source=release.item.source media_type=MediaTypes.TV.value media_id=release.item.media_id title=release.item.title|slug as show_url %}
+            {% with season_number=release.item.season_number|stringformat:"s" %}
+              {% with episode_number=release.content_number|stringformat:"s" %}
+                {% with release_url=show_url|add:"?season="|add:season_number|add:"&episode="|add:episode_number|add:"#season-slice-"|add:season_number %}
+                  {% include "events/components/upcoming_row.html" %}
+                {% endwith %}
+              {% endwith %}
+            {% endwith %}
+          {% else %}
+            {% include "events/components/upcoming_row.html" with release_url=release.item|media_url %}
+          {% endif %}
+        {% endwith %}
+      {% endfor %}
+    {% empty %}
+      <p class="text-center text-gray-400">
+        {% blocktrans trimmed count days=upcoming_days %}
+          Nothing you're tracking is coming out in the next day.
+        {% plural %}
+          Nothing you're tracking is coming out in the next {{ days }} days.
+        {% endblocktrans %}
+      </p>
+    {% endfor %}
+  </div>
+{% endblock content %}

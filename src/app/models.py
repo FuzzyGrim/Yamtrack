@@ -343,6 +343,28 @@ class MediaManager(models.Manager):
                 models.functions.Lower("item__title"),
             )
 
+        if sort_filter == "latest_episode":
+            # Annotate with the air date of the show's latest released episode
+            latest_release = (
+                events.models.Event.objects.filter(
+                    item__media_id=models.OuterRef("item__media_id"),
+                    item__source=models.OuterRef("item__source"),
+                    item__media_type=MediaTypes.SEASON.value,
+                    item__season_number__gt=0,
+                    content_number__isnull=False,
+                    datetime__lte=timezone.now(),
+                )
+                .order_by("-datetime")
+                .values("datetime")[:1]
+            )
+            queryset = queryset.annotate(
+                latest_release=models.Subquery(latest_release),
+            )
+            return queryset.order_by(
+                models.F("latest_release").desc(nulls_last=True),
+                models.functions.Lower("item__title"),
+            )
+
         # Default to generic sorting
         return self._sort_generic_media_list(queryset, sort_filter)
 
@@ -1568,29 +1590,40 @@ class Season(Media):
         ]
         return max(dates) if dates else None
 
-    def increase_progress(self):
-        """Watch the next episode of the season."""
-        season_metadata = providers.services.get_media_metadata(
-            MediaTypes.SEASON.value,
-            self.item.media_id,
-            self.item.source,
-            [self.item.season_number],
-        )
+    def next_episode(self, season_metadata=None):
+        """Return the metadata of the next episode to watch, or None."""
+        if season_metadata is None:
+            season_metadata = providers.services.get_media_metadata(
+                MediaTypes.SEASON.value,
+                self.item.media_id,
+                self.item.source,
+                [self.item.season_number],
+            )
         episodes = season_metadata["episodes"]
+        if not episodes:
+            return None
 
         if self.progress == 0:
             # start watching from the first episode
-            next_episode_number = episodes[0]["episode_number"]
-        else:
-            next_episode_number = providers.tmdb.find_next_episode(
-                self.progress,
-                episodes,
-            )
+            return episodes[0]
+
+        next_episode_number = providers.tmdb.find_next_episode(
+            self.progress,
+            episodes,
+        )
+        for episode in episodes:
+            if episode["episode_number"] == next_episode_number:
+                return episode
+        return None
+
+    def increase_progress(self):
+        """Watch the next episode of the season."""
+        next_episode = self.next_episode()
 
         now = timezone.now().replace(second=0, microsecond=0)
 
-        if next_episode_number:
-            self.watch(next_episode_number, now)
+        if next_episode:
+            self.watch(next_episode["episode_number"], now)
         else:
             logger.info("No more episodes to watch.")
 

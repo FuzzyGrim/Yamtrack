@@ -75,6 +75,75 @@ class SidebarViewTests(TestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.show_adult_titles)
 
+    def test_sidebar_post_show_tracker_mode(self):
+        """Test POST request saves and clears show tracker mode."""
+        self.assertFalse(self.user.show_tracker_mode)
+
+        self.client.post(reverse("preferences"), {"show_tracker_mode": "on"})
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.show_tracker_mode)
+
+        self.client.post(reverse("preferences"), {})
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.show_tracker_mode)
+
+    def test_enabling_show_tracker_mode_applies_presets_once(self):
+        """Test turning the mode on applies its settings, which stay editable."""
+        self.user.clickable_media_cards = False
+        self.user.anime_enabled = True
+        self.user.save()
+
+        self.client.post(
+            reverse("preferences"),
+            {
+                "show_tracker_mode": "on",
+                "media_types_checkboxes": [MediaTypes.ANIME.value],
+            },
+        )
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.clickable_media_cards)
+        self.assertEqual(self.user.tv_sort, "latest_episode")
+        self.assertTrue(self.user.tv_enabled)
+        self.assertTrue(self.user.season_enabled)
+        self.assertTrue(self.user.movie_enabled)
+        self.assertFalse(self.user.anime_enabled)
+
+        # Saving again with the mode already on keeps the user's own choices
+        self.client.post(
+            reverse("preferences"),
+            {
+                "show_tracker_mode": "on",
+                "media_types_checkboxes": [MediaTypes.TV.value, MediaTypes.ANIME.value],
+            },
+        )
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.clickable_media_cards)
+        self.assertTrue(self.user.anime_enabled)
+        self.assertFalse(self.user.movie_enabled)
+
+    def test_show_tracker_mode_rendering(self):
+        """Test the tab bar replaces the sidebar toggle only when enabled."""
+        tab_bar_marker = '@click="isMobileMenuOpen = true"'
+        sidebar_toggle_marker = '@click="isMobileMenuOpen = !isMobileMenuOpen"'
+
+        response = self.client.get(reverse("preferences"))
+        self.assertNotContains(response, tab_bar_marker)
+        self.assertContains(response, sidebar_toggle_marker)
+
+        self.user.show_tracker_mode = True
+        self.user.save()
+
+        response = self.client.get(reverse("preferences"))
+        self.assertContains(response, tab_bar_marker)
+        self.assertNotContains(response, sidebar_toggle_marker)
+        self.assertContains(
+            response,
+            reverse(
+                "medialist",
+                kwargs={"username": self.user.username, "media_type": "tv"},
+            ),
+        )
+
     def test_sidebar_post_demo_user(self):
         """Test POST request from a demo user to preferences."""
         self.user.is_demo = True

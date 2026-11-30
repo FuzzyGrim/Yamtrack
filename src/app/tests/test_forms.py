@@ -13,6 +13,7 @@ from app.forms import (
     GameForm,
     MangaForm,
     ManualItemForm,
+    MovieForm,
     SeasonForm,
     TvForm,
 )
@@ -136,6 +137,85 @@ class BasicMediaForm(TestCase):
         }
         form = EpisodeForm(data=form_data)
         self.assertTrue(form.is_valid())
+
+
+class MovieFormStatus(TestCase):
+    """Test the movie form status field."""
+
+    def setUp(self):
+        """Create a user and a movie item."""
+        self.credentials = {"username": "test", "password": "12345"}
+        self.user = get_user_model().objects.create_user(**self.credentials)
+
+        Item.objects.create(
+            media_id="238",
+            source=Sources.TMDB.value,
+            media_type=MediaTypes.MOVIE.value,
+            title="Test Movie",
+            image="http://example.com/image.jpg",
+        )
+
+    def test_status_choices_use_movie_labels_in_order(self):
+        """Movie statuses lead with Want to watch and Watched."""
+        choices = [
+            (value, str(label)) for value, label in MovieForm().fields["status"].choices
+        ]
+
+        self.assertEqual(
+            choices,
+            [
+                (Status.PLANNING.value, "Want to watch"),
+                (Status.COMPLETED.value, "Watched"),
+                (Status.IN_PROGRESS.value, "In Progress"),
+                (Status.PAUSED.value, "Paused"),
+                (Status.DROPPED.value, "Dropped"),
+            ],
+        )
+
+    def test_status_widget_lists_short_choices(self):
+        """The status widget marks Planning and Completed as short choices."""
+        attrs = MovieForm().fields["status"].widget.attrs
+
+        self.assertEqual(attrs.get("data-short-choices"), "Planning,Completed")
+
+    def test_status_widget_has_more_label(self):
+        """The status widget carries the label for the extra choices."""
+        attrs = MovieForm().fields["status"].widget.attrs
+
+        self.assertEqual(attrs.get("data-more-label"), "More\u2026")
+
+    def test_valid_with_paused_status(self):
+        """A movie can still be saved with a status outside the short choices."""
+        form_data = {
+            "media_id": "238",
+            "source": Sources.TMDB.value,
+            "media_type": MediaTypes.MOVIE.value,
+            "status": Status.PAUSED.value,
+        }
+        form = MovieForm(data=form_data)
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_other_forms_keep_default_status_choices(self):
+        """Anime and TV forms keep the default status choices."""
+        for form_class in (AnimeForm, TvForm):
+            with self.subTest(form=form_class.__name__):
+                field = form_class().fields["status"]
+                self.assertEqual(
+                    [value for value, _label in field.choices],
+                    [value for value, _label in Status.choices],
+                )
+                self.assertEqual(
+                    [str(label) for _value, label in field.choices],
+                    [str(label) for _value, label in Status.choices],
+                )
+
+    def test_other_forms_have_no_short_choices(self):
+        """Anime and TV status widgets have no short choices attribute."""
+        for form_class in (AnimeForm, TvForm):
+            with self.subTest(form=form_class.__name__):
+                attrs = form_class().fields["status"].widget.attrs
+                self.assertNotIn("data-short-choices", attrs)
 
 
 class BasicGameForm(TestCase):

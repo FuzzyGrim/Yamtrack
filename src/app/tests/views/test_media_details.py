@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from app import config
 from app.models import (
@@ -13,6 +14,9 @@ from app.models import (
     Sources,
     Status,
 )
+
+# The label of the Watched row condensed movie pages show beside the poster
+WATCHED_ROW_LABEL = '<span class="text-gray-400">Watched</span>'
 
 
 class MediaDetailsViewTests(TestCase):
@@ -233,7 +237,7 @@ class MediaDetailsViewTests(TestCase):
         item.refresh_from_db()
         self.assertEqual(item.image, existing_image)
 
-    def _get_tracked_movie_details(self, mock_get_metadata, status):
+    def _get_tracked_movie_details(self, mock_get_metadata, status, **fields):
         """Return the details page of a movie tracked with the given status."""
         mock_get_metadata.return_value = {
             "media_id": "238",
@@ -252,7 +256,7 @@ class MediaDetailsViewTests(TestCase):
             title="Test Movie",
             image="http://example.com/image.jpg",
         )
-        Movie.objects.create(item=item, user=self.user, status=status)
+        Movie.objects.create(item=item, user=self.user, status=status, **fields)
 
         return self.client.get(
             reverse(
@@ -311,3 +315,154 @@ class MediaDetailsViewTests(TestCase):
         )
 
         self.assertNotContains(response, "h-1.25")
+
+    def _enable_show_tracker_mode(self):
+        """Turn on show tracker mode for the test user."""
+        self.user.show_tracker_mode = True
+        self.user.save(update_fields=["show_tracker_mode"])
+
+    def _get_untracked_details(self, mock_get_metadata, media_type, source):
+        """Return the details page of an untracked media of the given type."""
+        mock_get_metadata.return_value = {
+            "media_id": "1",
+            "title": "Test Media",
+            "media_type": media_type,
+            "source": source,
+            "image": "http://example.com/image.jpg",
+            "max_progress": 1,
+            "overview": "Test overview",
+        }
+
+        return self.client.get(
+            reverse(
+                "media_details",
+                kwargs={
+                    "source": source,
+                    "media_type": media_type,
+                    "media_id": "1",
+                    "title": "test-media",
+                },
+            ),
+        )
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_condensed_header_for_movie_in_tracker_mode(self, mock_get_metadata):
+        """Movies get the condensed header in show tracker mode."""
+        self._enable_show_tracker_mode()
+
+        response = self._get_untracked_details(
+            mock_get_metadata,
+            MediaTypes.MOVIE.value,
+            Sources.TMDB.value,
+        )
+
+        self.assertTrue(response.context["condensed_header"])
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_condensed_header_for_tv_in_tracker_mode(self, mock_get_metadata):
+        """TV shows get the condensed header in show tracker mode."""
+        self._enable_show_tracker_mode()
+
+        response = self._get_untracked_details(
+            mock_get_metadata,
+            MediaTypes.TV.value,
+            Sources.TMDB.value,
+        )
+
+        self.assertTrue(response.context["condensed_header"])
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_no_condensed_header_for_movie_without_tracker_mode(
+        self,
+        mock_get_metadata,
+    ):
+        """Movies keep the full header when show tracker mode is off."""
+        self.user.show_tracker_mode = False
+        self.user.save(update_fields=["show_tracker_mode"])
+
+        response = self._get_untracked_details(
+            mock_get_metadata,
+            MediaTypes.MOVIE.value,
+            Sources.TMDB.value,
+        )
+
+        self.assertFalse(response.context["condensed_header"])
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_no_condensed_header_for_anime_in_tracker_mode(self, mock_get_metadata):
+        """Media types other than movie and TV keep the full header."""
+        self._enable_show_tracker_mode()
+
+        response = self._get_untracked_details(
+            mock_get_metadata,
+            MediaTypes.ANIME.value,
+            Sources.MAL.value,
+        )
+
+        self.assertFalse(response.context["condensed_header"])
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_planned_movie_button_reads_want_to_watch(self, mock_get_metadata):
+        """A planned movie shows Want to watch on its status button."""
+        self._enable_show_tracker_mode()
+
+        response = self._get_tracked_movie_details(
+            mock_get_metadata,
+            Status.PLANNING.value,
+        )
+
+        self.assertContains(response, "Want to watch")
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_completed_movie_button_reads_watched(self, mock_get_metadata):
+        """A completed movie shows Watched on its status button."""
+        self._enable_show_tracker_mode()
+
+        response = self._get_tracked_movie_details(
+            mock_get_metadata,
+            Status.COMPLETED.value,
+        )
+
+        self.assertContains(response, "Watched")
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_condensed_watched_movie_shows_watched_date_row(self, mock_get_metadata):
+        """A watched movie lists the date it was watched beside the poster."""
+        self._enable_show_tracker_mode()
+
+        response = self._get_tracked_movie_details(
+            mock_get_metadata,
+            Status.COMPLETED.value,
+            end_date=timezone.now(),
+            notes="Great film",
+        )
+
+        self.assertContains(response, WATCHED_ROW_LABEL, html=True)
+        self.assertNotContains(response, "Your History")
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_condensed_unwatched_movie_has_no_watched_date_row(
+        self,
+        mock_get_metadata,
+    ):
+        """A movie without a watch date leaves the row out."""
+        self._enable_show_tracker_mode()
+
+        response = self._get_tracked_movie_details(
+            mock_get_metadata,
+            Status.PLANNING.value,
+        )
+
+        self.assertNotContains(response, WATCHED_ROW_LABEL, html=True)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_condensed_movie_lists_actions_once(self, mock_get_metadata):
+        """Condensed movies show the actions beside the poster only."""
+        self._enable_show_tracker_mode()
+
+        response = self._get_tracked_movie_details(
+            mock_get_metadata,
+            Status.PLANNING.value,
+        )
+
+        self.assertContains(response, 'title="Sync metadata with provider"', count=1)
