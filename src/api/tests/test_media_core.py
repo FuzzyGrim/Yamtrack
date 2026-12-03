@@ -1092,6 +1092,53 @@ class MediaCoreTests(YamtrackApiTestCase):
         self.assertIsNone(payload["time_to_beat"])
 
     @patch("app.providers.services.get_media_metadata")
+    def test_media_detail_get_unknown_max_progress_is_null(self, mock_metadata):
+        """An unknown total should be null, not 1."""
+        book_item = self.items_by_type[MediaTypes.BOOK.value][0]
+        mock_metadata.return_value = {
+            "media_id": book_item.media_id,
+            "source": book_item.source,
+            "media_type": MediaTypes.BOOK.value,
+            "title": book_item.title,
+            "max_progress": None,
+            "details": {},
+            "related": {},
+        }
+
+        response = self.call_api(
+            "get",
+            "api_media_detail",
+            args=(MediaTypes.BOOK.value, book_item.source, book_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.json()["max_progress"])
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_detail_get_movie_max_progress_is_one(self, mock_metadata):
+        """A movie's total is always 1."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        mock_metadata.return_value = {
+            "media_id": movie_item.media_id,
+            "source": movie_item.source,
+            "media_type": MediaTypes.MOVIE.value,
+            "title": movie_item.title,
+            "details": {},
+            "related": {},
+        }
+
+        response = self.call_api(
+            "get",
+            "api_media_detail",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["max_progress"], 1)
+
+    @patch("app.providers.services.get_media_metadata")
     def test_media_detail_get_returns_game_time_to_beat(self, mock_metadata):
         """Media detail GET should return the time to beat of a game."""
         game_item = self.items_by_type[MediaTypes.GAME.value][0]

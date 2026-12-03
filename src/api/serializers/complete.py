@@ -45,7 +45,13 @@ class CompleteMediaSerializer(serializers.Serializer):
     source_url = serializers.URLField(allow_null=True)
     media_type = MediaTypeCompleteChoiceField()
     title = serializers.CharField()
-    max_progress = serializers.IntegerField()
+    max_progress = serializers.IntegerField(
+        allow_null=True,
+        help_text=(
+            "Total episodes, chapters, pages, issues... null when the provider "
+            "doesn't know it. Movies are always 1."
+        ),
+    )
     image = serializers.URLField(allow_null=True)
     synopsis = serializers.CharField(allow_null=True)
     genres = serializers.ListField(
@@ -207,6 +213,10 @@ class CompleteMediaSerializer(serializers.Serializer):
 
         details = self._build_details(media_metadata)
         max_progress = media_metadata.get("max_progress")
+        # A movie is one watch; anything else unknown stays null, so clients
+        # can tell "unknown" from a real total of 1 (a one-shot, a special).
+        if max_progress is None and media_type == MediaTypes.MOVIE.value:
+            max_progress = 1
 
         return super().to_representation(
             {
@@ -217,7 +227,7 @@ class CompleteMediaSerializer(serializers.Serializer):
                 "media_type": media_type,
                 "title": media_metadata.pop("season_title", None)
                 or media_metadata.get("title"),
-                "max_progress": 1 if max_progress is None else max_progress,
+                "max_progress": max_progress,
                 "image": media_metadata.get("image"),
                 "synopsis": media_metadata.get("synopsis"),
                 "genres": media_metadata.get("genres"),

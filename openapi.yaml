@@ -12166,6 +12166,9 @@ components:
           type: string
         max_progress:
           type: integer
+          nullable: true
+          description: Total episodes, chapters, pages, issues... null when the provider
+            doesn't know it. Movies are always 1.
         image:
           type: string
           format: uri
