@@ -305,6 +305,104 @@ class HomeViewTests(TestCase):
             any(media.item.media_id == "planning-with-release" for media in movies),
         )
 
+    def _home_section_media_ids(self, section_key, media_type):
+        """Return the media ids listed on the home page for a section and type."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        section = next(
+            section
+            for section in response.context["home_sections"]
+            if section["key"] == section_key
+        )
+        media_list = section["media_types"].get(media_type, {"items": []})
+        return [media.item.media_id for media in media_list["items"]]
+
+    def test_home_view_drops_item_when_latest_entry_is_completed(self):
+        """Completing an item's newest entry removes it from Planning (#1805)."""
+        item = Item.objects.create(
+            media_id="rewatch",
+            source=Sources.TMDB.value,
+            media_type=MediaTypes.MOVIE.value,
+            title="Rewatched Movie",
+            image="http://example.com/image.jpg",
+        )
+        older = Movie.objects.create(
+            item=item,
+            user=self.user,
+            status=Status.PLANNING.value,
+        )
+        Movie.objects.filter(pk=older.pk).update(
+            created_at=timezone.now() - timezone.timedelta(days=1),
+        )
+        newer = Movie.objects.create(
+            item=item,
+            user=self.user,
+            status=Status.PLANNING.value,
+        )
+        self.assertIn(
+            "rewatch",
+            self._home_section_media_ids(
+                Status.PLANNING.value,
+                MediaTypes.MOVIE.value,
+            ),
+        )
+
+        # The details page edits the newest entry
+        self.client.post(
+            reverse("media_save"),
+            {
+                "instance_id": newer.id,
+                "media_id": "rewatch",
+                "source": Sources.TMDB.value,
+                "media_type": MediaTypes.MOVIE.value,
+                "progress": 1,
+                "status": Status.COMPLETED.value,
+            },
+        )
+        newer.refresh_from_db()
+        self.assertEqual(newer.status, Status.COMPLETED.value)
+
+        self.assertNotIn(
+            "rewatch",
+            self._home_section_media_ids(
+                Status.PLANNING.value,
+                MediaTypes.MOVIE.value,
+            ),
+        )
+
+    def test_home_view_drops_in_progress_item_when_latest_entry_differs(self):
+        """An older In Progress entry is hidden when a newer entry is Completed."""
+        item = Item.objects.create(
+            media_id="rewatch-anime",
+            source=Sources.MAL.value,
+            media_type=MediaTypes.ANIME.value,
+            title="Rewatched Anime",
+            image="http://example.com/image.jpg",
+        )
+        older = Anime.objects.create(
+            item=item,
+            user=self.user,
+            status=Status.IN_PROGRESS.value,
+            progress=5,
+        )
+        Anime.objects.filter(pk=older.pk).update(
+            created_at=timezone.now() - timezone.timedelta(days=1),
+        )
+        Anime.objects.create(
+            item=item,
+            user=self.user,
+            status=Status.COMPLETED.value,
+            progress=24,
+        )
+
+        self.assertNotIn(
+            "rewatch-anime",
+            self._home_section_media_ids(
+                Status.IN_PROGRESS.value,
+                MediaTypes.ANIME.value,
+            ),
+        )
+
     def test_home_view_htmx_load_more_preserves_hide_unreleased(self):
         """Test HTMX load more applies hide unreleased filter."""
         self.user.home_hide_unreleased = True
