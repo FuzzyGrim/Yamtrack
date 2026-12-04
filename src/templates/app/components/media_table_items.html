@@ -1,4 +1,5 @@
 {% load app_tags %}
+{% load i18n %}
 
 {% for media in media_list %}
   <tr class="hover:bg-[#39404b] transition-colors cursor-pointer hover-tap"
@@ -61,6 +62,19 @@
       <td class="p-2 text-center">
         {{ media.formatted_progress }}
         {% if media.max_progress %}/ {{ media.max_progress }}{% endif %}
+        {% if media_type == MediaTypes.TV.value and target_user.progress_bar and media.max_progress > 0 %}
+          <div class="mx-auto mt-1 h-1.5 w-20 overflow-hidden rounded-full bg-gray-600"
+               role="progressbar"
+               aria-label="{% trans 'Progress' %}"
+               aria-valuemin="0"
+               aria-valuemax="{{ media.max_progress }}"
+               aria-valuenow="{% if media.progress > media.max_progress %}{{ media.max_progress }}{% else %}{{ media.progress }}{% endif %}"
+               aria-valuetext="{{ media.formatted_progress }} / {{ media.max_progress }}"
+               title="{{ media.formatted_progress }} / {{ media.max_progress }}">
+            <div class="h-full rounded-full {{ media.status|status_background_color }}"
+                 style="width: {% if media.progress >= media.max_progress %}100{% else %}{% widthratio media.progress media.max_progress 100 %}{% endif %}%"></div>
+          </div>
+        {% endif %}
       </td>
       {% if media_type == MediaTypes.TV.value %}<td class="p-2 text-center">{{ media.last_watched }}</td>{% endif %}
     {% endif %}
