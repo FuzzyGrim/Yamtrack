@@ -980,6 +980,7 @@ def statistics(request):
         media_count,
     )
     score_distribution, top_rated = stats.get_score_distribution(user_media)
+    rating_trend = stats.get_rating_trend(request.user, start_date, end_date)
     status_distribution = stats.get_status_distribution(user_media)
     status_pie_chart_data = stats.get_status_pie_chart_data(
         status_distribution,
@@ -1001,6 +1002,7 @@ def statistics(request):
         "media_count": media_count,
         "media_type_distribution": media_type_distribution,
         "score_distribution": score_distribution,
+        "rating_trend": rating_trend,
         "top_rated": top_rated,
         "status_distribution": status_distribution,
         "status_pie_chart_data": status_pie_chart_data,
