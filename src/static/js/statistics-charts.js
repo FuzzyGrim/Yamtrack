@@ -373,7 +373,6 @@ document.addEventListener("DOMContentLoaded", function () {
     );
   }
 
-  // Create Monthly Rating Trend Chart
   const ratingTrendElement = document.getElementById("rating_trend");
   if (ratingTrendElement) {
     const ratingTrendData = JSON.parse(ratingTrendElement.textContent);
