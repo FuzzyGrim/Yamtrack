@@ -4720,7 +4720,7 @@ paths:
       - bearerAuth: []
       - ApiKeyAuth: []
       responses:
-        '202':
+        '200':
           content:
             application/json:
               schema:
@@ -4730,7 +4730,7 @@ paths:
                   value:
                     detail: Metadata synced successfully.
                   summary: Metadata synced
-          description: Accepted
+          description: Metadata synced
         '400':
           content:
             application/json:
@@ -6148,7 +6148,7 @@ paths:
       - bearerAuth: []
       - ApiKeyAuth: []
       responses:
-        '202':
+        '200':
           content:
             application/json:
               schema:
@@ -6158,7 +6158,7 @@ paths:
                   value:
                     detail: Metadata synced successfully.
                   summary: Metadata synced
-          description: Accepted
+          description: Metadata synced
         '400':
           content:
             application/json:
@@ -7651,7 +7651,7 @@ paths:
       - bearerAuth: []
       - ApiKeyAuth: []
       responses:
-        '202':
+        '200':
           content:
             application/json:
               schema:
@@ -7661,7 +7661,7 @@ paths:
                   value:
                     detail: Metadata synced successfully.
                   summary: Metadata synced
-          description: Accepted
+          description: Metadata synced
         '400':
           content:
             application/json:

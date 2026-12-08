@@ -778,12 +778,12 @@ class MediaEpisodeTests(YamtrackApiTestCase):
 
     @patch("app.providers.tmdb.process_episodes", return_value=[])
     @patch("app.providers.services.get_media_metadata")
-    def test_episode_sync_returns_accepted(
+    def test_episode_sync_returns_ok(
         self,
         mock_metadata,
         _mock_process_episodes,
     ):
-        """Episode sync endpoint should proxy to season sync and return accepted."""
+        """Episode sync endpoint should proxy to season sync and return OK."""
         tv_item = self.items_by_type[MediaTypes.TV.value][0]
         season_item = self.items_by_type[MediaTypes.SEASON.value][0]
         episode_item = self.items_by_type[MediaTypes.EPISODE.value][0]
@@ -811,7 +811,7 @@ class MediaEpisodeTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
 
-        self.assertEqual(response.status_code, 202)
+        self.assertEqual(response.status_code, 200)
 
     @patch("app.providers.services.get_media_metadata", side_effect=Exception("boom"))
     def test_episode_sync_invalid_ids_return_internal_server_error(

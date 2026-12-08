@@ -1546,12 +1546,12 @@ class MediaSeasonTests(YamtrackApiTestCase):
 
     @patch("app.providers.tmdb.process_episodes", return_value=[])
     @patch("app.providers.services.get_media_metadata")
-    def test_season_sync_returns_accepted_and_updates_item(
+    def test_season_sync_returns_ok_and_updates_item(
         self,
         mock_metadata,
         _mock_process_episodes,
     ):
-        """Season sync should refresh metadata and return accepted."""
+        """Season sync should refresh metadata and return OK."""
         tv_item = self.items_by_type[MediaTypes.TV.value][0]
         season_item = self.items_by_type[MediaTypes.SEASON.value][0]
         mock_metadata.return_value = {
@@ -1572,7 +1572,7 @@ class MediaSeasonTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
 
-        self.assertEqual(response.status_code, 202)
+        self.assertEqual(response.status_code, 200)
         payload = response.json()
         self.assertIn("Metadata synced successfully", payload["detail"])
 

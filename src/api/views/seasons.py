@@ -368,9 +368,9 @@ class MediaSeasonSyncView(drf_views.APIView):
         parameters=[*SEASON_PATH_PARAMS],
         request=None,
         responses={
-            202: OpenApiResponse(
+            200: OpenApiResponse(
                 ApiMessageResponseSerializer,
-                description="Accepted",
+                description="Metadata synced",
                 examples=[METADATA_SYNCED_EXAMPLE],
             ),
             400: BadRequestResponse,
@@ -396,5 +396,5 @@ class MediaSeasonSyncView(drf_views.APIView):
         )
         return Response(
             {"detail": "Metadata synced successfully."},
-            status=HTTP.ACCEPTED,
+            status=HTTP.OK,
         )

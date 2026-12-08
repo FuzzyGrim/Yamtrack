@@ -282,9 +282,9 @@ class MediaEpisodeSyncView(drf_views.APIView):
         parameters=[*EPISODE_PATH_PARAMS],
         request=None,
         responses={
-            202: OpenApiResponse(
+            200: OpenApiResponse(
                 ApiMessageResponseSerializer,
-                description="Accepted",
+                description="Metadata synced",
                 examples=[METADATA_SYNCED_EXAMPLE],
             ),
             400: BadRequestResponse,

@@ -2371,8 +2371,8 @@ class MediaCoreTests(YamtrackApiTestCase):
         self.assertEqual(response.status_code, 500)
 
     @patch("app.providers.services.get_media_metadata")
-    def test_media_sync_returns_accepted_and_updates_item(self, mock_metadata):
-        """Sync endpoint should refresh metadata and return accepted."""
+    def test_media_sync_returns_ok_and_updates_item(self, mock_metadata):
+        """Sync endpoint should refresh metadata and return OK."""
         movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
         mock_metadata.return_value = {
             "title": "Movie 1 Synced",
@@ -2386,7 +2386,7 @@ class MediaCoreTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
 
-        self.assertEqual(response.status_code, 202)
+        self.assertEqual(response.status_code, 200)
         payload = response.json()
         self.assertIn("Metadata synced successfully", payload["detail"])
 
