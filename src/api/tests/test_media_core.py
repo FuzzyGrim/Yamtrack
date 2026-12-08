@@ -107,6 +107,21 @@ class MediaCoreTests(YamtrackApiTestCase):
             self.assertEqual(item["item"]["media_type"], MediaTypes.MOVIE.value)
             self.assertEqual(item["status"], 3)
 
+    def test_media_list_get_accepts_every_documented_status(self):
+        """Media list endpoint should accept every status value of the API."""
+        for value in MEDIA_STATUS_MAP.values():
+            with self.subTest(status=value):
+                response = self.call_api(
+                    "get",
+                    "api_media_list",
+                    params={"status": str(value)},
+                    headers=self.auth_headers,
+                )
+
+                self.assertEqual(response.status_code, 200)
+                for item in response.json()["results"]:
+                    self.assertEqual(item["status"], value)
+
     def test_media_list_get_with_search_filter_returns_filtered_results(self):
         """Media list endpoint should filter results by search query."""
         response = self.call_api(

@@ -7,12 +7,11 @@ from drf_spectacular.utils import (
     OpenApiTypes,
 )
 
-from users.models import MediaStatusChoices
-
 from .authentication import API_KEY_HEADER
 from .helpers import (
     EPISODE_SORTS,
     LIST_SORTS,
+    MEDIA_STATUS_CHOICES,
     MEDIA_TYPE_COMPLETE_VALID_LIST,
     MEDIA_TYPE_VALID_LIST,
     SOURCES_COMPLETE_VALID_LIST,
@@ -329,11 +328,16 @@ def list_path_param(name, description):
 
 MediaStatusFilterParam = OpenApiParameter(
     name="status",
-    type=OpenApiTypes.STR,
+    type=OpenApiTypes.INT,
     location=OpenApiParameter.QUERY,
     required=False,
-    description="Filter by tracking status.",
-    enum=[status.value for status in MediaStatusChoices],
+    description=(
+        "Filter by tracking status, with the integer values of the `status` "
+        "field: "
+        + ", ".join(f"`{value}` {label}" for value, label in MEDIA_STATUS_CHOICES)
+        + ". Omit it to return all the statuses."
+    ),
+    enum=[value for value, _label in MEDIA_STATUS_CHOICES],
 )
 
 MediaSearchParam = OpenApiParameter(
