@@ -1,11 +1,48 @@
-from rest_framework.exceptions import ValidationError
-from rest_framework.views import exception_handler
+import logging
+from http import HTTPStatus as HTTP  # noqa: N814
+
+from django.conf import settings
+from rest_framework.exceptions import APIException, ValidationError
+from rest_framework.response import Response
+from rest_framework.views import exception_handler, set_rollback
+
+logger = logging.getLogger(__name__)
+
+SERVER_ERROR_DETAIL = "Internal server error."
+
+
+class ApiError(APIException):
+    """Stop handling a request and return `{"detail": detail}` with a status.
+
+    `exc` is the exception that caused the error: its message is returned under
+    `debug` when DEBUG is enabled. `headers` are added to the response.
+    """
+
+    def __init__(self, detail, status, *, exc=None, headers=None):  # noqa: D107
+        super().__init__(detail)
+        self.status_code = status
+        self.exc = exc
+        self.headers = headers or {}
 
 
 def api_exception_handler(exc, context):
-    """Return handled API errors as `{"detail": str, "errors": {...}}`."""
+    """Return API errors as `{"detail": str}`, plus `errors` for validation errors.
+
+    Unhandled exceptions are logged and returned as a 500, with the exception
+    message under `debug` when DEBUG is enabled.
+    """
     response = exception_handler(exc, context)
-    if response is None or not isinstance(exc, ValidationError):
+    if response is None:
+        return _server_error_response(exc, context)
+
+    if isinstance(exc, ApiError):
+        for name, value in exc.headers.items():
+            response[name] = value
+        if exc.exc is not None and settings.DEBUG:
+            response.data["debug"] = str(exc.exc)
+        return response
+
+    if not isinstance(exc, ValidationError):
         return response
 
     errors = response.data
@@ -17,3 +54,19 @@ def api_exception_handler(exc, context):
         "errors": errors,
     }
     return response
+
+
+def _server_error_response(exc, context):
+    """Log an unhandled exception and build its 500 response."""
+    request = context.get("request")
+    logger.error(
+        "Unhandled exception during API request: %s",
+        getattr(request, "path", ""),
+        exc_info=exc,
+    )
+    set_rollback()
+
+    data = {"detail": SERVER_ERROR_DETAIL}
+    if settings.DEBUG:
+        data["debug"] = str(exc)
+    return Response(data, status=HTTP.INTERNAL_SERVER_ERROR)

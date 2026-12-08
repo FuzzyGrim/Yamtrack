@@ -4,7 +4,8 @@ from uuid import UUID
 
 from django.utils import timezone
 
-from api.helpers import MEDIA_STATUS_MAP, error_response
+from api.exceptions import ApiError, api_exception_handler
+from api.helpers import MEDIA_STATUS_MAP
 from app.models import TV, Episode, MediaTypes, Movie, Season, Sources, Status
 
 from .base import YamtrackApiTestCase
@@ -1159,26 +1160,37 @@ class MediaCoreTests(YamtrackApiTestCase):
         movie = self.movie_medias[0]
         args = (MediaTypes.MOVIE.value, movie.item.source, movie.item.media_id)
 
-        with self.settings(DEBUG=False), self.assertLogs("api.helpers", "ERROR"):
+        with self.settings(DEBUG=False), self.assertLogs("api.exceptions", "ERROR"):
             response = self.call_api(
                 "get", "api_media_detail", args=args, headers=self.auth_headers
             )
         self.assertEqual(response.status_code, 500)
         self.assertNotIn("boom", response.content.decode())
 
-    def test_error_response_adds_exception_only_with_debug(self):
+    def test_errors_add_exception_only_with_debug(self):
         """The exception message should be returned only when DEBUG is enabled."""
-        # The helper is tested directly, since enabling DEBUG during a request
+        # The handler is tested directly, since enabling DEBUG during a request
         # activates the debug toolbar, whose urls are registered only at startup
         exc = Exception("boom")
+        api_error = ApiError("Not found.", 404, exc=exc)
 
         with self.settings(DEBUG=False):
-            response = error_response("Not found.", 404, exc)
-        self.assertEqual(response.data, {"detail": "Not found."})
+            response = api_exception_handler(api_error, {})
+            self.assertEqual(response.data, {"detail": "Not found."})
+            with self.assertLogs("api.exceptions", level="ERROR"):
+                response = api_exception_handler(exc, {})
+            self.assertEqual(response.status_code, 500)
+            self.assertEqual(response.data, {"detail": "Internal server error."})
 
         with self.settings(DEBUG=True):
-            response = error_response("Not found.", 404, exc)
-        self.assertEqual(response.data, {"detail": "Not found.", "debug": "boom"})
+            response = api_exception_handler(api_error, {})
+            self.assertEqual(response.data, {"detail": "Not found.", "debug": "boom"})
+            with self.assertLogs("api.exceptions", level="ERROR"):
+                response = api_exception_handler(exc, {})
+            self.assertEqual(
+                response.data,
+                {"detail": "Internal server error.", "debug": "boom"},
+            )
 
     def test_media_changes_history_returns_paginated_payload(self):
         """Changes history endpoint should return change entries."""

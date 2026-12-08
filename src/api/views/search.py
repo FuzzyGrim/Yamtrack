@@ -9,6 +9,7 @@ from drf_spectacular.utils import (
 from rest_framework import views as drf_views
 from rest_framework.response import Response
 
+from api.exceptions import ApiError
 from api.helpers import (
     SOURCES_COMPLETE_VALID_LIST,
     fetch_search_results,
@@ -68,41 +69,27 @@ class SearchProviderView(drf_views.APIView):
         """Search for media using the specified provider."""
         search = request.GET.get("search", "")
         source = request.GET.get("source", None)
-        limit, offset, err = parse_limit_offset(request)
-        if err:
-            return err
+        limit, offset = parse_limit_offset(request)
 
-        error = validate_media_path(media_type, source or None, complete=True)
-        if error is not None:
-            return error
+        validate_media_path(media_type, source or None, complete=True)
         if media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
             # Since data of seasons and episodes (title, author, description,
             # etc.) is not saved in the db but retrieved every time, it's not
             # possible to search for them
-            return Response(
-                {
-                    "detail": f"Search for {media_type} is not supported.",
-                },
-                status=HTTP.BAD_REQUEST,
-            )
+            msg = f"Search for {media_type} is not supported."
+            raise ApiError(msg, HTTP.BAD_REQUEST)
 
         presliced = source == Sources.MANUAL.value
 
-        try:
-            results, total = fetch_search_results(
-                media_type,
-                search,
-                source,
-                limit,
-                offset,
-                request.user,
-                presliced=presliced,
-            )
-        except Exception:  # noqa: BLE001
-            return Response(
-                {"detail": HTTP.INTERNAL_SERVER_ERROR.phrase},
-                status=HTTP.INTERNAL_SERVER_ERROR,
-            )
+        results, total = fetch_search_results(
+            media_type,
+            search,
+            source,
+            limit,
+            offset,
+            request.user,
+            presliced=presliced,
+        )
 
         paginated_data = paginate_data(
             request,

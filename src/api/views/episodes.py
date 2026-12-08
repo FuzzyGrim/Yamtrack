@@ -19,10 +19,10 @@ from api.examples import (
     MEDIA_LISTS_EXAMPLE,
     METADATA_SYNCED_EXAMPLE,
 )
+from api.exceptions import ApiError
 from api.helpers import (
-    apply_validated_fields,
-    error_response,
     fetch_episode_metadata,
+    get_custom_list,
     get_item_lists,
     paginate_data,
     parse_limit_offset,
@@ -94,35 +94,20 @@ class MediaEpisodeDetailView(drf_views.APIView):
         """Delete a tracked episode item for the authenticated user."""
         user = request.user
 
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.EPISODE.value,
-        )
-        if error is not None:
-            return error
+        validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
 
-        try:
-            user_medias = BasicMedia.objects.filter_media(
-                user,
-                media_id,
-                MediaTypes.EPISODE.value,
-                source,
-                season_number=season_number,
-                episode_number=episode_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                "An error occurred while fetching media.", HTTP.INTERNAL_SERVER_ERROR, e
-            )
+        user_medias = BasicMedia.objects.filter_media(
+            user,
+            media_id,
+            MediaTypes.EPISODE.value,
+            source,
+            season_number=season_number,
+            episode_number=episode_number,
+        )
 
         if not user_medias:
-            return Response(
-                {
-                    "detail": "Episode not found or not tracked.",
-                },
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Episode not found or not tracked."
+            raise ApiError(msg, HTTP.NOT_FOUND)
 
         for media in user_medias:
             media.delete()
@@ -155,38 +140,23 @@ class MediaEpisodeDetailView(drf_views.APIView):
         """Retrieve details of a specific episode for the authenticated user."""
         user = request.user
 
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.EPISODE.value,
-        )
-        if error is not None:
-            return error
+        validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
 
-        media_metadata, episode, error = fetch_episode_metadata(
+        media_metadata, episode = fetch_episode_metadata(
             media_id,
             source,
             season_number,
             episode_number,
         )
-        if error is not None:
-            return error
 
-        try:
-            user_medias = BasicMedia.objects.filter_media_prefetch(
-                user,
-                media_id,
-                MediaTypes.EPISODE.value,
-                source,
-                season_number=season_number,
-                episode_number=episode_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                "An error occurred while fetching user media.",
-                HTTP.INTERNAL_SERVER_ERROR,
-                e,
-            )
+        user_medias = BasicMedia.objects.filter_media_prefetch(
+            user,
+            media_id,
+            MediaTypes.EPISODE.value,
+            source,
+            season_number=season_number,
+            episode_number=episode_number,
+        )
 
         media_metadata.pop("episodes")
 
@@ -244,37 +214,20 @@ class MediaEpisodeDetailView(drf_views.APIView):
         """Update a tracked episode item."""
         user = request.user
 
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.EPISODE.value,
-        )
-        if error is not None:
-            return error
+        validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
 
-        try:
-            user_medias = BasicMedia.objects.filter_media(
-                user,
-                media_id,
-                MediaTypes.EPISODE.value,
-                source,
-                season_number=season_number,
-                episode_number=episode_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                "An error occurred while fetching user media.",
-                HTTP.INTERNAL_SERVER_ERROR,
-                e,
-            )
+        user_medias = BasicMedia.objects.filter_media(
+            user,
+            media_id,
+            MediaTypes.EPISODE.value,
+            source,
+            season_number=season_number,
+            episode_number=episode_number,
+        )
 
         if not user_medias:
-            return Response(
-                {
-                    "detail": "Episode not found or not tracked.",
-                },
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Episode not found or not tracked."
+            raise ApiError(msg, HTTP.NOT_FOUND)
 
         media = user_medias[0]
 
@@ -283,18 +236,14 @@ class MediaEpisodeDetailView(drf_views.APIView):
         data = serializer.validated_data
         require_update_fields(data)
 
-        media_metadata, episode, error = fetch_episode_metadata(
+        media_metadata, episode = fetch_episode_metadata(
             media_id,
             source,
             season_number,
             episode_number,
         )
-        if error is not None:
-            return error
 
-        error = save_validated_fields(media, data, HTTP.BAD_REQUEST.phrase)
-        if error is not None:
-            return error
+        save_validated_fields(media, data, HTTP.BAD_REQUEST.phrase)
 
         lists = get_item_lists(
             user,
@@ -346,17 +295,9 @@ class MediaEpisodeChangesHistoryView(drf_views.APIView):
     )
     def get(self, request, media_type, source, media_id, season_number, episode_number):
         """Retrieve changes history timeline entries for a specific episode."""
-        limit, offset, err = parse_limit_offset(request)
-        if err:
-            return err
+        limit, offset = parse_limit_offset(request)
 
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.EPISODE.value,
-        )
-        if error is not None:
-            return error
+        validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
 
         user_medias = BasicMedia.objects.filter_media(
             request.user,
@@ -368,10 +309,8 @@ class MediaEpisodeChangesHistoryView(drf_views.APIView):
         )
 
         if not user_medias:
-            return Response(
-                {"detail": "Episode not found or not tracked."},
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Episode not found or not tracked."
+            raise ApiError(msg, HTTP.NOT_FOUND)
 
         entries = get_changes_history_entries(user_medias, MediaTypes.EPISODE.value)
 
@@ -419,31 +358,18 @@ class MediaEpisodeConsumptionHistoryView(drf_views.APIView):
     )
     def get(self, request, media_type, source, media_id, season_number, episode_number):
         """Retrieve the history timeline for a specific episode of a tv serie."""
-        limit, offset, err = parse_limit_offset(request)
-        if err:
-            return err
+        limit, offset = parse_limit_offset(request)
 
-        error = validate_media_path(
-            media_type,
+        validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
+
+        user_medias = BasicMedia.objects.filter_media(
+            request.user,
+            media_id,
+            MediaTypes.EPISODE.value,
             source,
-            child_type=MediaTypes.EPISODE.value,
+            season_number=season_number,
+            episode_number=episode_number,
         )
-        if error is not None:
-            return error
-
-        try:
-            user_medias = BasicMedia.objects.filter_media(
-                request.user,
-                media_id,
-                MediaTypes.EPISODE.value,
-                source,
-                season_number=season_number,
-                episode_number=episode_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                HTTP.INTERNAL_SERVER_ERROR.phrase, HTTP.INTERNAL_SERVER_ERROR, e
-            )
 
         paginated_data = paginate_data(
             request,
@@ -501,34 +427,21 @@ class MediaEpisodeConsumptionEntryDetailView(drf_views.APIView):
         consumption_id,
     ):
         """Delete a specific consumption history entry for a specific episode."""
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.EPISODE.value,
-        )
-        if error is not None:
-            return error
+        validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
 
-        try:
-            user_medias = BasicMedia.objects.filter_media(
-                request.user,
-                media_id,
-                MediaTypes.EPISODE.value,
-                source,
-                season_number=season_number,
-                episode_number=episode_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                "An error occurred while fetching media.", HTTP.INTERNAL_SERVER_ERROR, e
-            )
+        user_medias = BasicMedia.objects.filter_media(
+            request.user,
+            media_id,
+            MediaTypes.EPISODE.value,
+            source,
+            season_number=season_number,
+            episode_number=episode_number,
+        )
 
         consumption = user_medias.filter(id=consumption_id).first()
         if not consumption:
-            return Response(
-                {"detail": "Consumption entry not found."},
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Consumption entry not found."
+            raise ApiError(msg, HTTP.NOT_FOUND)
 
         consumption.delete()
 
@@ -572,34 +485,21 @@ class MediaEpisodeConsumptionEntryDetailView(drf_views.APIView):
         consumption_id,
     ):
         """Retrieve a specific consumption history entry for a specific episode."""
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.EPISODE.value,
-        )
-        if error is not None:
-            return error
+        validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
 
-        try:
-            user_medias = BasicMedia.objects.filter_media(
-                request.user,
-                media_id,
-                MediaTypes.EPISODE.value,
-                source,
-                season_number=season_number,
-                episode_number=episode_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                "An error occurred while fetching media.", HTTP.INTERNAL_SERVER_ERROR, e
-            )
+        user_medias = BasicMedia.objects.filter_media(
+            request.user,
+            media_id,
+            MediaTypes.EPISODE.value,
+            source,
+            season_number=season_number,
+            episode_number=episode_number,
+        )
 
         consumption = user_medias.filter(id=consumption_id).first()
         if not consumption:
-            return Response(
-                {"detail": "Consumption entry not found."},
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Consumption entry not found."
+            raise ApiError(msg, HTTP.NOT_FOUND)
 
         serialized_data = HistorySerializer(
             consumption,
@@ -645,48 +545,28 @@ class MediaEpisodeConsumptionEntryDetailView(drf_views.APIView):
         consumption_id,
     ):
         """Update a specific consumption history entry for a specific episode."""
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.EPISODE.value,
-        )
-        if error is not None:
-            return error
+        validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
 
-        try:
-            user_medias = BasicMedia.objects.filter_media(
-                request.user,
-                media_id,
-                MediaTypes.EPISODE.value,
-                source,
-                season_number=season_number,
-                episode_number=episode_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                "An error occurred while fetching media.", HTTP.INTERNAL_SERVER_ERROR, e
-            )
+        user_medias = BasicMedia.objects.filter_media(
+            request.user,
+            media_id,
+            MediaTypes.EPISODE.value,
+            source,
+            season_number=season_number,
+            episode_number=episode_number,
+        )
 
         consumption = user_medias.filter(id=consumption_id).first()
         if not consumption:
-            return Response(
-                {"detail": "Consumption entry not found."},
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Consumption entry not found."
+            raise ApiError(msg, HTTP.NOT_FOUND)
 
         serializer = UpdateEpisodeSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         require_update_fields(data)
 
-        apply_validated_fields(consumption, data)
-
-        try:
-            consumption.save()
-        except Exception as e:  # noqa: BLE001
-            return error_response(HTTP.BAD_REQUEST.phrase, HTTP.BAD_REQUEST, e)
-
-        consumption.refresh_from_db()
+        save_validated_fields(consumption, data, HTTP.BAD_REQUEST.phrase)
 
         serialized_data = HistorySerializer(
             consumption,
@@ -726,17 +606,9 @@ class MediaEpisodeListsView(drf_views.APIView):
         """Retrieve the lists that a specific episode is in."""
         user = request.user
 
-        limit, offset, err = parse_limit_offset(request)
-        if err:
-            return err
+        limit, offset = parse_limit_offset(request)
 
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.SEASON.value,
-        )
-        if error is not None:
-            return error
+        validate_media_path(media_type, source, child_type=MediaTypes.SEASON.value)
 
         lists = get_item_lists(
             user,
@@ -796,31 +668,9 @@ class MediaEpisodeListDetailView(drf_views.APIView):
         """Remove a specific episode from a specific list."""
         user = request.user
 
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.SEASON.value,
-        )
-        if error is not None:
-            return error
+        validate_media_path(media_type, source, child_type=MediaTypes.SEASON.value)
 
-        try:
-            user_list = (
-                CustomList.objects.select_related("owner")
-                .prefetch_related("items")
-                .get(id=list_id)
-            )
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not user_list.user_can_edit(user):
-            return Response(
-                {"detail": HTTP.FORBIDDEN.phrase},
-                status=HTTP.FORBIDDEN,
-            )
+        user_list = get_custom_list(list_id, user, CustomList.user_can_edit)
 
         try:
             list_item = user_list.get_list_item_by_media(
@@ -831,10 +681,8 @@ class MediaEpisodeListDetailView(drf_views.APIView):
                 episode_number=episode_number,
             )
         except CustomListItem.DoesNotExist:
-            return Response(
-                {"detail": "Media not found in the list."},
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Media not found in the list."
+            raise ApiError(msg, HTTP.NOT_FOUND) from None
 
         list_item.delete()
         return Response(status=HTTP.NO_CONTENT)
@@ -881,31 +729,9 @@ class MediaEpisodeListDetailView(drf_views.APIView):
         """Add a specific episode to a specific list."""
         user = request.user
 
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.SEASON.value,
-        )
-        if error is not None:
-            return error
+        validate_media_path(media_type, source, child_type=MediaTypes.SEASON.value)
 
-        try:
-            user_list = (
-                CustomList.objects.select_related("owner")
-                .prefetch_related("items")
-                .get(id=list_id)
-            )
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not user_list.user_can_edit(user):
-            return Response(
-                {"detail": HTTP.FORBIDDEN.phrase},
-                status=HTTP.FORBIDDEN,
-            )
+        user_list = get_custom_list(list_id, user, CustomList.user_can_edit)
 
         try:
             item = Item.objects.get(
@@ -916,16 +742,12 @@ class MediaEpisodeListDetailView(drf_views.APIView):
                 episode_number=episode_number,
             )
         except Item.DoesNotExist:
-            return Response(
-                {"detail": "Media not found."},
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Media not found."
+            raise ApiError(msg, HTTP.NOT_FOUND) from None
 
         if user_list.items.filter(id=item.id).exists():
-            return Response(
-                {"detail": "Media already in the list."},
-                status=HTTP.CONFLICT,
-            )
+            msg = "Media already in the list."
+            raise ApiError(msg, HTTP.CONFLICT)
 
         user_list.items.add(item)
 

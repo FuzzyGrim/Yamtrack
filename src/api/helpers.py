@@ -9,13 +9,14 @@ from urllib.parse import urlencode
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.exceptions import FieldDoesNotExist
 from django.db.models import Count, F, OrderBy, OuterRef, Subquery
 from django.utils.dateparse import parse_date, parse_datetime
 from django.utils.timezone import is_naive, localdate, make_aware
 from rest_framework.exceptions import ParseError, ValidationError
-from rest_framework.response import Response
 
+from api.exceptions import ApiError
 from app.config import get_sources as get_media_type_sources
 from app.models import (
     TV,
@@ -35,7 +36,7 @@ from app.models import (
     Status,
 )
 from app.providers import services
-from lists.models import CustomListItem
+from lists.models import CustomList, CustomListItem
 from users.models import MediaSortChoices, MediaStatusChoices
 
 logger = logging.getLogger(__name__)
@@ -152,21 +153,6 @@ def resolve_collaborators(collaborator_ids):
     return collaborators
 
 
-def error_response(detail, status, exc=None):
-    """Build an API error response for a handled exception.
-
-    The exception message is returned under `debug` only when DEBUG is enabled,
-    server errors are always logged.
-    """
-    if exc is not None and status >= HTTP.INTERNAL_SERVER_ERROR:
-        logger.error("%s", detail, exc_info=exc)
-
-    data = {"detail": detail}
-    if exc is not None and settings.DEBUG:
-        data["debug"] = str(exc)
-    return Response(data, status=status)
-
-
 def validate_media_path(
     media_type,
     source=None,
@@ -175,35 +161,34 @@ def validate_media_path(
     complete=False,
     sync=False,
 ):
-    """Return a 400 response if the media type or source of a request is invalid.
+    """Raise a 400 ApiError if the media type or source of a request is invalid.
 
     `child_type` is the season or episode media type of the nested routes, which
     are only supported for TV shows. If `source` is None it is not checked, and
-    with `sync` manual sources are rejected. Return None if the request is valid.
+    with `sync` manual sources are rejected.
     """
     if not check_valid_type(media_type, complete=complete):
-        return error_response("Unsupported media type.", HTTP.BAD_REQUEST)
+        msg = "Unsupported media type."
+        raise ApiError(msg, HTTP.BAD_REQUEST)
 
     if child_type is not None and media_type != MediaTypes.TV.value:
-        return error_response(
+        msg = (
             f"{child_type.capitalize()}s are supported only for "
-            f"'{MediaTypes.TV.value}' media type.",
-            HTTP.BAD_REQUEST,
+            f"'{MediaTypes.TV.value}' media type."
         )
+        raise ApiError(msg, HTTP.BAD_REQUEST)
 
     if source is None:
-        return None
+        return
 
     if sync and source == Sources.MANUAL.value:
-        return error_response("Manual items cannot be synced.", HTTP.BAD_REQUEST)
+        msg = "Manual items cannot be synced."
+        raise ApiError(msg, HTTP.BAD_REQUEST)
 
     if not check_source_type(media_type, source):
         action = "sync" if sync else "query"
-        return error_response(
-            f"Cannot {action} `{source}` for `{media_type}` media type",
-            HTTP.BAD_REQUEST,
-        )
-    return None
+        msg = f"Cannot {action} `{source}` for `{media_type}` media type"
+        raise ApiError(msg, HTTP.BAD_REQUEST)
 
 
 def require_update_fields(validated_data):
@@ -242,36 +227,72 @@ def apply_validated_fields(instance, validated_data):
 def save_validated_fields(instance, validated_data, detail):
     """Apply validated fields to an instance, save it and refresh from the DB.
 
-    Return None on success, or an error response with the given detail.
+    Raise a 400 ApiError with the given detail if the instance can't be saved.
     """
     apply_validated_fields(instance, validated_data)
     try:
         instance.save()
-    except Exception as e:  # noqa: BLE001
-        return error_response(detail, HTTP.BAD_REQUEST, e)
+    except Exception as e:
+        raise ApiError(detail, HTTP.BAD_REQUEST, exc=e) from e
     instance.refresh_from_db()
-    return None
+
+
+def check_sync_rate_limit(cache_key):
+    """Raise a 429 ApiError if the metadata in `cache_key` was just synced.
+
+    Otherwise delete the cached metadata, so that the sync fetches it again.
+    """
+    ttl = cache.ttl(cache_key)
+    if ttl is not None and ttl > (settings.CACHE_TIMEOUT - 3):
+        msg = "The data was recently synced, please wait a few seconds."
+        raise ApiError(
+            msg,
+            HTTP.TOO_MANY_REQUESTS,
+            headers={"Retry-After": str(ttl)},
+        )
+    cache.delete(cache_key)
+
+
+def get_custom_list(
+    list_id,
+    user,
+    permission,
+    forbidden_detail=HTTP.FORBIDDEN.phrase,
+    prefetch=("items",),
+):
+    """Return a custom list after checking that the user has a permission on it.
+
+    `permission` is a `CustomList` check like `CustomList.user_can_edit`. Raise a
+    404 ApiError if the list doesn't exist, and a 403 one with `forbidden_detail`
+    if the user doesn't have the permission.
+    """
+    try:
+        custom_list = (
+            CustomList.objects.select_related("owner")
+            .prefetch_related(*prefetch)
+            .get(id=list_id)
+        )
+    except CustomList.DoesNotExist:
+        msg = "List not found."
+        raise ApiError(msg, HTTP.NOT_FOUND) from None
+
+    if not permission(custom_list, user):
+        raise ApiError(forbidden_detail, HTTP.FORBIDDEN)
+    return custom_list
 
 
 def fetch_episode_metadata(media_id, source, season_number, episode_number):
-    """Fetch season metadata and locate one episode in it."""
-    try:
-        media_metadata = services.get_media_metadata(
-            MediaTypes.SEASON.value,
-            media_id,
-            source,
-            [season_number],
-        )
-    except Exception as e:  # noqa: BLE001
-        return (
-            None,
-            None,
-            error_response(
-                "An error occurred while fetching media metadata.",
-                HTTP.INTERNAL_SERVER_ERROR,
-                e,
-            ),
-        )
+    """Fetch season metadata and locate one episode in it.
+
+    Return the season metadata and the episode, or raise a 404 ApiError if the
+    episode isn't in the season.
+    """
+    media_metadata = services.get_media_metadata(
+        MediaTypes.SEASON.value,
+        media_id,
+        source,
+        [season_number],
+    )
 
     episode = None
     if media_metadata:
@@ -284,12 +305,9 @@ def fetch_episode_metadata(media_id, source, season_number, episode_number):
             None,
         )
     if not episode:
-        return (
-            None,
-            None,
-            Response({"detail": "Episode not found."}, status=HTTP.NOT_FOUND),
-        )
-    return media_metadata, episode, None
+        msg = "Episode not found."
+        raise ApiError(msg, HTTP.NOT_FOUND)
+    return media_metadata, episode
 
 
 def build_item_id(item):
@@ -668,55 +686,31 @@ def parse_excluded_items(request):
 
 
 def parse_limit_offset(request):
-    """Parse and validate limit/offset query params.
+    """Parse and validate the limit and offset query params.
 
-    If no error, error_response is None. On validation error, returns a DRF Response.
+    Return the limit, capped to MAX_RESULT_LIMIT, and the offset. Raise a 400
+    ApiError if they aren't valid.
     """
     raw_limit = request.GET.get("limit")
     raw_offset = request.GET.get("offset")
 
-    if raw_limit in [None, ""]:
-        limit = 20
-    else:
-        try:
-            limit = int(raw_limit)
-        except (TypeError, ValueError):
-            return (
-                None,
-                None,
-                Response(
-                    {"detail": "Invalid limit parameter"},
-                    status=HTTP.BAD_REQUEST,
-                ),
-            )
-    if raw_offset in [None, ""]:
-        offset = 0
-    else:
-        try:
-            offset = int(raw_offset)
-        except (TypeError, ValueError):
-            return (
-                None,
-                None,
-                Response(
-                    {"detail": "Invalid offset parameter"},
-                    status=HTTP.BAD_REQUEST,
-                ),
-            )
-    if limit <= 0 or offset < 0:
-        return (
-            None,
-            None,
-            Response(
-                {
-                    "detail": "limit must be >0 and offset must be >=0",
-                },
-                status=HTTP.BAD_REQUEST,
-            ),
-        )
+    try:
+        limit = 20 if raw_limit in [None, ""] else int(raw_limit)
+    except (TypeError, ValueError):
+        msg = "Invalid limit parameter"
+        raise ApiError(msg, HTTP.BAD_REQUEST) from None
 
-    limit = min(limit, MAX_RESULT_LIMIT)
-    return limit, offset, None
+    try:
+        offset = 0 if raw_offset in [None, ""] else int(raw_offset)
+    except (TypeError, ValueError):
+        msg = "Invalid offset parameter"
+        raise ApiError(msg, HTTP.BAD_REQUEST) from None
+
+    if limit <= 0 or offset < 0:
+        msg = "limit must be >0 and offset must be >=0"
+        raise ApiError(msg, HTTP.BAD_REQUEST)
+
+    return min(limit, MAX_RESULT_LIMIT), offset
 
 
 def parse_status_param(status):

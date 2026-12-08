@@ -19,11 +19,13 @@ from api.examples import (
     LISTS_EXAMPLE,
     SEASON_DETAILS_EXAMPLE,
 )
+from api.exceptions import ApiError
 from api.helpers import (
     InvalidSortError,
     apply_aggregated_sort,
     apply_list_sort,
     build_lists_by_item_id,
+    get_custom_list,
     get_latest_medias_by_item_id,
     paginate_data,
     parse_limit_offset,
@@ -89,9 +91,7 @@ class ListsView(drf_views.APIView):
         search = request.GET.get("search", "")
         sort_filter = request.GET.get("sort", "")
 
-        limit, offset, err = parse_limit_offset(request)
-        if err:
-            return err
+        limit, offset = parse_limit_offset(request)
 
         custom_lists = CustomList.objects.get_user_lists_with_stats(
             user,
@@ -101,10 +101,8 @@ class ListsView(drf_views.APIView):
         sort, sort_order = parse_sort_filter(sort_filter)
         sorted_lists = apply_list_sort(custom_lists, sort, sort_order)
         if sorted_lists is None:
-            return Response(
-                {"detail": "Invalid sorting"},
-                status=HTTP.BAD_REQUEST,
-            )
+            msg = "Invalid sorting"
+            raise ApiError(msg, HTTP.BAD_REQUEST)
 
         paginated_data = paginate_data(request, sorted_lists, limit, offset)
         paginated_data["results"] = ListSummarySerializer(
@@ -175,21 +173,13 @@ class ListDetailView(drf_views.APIView):
         """Delete a specific custom list."""
         user = request.user
 
-        try:
-            custom_list = CustomList.objects.get(id=list_id)
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not custom_list.user_can_delete(user):
-            return Response(
-                {
-                    "detail": "You do not have permission to delete this list.",
-                },
-                status=HTTP.FORBIDDEN,
-            )
+        custom_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_delete,
+            forbidden_detail="You do not have permission to delete this list.",
+            prefetch=(),
+        )
 
         custom_list.delete()
         return Response(status=HTTP.NO_CONTENT)
@@ -230,25 +220,13 @@ class ListDetailView(drf_views.APIView):
         """Retrieve details and paginated items of a specific list."""
         user = request.user
 
-        try:
-            user_list = (
-                CustomList.objects.select_related("owner")
-                .prefetch_related("collaborators", "items")
-                .get(id=list_id)
-            )
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not user_list.user_can_view(user):
-            return Response(
-                {
-                    "detail": "You do not have permission to view this list.",
-                },
-                status=HTTP.FORBIDDEN,
-            )
+        user_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_view,
+            forbidden_detail="You do not have permission to view this list.",
+            prefetch=("collaborators", "items"),
+        )
 
         items = user_list.items.all()
 
@@ -257,9 +235,7 @@ class ListDetailView(drf_views.APIView):
         if search_query:
             items = items.filter(title__icontains=search_query)
 
-        limit, offset, err = parse_limit_offset(request)
-        if err:
-            return err
+        limit, offset = parse_limit_offset(request)
 
         # Shows info about the last consumption of the media if it's tracked
         items = list(items)
@@ -271,10 +247,8 @@ class ListDetailView(drf_views.APIView):
             try:
                 media_objects = apply_aggregated_sort(media_objects, sort, sort_order)
             except InvalidSortError:
-                return Response(
-                    {"detail": "Invalid sorting"},
-                    status=HTTP.BAD_REQUEST,
-                )
+                msg = "Invalid sorting"
+                raise ApiError(msg, HTTP.BAD_REQUEST) from None
 
         paginated_data = paginate_data(request, media_objects, limit, offset)
         lists_by_item_id = build_lists_by_item_id(user, paginated_data["results"])
@@ -315,21 +289,13 @@ class ListDetailView(drf_views.APIView):
         """Update a specific custom list."""
         user = request.user
 
-        try:
-            custom_list = CustomList.objects.get(id=list_id)
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not custom_list.user_can_edit(user):
-            return Response(
-                {
-                    "detail": "You do not have permission to edit this list.",
-                },
-                status=HTTP.FORBIDDEN,
-            )
+        custom_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_edit,
+            forbidden_detail="You do not have permission to edit this list.",
+            prefetch=(),
+        )
 
         serializer = ListUpdateRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -342,12 +308,8 @@ class ListDetailView(drf_views.APIView):
         collaborators = None
         if collaborator_ids is not None:
             if custom_list.owner != user:
-                return Response(
-                    {
-                        "detail": "Only the list owner can change the collaborators.",
-                    },
-                    status=HTTP.FORBIDDEN,
-                )
+                msg = "Only the list owner can change the collaborators."
+                raise ApiError(msg, HTTP.FORBIDDEN)
             collaborators = resolve_collaborators(collaborator_ids)
 
         if name is not None:
@@ -406,25 +368,12 @@ class ListItemsView(drf_views.APIView):
         """Get items of a list."""
         user = request.user
 
-        try:
-            user_list = (
-                CustomList.objects.select_related("owner")
-                .prefetch_related("items")
-                .get(id=list_id)
-            )
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not user_list.user_can_view(user):
-            return Response(
-                {
-                    "detail": "You do not have permission to view this list.",
-                },
-                status=HTTP.FORBIDDEN,
-            )
+        user_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_view,
+            forbidden_detail="You do not have permission to view this list.",
+        )
 
         items = user_list.items.all()
 
@@ -433,9 +382,7 @@ class ListItemsView(drf_views.APIView):
         if search_query:
             items = items.filter(title__icontains=search_query)
 
-        limit, offset, err = parse_limit_offset(request)
-        if err:
-            return err
+        limit, offset = parse_limit_offset(request)
 
         # Shows info about the last consumption of the media if it's tracked
         items = list(items)
@@ -447,10 +394,8 @@ class ListItemsView(drf_views.APIView):
             try:
                 media_objects = apply_aggregated_sort(media_objects, sort, sort_order)
             except InvalidSortError:
-                return Response(
-                    {"detail": "Invalid sorting"},
-                    status=HTTP.BAD_REQUEST,
-                )
+                msg = "Invalid sorting"
+                raise ApiError(msg, HTTP.BAD_REQUEST) from None
 
         paginated_data = paginate_data(request, media_objects, limit, offset)
         lists_by_item_id = build_lists_by_item_id(user, paginated_data["results"])
@@ -502,33 +447,18 @@ class ListItemView(drf_views.APIView):
         """Delete an item from a list."""
         user = request.user
 
-        try:
-            user_list = (
-                CustomList.objects.select_related("owner")
-                .prefetch_related("items")
-                .get(id=list_id)
-            )
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not user_list.user_can_edit(user):
-            return Response(
-                {
-                    "detail": "You do not have permission to edit this list.",
-                },
-                status=HTTP.FORBIDDEN,
-            )
+        user_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_edit,
+            forbidden_detail="You do not have permission to edit this list.",
+        )
 
         try:
             list_item = user_list.get_list_item(item_id, include_item=True)
         except CustomListItem.DoesNotExist:
-            return Response(
-                {"detail": "Item not found in the list."},
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Item not found in the list."
+            raise ApiError(msg, HTTP.NOT_FOUND) from None
 
         list_item.delete()
         return Response(status=HTTP.NO_CONTENT)
@@ -571,34 +501,19 @@ class ListItemView(drf_views.APIView):
         """Get details of a list item."""
         user = request.user
 
-        try:
-            user_list = (
-                CustomList.objects.select_related("owner")
-                .prefetch_related("items")
-                .get(id=list_id)
-            )
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not user_list.user_can_view(user):
-            return Response(
-                {
-                    "detail": "You don't have permission to view this list.",
-                },
-                status=HTTP.FORBIDDEN,
-            )
+        user_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_view,
+            forbidden_detail="You don't have permission to view this list.",
+        )
 
         try:
             list_item = user_list.get_list_item(item_id, include_item=True)
             item = list_item.item
         except CustomListItem.DoesNotExist:
-            return Response(
-                {"detail": "Item not found in the list."},
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Item not found in the list."
+            raise ApiError(msg, HTTP.NOT_FOUND) from None
 
         view_class = MediaDetailView
         extra_kwargs = {"media_type": item.media_type}

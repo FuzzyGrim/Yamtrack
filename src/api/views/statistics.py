@@ -10,6 +10,7 @@ from drf_spectacular.utils import (
 from rest_framework import views as drf_views
 from rest_framework.response import Response
 
+from api.exceptions import ApiError
 from api.helpers import (
     get_timeline,
     try_parse_date,
@@ -88,10 +89,8 @@ class StatisticsView(drf_views.APIView):
                 start_date = try_parse_date(start_date)
                 end_date = try_parse_date(end_date)
             except (TypeError, ValueError):
-                return Response(
-                    {"detail": "Invalid date format."},
-                    status=HTTP.BAD_REQUEST,
-                )
+                msg = "Invalid date format."
+                raise ApiError(msg, HTTP.BAD_REQUEST) from None
 
         start_datetime = None
         end_datetime = None
