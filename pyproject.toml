@@ -33,6 +33,7 @@ dependencies = [
   "icalendar~=7.2.2",
   "pillow~=12.3.0",
   "psycopg[binary,pool]~=3.3.4",
+  "pyrate-limiter~=4.6.0",
   "python-decouple~=3.8",
   "redis[hiredis]~=7.4.0",
   "requests~=2.34.2",
