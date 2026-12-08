@@ -15,6 +15,13 @@ if (!window.__mediaFormRegistered) {
     },
 
     init() {
+      // Alpine calls init() on its own and again through the form's
+      // x-init="init", so only set the form up once
+      if (this.$el.dataset.mediaFormReady) {
+        return;
+      }
+      this.$el.dataset.mediaFormReady = "true";
+
       const statusField = this.$el.querySelector('[name="status"]');
       const endDateField = this.$el.querySelector('[name="end_date"]');
       const startDateField = this.$el.querySelector('[name="start_date"]');
@@ -31,6 +38,19 @@ if (!window.__mediaFormRegistered) {
       }
       this.syncOptionalDateField(startDateField);
       this.syncOptionalDateField(endDateField);
+
+      // Movies list only their short choices plus "More…", which brings back
+      // every status. A status outside the short choices shows the full list.
+      const moreValue = "__more";
+      const shortChoices = statusField?.dataset.shortChoices?.split(",");
+      const allStatusOptions = statusField ? Array.from(statusField.options) : [];
+      let lastStatus = statusField?.value;
+      if (shortChoices && shortChoices.includes(statusField.value)) {
+        allStatusOptions
+          .filter((option) => !shortChoices.includes(option.value))
+          .forEach((option) => option.remove());
+        statusField.add(new Option(statusField.dataset.moreLabel, moreValue));
+      }
 
       // Initial load handling - only auto-fill for new forms
       // For existing records, respect the saved values (even if empty)
@@ -61,6 +81,14 @@ if (!window.__mediaFormRegistered) {
       if (statusField) {
         statusField.addEventListener("change", (e) => {
           const status = e.target.value;
+
+          // "More…" only expands the list, so the dates stay as they were
+          if (status === moreValue) {
+            statusField.replaceChildren(...allStatusOptions);
+            statusField.value = lastStatus;
+            return;
+          }
+          lastStatus = status;
 
           // Clear previously auto-filled fields when status changes
           if (this.autoFilled.start_date && startDateField) {
