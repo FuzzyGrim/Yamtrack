@@ -30,12 +30,12 @@ urlpatterns = [
     re_path(
         r"^lists/(?P<list_id>\d+)/items/?$",
         views.ListItemsView.as_view(),
-        name="api_list_add_item",
+        name="api_list_items",
     ),
     re_path(
-        r"^lists/(?P<list_id>\d+)/items/(?P<item_id>\d+)/?$",
+        r"^lists/(?P<list_id>\d+)/items/(?P<list_item_id>\d+)/?$",
         views.ListItemView.as_view(),
-        name="api_list_remove_item",
+        name="api_list_item_detail",
     ),
     re_path(r"^media/?$", views.MediaListView.as_view(), name="api_media_list"),
     re_path(

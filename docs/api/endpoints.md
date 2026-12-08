@@ -22,7 +22,7 @@
     - [x] PATCH: Edit list properties (maybe also content)
 - [x] `/api/v1/lists/{list_id}/items/`
     - [x] GET: List items in list
-- [x] `/api/v1/lists/{list_id}/items/{item_id}/`
+- [x] `/api/v1/lists/{list_id}/items/{list_item_id}/`
     - [x] DELETE: Delete item from list
     - [x] GET: Get tracked item
 - [x] `/api/v1/media/`

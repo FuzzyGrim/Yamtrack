@@ -39,15 +39,9 @@ def get_endpoint_cases() -> list[EndpointCase]:
             payload={"name": "Renamed"},
         ),
         EndpointCase("delete", "api_list_detail", args=(1,)),
-        EndpointCase("get", "api_list_add_item", args=(1,)),
-        EndpointCase(
-            "post",
-            "api_list_add_item",
-            args=(1,),
-            payload={"item_id": "movie/tmdb/1"},
-        ),
-        EndpointCase("get", "api_list_remove_item", args=(1, 1)),
-        EndpointCase("delete", "api_list_remove_item", args=(1, 1)),
+        EndpointCase("get", "api_list_items", args=(1,)),
+        EndpointCase("get", "api_list_item_detail", args=(1, 1)),
+        EndpointCase("delete", "api_list_item_detail", args=(1, 1)),
         EndpointCase("get", "api_media_list"),
         EndpointCase("get", "api_media_type_list", args=("movie",)),
         EndpointCase(

@@ -2103,7 +2103,7 @@ class MediaCoreTests(YamtrackApiTestCase):
 
         delete_response = self.call_api(
             "delete",
-            "api_list_remove_item",
+            "api_list_item_detail",
             args=(list_id, membership["list_item_id"]),
             headers=self.auth_headers,
         )

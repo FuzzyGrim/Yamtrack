@@ -243,7 +243,7 @@ class ListsTests(YamtrackApiTestCase):
             CustomListItem.objects.create(custom_list=custom_list, item=item)
         few_items_queries = {
             url_name: self._count_list_queries(url_name, custom_list)
-            for url_name in ("api_list_detail", "api_list_add_item")
+            for url_name in ("api_list_detail", "api_list_items")
         }
 
         for item in (*movies[1:], *animes[1:]):
@@ -493,7 +493,7 @@ class ListsTests(YamtrackApiTestCase):
         custom_list = self.lists_by_name["favorites"]
         response = self.call_api(
             "get",
-            "api_list_add_item",
+            "api_list_items",
             args=(custom_list.id,),
             headers=self.auth_headers,
         )
@@ -509,7 +509,7 @@ class ListsTests(YamtrackApiTestCase):
         custom_list = self.lists_by_name["favorites"]
         response = self.call_api(
             "get",
-            "api_list_add_item",
+            "api_list_items",
             args=(custom_list.id,),
             params={"sort": "title_desc"},
             headers=self.auth_headers,
@@ -524,7 +524,7 @@ class ListsTests(YamtrackApiTestCase):
         """List items endpoint with non-existent ID should return 404."""
         response = self.call_api(
             "get",
-            "api_list_add_item",
+            "api_list_items",
             args=(99999,),
             headers=self.auth_headers,
         )
@@ -536,7 +536,7 @@ class ListsTests(YamtrackApiTestCase):
         other_list = self.lists_by_name["user2_private"]
         response = self.call_api(
             "get",
-            "api_list_add_item",
+            "api_list_items",
             args=(other_list.id,),
             headers=self.auth_headers,
         )
@@ -552,7 +552,7 @@ class ListsTests(YamtrackApiTestCase):
 
         # Search for item title that matches first item (which contains "Movie 1")
         response = self.client.get(
-            reverse("api_list_add_item", args=(custom_list.id,)) + "?search=Movie%201",
+            reverse("api_list_items", args=(custom_list.id,)) + "?search=Movie%201",
             **self.auth_headers,
         )
 
@@ -565,7 +565,7 @@ class ListsTests(YamtrackApiTestCase):
         """List items endpoint with invalid sort should return 400."""
         custom_list = self.lists_by_name["favorites"]
         response = self.client.get(
-            reverse("api_list_add_item", args=(custom_list.id,)) + "?sort=invalid_sort",
+            reverse("api_list_items", args=(custom_list.id,)) + "?sort=invalid_sort",
             **self.auth_headers,
         )
 
@@ -602,7 +602,7 @@ class ListsTests(YamtrackApiTestCase):
 
         response = self.call_api(
             "get",
-            "api_list_remove_item",
+            "api_list_item_detail",
             args=(custom_list.id, movie_item.id),
             headers=self.auth_headers,
         )
@@ -618,7 +618,7 @@ class ListsTests(YamtrackApiTestCase):
         list_item = custom_list.get_list_item(1, include_item=True)
         response = self.call_api(
             "delete",
-            "api_list_remove_item",
+            "api_list_item_detail",
             args=(custom_list.id, 1),
             headers=self.auth_headers,
         )
@@ -636,7 +636,7 @@ class ListsTests(YamtrackApiTestCase):
         custom_list = self.lists_by_name["favorites"]
         response = self.call_api(
             "delete",
-            "api_list_remove_item",
+            "api_list_item_detail",
             args=(custom_list.id, 99999),
             headers=self.auth_headers,
         )
@@ -647,7 +647,7 @@ class ListsTests(YamtrackApiTestCase):
         """Deleting item from non-existent list should return 404."""
         response = self.call_api(
             "delete",
-            "api_list_remove_item",
+            "api_list_item_detail",
             args=(99999, 1),
             headers=self.auth_headers,
         )
@@ -659,7 +659,7 @@ class ListsTests(YamtrackApiTestCase):
         other_list = self.lists_by_name["user2_private"]
         response = self.call_api(
             "delete",
-            "api_list_remove_item",
+            "api_list_item_detail",
             args=(other_list.id, 1),
             headers=self.auth_headers,
         )

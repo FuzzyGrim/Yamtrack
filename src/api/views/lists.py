@@ -364,7 +364,7 @@ class ListItemsView(drf_views.APIView):
         return Response(paginated_data, status=HTTP.OK)
 
 
-# /api/v1/lists/[list_id]/items/[item_id]/
+# /api/v1/lists/[list_id]/items/[list_item_id]/
 class ListItemView(drf_views.APIView):
     """List item detail view."""
 
@@ -375,7 +375,10 @@ class ListItemView(drf_views.APIView):
         summary="Delete item from list",
         parameters=[
             list_path_param("list_id", "The ID of the list to retrieve items from."),
-            list_path_param("item_id", "ID of the item to delete"),
+            list_path_param(
+                "list_item_id",
+                "Number of the item to delete in the list, its `list_item_id`.",
+            ),
         ],
         responses={
             204: OpenApiResponse(description="Item deleted successfully"),
@@ -384,7 +387,7 @@ class ListItemView(drf_views.APIView):
             404: NotFoundResponse,
         },
     )
-    def delete(self, request, list_id, item_id):
+    def delete(self, request, list_id, list_item_id):
         """Delete an item from a list."""
         user = request.user
 
@@ -395,7 +398,7 @@ class ListItemView(drf_views.APIView):
         )
 
         try:
-            list_item = user_list.get_list_item(item_id, include_item=True)
+            list_item = user_list.get_list_item(list_item_id, include_item=True)
         except CustomListItem.DoesNotExist:
             msg = "Item not found in the list."
             raise ApiError(msg, HTTP.NOT_FOUND) from None
@@ -408,7 +411,10 @@ class ListItemView(drf_views.APIView):
         summary="Get list item details",
         parameters=[
             list_path_param("list_id", "The ID of the list to retrieve items from."),
-            list_path_param("item_id", "ID of the item to retrieve details of."),
+            list_path_param(
+                "list_item_id",
+                "Number of the item to retrieve in the list, its `list_item_id`.",
+            ),
         ],
         responses={
             200: OpenApiResponse(
@@ -426,7 +432,7 @@ class ListItemView(drf_views.APIView):
             502: BadGatewayResponse,
         },
     )
-    def get(self, request, list_id, item_id):
+    def get(self, request, list_id, list_item_id):
         """Get details of a list item."""
         user = request.user
 
@@ -437,7 +443,7 @@ class ListItemView(drf_views.APIView):
         )
 
         try:
-            list_item = user_list.get_list_item(item_id, include_item=True)
+            list_item = user_list.get_list_item(list_item_id, include_item=True)
             item = list_item.item
         except CustomListItem.DoesNotExist:
             msg = "Item not found in the list."

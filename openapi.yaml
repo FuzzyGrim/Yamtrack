@@ -1222,23 +1222,23 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
-  /api/v1/lists/{list_id}/items/{item_id}/:
+  /api/v1/lists/{list_id}/items/{list_item_id}/:
     get:
       operationId: list_item_get
       description: Get details of a list item.
       summary: Get list item details
       parameters:
       - in: path
-        name: item_id
-        schema:
-          type: integer
-        description: ID of the item to retrieve details of.
-        required: true
-      - in: path
         name: list_id
         schema:
           type: integer
         description: The ID of the list to retrieve items from.
+        required: true
+      - in: path
+        name: list_item_id
+        schema:
+          type: integer
+        description: Number of the item to retrieve in the list, its `list_item_id`.
         required: true
       tags:
       - lists
@@ -1405,16 +1405,16 @@ paths:
       summary: Delete item from list
       parameters:
       - in: path
-        name: item_id
-        schema:
-          type: integer
-        description: ID of the item to delete
-        required: true
-      - in: path
         name: list_id
         schema:
           type: integer
         description: The ID of the list to retrieve items from.
+        required: true
+      - in: path
+        name: list_item_id
+        schema:
+          type: integer
+        description: Number of the item to delete in the list, its `list_item_id`.
         required: true
       tags:
       - lists
