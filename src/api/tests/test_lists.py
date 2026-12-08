@@ -59,6 +59,14 @@ class ListsTests(YamtrackApiTestCase):
         names = [item["name"] for item in payload["results"]]
         self.assertEqual(names, sorted(names, reverse=True))
 
+    def test_lists_get_without_sort_returns_lists_by_name(self):
+        """Lists should be sorted by name when no sort is given."""
+        response = self.call_api("get", "api_lists", headers=self.auth_headers)
+
+        self.assertEqual(response.status_code, 200)
+        names = [item["name"] for item in response.json()["results"]]
+        self.assertEqual(names, sorted(names))
+
     def test_lists_get_items_sort_uses_item_count(self):
         """Lists endpoint should sort by number of items, not by join order."""
         response = self.call_api(

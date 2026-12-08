@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import NON_FIELD_ERRORS
-from django.db.models import Count, F, OrderBy, OuterRef, Subquery
+from django.db.models import F, OrderBy
 from django.utils.dateparse import parse_date
 from django.utils.timezone import localdate
 from rest_framework.exceptions import ParseError, ValidationError
@@ -36,7 +36,7 @@ from app.models import (
 )
 from app.providers import services
 from lists.models import CustomList, CustomListItem
-from users.models import MediaSortChoices, MediaStatusChoices
+from users.models import ListSortChoices, MediaSortChoices, MediaStatusChoices
 
 logger = logging.getLogger(__name__)
 
@@ -117,12 +117,13 @@ EPISODE_SORTS = [
     "title",
 ]
 
-LIST_SORTS = [
-    "items",
-    "name",
-    "new",
-    "update",
-]
+# The api names of the sorts of the lists page
+LIST_SORTS = {
+    "items": ListSortChoices.ITEMS_COUNT,
+    "name": ListSortChoices.NAME,
+    "new": ListSortChoices.NEWEST_FIRST,
+    "update": ListSortChoices.LAST_ITEM_ADDED,
+}
 
 VALID_SOURCES = {
     media_type: [
@@ -896,33 +897,18 @@ def apply_aggregated_sort(results, sort, direction):
     return [result for _, result in present] + missing
 
 
-def apply_list_sort(queryset, sort, sort_order):
-    """Apply sorting to a List."""
-    if not sort:
-        return queryset
+def get_sorted_lists(user, sort_filter, search=""):
+    """Return the user lists sorted by a `<sort>[_asc|_desc]` api sort.
 
-    if sort not in LIST_SORTS:
-        return None
-
-    sort = "id" if sort == "new" else sort
-
-    ordering = ("-" if sort_order == "desc" else "") + sort
-
-    if sort == "update":
-        return queryset.annotate(
-            update=Subquery(
-                CustomListItem.objects.filter(
-                    custom_list=OuterRef("pk"),
-                )
-                .order_by("-date_added")
-                .values("date_added")[:1],
-            ),
-        ).order_by(ordering, "name")
-
-    if sort == "items":
-        items_ordering = "-items_count" if sort_order == "desc" else "items_count"
-        return queryset.annotate(
-            items_count=Count("items", distinct=True),
-        ).order_by(items_ordering, "name")
-
-    return queryset.order_by(ordering)
+    Without a sort, the lists are sorted by name. Raise InvalidSortError if the
+    sort isn't one of LIST_SORTS.
+    """
+    sort, sort_order = parse_sort_filter(sort_filter)
+    if sort and sort not in LIST_SORTS:
+        raise InvalidSortError
+    return CustomList.objects.get_sorted_user_lists(
+        user,
+        LIST_SORTS[sort] if sort else ListSortChoices.NAME,
+        descending=sort_order == "desc",
+        search=search,
+    )

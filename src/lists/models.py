@@ -3,6 +3,7 @@ from django.db import models, transaction
 from django.db.models import Count, F, Max, OuterRef, Prefetch, Q, Subquery
 
 from app.models import Item
+from users.models import ListSortChoices
 
 
 class CustomListManager(models.Manager):
@@ -44,6 +45,32 @@ class CustomListManager(models.Manager):
                 .order_by("-date_added")
                 .values("date_added")[:1],
             ),
+        )
+
+    def get_sorted_user_lists(self, user, sort, *, descending=None, search=""):
+        """Return the user lists with their stats, sorted by a ListSortChoices value.
+
+        Used by the lists page and by the REST API. Without a direction, names go
+        from A to Z and the other sorts from the largest value. Lists without
+        items come last when sorted by their last added item, and lists with the
+        same value are sorted by name.
+        """
+        field = {
+            ListSortChoices.LAST_ITEM_ADDED: "latest_update",
+            ListSortChoices.NAME: "name",
+            ListSortChoices.ITEMS_COUNT: "items_count",
+            ListSortChoices.NEWEST_FIRST: "id",
+        }[sort]
+        if descending is None:
+            descending = sort != ListSortChoices.NAME
+        ordering = (
+            F(field).desc(nulls_last=True)
+            if descending
+            else F(field).asc(nulls_last=True)
+        )
+        return self.get_user_lists_with_stats(user, search=search).order_by(
+            ordering,
+            "name",
         )
 
     def get_user_lists_with_item(self, user, item):

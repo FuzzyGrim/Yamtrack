@@ -22,11 +22,11 @@ from api.exceptions import ApiError
 from api.helpers import (
     InvalidSortError,
     apply_aggregated_sort,
-    apply_list_sort,
     build_lists_by_item_id,
     get_custom_list,
     get_form_errors,
     get_latest_medias_by_item_id,
+    get_sorted_lists,
     paginate_data,
     parse_limit_offset,
     parse_sort_filter,
@@ -90,16 +90,11 @@ class ListsView(drf_views.APIView):
 
         limit, offset = parse_limit_offset(request)
 
-        custom_lists = CustomList.objects.get_user_lists_with_stats(
-            user,
-            search=search,
-        )
-
-        sort, sort_order = parse_sort_filter(sort_filter)
-        sorted_lists = apply_list_sort(custom_lists, sort, sort_order)
-        if sorted_lists is None:
+        try:
+            sorted_lists = get_sorted_lists(user, sort_filter, search)
+        except InvalidSortError:
             msg = "Invalid sorting"
-            raise ApiError(msg, HTTP.BAD_REQUEST)
+            raise ApiError(msg, HTTP.BAD_REQUEST) from None
 
         paginated_data = paginate_data(request, sorted_lists, limit, offset)
         paginated_data["results"] = ListSummarySerializer(

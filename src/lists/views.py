@@ -2,7 +2,7 @@ import logging
 
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Count, F, OuterRef, Q, Subquery
+from django.db.models import F, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
@@ -12,7 +12,7 @@ from app import helpers
 from app.models import Item, MediaManager, MediaTypes
 from app.providers import services
 from lists.forms import CustomListForm
-from lists.models import CustomList, CustomListItem
+from lists.models import CustomList
 from users.models import ListDetailSortChoices, ListSortChoices, MediaStatusChoices
 
 logger = logging.getLogger(__name__)
@@ -26,32 +26,11 @@ def lists(request):
     page = request.GET.get("page", 1)
     sort_by = request.user.update_preference("lists_sort", request.GET.get("sort"))
 
-    custom_lists = CustomList.objects.get_user_lists(request.user)
-
-    if search_query:
-        custom_lists = custom_lists.filter(
-            Q(name__icontains=search_query) | Q(description__icontains=search_query),
-        )
-
-    if sort_by == "name":
-        custom_lists = custom_lists.order_by("name")
-    elif sort_by == "items_count":
-        custom_lists = custom_lists.annotate(
-            items_count=Count("items", distinct=True),
-        ).order_by("-items_count")
-    elif sort_by == "newest_first":
-        custom_lists = custom_lists.order_by("-id")
-    else:  # last_item_added is the default
-        # Get the latest update date for each list
-        custom_lists = custom_lists.annotate(
-            latest_update=Subquery(
-                CustomListItem.objects.filter(
-                    custom_list=OuterRef("pk"),
-                )
-                .order_by("-date_added")
-                .values("date_added")[:1],
-            ),
-        ).order_by("-latest_update", "name")
+    custom_lists = CustomList.objects.get_sorted_user_lists(
+        request.user,
+        sort_by,
+        search=search_query,
+    )
 
     items_per_page = 20
     paginator = Paginator(custom_lists, items_per_page)

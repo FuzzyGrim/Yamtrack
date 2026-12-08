@@ -202,7 +202,11 @@ ListSortParam = OpenApiParameter(
     name="sort",
     type=OpenApiTypes.STR,
     location=OpenApiParameter.QUERY,
-    description="Sort order for results.",
+    description=(
+        "Sort order for results, by name when it's missing. Lists with the same "
+        "value are sorted by name, and lists without items come last when sorted "
+        "by update."
+    ),
     enum=[
         suffix_sort
         for sort in LIST_SORTS

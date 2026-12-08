@@ -502,7 +502,9 @@ paths:
           - new_desc
           - update_asc
           - update_desc
-        description: Sort order for results.
+        description: Sort order for results, by name when it's missing. Lists with
+          the same value are sorted by name, and lists without items come last when
+          sorted by update.
       tags:
       - lists
       security:
