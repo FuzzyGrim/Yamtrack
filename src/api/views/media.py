@@ -32,6 +32,7 @@ from api.helpers import (
     MEDIA_TYPE_COMPLETE_MODEL_MAP,
     InvalidSortError,
     build_lists_by_item_id,
+    fetch_episode_metadata,
     fetch_results_all_types,
     fetch_results_for_type,
     get_form_errors,
@@ -75,7 +76,7 @@ from api.serializers import (
     TrackMediaSerializer,
 )
 from app import tracking
-from app.forms import ManualItemForm, get_form_class
+from app.forms import EpisodeForm, ManualItemForm, get_form_class
 from app.models import BasicMedia, Item, MediaTypes, Sources
 from app.providers import services
 from users.models import MediaStatusChoices
@@ -334,27 +335,34 @@ class MediaTypeListView(drf_views.APIView):
         return Response(serialized_data, status=HTTP.CREATED)
 
     @staticmethod
-    def _validate_provider_request(media_type, source, media_id):
+    def _validate_provider_request(media_type, source, data):
         """Raise an ApiError if a provider tracking request is invalid."""
-        if not media_id:
+        if not data.get("media_id"):
             msg = "'media_id' is required for provider sources."
             raise ApiError(msg, HTTP.BAD_REQUEST)
 
         validate_media_path(media_type, source, complete=True)
 
-        if media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
-            msg = f"Tracking `{media_type}` from a provider is not supported yet."
-            raise ApiError(msg, HTTP.BAD_REQUEST)
+        required_numbers = {
+            MediaTypes.SEASON.value: ("season_number",),
+            MediaTypes.EPISODE.value: ("season_number", "episode_number"),
+        }.get(media_type, ())
+        missing = [field for field in required_numbers if data.get(field) is None]
+        if missing:
+            msg = f"This field is required to track a {media_type} from a provider."
+            raise ValidationError({field: [msg] for field in missing})
 
     def _track_provider(self, request, data, media_type, source):
         """Track a media item coming from a provider."""
-        media_id = data.get("media_id")
-        self._validate_provider_request(media_type, source, media_id)
+        self._validate_provider_request(media_type, source, data)
+        if media_type == MediaTypes.EPISODE.value:
+            return self._watch_provider_episode(request, data, source)
+
         item = tracking.get_or_create_item(
             media_type,
-            media_id,
+            data["media_id"],
             source,
-            data.get("season_number"),
+            data["season_number"] if media_type == MediaTypes.SEASON.value else None,
         )
 
         model = MEDIA_TYPE_COMPLETE_MODEL_MAP.get(media_type)
@@ -379,6 +387,31 @@ class MediaTypeListView(drf_views.APIView):
             raise ApiError(msg, HTTP.CONFLICT) from None
         serialized_data = MixedMediaSerializer(media_form.instance).data
         return Response(serialized_data, status=HTTP.CREATED)
+
+    @staticmethod
+    def _watch_provider_episode(request, data, source):
+        """Add a watch of an episode from a provider, tracking its season if needed."""
+        form = EpisodeForm(data)
+        if not form.is_valid():
+            raise ValidationError(get_form_errors(form))
+
+        # Raise a 404 if the provider doesn't have the episode
+        fetch_episode_metadata(
+            data["media_id"],
+            source,
+            data["season_number"],
+            data["episode_number"],
+        )
+        episode = tracking.watch_episode(
+            request.user,
+            data["media_id"],
+            source,
+            data["season_number"],
+            data["episode_number"],
+            end_date=form.cleaned_data["end_date"],
+            notes=form.cleaned_data["notes"],
+        )
+        return Response(MixedMediaSerializer(episode).data, status=HTTP.CREATED)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/

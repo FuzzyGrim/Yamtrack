@@ -108,7 +108,7 @@ class WatchEpisodeTests(TestCase):
         )
         end_date = datetime(2025, 1, 2, tzinfo=UTC)
 
-        season = tracking.watch_episode(
+        episode = tracking.watch_episode(
             self.user,
             "1",
             Sources.MANUAL.value,
@@ -118,15 +118,14 @@ class WatchEpisodeTests(TestCase):
             notes="Great",
         )
 
-        self.assertEqual(season, tracked_season)
-        episode = Episode.objects.get(related_season=season)
+        self.assertEqual(episode, Episode.objects.get(related_season=tracked_season))
         self.assertEqual(episode.item.episode_number, 3)
         self.assertEqual(episode.end_date, end_date)
         self.assertEqual(episode.notes, "Great")
 
     def test_watch_tracks_a_missing_season_as_in_progress(self, _mock_fetch_releases):
         """An untracked season should be tracked in progress, from its source."""
-        season = tracking.watch_episode(
+        episode = tracking.watch_episode(
             self.user,
             "1",
             Sources.MANUAL.value,
@@ -134,9 +133,9 @@ class WatchEpisodeTests(TestCase):
             1,
         )
 
+        season = episode.related_season
         self.assertEqual(season.item, self.season_items[2])
         self.assertEqual(season.related_tv, self.tv)
         self.assertEqual(season.status, Status.IN_PROGRESS.value)
-        episode = Episode.objects.get(related_season=season)
         self.assertEqual(episode.item.episode_number, 1)
         self.assertIsNone(episode.end_date)

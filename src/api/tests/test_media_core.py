@@ -12,6 +12,7 @@ from app.models import (
     TV,
     Episode,
     Game,
+    Item,
     MediaTypes,
     Movie,
     Season,
@@ -538,24 +539,198 @@ class MediaCoreTests(YamtrackApiTestCase):
 
         self.assertEqual(response.status_code, 400)
 
-    def test_media_type_list_post_provider_rejects_season_and_episode(self):
-        """Tracking seasons and episodes from a provider isn't supported yet."""
-        for media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
-            with self.subTest(media_type=media_type):
-                response = self.call_api(
-                    "post",
-                    "api_media_type_list",
-                    args=(media_type,),
-                    payload={
-                        "source": Sources.TMDB.value,
-                        "media_id": "1001",
-                        "season_number": 1,
-                        "episode_number": 1,
-                    },
-                    headers=self.auth_headers,
-                )
+    def _tv_show_metadata(self, media_type, _media_id, _source, season_numbers=None):
+        """Return the provider metadata of the first TV show and its seasons."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        season = {
+            "title": tv_item.title,
+            "image": "https://example.com/season.jpg",
+            "max_progress": 4,
+            "episodes": [
+                {"episode_number": number, "air_date": "2020-01-01"}
+                for number in (1, 2, 3, 4)
+            ],
+        }
+        if media_type == MediaTypes.SEASON.value:
+            return season
+        if media_type == "tv_with_seasons":
+            return {
+                "title": tv_item.title,
+                "image": tv_item.image,
+                **{f"season/{number}": season for number in season_numbers},
+            }
+        return {
+            "title": tv_item.title,
+            "image": tv_item.image,
+            "max_progress": 16,
+            "details": {"seasons": 4},
+            "related": {"seasons": []},
+        }
+
+    def _post_provider(self, media_type, payload):
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        return self.call_api(
+            "post",
+            "api_media_type_list",
+            args=(media_type,),
+            payload={
+                "source": tv_item.source,
+                "media_id": tv_item.media_id,
+                **payload,
+            },
+            headers=self.auth_headers,
+        )
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_type_list_post_tracks_a_provider_season(self, mock_metadata):
+        """A season from a provider should be tracked with the request data."""
+        mock_metadata.side_effect = self._tv_show_metadata
+
+        response = self._post_provider(
+            MediaTypes.SEASON.value,
+            {"season_number": 4, "status": 0, "score": 8, "notes": "Next"},
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["item"]["season_number"], 4)
+        self.assertEqual(response.json()["status"], 0)
+        season = Season.objects.get(
+            item__media_id=self.tv_medias[0].item.media_id,
+            item__season_number=4,
+            user=self.user1,
+        )
+        self.assertEqual(season.status, Status.PLANNING.value)
+        self.assertEqual(season.score, 8)
+        self.assertEqual(season.notes, "Next")
+        self.assertEqual(season.related_tv, self.tv_medias[0])
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_type_list_post_provider_season_already_tracked_returns_conflict(
+        self,
+        mock_metadata,
+    ):
+        """Tracking again a tracked season should return 409."""
+        mock_metadata.side_effect = self._tv_show_metadata
+
+        response = self._post_provider(MediaTypes.SEASON.value, {"season_number": 1})
+
+        self.assertEqual(response.status_code, 409)
+
+    def test_media_type_list_post_provider_season_and_episode_require_numbers(self):
+        """Seasons and episodes from a provider should require their numbers."""
+        cases = (
+            (MediaTypes.SEASON.value, {}, ["season_number"]),
+            (MediaTypes.EPISODE.value, {}, ["season_number", "episode_number"]),
+            (MediaTypes.EPISODE.value, {"season_number": 1}, ["episode_number"]),
+        )
+        for media_type, payload, fields in cases:
+            with self.subTest(media_type=media_type, payload=payload):
+                response = self._post_provider(media_type, payload)
 
                 self.assertEqual(response.status_code, 400)
+                msg = f"This field is required to track a {media_type} from a provider."
+                self.assertEqual(
+                    response.json()["errors"],
+                    {field: [msg] for field in fields},
+                )
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_type_list_post_watches_a_provider_episode(self, mock_metadata):
+        """An episode from a provider should get a new watch."""
+        mock_metadata.side_effect = self._tv_show_metadata
+        season = self.season_medias[0]
+        watches = Episode.objects.filter(
+            related_season=season,
+            item__episode_number=2,
+        )
+        watch_count = watches.count()
+
+        response = self._post_provider(
+            MediaTypes.EPISODE.value,
+            {
+                "season_number": 1,
+                "episode_number": 2,
+                "end_date": "2025-01-02T20:00:00Z",
+                "notes": "Rewatched",
+            },
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["item"]["episode_number"], 2)
+        self.assertEqual(watches.count(), watch_count + 1)
+        watch = watches.order_by("-id").first()
+        self.assertEqual(watch.end_date, datetime(2025, 1, 2, 20, tzinfo=UTC))
+        self.assertEqual(watch.notes, "Rewatched")
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_type_list_post_provider_episode_tracks_its_season(
+        self,
+        mock_metadata,
+    ):
+        """Watching an episode of an untracked season should track the season."""
+        mock_metadata.side_effect = self._tv_show_metadata
+
+        response = self._post_provider(
+            MediaTypes.EPISODE.value,
+            {"season_number": 4, "episode_number": 1},
+        )
+
+        self.assertEqual(response.status_code, 201)
+        season = Season.objects.get(
+            item__media_id=self.tv_medias[0].item.media_id,
+            item__season_number=4,
+            user=self.user1,
+        )
+        self.assertEqual(season.status, Status.IN_PROGRESS.value)
+        self.assertTrue(
+            Episode.objects.filter(
+                related_season=season,
+                item__episode_number=1,
+            ).exists(),
+        )
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_type_list_post_provider_episode_not_in_season_returns_not_found(
+        self,
+        mock_metadata,
+    ):
+        """Watching an episode the provider doesn't have should return 404."""
+        mock_metadata.side_effect = self._tv_show_metadata
+        episode_count = Episode.objects.count()
+
+        response = self._post_provider(
+            MediaTypes.EPISODE.value,
+            {"season_number": 1, "episode_number": 9},
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Episode not found.")
+        self.assertEqual(Episode.objects.count(), episode_count)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_type_list_post_provider_ignores_season_number_of_movies(
+        self,
+        mock_metadata,
+    ):
+        """Only seasons and episodes should have a season number."""
+        mock_metadata.return_value = {
+            "title": "New Movie",
+            "image": "https://example.com/new-movie.jpg",
+            "max_progress": 1,
+            "related": {},
+        }
+
+        response = self.call_api(
+            "post",
+            "api_media_type_list",
+            args=(MediaTypes.MOVIE.value,),
+            payload={"source": "tmdb", "media_id": "9999", "season_number": 3},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 201)
+        item = Item.objects.get(media_id="9999", media_type=MediaTypes.MOVIE.value)
+        self.assertIsNone(item.season_number)
 
     @patch("app.providers.services.get_media_metadata")
     def test_media_type_list_post_provider_already_tracked_returns_conflict(

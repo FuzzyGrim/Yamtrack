@@ -9403,6 +9403,10 @@ components:
         Unified payload for creating media items. Use `source: manual` for manual items
         (omit `media_id`) or set a provider `source` and `media_id` to create from a
         provider. When using a media provider, all media data will be overwritten.
+
+        Seasons from a provider also need the `season_number`. Tracking an episode
+        from a provider adds a watch of it, with its `end_date` and `notes`, and
+        tracks its season as in progress if it isn't tracked.
       properties:
         source:
           allOf:
@@ -9447,9 +9451,11 @@ components:
         season_number:
           type: integer
           nullable: true
+          description: Required for seasons and episodes from a provider.
         episode_number:
           type: integer
           nullable: true
+          description: Required for episodes from a provider.
         parent_tv:
           type: integer
           nullable: true

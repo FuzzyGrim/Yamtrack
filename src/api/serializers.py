@@ -1196,6 +1196,10 @@ class TrackMediaSerializer(serializers.Serializer):
     Unified payload for creating media items. Use `source: manual` for manual items
     (omit `media_id`) or set a provider `source` and `media_id` to create from a
     provider. When using a media provider, all media data will be overwritten.
+
+    Seasons from a provider also need the `season_number`. Tracking an episode
+    from a provider adds a watch of it, with its `end_date` and `notes`, and
+    tracks its season as in progress if it isn't tracked.
     """
 
     source = MediaSourceCompleteChoiceField()
@@ -1208,8 +1212,16 @@ class TrackMediaSerializer(serializers.Serializer):
     start_date = UTCDateTimeField(required=False, allow_null=True)
     end_date = UTCDateTimeField(required=False, allow_null=True)
     notes = serializers.CharField(required=False, allow_null=True)
-    season_number = serializers.IntegerField(required=False, allow_null=True)
-    episode_number = serializers.IntegerField(required=False, allow_null=True)
+    season_number = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        help_text="Required for seasons and episodes from a provider.",
+    )
+    episode_number = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        help_text="Required for episodes from a provider.",
+    )
     parent_tv = UserManualParentField(
         TV,
         MediaTypes.TV.value,

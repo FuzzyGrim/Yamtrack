@@ -46,7 +46,7 @@ def watch_episode(
     end_date=None,
     notes="",
 ):
-    """Add a watch of an episode of a TV show season, and return the season.
+    """Add a watch of an episode of a TV show season, and return the episode.
 
     If the user doesn't track the season yet, it's tracked as in progress.
     """
@@ -86,5 +86,4 @@ def watch_episode(
         )
         logger.info("%s did not exist, it was created successfully.", season)
 
-    season.watch(episode_number, end_date, notes)
-    return season
+    return season.watch(episode_number, end_date, notes)
