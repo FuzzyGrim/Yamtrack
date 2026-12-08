@@ -7,6 +7,7 @@ from http import HTTPStatus as HTTP  # noqa: N814
 from urllib.parse import urlencode
 
 from dateutil.relativedelta import relativedelta
+from django.apps import apps
 from django.core.exceptions import NON_FIELD_ERRORS
 from django.db.models import F, OrderBy
 from django.utils.dateparse import parse_date
@@ -18,19 +19,10 @@ from app import sync
 from app.config import get_sources as get_media_type_sources
 from app.forms import get_update_form
 from app.models import (
-    TV,
-    Anime,
     BasicMedia,
-    BoardGame,
-    Book,
-    Comic,
     Episode,
-    Game,
     Item,
-    Manga,
     MediaTypes,
-    Movie,
-    Season,
     Sources,
     Status,
 )
@@ -57,33 +49,14 @@ MEDIA_STATUS_CHOICES = [
     (value, Status(status).label) for status, value in MEDIA_STATUS_MAP.items()
 ]
 
-MEDIA_TYPE_COMPLETE_MODEL_MAP = {
-    MediaTypes.TV.value: TV,
-    MediaTypes.SEASON.value: Season,
-    MediaTypes.EPISODE.value: Episode,
-    MediaTypes.MOVIE.value: Movie,
-    MediaTypes.ANIME.value: Anime,
-    MediaTypes.MANGA.value: Manga,
-    MediaTypes.GAME.value: Game,
-    MediaTypes.BOOK.value: Book,
-    MediaTypes.COMIC.value: Comic,
-    MediaTypes.BOARDGAME.value: BoardGame,
-}
+MEDIA_TYPE_COMPLETE_VALID_LIST = MediaTypes.values
 
-MEDIA_TYPE_COMPLETE_VALID_LIST = list(MEDIA_TYPE_COMPLETE_MODEL_MAP.keys())
-
-MEDIA_TYPE_MODEL_MAP = {
-    MediaTypes.TV.value: TV,
-    MediaTypes.MOVIE.value: Movie,
-    MediaTypes.ANIME.value: Anime,
-    MediaTypes.MANGA.value: Manga,
-    MediaTypes.GAME.value: Game,
-    MediaTypes.BOOK.value: Book,
-    MediaTypes.COMIC.value: Comic,
-    MediaTypes.BOARDGAME.value: BoardGame,
-}
-
-MEDIA_TYPE_VALID_LIST = list(MEDIA_TYPE_MODEL_MAP.keys())
+# Seasons and episodes are reached through the routes of their TV show
+MEDIA_TYPE_VALID_LIST = [
+    media_type
+    for media_type in MediaTypes.values
+    if media_type not in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value)
+]
 
 MAX_RESULT_LIMIT = 200
 
@@ -388,9 +361,7 @@ def get_latest_medias_by_item_id(user, items):
 
     medias_by_item_id = {}
     for media_type, type_items in items_by_type.items():
-        model = MEDIA_TYPE_COMPLETE_MODEL_MAP.get(media_type)
-        if model is None:
-            continue
+        model = apps.get_model(app_label="app", model_name=media_type)
 
         user_filter = (
             {"related_season__user": user}
