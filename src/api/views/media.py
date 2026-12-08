@@ -53,19 +53,21 @@ from api.helpers import (
     validate_media_path,
 )
 from api.schemas import (
+    MEDIA_PATH_PARAMS,
+    PAGINATION_PARAMS,
     BadRequestResponse,
     ConflictResponse,
     ForbiddenResponse,
-    MediaIdParam,
+    ListIdParam,
+    MediaSearchParam,
     MediaSortParam,
+    MediaStatusFilterParam,
     MediaTypeCompleteParam,
     MediaTypeCompleteQueryParam,
-    MediaTypeParam,
     NotFoundResponse,
-    PaginationLimitParam,
-    PaginationOffsetParam,
-    SourceCompleteParam,
     TooManyRequestsResponse,
+    consumption_id_param,
+    history_id_param,
 )
 from api.serializers import (
     UPDATE_MEDIA_SERIALIZERS,
@@ -112,24 +114,10 @@ class MediaListView(drf_views.APIView):
                 enum=[media_type.value for media_type in MediaTypes],
             ),
             MediaTypeCompleteQueryParam,
-            OpenApiParameter(
-                name="status",
-                type=OpenApiTypes.STR,
-                location=OpenApiParameter.QUERY,
-                required=False,
-                description="Filter by tracking status.",
-                enum=[status.value for status in MediaStatusChoices],
-            ),
-            OpenApiParameter(
-                name="search",
-                type=OpenApiTypes.STR,
-                location=OpenApiParameter.QUERY,
-                required=False,
-                description="Search query to filter media by title, case insensitive.",
-            ),
+            MediaStatusFilterParam,
+            MediaSearchParam,
             MediaSortParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
+            *PAGINATION_PARAMS,
         ],
         responses={
             200: OpenApiResponse(
@@ -211,24 +199,10 @@ class MediaTypeListView(drf_views.APIView):
         summary="Get media list by type",
         parameters=[
             MediaTypeCompleteParam,
-            OpenApiParameter(
-                name="status",
-                type=OpenApiTypes.STR,
-                location=OpenApiParameter.QUERY,
-                required=False,
-                description="Filter by tracking status.",
-                enum=[status.value for status in MediaStatusChoices],
-            ),
-            OpenApiParameter(
-                name="search",
-                type=OpenApiTypes.STR,
-                location=OpenApiParameter.QUERY,
-                required=False,
-                description="Search query to filter media by title, case insensitive.",
-            ),
+            MediaStatusFilterParam,
+            MediaSearchParam,
             MediaSortParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
+            *PAGINATION_PARAMS,
         ],
         responses={
             200: OpenApiResponse(
@@ -285,9 +259,7 @@ class MediaTypeListView(drf_views.APIView):
     @extend_schema(
         operation_id="media_type_list_post",
         summary="Track a new media item",
-        parameters=[
-            MediaTypeCompleteParam,
-        ],
+        parameters=[MediaTypeCompleteParam],
         request=TrackMediaSerializer,
         responses={
             201: OpenApiResponse(
@@ -458,11 +430,7 @@ class MediaDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="media_detail_delete",
         summary="Delete media",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-        ],
+        parameters=[*MEDIA_PATH_PARAMS],
         responses={
             204: OpenApiResponse(description="Media item deleted successfully"),
             400: BadRequestResponse,
@@ -496,11 +464,7 @@ class MediaDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="media_detail_get",
         summary="Get media details",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-        ],
+        parameters=[*MEDIA_PATH_PARAMS],
         responses={
             200: OpenApiResponse(
                 CompleteMediaSerializer,
@@ -577,11 +541,7 @@ class MediaDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="media_detail_patch",
         summary="Update media",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-        ],
+        parameters=[*MEDIA_PATH_PARAMS],
         request=PolymorphicProxySerializer(
             component_name="HistoryUpdateRequest",
             serializers=list(UPDATE_MEDIA_SERIALIZERS.values()),
@@ -659,13 +619,7 @@ class MediaChangesHistoryView(drf_views.APIView):
     @extend_schema(
         operation_id="media_changes_history_get",
         summary="Get media changes history",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[*MEDIA_PATH_PARAMS, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedChangesHistoryResponseSerializer,
@@ -718,15 +672,7 @@ class MediaTypeChangesHistoryDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="changes_history_entry_get",
         summary="Get changes history record",
-        parameters=[
-            MediaTypeCompleteParam,
-            OpenApiParameter(
-                name="history_id",
-                type=OpenApiTypes.STR,
-                location=OpenApiParameter.PATH,
-                description="The ID of the changes history record to retrieve.",
-            ),
-        ],
+        parameters=[MediaTypeCompleteParam, history_id_param("retrieve")],
         responses={
             200: OpenApiResponse(
                 ChangesHistoryEntrySerializer,
@@ -755,15 +701,7 @@ class MediaTypeChangesHistoryDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="changes_history_entry_delete",
         summary="Delete changes history record",
-        parameters=[
-            MediaTypeCompleteParam,
-            OpenApiParameter(
-                name="history_id",
-                type=OpenApiTypes.STR,
-                location=OpenApiParameter.PATH,
-                description="The ID of the changes history record to delete.",
-            ),
-        ],
+        parameters=[MediaTypeCompleteParam, history_id_param("delete")],
         responses={
             204: OpenApiResponse(
                 description="History record deleted successfully",
@@ -794,13 +732,7 @@ class MediaConsumptionHistoryView(drf_views.APIView):
     @extend_schema(
         operation_id="media_consumption_history_get",
         summary="Get media consumption history",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[*MEDIA_PATH_PARAMS, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedHistoryResponseSerializer,
@@ -851,17 +783,7 @@ class MediaConsumptionEntryDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="media_consumption_entry_delete",
         summary="Delete a media consumption history entry",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            OpenApiParameter(
-                name="consumption_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the consumption entry to delete",
-            ),
-        ],
+        parameters=[*MEDIA_PATH_PARAMS, consumption_id_param("delete")],
         responses={
             204: OpenApiResponse(
                 description="Consumption entry deleted successfully",
@@ -893,17 +815,7 @@ class MediaConsumptionEntryDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="media_consumption_entry_get",
         summary="Get a media consumption history entry",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            OpenApiParameter(
-                name="consumption_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the consumption entry to retrieve",
-            ),
-        ],
+        parameters=[*MEDIA_PATH_PARAMS, consumption_id_param("retrieve")],
         responses={
             200: OpenApiResponse(
                 HistorySerializer,
@@ -938,17 +850,7 @@ class MediaConsumptionEntryDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="media_consumption_entry_patch",
         summary="Update a media consumption history entry",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            OpenApiParameter(
-                name="consumption_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the consumption entry to update",
-            ),
-        ],
+        parameters=[*MEDIA_PATH_PARAMS, consumption_id_param("update")],
         request=PolymorphicProxySerializer(
             component_name="HistoryUpdateRequest",
             serializers=list(UPDATE_MEDIA_SERIALIZERS.values()),
@@ -1011,13 +913,7 @@ class MediaListsView(drf_views.APIView):
     @extend_schema(
         operation_id="media_lists_get",
         summary="Get media lists",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[*MEDIA_PATH_PARAMS, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedListsMinimizedResponseSerializer,
@@ -1050,17 +946,7 @@ class MediaListDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="media_list_detail_delete",
         summary="Remove media from a specific list",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list.",
-            ),
-        ],
+        parameters=[*MEDIA_PATH_PARAMS, ListIdParam],
         responses={
             204: OpenApiResponse(
                 description="Media removed from list successfully",
@@ -1094,17 +980,7 @@ class MediaListDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="media_list_detail_put",
         summary="Put media in a specific list",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list.",
-            ),
-        ],
+        parameters=[*MEDIA_PATH_PARAMS, ListIdParam],
         request=None,
         responses={
             200: OpenApiResponse(
@@ -1155,11 +1031,7 @@ class MediaRecommendationsView(drf_views.APIView):
     @extend_schema(
         operation_id="media_recommendations_get",
         summary="Get media recommendations",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-        ],
+        parameters=[*MEDIA_PATH_PARAMS],
         responses={
             200: OpenApiResponse(
                 RelatedResponseSerializer(many=True),
@@ -1221,13 +1093,7 @@ class MediaSeasonsView(drf_views.APIView):
     @extend_schema(
         operation_id="media_seasons_get",
         summary="Get media seasons",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[*MEDIA_PATH_PARAMS, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedMediaSerializer,
@@ -1340,11 +1206,7 @@ class MediaSyncView(drf_views.APIView):
     @extend_schema(
         operation_id="media_sync_post",
         summary="Sync media metadata",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-        ],
+        parameters=[*MEDIA_PATH_PARAMS],
         request=None,
         responses={
             202: OpenApiResponse(

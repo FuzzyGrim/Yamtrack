@@ -18,10 +18,9 @@ from api.helpers import (
     validate_media_path,
 )
 from api.schemas import (
+    PAGINATION_PARAMS,
     BadRequestResponse,
     MediaTypeParam,
-    PaginationLimitParam,
-    PaginationOffsetParam,
 )
 from api.serializers import (
     MediaSerializer,
@@ -55,8 +54,7 @@ class SearchProviderView(drf_views.APIView):
                 location=OpenApiParameter.QUERY,
                 description="Source of the media",
             ),
-            PaginationLimitParam,
-            PaginationOffsetParam,
+            *PAGINATION_PARAMS,
         ],
         responses={
             200: OpenApiResponse(

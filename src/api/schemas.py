@@ -7,6 +7,8 @@ from drf_spectacular.utils import (
     OpenApiTypes,
 )
 
+from users.models import MediaStatusChoices
+
 from .authentication import API_KEY_HEADER
 from .helpers import (
     EPISODE_SORTS,
@@ -273,6 +275,63 @@ EpisodeNumberParam = _path_param(
     "episode_number",
     "Episode number for the specified media item.",
     param_type=OpenApiTypes.INT,
+)
+
+ListIdParam = _path_param("list_id", "The ID of the list.", param_type=OpenApiTypes.INT)
+
+# Path parameters of the media, season and episode routes
+MEDIA_PATH_PARAMS = [MediaTypeParam, SourceCompleteParam, MediaIdParam]
+SEASON_PATH_PARAMS = [*MEDIA_PATH_PARAMS, SeasonNumberParam]
+EPISODE_PATH_PARAMS = [*SEASON_PATH_PARAMS, EpisodeNumberParam]
+
+PAGINATION_PARAMS = [PaginationLimitParam, PaginationOffsetParam]
+
+
+def consumption_id_param(action):
+    """Build the consumption entry path parameter of an action (e.g. `delete`)."""
+    return _path_param(
+        "consumption_id",
+        f"The ID of the consumption entry to {action}",
+        param_type=OpenApiTypes.INT,
+    )
+
+
+def history_id_param(action):
+    """Build the changes history record path parameter of an action."""
+    return _path_param(
+        "history_id",
+        f"The ID of the changes history record to {action}.",
+    )
+
+
+def list_path_param(name, description):
+    """Build an integer path parameter of the list routes."""
+    return _path_param(name, description, param_type=OpenApiTypes.INT)
+
+
+MediaStatusFilterParam = OpenApiParameter(
+    name="status",
+    type=OpenApiTypes.STR,
+    location=OpenApiParameter.QUERY,
+    required=False,
+    description="Filter by tracking status.",
+    enum=[status.value for status in MediaStatusChoices],
+)
+
+MediaSearchParam = OpenApiParameter(
+    name="search",
+    type=OpenApiTypes.STR,
+    location=OpenApiParameter.QUERY,
+    required=False,
+    description="Search query to filter media by title, case insensitive.",
+)
+
+ListItemsSearchParam = OpenApiParameter(
+    name="search",
+    type=OpenApiTypes.STR,
+    location=OpenApiParameter.QUERY,
+    required=False,
+    description="Search query to filter list items by title.",
 )
 
 

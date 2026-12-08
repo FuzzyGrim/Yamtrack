@@ -1,8 +1,6 @@
 from http import HTTPStatus as HTTP  # noqa: N814
 
-from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
-    OpenApiParameter,
     OpenApiResponse,
     extend_schema,
 )
@@ -31,17 +29,14 @@ from api.helpers import (
     validate_media_path,
 )
 from api.schemas import (
+    EPISODE_PATH_PARAMS,
+    PAGINATION_PARAMS,
     BadRequestResponse,
-    EpisodeNumberParam,
     ForbiddenResponse,
-    MediaIdParam,
-    MediaTypeParam,
+    ListIdParam,
     NotFoundResponse,
-    PaginationLimitParam,
-    PaginationOffsetParam,
-    SeasonNumberParam,
-    SourceCompleteParam,
     TooManyRequestsResponse,
+    consumption_id_param,
 )
 from api.serializers import (
     ApiMessageResponseSerializer,
@@ -69,13 +64,7 @@ class MediaEpisodeDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="episode_detail_delete",
         summary="Delete episode",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            EpisodeNumberParam,
-        ],
+        parameters=[*EPISODE_PATH_PARAMS],
         responses={
             204: OpenApiResponse(description="Media item deleted successfully"),
             400: BadRequestResponse,
@@ -119,13 +108,7 @@ class MediaEpisodeDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="episode_detail_get",
         summary="Get episode details",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            EpisodeNumberParam,
-        ],
+        parameters=[*EPISODE_PATH_PARAMS],
         responses={
             200: OpenApiResponse(
                 CompleteEpisodeSerializer,
@@ -184,13 +167,7 @@ class MediaEpisodeDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="episode_detail_patch",
         summary="Update episode",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            EpisodeNumberParam,
-        ],
+        parameters=[*EPISODE_PATH_PARAMS],
         request=UpdateEpisodeSerializer,
         responses={
             200: OpenApiResponse(
@@ -274,15 +251,7 @@ class MediaEpisodeChangesHistoryView(drf_views.APIView):
     @extend_schema(
         operation_id="episode_changes_history_get",
         summary="Get episode changes history",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            EpisodeNumberParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[*EPISODE_PATH_PARAMS, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedChangesHistoryResponseSerializer,
@@ -337,15 +306,7 @@ class MediaEpisodeConsumptionHistoryView(drf_views.APIView):
     @extend_schema(
         operation_id="episode_consumption_history_get",
         summary="Get episode consumption history",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            EpisodeNumberParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[*EPISODE_PATH_PARAMS, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedHistoryResponseSerializer,
@@ -394,19 +355,7 @@ class MediaEpisodeConsumptionEntryDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="episode_consumption_entry_delete",
         summary="Delete an episode consumption history entry",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            EpisodeNumberParam,
-            OpenApiParameter(
-                name="consumption_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the consumption entry to delete",
-            ),
-        ],
+        parameters=[*EPISODE_PATH_PARAMS, consumption_id_param("delete")],
         responses={
             204: OpenApiResponse(
                 description="Consumption entry deleted successfully",
@@ -450,19 +399,7 @@ class MediaEpisodeConsumptionEntryDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="episode_consumption_entry_get",
         summary="Get an episode consumption history entry",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            EpisodeNumberParam,
-            OpenApiParameter(
-                name="consumption_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the consumption entry to retrieve",
-            ),
-        ],
+        parameters=[*EPISODE_PATH_PARAMS, consumption_id_param("retrieve")],
         responses={
             200: OpenApiResponse(
                 HistorySerializer,
@@ -509,19 +446,7 @@ class MediaEpisodeConsumptionEntryDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="episode_consumption_entry_patch",
         summary="Update an episode consumption history entry",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            EpisodeNumberParam,
-            OpenApiParameter(
-                name="consumption_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the consumption entry to update",
-            ),
-        ],
+        parameters=[*EPISODE_PATH_PARAMS, consumption_id_param("update")],
         request=UpdateEpisodeSerializer,
         responses={
             200: OpenApiResponse(
@@ -583,15 +508,7 @@ class MediaEpisodeListsView(drf_views.APIView):
     @extend_schema(
         operation_id="episode_lists_get",
         summary="Get episode lists",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            EpisodeNumberParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[*EPISODE_PATH_PARAMS, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedListsMinimizedResponseSerializer,
@@ -632,19 +549,7 @@ class MediaEpisodeListDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="episode_list_detail_delete",
         summary="Remove episode from list",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            EpisodeNumberParam,
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list.",
-            ),
-        ],
+        parameters=[*EPISODE_PATH_PARAMS, ListIdParam],
         responses={
             204: OpenApiResponse(
                 description="Episode removed from the list successfully.",
@@ -690,19 +595,7 @@ class MediaEpisodeListDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="episode_list_detail_put",
         summary="Add episode to list",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            EpisodeNumberParam,
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list.",
-            ),
-        ],
+        parameters=[*EPISODE_PATH_PARAMS, ListIdParam],
         request=None,
         responses={
             200: OpenApiResponse(
@@ -772,13 +665,7 @@ class MediaEpisodeSyncView(drf_views.APIView):
     @extend_schema(
         operation_id="episode_sync_post",
         summary="Sync episode metadata",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            EpisodeNumberParam,
-        ],
+        parameters=[*EPISODE_PATH_PARAMS],
         request=None,
         responses={
             202: OpenApiResponse(

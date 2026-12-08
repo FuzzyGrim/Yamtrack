@@ -1,8 +1,6 @@
 from http import HTTPStatus as HTTP  # noqa: N814
 
-from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
-    OpenApiParameter,
     OpenApiResponse,
     extend_schema,
 )
@@ -35,16 +33,14 @@ from api.helpers import (
     validate_media_path,
 )
 from api.schemas import (
+    PAGINATION_PARAMS,
+    SEASON_PATH_PARAMS,
     BadRequestResponse,
     ForbiddenResponse,
-    MediaIdParam,
-    MediaTypeParam,
+    ListIdParam,
     NotFoundResponse,
-    PaginationLimitParam,
-    PaginationOffsetParam,
-    SeasonNumberParam,
-    SourceCompleteParam,
     TooManyRequestsResponse,
+    consumption_id_param,
 )
 from api.serializers import (
     ApiMessageResponseSerializer,
@@ -73,12 +69,7 @@ class MediaSeasonDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="season_detail_delete",
         summary="Delete season",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-        ],
+        parameters=[*SEASON_PATH_PARAMS],
         responses={
             204: OpenApiResponse(description="Media item deleted successfully"),
             400: BadRequestResponse,
@@ -113,12 +104,7 @@ class MediaSeasonDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="season_detail_get",
         summary="Get season details",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-        ],
+        parameters=[*SEASON_PATH_PARAMS],
         responses={
             200: OpenApiResponse(
                 CompleteMediaSerializer,
@@ -201,12 +187,7 @@ class MediaSeasonDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="season_detail_patch",
         summary="Update season",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-        ],
+        parameters=[*SEASON_PATH_PARAMS],
         request=UpdateSeasonSerializer,
         responses={
             200: OpenApiResponse(
@@ -285,14 +266,7 @@ class MediaSeasonChangesHistoryView(drf_views.APIView):
     @extend_schema(
         operation_id="season_changes_history_get",
         summary="Get season changes history",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[*SEASON_PATH_PARAMS, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedChangesHistoryResponseSerializer,
@@ -346,14 +320,7 @@ class MediaSeasonEpisodesView(drf_views.APIView):
     @extend_schema(
         operation_id="season_episodes_get",
         summary="Get season episodes",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[*SEASON_PATH_PARAMS, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedEpisodesSerializer,
@@ -437,14 +404,7 @@ class MediaSeasonConsumptionHistoryView(drf_views.APIView):
     @extend_schema(
         operation_id="season_consumption_history_get",
         summary="Get season consumption history",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[*SEASON_PATH_PARAMS, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedHistoryResponseSerializer,
@@ -492,18 +452,7 @@ class MediaSeasonConsumptionEntryDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="season_consumption_entry_delete",
         summary="Delete a season consumption history entry",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            OpenApiParameter(
-                name="consumption_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the consumption entry to delete",
-            ),
-        ],
+        parameters=[*SEASON_PATH_PARAMS, consumption_id_param("delete")],
         responses={
             204: OpenApiResponse(
                 description="Consumption entry deleted successfully",
@@ -544,18 +493,7 @@ class MediaSeasonConsumptionEntryDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="season_consumption_entry_get",
         summary="Get a season consumption history entry",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            OpenApiParameter(
-                name="consumption_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the consumption entry to retrieve",
-            ),
-        ],
+        parameters=[*SEASON_PATH_PARAMS, consumption_id_param("retrieve")],
         responses={
             200: OpenApiResponse(
                 HistorySerializer,
@@ -591,18 +529,7 @@ class MediaSeasonConsumptionEntryDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="season_consumption_entry_patch",
         summary="Update a season consumption history entry",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            OpenApiParameter(
-                name="consumption_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the consumption entry to update",
-            ),
-        ],
+        parameters=[*SEASON_PATH_PARAMS, consumption_id_param("update")],
         request=UpdateSeasonSerializer,
         responses={
             200: OpenApiResponse(
@@ -663,14 +590,7 @@ class MediaSeasonListsView(drf_views.APIView):
     @extend_schema(
         operation_id="season_lists_get",
         summary="Get season lists",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[*SEASON_PATH_PARAMS, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedListsMinimizedResponseSerializer,
@@ -710,18 +630,7 @@ class MediaSeasonListDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="season_list_detail_delete",
         summary="Remove season from list",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list.",
-            ),
-        ],
+        parameters=[*SEASON_PATH_PARAMS, ListIdParam],
         responses={
             204: OpenApiResponse(
                 description="Season removed from list successfully",
@@ -756,18 +665,7 @@ class MediaSeasonListDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="season_list_detail_put",
         summary="Add season to list",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list.",
-            ),
-        ],
+        parameters=[*SEASON_PATH_PARAMS, ListIdParam],
         request=None,
         responses={
             200: OpenApiResponse(
@@ -825,12 +723,7 @@ class MediaSeasonSyncView(drf_views.APIView):
     @extend_schema(
         operation_id="season_sync_post",
         summary="Sync season metadata",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-        ],
+        parameters=[*SEASON_PATH_PARAMS],
         request=None,
         responses={
             202: OpenApiResponse(

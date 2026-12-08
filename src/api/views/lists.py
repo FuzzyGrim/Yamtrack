@@ -1,9 +1,7 @@
 from http import HTTPStatus as HTTP  # noqa: N814
 
 from django.db import transaction
-from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
-    OpenApiParameter,
     OpenApiResponse,
     PolymorphicProxySerializer,
     extend_schema,
@@ -33,14 +31,15 @@ from api.helpers import (
     resolve_collaborators,
 )
 from api.schemas import (
+    PAGINATION_PARAMS,
     BadRequestResponse,
     ForbiddenResponse,
+    ListItemsSearchParam,
     ListSearchParam,
     ListSortParam,
     MediaSortParam,
     NotFoundResponse,
-    PaginationLimitParam,
-    PaginationOffsetParam,
+    list_path_param,
 )
 from api.serializers import (
     CompleteEpisodeSerializer,
@@ -70,12 +69,7 @@ class ListsView(drf_views.APIView):
     @extend_schema(
         operation_id="lists_get",
         summary="Get user's lists",
-        parameters=[
-            ListSearchParam,
-            ListSortParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[ListSearchParam, ListSortParam, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedListsResponseSerializer,
@@ -155,14 +149,7 @@ class ListDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="list_detail_delete",
         summary="Delete a specific list",
-        parameters=[
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list to delete.",
-            ),
-        ],
+        parameters=[list_path_param("list_id", "The ID of the list to delete.")],
         responses={
             204: OpenApiResponse(description="List deleted successfully"),
             403: ForbiddenResponse,
@@ -188,22 +175,10 @@ class ListDetailView(drf_views.APIView):
         operation_id="list_detail_get",
         summary="Get details of a specific list",
         parameters=[
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list to retrieve.",
-            ),
-            OpenApiParameter(
-                name="search",
-                type=OpenApiTypes.STR,
-                location=OpenApiParameter.QUERY,
-                required=False,
-                description="Search query to filter list items by title.",
-            ),
+            list_path_param("list_id", "The ID of the list to retrieve."),
+            ListItemsSearchParam,
             MediaSortParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
+            *PAGINATION_PARAMS,
         ],
         responses={
             200: OpenApiResponse(
@@ -265,14 +240,7 @@ class ListDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="list_detail_patch",
         summary="Update a specific list",
-        parameters=[
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list to retrieve.",
-            ),
-        ],
+        parameters=[list_path_param("list_id", "The ID of the list to retrieve.")],
         request=ListUpdateRequestSerializer,
         responses={
             200: OpenApiResponse(
@@ -336,22 +304,10 @@ class ListItemsView(drf_views.APIView):
         operation_id="list_items_get",
         summary="Get items of a list",
         parameters=[
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list to retrieve items from.",
-            ),
-            OpenApiParameter(
-                name="search",
-                type=OpenApiTypes.STR,
-                location=OpenApiParameter.QUERY,
-                required=False,
-                description="Search query to filter list items by title.",
-            ),
+            list_path_param("list_id", "The ID of the list to retrieve items from."),
+            ListItemsSearchParam,
             MediaSortParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
+            *PAGINATION_PARAMS,
         ],
         responses={
             200: OpenApiResponse(
@@ -421,20 +377,8 @@ class ListItemView(drf_views.APIView):
         operation_id="list_item_delete",
         summary="Delete item from list",
         parameters=[
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list to retrieve items from.",
-                required=True,
-            ),
-            OpenApiParameter(
-                name="item_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="ID of the item to delete",
-                required=True,
-            ),
+            list_path_param("list_id", "The ID of the list to retrieve items from."),
+            list_path_param("item_id", "ID of the item to delete"),
         ],
         responses={
             204: OpenApiResponse(description="Item deleted successfully"),
@@ -467,20 +411,8 @@ class ListItemView(drf_views.APIView):
         operation_id="list_item_get",
         summary="Get list item details",
         parameters=[
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list to retrieve items from.",
-                required=True,
-            ),
-            OpenApiParameter(
-                name="item_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="ID of the item to retrieve details of.",
-                required=True,
-            ),
+            list_path_param("list_id", "The ID of the list to retrieve items from."),
+            list_path_param("item_id", "ID of the item to retrieve details of."),
         ],
         responses={
             200: OpenApiResponse(

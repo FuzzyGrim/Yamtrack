@@ -20,9 +20,8 @@ from api.helpers import (
     resolve_calendar_date_range,
 )
 from api.schemas import (
+    PAGINATION_PARAMS,
     BadRequestResponse,
-    PaginationLimitParam,
-    PaginationOffsetParam,
 )
 from api.serializers import (
     ApiMessageResponseSerializer,
@@ -77,8 +76,7 @@ class CalendarView(drf_views.APIView):
                     "if start_date is not set. Default is current year."
                 ),
             ),
-            PaginationLimitParam,
-            PaginationOffsetParam,
+            *PAGINATION_PARAMS,
         ],
         responses={
             200: OpenApiResponse(
