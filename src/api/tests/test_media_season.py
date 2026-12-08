@@ -531,6 +531,55 @@ class MediaSeasonTests(YamtrackApiTestCase):
         self.assertEqual(response.status_code, 500)
 
     @patch("app.providers.services.get_media_metadata")
+    def test_season_detail_patch_returns_the_detail_of_get(self, mock_metadata):
+        """Season detail PATCH should respond with the tracked episodes, like GET."""
+        season_item = self.items_by_type[MediaTypes.SEASON.value][0]
+        mock_metadata.side_effect = lambda *_args, **_kwargs: {
+            "media_id": season_item.media_id,
+            "source": season_item.source,
+            "media_type": MediaTypes.SEASON.value,
+            "title": season_item.title,
+            "season_number": season_item.season_number,
+            "episodes": [
+                {
+                    "episode_number": number,
+                    "season_number": season_item.season_number,
+                    "show_id": season_item.media_id,
+                    "name": f"Episode {number}",
+                }
+                for number in (1, 2, 4)
+            ],
+        }
+        args = (
+            MediaTypes.TV.value,
+            season_item.source,
+            season_item.media_id,
+            season_item.season_number,
+        )
+
+        patch_response = self.call_api(
+            "patch",
+            "api_media_season_detail",
+            args=args,
+            payload={"notes": "Updated"},
+            headers=self.auth_headers,
+        )
+        get_response = self.call_api(
+            "get",
+            "api_media_season_detail",
+            args=args,
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(patch_response.status_code, 200)
+        episodes = patch_response.json()["related"]["episodes"]
+        status_by_number = {
+            episode["item"]["episode_number"]: episode["status"] for episode in episodes
+        }
+        self.assertEqual(status_by_number, {1: 3, 2: 3, 4: None})
+        self.assertEqual(patch_response.json(), get_response.json())
+
+    @patch("app.providers.services.get_media_metadata")
     def test_season_detail_patch_updates_season_fields(self, mock_metadata):
         """Season detail PATCH should update season fields."""
         status = 2

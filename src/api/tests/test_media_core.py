@@ -2038,6 +2038,46 @@ class MediaCoreTests(YamtrackApiTestCase):
         }
         self.assertEqual(tracked_by_number, {1: True, 2: True, 4: False})
 
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_detail_patch_tv_returns_the_detail_of_get(self, mock_metadata):
+        """TV detail PATCH should respond with the tracked seasons, like GET."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        mock_metadata.side_effect = lambda *_args, **_kwargs: {
+            "media_id": tv_item.media_id,
+            "source": tv_item.source,
+            "media_type": MediaTypes.TV.value,
+            "title": tv_item.title,
+            "related": {
+                "seasons": [
+                    {"season_number": number, "season_title": f"Season {number}"}
+                    for number in (1, 2, 4)
+                ],
+            },
+        }
+        args = (MediaTypes.TV.value, tv_item.source, tv_item.media_id)
+
+        patch_response = self.call_api(
+            "patch",
+            "api_media_detail",
+            args=args,
+            payload={"notes": "Updated"},
+            headers=self.auth_headers,
+        )
+        get_response = self.call_api(
+            "get",
+            "api_media_detail",
+            args=args,
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(patch_response.status_code, 200)
+        seasons = patch_response.json()["related"]["seasons"]
+        tracked_by_number = {
+            season["item"]["season_number"]: season["tracked"] for season in seasons
+        }
+        self.assertEqual(tracked_by_number, {1: True, 2: True, 4: False})
+        self.assertEqual(patch_response.json(), get_response.json())
+
     def test_media_seasons_invalid_type_returns_bad_request(self):
         """Media seasons endpoint should reject non-tv media types."""
         movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]

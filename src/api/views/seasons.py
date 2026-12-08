@@ -109,8 +109,6 @@ class MediaSeasonDetailView(drf_views.APIView):
     )
     def get(self, request, media_type, source, media_id, season_number):
         """Retrieve details of a specific season for the authenticated user."""
-        user = request.user
-
         validate_media_path(media_type, source, child_type=MediaTypes.SEASON.value)
 
         media_metadata = services.get_media_metadata(
@@ -119,62 +117,18 @@ class MediaSeasonDetailView(drf_views.APIView):
             source,
             [season_number],
         )
-
         if not media_metadata:
             msg = "Season not found."
             raise ApiError(msg, HTTP.NOT_FOUND)
 
-        user_medias = BasicMedia.objects.filter_media_prefetch(
-            user,
-            media_id,
-            MediaTypes.SEASON.value,
+        detail = self.get_detail(
+            request.user,
             source,
-            season_number=season_number,
-        )
-
-        season_episodes = list(
-            BasicMedia.objects.get_season_episodes(
-                user,
-                media_id,
-                source,
-                season_number=season_number,
-            ),
-        )
-        episode_lists_by_number = BasicMedia.objects.get_season_episode_lists_by_number(
-            user,
-            season_episodes,
-        )
-        for tracked in season_episodes:
-            episode_number = getattr(tracked.item, "episode_number", None)
-            if episode_number is not None:
-                tracked.lists = episode_lists_by_number.get(episode_number, [])
-
-        episodes_by_number = {
-            tracked.item.episode_number: tracked
-            for tracked in season_episodes
-            if getattr(tracked, "item", None) is not None
-            and tracked.item.episode_number is not None
-        }
-
-        lists = get_item_lists(
-            user,
             media_id,
-            source,
-            MediaTypes.SEASON.value,
-            season_number=season_number,
+            season_number,
+            media_metadata,
         )
-
-        data = {
-            "media_metadata": media_metadata,
-            "user_medias": user_medias,
-            "episodes": episodes_by_number,
-            "lists": lists,
-        }
-
-        serialized = CompleteMediaSerializer(
-            data,
-        ).data
-        return Response(serialized, status=HTTP.OK)
+        return Response(detail, status=HTTP.OK)
 
     @extend_schema(
         operation_id="season_detail_patch",
@@ -221,14 +175,56 @@ class MediaSeasonDetailView(drf_views.APIView):
         data = serializer.validated_data
         require_update_fields(data)
 
+        # Fetched before saving, so that nothing is saved if the provider fails
         media_metadata = services.get_media_metadata(
             MediaTypes.SEASON.value,
             media_id,
             source,
             [season_number],
         )
-
         save_validated_fields(media, data, "Failed to update season.")
+
+        detail = self.get_detail(user, source, media_id, season_number, media_metadata)
+        return Response(detail, status=HTTP.OK)
+
+    @staticmethod
+    def get_detail(user, source, media_id, season_number, media_metadata):
+        """Return the provider metadata of a season with the user's tracking data.
+
+        The tracking data are the user's consumptions and lists of the season and
+        of its episodes.
+        """
+        user_medias = BasicMedia.objects.filter_media_prefetch(
+            user,
+            media_id,
+            MediaTypes.SEASON.value,
+            source,
+            season_number=season_number,
+        )
+
+        season_episodes = list(
+            BasicMedia.objects.get_season_episodes(
+                user,
+                media_id,
+                source,
+                season_number=season_number,
+            ),
+        )
+        episode_lists_by_number = BasicMedia.objects.get_season_episode_lists_by_number(
+            user,
+            season_episodes,
+        )
+        for tracked in season_episodes:
+            episode_number = getattr(tracked.item, "episode_number", None)
+            if episode_number is not None:
+                tracked.lists = episode_lists_by_number.get(episode_number, [])
+
+        episodes_by_number = {
+            tracked.item.episode_number: tracked
+            for tracked in season_episodes
+            if getattr(tracked, "item", None) is not None
+            and tracked.item.episode_number is not None
+        }
 
         lists = get_item_lists(
             user,
@@ -238,16 +234,14 @@ class MediaSeasonDetailView(drf_views.APIView):
             season_number=season_number,
         )
 
-        data = {
-            "media_metadata": media_metadata,
-            "user_medias": user_medias,
-            "lists": lists,
-        }
-
-        serialized = CompleteMediaSerializer(
-            data,
+        return CompleteMediaSerializer(
+            {
+                "media_metadata": media_metadata,
+                "user_medias": user_medias,
+                "episodes": episodes_by_number,
+                "lists": lists,
+            },
         ).data
-        return Response(serialized, status=HTTP.OK)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/changes_history/

@@ -111,8 +111,6 @@ class MediaEpisodeDetailView(drf_views.APIView):
     )
     def get(self, request, media_type, source, media_id, season_number, episode_number):
         """Retrieve details of a specific episode for the authenticated user."""
-        user = request.user
-
         validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
 
         media_metadata, episode = fetch_episode_metadata(
@@ -122,37 +120,15 @@ class MediaEpisodeDetailView(drf_views.APIView):
             episode_number,
         )
 
-        user_medias = BasicMedia.objects.filter_media_prefetch(
-            user,
-            media_id,
-            MediaTypes.EPISODE.value,
+        detail = self.get_detail(
+            request.user,
             source,
-            season_number=season_number,
-            episode_number=episode_number,
-        )
-
-        media_metadata.pop("episodes")
-
-        lists = get_item_lists(
-            user,
             media_id,
-            source,
-            MediaTypes.EPISODE.value,
-            season_number=season_number,
-            episode_number=episode_number,
+            season_number,
+            media_metadata,
+            episode,
         )
-
-        data = {
-            "media_metadata": media_metadata,
-            "episode": episode,
-            "user_medias": user_medias,
-            "lists": lists,
-        }
-
-        serialized = CompleteEpisodeSerializer(
-            data,
-        ).data
-        return Response(serialized, status=HTTP.OK)
+        return Response(detail, status=HTTP.OK)
 
     @extend_schema(
         operation_id="episode_detail_patch",
@@ -213,6 +189,41 @@ class MediaEpisodeDetailView(drf_views.APIView):
 
         save_validated_fields(media, data, HTTP.BAD_REQUEST.phrase)
 
+        detail = self.get_detail(
+            user,
+            source,
+            media_id,
+            season_number,
+            media_metadata,
+            episode,
+        )
+        return Response(detail, status=HTTP.OK)
+
+    @staticmethod
+    def get_detail(
+        user,
+        source,
+        media_id,
+        season_number,
+        media_metadata,
+        episode,
+    ):
+        """Return the provider metadata of an episode with the user's tracking data.
+
+        `media_metadata` is the metadata of the season of the episode, and
+        `episode` the metadata of the episode in it.
+        """
+        episode_number = episode["episode_number"]
+        user_medias = BasicMedia.objects.filter_media_prefetch(
+            user,
+            media_id,
+            MediaTypes.EPISODE.value,
+            source,
+            season_number=season_number,
+            episode_number=episode_number,
+        )
+        media_metadata.pop("episodes", None)
+
         lists = get_item_lists(
             user,
             media_id,
@@ -222,15 +233,14 @@ class MediaEpisodeDetailView(drf_views.APIView):
             episode_number=episode_number,
         )
 
-        data = {
-            "media_metadata": media_metadata,
-            "episode": episode,
-            "user_medias": user_medias,
-            "lists": lists,
-        }
-
-        serialized = CompleteEpisodeSerializer(data).data
-        return Response(serialized, status=HTTP.OK)
+        return CompleteEpisodeSerializer(
+            {
+                "media_metadata": media_metadata,
+                "episode": episode,
+                "user_medias": user_medias,
+                "lists": lists,
+            },
+        ).data
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/[episode_number]/changes_history/  # noqa: E501, W505
