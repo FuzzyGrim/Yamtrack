@@ -7,7 +7,6 @@ from http import HTTPStatus as HTTP  # noqa: N814
 from urllib.parse import urlencode
 
 from dateutil.relativedelta import relativedelta
-from django.contrib.auth import get_user_model
 from django.core.exceptions import NON_FIELD_ERRORS
 from django.db.models import Count, F, OrderBy, OuterRef, Subquery
 from django.utils.dateparse import parse_date
@@ -136,21 +135,6 @@ VALID_SOURCES = {
 SOURCES_VALID_LIST = [source.value for source in Sources if source != Sources.MANUAL]
 
 SOURCES_COMPLETE_VALID_LIST = [*SOURCES_VALID_LIST, Sources.MANUAL.value]
-
-
-def resolve_collaborators(collaborator_ids):
-    """Return the users for the given collaborator ids.
-
-    Duplicated ids are ignored. Raise a ValidationError if any id doesn't match
-    an existing user.
-    """
-    unique_ids = set(collaborator_ids)
-    collaborators = get_user_model().objects.filter(id__in=unique_ids)
-    if collaborators.count() != len(unique_ids):
-        raise ValidationError(
-            {"collaborators": ["One or more collaborator IDs are invalid."]},
-        )
-    return collaborators
 
 
 def validate_media_path(

@@ -110,6 +110,19 @@ class ListsTests(YamtrackApiTestCase):
             CustomList.objects.filter(name="New List", owner=self.user1).exists()
         )
 
+    def test_lists_post_with_name_too_long_returns_bad_request(self):
+        """List names should have the length limit of the web form."""
+        response = self.call_api(
+            "post",
+            "api_lists",
+            payload={"name": "a" * 256},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("name", response.json()["errors"])
+        self.assertFalse(CustomList.objects.filter(name="a" * 256).exists())
+
     def test_lists_post_with_invalid_collaborators_type_returns_bad_request(self):
         """POST lists with non-array collaborators should fail with 400."""
         response = self.call_api(
@@ -343,6 +356,43 @@ class ListsTests(YamtrackApiTestCase):
         self.assertEqual(response.status_code, 200)
         custom_list.refresh_from_db()
         self.assertEqual(custom_list.name, "Updated Name")
+
+    def test_list_detail_patch_name_too_long_returns_400(self):
+        """List names should have the length limit of the web form."""
+        custom_list = self.lists_by_name["favorites"]
+        response = self.call_api(
+            "patch",
+            "api_list_detail",
+            args=(custom_list.id,),
+            payload={"name": "a" * 256},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("name", response.json()["errors"])
+        custom_list.refresh_from_db()
+        self.assertEqual(custom_list.name, "Favorites")
+
+    def test_list_detail_patch_keeps_the_fields_not_sent(self):
+        """A PATCH should only change the fields in the request."""
+        custom_list = self.lists_by_name["favorites"]
+        custom_list.description = "Kept"
+        custom_list.save()
+        custom_list.collaborators.set([self.user2])
+
+        response = self.call_api(
+            "patch",
+            "api_list_detail",
+            args=(custom_list.id,),
+            payload={"name": "Renamed"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        custom_list.refresh_from_db()
+        self.assertEqual(custom_list.name, "Renamed")
+        self.assertEqual(custom_list.description, "Kept")
+        self.assertEqual(list(custom_list.collaborators.all()), [self.user2])
 
     def test_list_detail_patch_description(self):
         """List PATCH should update description and return 200."""

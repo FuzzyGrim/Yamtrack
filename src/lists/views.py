@@ -215,15 +215,12 @@ def list_detail(request, list_id):
 @require_POST
 def create(request):
     """Create a new custom list."""
-    form = CustomListForm(request.POST)
+    form = CustomListForm(request.POST, owner=request.user)
     if form.is_valid():
-        custom_list = form.save(commit=False)
-        custom_list.owner = request.user
-        custom_list.save()
-        form.save_m2m()
+        custom_list = form.save()
         logger.info("%s list created successfully.", custom_list)
     else:
-        logger.error(form.errors.as_json())
+        logger.warning(form.errors.as_json())
         helpers.form_error_messages(form, request)
     return helpers.redirect_back(request)
 
@@ -244,6 +241,9 @@ def edit(request):
         if form.is_valid():
             form.save()
             logger.info("%s list edited successfully.", custom_list)
+        else:
+            logger.warning(form.errors.as_json())
+            helpers.form_error_messages(form, request)
     else:
         messages.error(request, _("You do not have permission to edit this list."))
     return helpers.redirect_back(request)

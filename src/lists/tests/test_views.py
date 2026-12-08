@@ -557,6 +557,19 @@ class EditListViewTest(TestCase):
         self.assertEqual(self.list.name, "Updated List")
         self.assertEqual(self.list.description, "Updated Description")
 
+    def test_edit_list_invalid_shows_errors(self):
+        """An invalid edit should keep the list and say what is wrong."""
+        self.client.login(**self.credentials)
+        response = self.client.post(
+            reverse("list_edit"),
+            {"list_id": self.list.id, "name": ""},
+            follow=True,
+        )
+
+        self.assertContains(response, "This field is required.")
+        self.list.refresh_from_db()
+        self.assertEqual(self.list.name, "Test List")
+
     def test_edit_list_collaborator(self):
         """Test editing an existing custom list as a collaborator."""
         self.client.login(**self.collaborator_credentials)

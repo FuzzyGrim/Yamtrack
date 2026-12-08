@@ -7,6 +7,7 @@ from drf_spectacular.utils import (
     extend_schema,
 )
 from rest_framework import views as drf_views
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from api.examples import (
@@ -24,11 +25,11 @@ from api.helpers import (
     apply_list_sort,
     build_lists_by_item_id,
     get_custom_list,
+    get_form_errors,
     get_latest_medias_by_item_id,
     paginate_data,
     parse_limit_offset,
     parse_sort_filter,
-    resolve_collaborators,
 )
 from api.schemas import (
     PAGINATION_PARAMS,
@@ -54,6 +55,7 @@ from api.serializers import (
     PaginatedMediaSerializer,
 )
 from app.models import MediaTypes
+from lists.forms import CustomListForm, get_list_update_form
 from lists.models import CustomList, CustomListItem
 
 from .episodes import MediaEpisodeDetailView
@@ -125,17 +127,12 @@ class ListsView(drf_views.APIView):
 
         serializer = ListCreateRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
 
-        collaborators = resolve_collaborators(data.get("collaborators", []))
-
+        form = CustomListForm(serializer.validated_data, owner=user)
+        if not form.is_valid():
+            raise ValidationError(get_form_errors(form))
         with transaction.atomic():
-            custom_list = CustomList.objects.create(
-                name=data["name"],
-                description=data.get("description", ""),
-                owner=user,
-            )
-            custom_list.collaborators.set(collaborators)
+            custom_list = form.save()
 
         serialized_data = ListSummarySerializer(custom_list).data
         return Response(serialized_data, status=HTTP.CREATED)
@@ -265,28 +262,19 @@ class ListDetailView(drf_views.APIView):
 
         serializer = ListUpdateRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
+        changes = serializer.validated_data
 
-        name = data.get("name")
-        description = data.get("description")
-        collaborator_ids = data.get("collaborators")
+        if "collaborators" in changes and not custom_list.user_can_manage_collaborators(
+            user,
+        ):
+            msg = "Only the list owner can change the collaborators."
+            raise ApiError(msg, HTTP.FORBIDDEN)
 
-        collaborators = None
-        if collaborator_ids is not None:
-            if not custom_list.user_can_manage_collaborators(user):
-                msg = "Only the list owner can change the collaborators."
-                raise ApiError(msg, HTTP.FORBIDDEN)
-            collaborators = resolve_collaborators(collaborator_ids)
-
-        if name is not None:
-            custom_list.name = name.strip()
-        if description is not None:
-            custom_list.description = description
-
+        form = get_list_update_form(custom_list, user, changes)
+        if not form.is_valid():
+            raise ValidationError(get_form_errors(form))
         with transaction.atomic():
-            custom_list.save()
-            if collaborators is not None:
-                custom_list.collaborators.set(collaborators)
+            custom_list = form.save()
 
         serialized_data = ListSummarySerializer(custom_list).data
         return Response(serialized_data, status=HTTP.OK)
