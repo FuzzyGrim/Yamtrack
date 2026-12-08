@@ -1080,6 +1080,64 @@ class MediaCoreTests(YamtrackApiTestCase):
         self.assertIn("no valid fields", response.json().get("detail", "").lower())
 
     @patch("app.providers.services.get_media_metadata")
+    def test_media_detail_get_normalizes_provider_details(self, mock_metadata):
+        """Provider details should be normalized whatever their format."""
+        cases = (
+            (
+                MediaTypes.BOARDGAME.value,
+                Sources.BGG.value,
+                {
+                    "year": "2017",
+                    "players": "2-4 players",
+                    "playtime": "60 min",
+                    "min_age": "12+",
+                    "designers": "Ann, Bob",
+                    "publishers": None,
+                },
+                {
+                    "year": 2017,
+                    "players": ["2", "4"],
+                    "playtime": 60,
+                    "min_age": 12,
+                    "designers": ["Ann", "Bob"],
+                    "publishers": None,
+                },
+            ),
+            (
+                MediaTypes.BOARDGAME.value,
+                Sources.BGG.value,
+                {"year": None, "players": None, "playtime": "a while"},
+                {"year": None, "players": None, "playtime": "a while"},
+            ),
+            (
+                MediaTypes.BOOK.value,
+                Sources.OPENLIBRARY.value,
+                {"publishers": ["Penguin", "Vintage"]},
+                {"publishers": ["Penguin", "Vintage"]},
+            ),
+        )
+        for media_type, source, details, expected in cases:
+            with self.subTest(media_type=media_type, details=details):
+                mock_metadata.return_value = {
+                    "media_id": "1",
+                    "source": source,
+                    "media_type": media_type,
+                    "title": "Title",
+                    "max_progress": None,
+                    "details": details,
+                    "related": {},
+                }
+                response = self.call_api(
+                    "get",
+                    "api_media_detail",
+                    args=(media_type, source, "1"),
+                    headers=self.auth_headers,
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["details"], expected)
+
+    @patch("app.providers.services.get_media_metadata")
     def test_media_detail_patch_null_clears_nullable_field(self, mock_metadata):
         """Media PATCH with a null value should clear a nullable field."""
         movie = self.movie_medias[0]

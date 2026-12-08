@@ -1,3 +1,4 @@
+import contextlib
 from datetime import UTC
 
 from django.conf import settings
@@ -834,17 +835,22 @@ class CompleteMediaSerializer(serializers.Serializer):
             if key in media_metadata:
                 details[key] = media_metadata.pop(key)
 
+        # Providers return these details as formatted strings (e.g. "2-4 players"),
+        # but some return lists or nulls: only non-empty strings are converted,
+        # and the ones in an unexpected format are returned as they are
         converters = {
             "year": int,
-            "players": lambda v: v.strip(" players").split("-"),
-            "playtime": lambda v: int(v.strip(" min")),
-            "min_age": lambda v: int(v.strip("+")),
+            "players": lambda v: v.removesuffix(" players").split("-"),
+            "playtime": lambda v: int(v.removesuffix(" min")),
+            "min_age": lambda v: int(v.removesuffix("+")),
             "designers": lambda v: v.split(", "),
             "publishers": lambda v: v.split(", "),
         }
         for key, convert in converters.items():
-            if key in details:
-                details[key] = convert(details[key])
+            value = details.get(key)
+            if isinstance(value, str) and value:
+                with contextlib.suppress(ValueError):
+                    details[key] = convert(value)
         return details
 
     def to_representation(self, instance):
