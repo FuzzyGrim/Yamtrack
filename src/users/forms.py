@@ -11,6 +11,22 @@ from .models import User
 class CustomLoginForm(LoginForm):
     """Custom login form for django-allauth."""
 
+    def clean(self):
+        """Explain the demo credentials when login credentials are rejected."""
+        try:
+            return super().clean()
+        except ValidationError as error:
+            if any(
+                item.code.endswith("_password_mismatch")
+                for item in error.error_list
+                if item.code
+            ):
+                raise ValidationError(
+                    _("Use demo as both your username and password."),
+                    code="invalid_login",
+                ) from error
+            raise
+
     def __init__(self, *args, **kwargs):
         """Remove email field and change password2 label."""
         super().__init__(*args, **kwargs)

@@ -6,13 +6,15 @@ from dateutil.relativedelta import relativedelta
 from django.apps import apps
 from django.db import models
 from django.db.models import (
+    OuterRef,
     Prefetch,
     Q,
+    Subquery,
 )
 from django.utils import formats, timezone
 from django.utils.dateparse import parse_date
 from django.utils.dates import WEEKDAYS, WEEKDAYS_ABBR
-from django.utils.translation import npgettext
+from django.utils.translation import gettext as _, npgettext
 
 from app import config
 from app.models import TV, BasicMedia, Episode, MediaManager, MediaTypes, Season, Status
@@ -327,6 +329,90 @@ def get_score_distribution(user_media):
         "average_score": average_score,
         "total_scored": total_scored,
     }, top_rated_media
+
+
+def get_rating_trend(user, start_date, end_date):
+    """Build monthly average ratings from the user's rating changes."""
+    monthly_scores = defaultdict(list)
+    first_event_month = None
+
+    for model_name in BasicMedia.objects.get_historical_models():
+        historical_model = apps.get_model("app", model_name)
+        previous_record = historical_model.objects.filter(id=OuterRef("id")).filter(
+            Q(history_date__lt=OuterRef("history_date"))
+            | Q(
+                history_date=OuterRef("history_date"),
+                history_id__lt=OuterRef("history_id"),
+            ),
+        ).order_by("-history_date", "-history_id")
+
+        queryset = historical_model.objects.filter(history_user_id=user)
+        if start_date:
+            queryset = queryset.filter(history_date__gte=start_date)
+        if end_date:
+            queryset = queryset.filter(history_date__lte=end_date)
+
+        rating_changes = queryset.annotate(
+            previous_score=Subquery(previous_record.values("score")[:1]),
+        ).order_by().values_list(
+            "score",
+            "previous_score",
+            "history_date",
+            "history_type",
+        )
+
+        for score, previous_score, changed_at, history_type in rating_changes.iterator(
+            chunk_size=2_000,
+        ):
+            if score is None or score == previous_score or history_type == "-":
+                continue
+
+            month = timezone.localtime(changed_at).date().replace(day=1)
+            monthly_scores[month].append(float(score))
+            if first_event_month is None or month < first_event_month:
+                first_event_month = month
+
+    if start_date:
+        first_month = timezone.localtime(start_date).date().replace(day=1)
+    else:
+        first_month = first_event_month
+
+    if first_month is None:
+        return {"labels": [], "datasets": [], "total_ratings": 0}
+
+    last_date = timezone.localtime(end_date).date() if end_date else timezone.localdate()
+    last_month = last_date.replace(day=1)
+    months = []
+    month = first_month
+    while month <= last_month:
+        months.append(month)
+        month = (
+            month.replace(year=month.year + 1, month=1)
+            if month.month == 12
+            else month.replace(month=month.month + 1)
+        )
+
+    total_ratings = sum(len(scores) for scores in monthly_scores.values())
+    return {
+        "labels": [formats.date_format(month, "M Y") for month in months],
+        "datasets": [
+            {
+                "label": str(_("Average Rating")),
+                "data": [
+                    round(sum(monthly_scores[month]) / len(monthly_scores[month]), 2)
+                    if monthly_scores[month]
+                    else None
+                    for month in months
+                ],
+                "borderColor": "#fbbf24",
+                "backgroundColor": "rgba(251, 191, 36, 0.16)",
+                "fill": True,
+                "tension": 0.3,
+                "spanGaps": False,
+            },
+        ],
+        "total_ratings": total_ratings,
+    }
 
 
 def _annotate_top_rated_media(top_rated_media):

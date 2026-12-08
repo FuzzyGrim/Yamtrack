@@ -372,4 +372,38 @@ document.addEventListener("DOMContentLoaded", function () {
       scoreChartOptions
     );
   }
+
+  const ratingTrendElement = document.getElementById("rating_trend");
+  if (ratingTrendElement) {
+    const ratingTrendData = JSON.parse(ratingTrendElement.textContent);
+    initializeChartIfExists("ratingTrendChart", "line", ratingTrendData, {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: {
+          grid: { color: "rgba(255, 255, 255, 0.1)" },
+          ticks: { color: "#D1D5DB", maxRotation: 45, minRotation: 0 },
+        },
+        y: {
+          min: 0,
+          max: 10,
+          ticks: { color: "#D1D5DB", stepSize: 1 },
+          grid: { color: "rgba(255, 255, 255, 0.1)" },
+          title: {
+            display: true,
+            text: gettext("Average Rating") + " / 10",
+            color: "#D1D5DB",
+          },
+        },
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (context) => `${context.parsed.y} / 10`,
+          },
+        },
+      },
+    });
+  }
 });

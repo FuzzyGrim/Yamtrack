@@ -249,6 +249,25 @@
           </div>
         {% endif %}
       </div>
+
+      <div class="bg-[#2a2f35] rounded-lg p-6 lg:col-span-2">
+        <h2 class="text-xl font-semibold mb-1">{% trans "Rating Trend" %}</h2>
+        <p class="text-sm text-gray-400 mb-4">{% trans "Average rating by month for ratings added or changed in the selected date range." %}</p>
+
+        {% if rating_trend.total_ratings %}
+          <div class="h-80">
+            <canvas id="ratingTrendChart"></canvas>
+          </div>
+        {% else %}
+          <div class="flex flex-col items-center justify-center py-12">
+            <div class="bg-[#39404b] rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+              {% include "app/icons/ribbon.svg" with classes="w-8 h-8 text-gray-400" %}
+            </div>
+            <h3 class="text-lg font-medium mb-2">{% trans "No rating changes in this date range" %}</h3>
+            <p class="text-gray-400 text-center max-w-md">{% trans "Rate or update a media item to see your rating trend." %}</p>
+          </div>
+        {% endif %}
+      </div>
     </div>
 
     <!-- Top Rated Media Section -->
@@ -288,6 +307,7 @@
   {{ status_pie_chart_data|json_script:"status_pie_chart_data" }}
   {{ status_distribution|json_script:"status_distribution" }}
   {{ score_distribution|json_script:"score_distribution" }}
+  {{ rating_trend|json_script:"rating_trend" }}
 
   <script src="{% static 'js/statistics-charts.js' %}{% get_static_file_mtime 'js/statistics-charts.js' %}"></script>
 {% endblock js %}
