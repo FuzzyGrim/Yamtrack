@@ -214,3 +214,27 @@ class HistoryProcessorTests(TestCase):
 
         self.assertEqual([day["label"] for day in days], expected)
         self.assertNotEqual(expected, ["Today", "Yesterday"])
+
+
+class ShownFieldTests(TestCase):
+    """Test which fields the history shows, on the history page and in the api."""
+
+    def test_media_fields_are_shown(self):
+        """The fields of the media should be shown."""
+        for field in ("status", "score", "progress", "start_date", "end_date"):
+            self.assertTrue(
+                history_processor.is_shown_field(field, MediaTypes.ANIME.value),
+            )
+
+    def test_record_fields_are_hidden(self):
+        """The fields of the history records and the id should be hidden."""
+        for field in ("id", "history_id", "history_date", "history_user"):
+            self.assertFalse(
+                history_processor.is_shown_field(field, MediaTypes.ANIME.value),
+            )
+
+    def test_movie_progress_is_hidden(self):
+        """The progress of a movie only repeats its status."""
+        self.assertFalse(
+            history_processor.is_shown_field("progress", MediaTypes.MOVIE.value),
+        )

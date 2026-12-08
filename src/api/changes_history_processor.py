@@ -1,8 +1,6 @@
 from django.apps import apps
 
-from app.models import MediaTypes
-
-EXCLUDED_FIELDS = {"id", "item", "user", "related_tv", "related_season"}
+from app.history_processor import is_shown_field
 
 
 def delete_changes_history_entry(media_type, history_id, user):
@@ -51,8 +49,7 @@ def get_changes_history_entries(user_medias, media_type):
             if last.prev_record:
                 delta = last.diff_against(last.prev_record)
                 has_changes = any(
-                    _should_include_field(change.field, media_type)
-                    for change in delta.changes
+                    is_shown_field(change.field, media_type) for change in delta.changes
                 )
             else:
                 has_changes = True
@@ -76,7 +73,7 @@ def get_changes_from_diff(new_record, old_record, media_type):
             "new_value": change.new,
         }
         for change in delta.changes
-        if _should_include_field(change.field, media_type)
+        if is_shown_field(change.field, media_type)
     ]
 
 
@@ -84,7 +81,7 @@ def get_changes_from_new_record(new_record, media_type):
     """Extract changes from a new record (no previous record)."""
     changes = []
     for field in new_record._meta.fields:
-        if _should_include_field(field.name, media_type):
+        if is_shown_field(field.name, media_type):
             value = getattr(new_record, field.name, None)
             if value is not None:
                 changes.append(
@@ -95,12 +92,3 @@ def get_changes_from_new_record(new_record, media_type):
                     },
                 )
     return changes
-
-
-def _should_include_field(field_name, media_type):
-    """Check if a field should be included in the history entry."""
-    if field_name.startswith("history_"):
-        return False
-    if field_name in EXCLUDED_FIELDS:
-        return False
-    return not (field_name == "progress" and media_type == MediaTypes.MOVIE.value)
