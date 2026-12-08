@@ -165,7 +165,6 @@ class ListDetailView(drf_views.APIView):
             list_id,
             user,
             CustomList.user_can_delete,
-            forbidden_detail="You do not have permission to delete this list.",
             prefetch=(),
         )
 
@@ -200,7 +199,6 @@ class ListDetailView(drf_views.APIView):
             list_id,
             user,
             CustomList.user_can_view,
-            forbidden_detail="You do not have permission to view this list.",
             prefetch=("collaborators", "items"),
         )
 
@@ -262,7 +260,6 @@ class ListDetailView(drf_views.APIView):
             list_id,
             user,
             CustomList.user_can_edit,
-            forbidden_detail="You do not have permission to edit this list.",
             prefetch=(),
         )
 
@@ -329,7 +326,6 @@ class ListItemsView(drf_views.APIView):
             list_id,
             user,
             CustomList.user_can_view,
-            forbidden_detail="You do not have permission to view this list.",
         )
 
         items = user_list.items.all()
@@ -396,7 +392,6 @@ class ListItemView(drf_views.APIView):
             list_id,
             user,
             CustomList.user_can_edit,
-            forbidden_detail="You do not have permission to edit this list.",
         )
 
         try:
@@ -439,7 +434,6 @@ class ListItemView(drf_views.APIView):
             list_id,
             user,
             CustomList.user_can_view,
-            forbidden_detail="You don't have permission to view this list.",
         )
 
         try:

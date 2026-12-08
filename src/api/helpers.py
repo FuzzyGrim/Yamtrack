@@ -260,18 +260,20 @@ def sync_item_metadata(media_type, media_id, source, season_number=None):
         ) from None
 
 
-def get_custom_list(
-    list_id,
-    user,
-    permission,
-    forbidden_detail=HTTP.FORBIDDEN.phrase,
-    prefetch=("items",),
-):
+# Actions of the permission checks of the lists, for their 403 messages
+LIST_PERMISSION_ACTIONS = {
+    CustomList.user_can_view: "view",
+    CustomList.user_can_edit: "edit",
+    CustomList.user_can_delete: "delete",
+}
+
+
+def get_custom_list(list_id, user, permission, prefetch=("items",)):
     """Return a custom list after checking that the user has a permission on it.
 
     `permission` is a `CustomList` check like `CustomList.user_can_edit`. Raise a
-    404 ApiError if the list doesn't exist, and a 403 one with `forbidden_detail`
-    if the user doesn't have the permission.
+    404 ApiError if the list doesn't exist, and a 403 one if the user doesn't
+    have the permission.
     """
     try:
         custom_list = (
@@ -284,7 +286,9 @@ def get_custom_list(
         raise ApiError(msg, HTTP.NOT_FOUND) from None
 
     if not permission(custom_list, user):
-        raise ApiError(forbidden_detail, HTTP.FORBIDDEN)
+        action = LIST_PERMISSION_ACTIONS[permission]
+        msg = f"You do not have permission to {action} this list."
+        raise ApiError(msg, HTTP.FORBIDDEN)
     return custom_list
 
 

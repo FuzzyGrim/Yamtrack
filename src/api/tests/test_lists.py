@@ -185,6 +185,42 @@ class ListsTests(YamtrackApiTestCase):
 
         self.assertEqual(response.status_code, 403)
 
+    def test_lists_without_permission_say_what_isnt_allowed(self):
+        """List endpoints should name the permission the user doesn't have."""
+        other_list = self.lists_by_name["user2_private"]
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        cases = (
+            ("get", "api_list_detail", (other_list.id,), "view"),
+            ("patch", "api_list_detail", (other_list.id,), "edit"),
+            ("delete", "api_list_detail", (other_list.id,), "delete"),
+            (
+                "put",
+                "api_media_list_detail",
+                (
+                    MediaTypes.MOVIE.value,
+                    movie_item.source,
+                    movie_item.media_id,
+                    other_list.id,
+                ),
+                "edit",
+            ),
+        )
+        for method, url_name, args, action in cases:
+            with self.subTest(method=method, url_name=url_name):
+                response = self.call_api(
+                    method,
+                    url_name,
+                    args=args,
+                    payload={"name": "Renamed"} if method == "patch" else None,
+                    headers=self.auth_headers,
+                )
+
+                self.assertEqual(response.status_code, 403)
+                self.assertEqual(
+                    response.json()["detail"],
+                    f"You do not have permission to {action} this list.",
+                )
+
     def _count_list_queries(self, url_name, custom_list):
         """Return the number of queries made to serve a list endpoint."""
         with CaptureQueriesContext(connection) as queries:
