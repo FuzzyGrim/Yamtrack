@@ -145,7 +145,9 @@ def slug(arg1):
             if cleaned == "":
                 cleaned = template.defaultfilters.urlencode(arg1)
 
-    return cleaned
+    # URL patterns need a non-empty title segment, e.g. for media
+    # that the provider returns with an empty title.
+    return cleaned or "untitled"
 
 
 @register.simple_tag

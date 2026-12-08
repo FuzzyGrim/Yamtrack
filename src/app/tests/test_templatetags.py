@@ -115,6 +115,7 @@ class AppTagsTests(TestCase):
         self.assertEqual(app_tags.slug("★★★"), "%E2%98%85%E2%98%85%E2%98%85")
         self.assertEqual(app_tags.slug("[Oshi no Ko]"), "oshi-no-ko")
         self.assertEqual(app_tags.slug("_____"), "_____")
+        self.assertEqual(app_tags.slug(""), "untitled")
 
     def test_media_type_readable(self):
         """Test the media_type_readable filter."""
@@ -385,6 +386,27 @@ class AppTagsTests(TestCase):
                 app_tags.natural_day(further, mock_user),
                 "2025-04-10 15:00",
             )
+
+    def test_media_url_empty_title(self):
+        """A result with an empty title still gets a details URL."""
+        book = {
+            "source": Sources.HARDCOVER.value,
+            "media_type": MediaTypes.BOOK.value,
+            "media_id": "2896523",
+            "title": "",
+        }
+        self.assertEqual(
+            app_tags.media_url(book),
+            reverse(
+                "media_details",
+                kwargs={
+                    "source": Sources.HARDCOVER.value,
+                    "media_type": MediaTypes.BOOK.value,
+                    "media_id": "2896523",
+                    "title": "untitled",
+                },
+            ),
+        )
 
     def test_media_url(self):
         """Test the media_url filter."""
