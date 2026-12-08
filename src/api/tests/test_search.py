@@ -3,7 +3,7 @@ from unittest.mock import patch
 from api.helpers import MAX_SEARCH_PROVIDER_PAGES
 
 from .base import YamtrackApiTestCase
-from .helpers import check_pagination_structure
+from .helpers import check_pagination_structure, provider_api_error
 
 
 def _search_result(media_id, title):
@@ -51,6 +51,26 @@ class SearchTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
         self.assertEqual(episode_response.status_code, 400)
+
+    @patch("app.providers.services.search")
+    def test_search_provider_error_returns_bad_gateway(self, mock_search):
+        """Search should return a 502 with the provider message when it fails."""
+        with self.assertLogs("app.providers.services", "ERROR"):
+            mock_search.side_effect = provider_api_error(500)
+
+        response = self.call_api(
+            "get",
+            "api_search_provider",
+            args=("movie",),
+            params={"search": "matrix"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(
+            response.json(),
+            {"detail": str(mock_search.side_effect)},
+        )
 
     @patch("app.providers.services.search")
     def test_search_returns_paginated_payload(self, mock_search):

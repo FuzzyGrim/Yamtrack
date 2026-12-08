@@ -21,6 +21,7 @@ from api.helpers import (
 )
 from api.schemas import (
     EPISODE_PATH_PARAMS,
+    BadGatewayResponse,
     BadRequestResponse,
     NotFoundResponse,
     TooManyRequestsResponse,
@@ -105,6 +106,7 @@ class MediaEpisodeDetailView(drf_views.APIView):
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
         },
     )
     def get(self, request, media_type, source, media_id, season_number, episode_number):
@@ -165,6 +167,7 @@ class MediaEpisodeDetailView(drf_views.APIView):
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
         },
     )
     def patch(
@@ -274,6 +277,7 @@ class MediaEpisodeSyncView(drf_views.APIView):
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
             429: TooManyRequestsResponse,
         },
     )

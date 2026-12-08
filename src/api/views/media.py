@@ -48,6 +48,7 @@ from api.helpers import (
 from api.schemas import (
     MEDIA_PATH_PARAMS,
     PAGINATION_PARAMS,
+    BadGatewayResponse,
     BadRequestResponse,
     ConflictResponse,
     MediaSearchParam,
@@ -262,6 +263,7 @@ class MediaTypeListView(drf_views.APIView):
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
             409: ConflictResponse,
         },
     )
@@ -466,6 +468,7 @@ class MediaDetailView(drf_views.APIView):
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
         },
     )
     def get(self, request, media_type, source, media_id):
@@ -548,6 +551,7 @@ class MediaDetailView(drf_views.APIView):
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
         },
     )
     def patch(self, request, media_type, source, media_id):
@@ -709,6 +713,7 @@ class MediaRecommendationsView(drf_views.APIView):
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
         },
     )
     def get(self, _, media_type, source, media_id):
@@ -771,6 +776,7 @@ class MediaSeasonsView(drf_views.APIView):
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
         },
     )
     def get(self, request, media_type, source, media_id):
@@ -885,6 +891,7 @@ class MediaSyncView(drf_views.APIView):
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
             429: TooManyRequestsResponse,
         },
     )

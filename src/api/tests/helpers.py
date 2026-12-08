@@ -1,4 +1,23 @@
+from types import SimpleNamespace
+
+import requests
 from django.conf import settings
+
+from app.models import Sources
+from app.providers.services import ProviderAPIError
+
+
+def provider_api_error(status_code):
+    """Return the error of a TMDB request that failed with a status code.
+
+    A `None` status code is a network error.
+    """
+    if status_code is None:
+        error = requests.exceptions.ConnectionError("Connection refused")
+    else:
+        response = SimpleNamespace(status_code=status_code, text="Provider error")
+        error = requests.exceptions.HTTPError(response=response)
+    return ProviderAPIError(Sources.TMDB.value, error)
 
 
 def check_calendar_event_structure(test_case, item):

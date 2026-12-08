@@ -127,6 +127,24 @@ ConflictResponse = OpenApiResponse(
     ],
 )
 
+BadGatewayResponse = OpenApiResponse(
+    ApiErrorResponseSerializer,
+    description="The metadata provider failed",
+    examples=[
+        OpenApiExample(
+            "Provider error example",
+            description="Provider error example",
+            summary="Provider error example",
+            value={
+                "detail": (
+                    "There was an error contacting the MyAnimeList API (HTTP 503). "
+                    "Check the logs for more details."
+                )
+            },
+        )
+    ],
+)
+
 InternalServerErrorResponse = OpenApiResponse(
     ApiErrorResponseSerializer,
     description="Internal server error",

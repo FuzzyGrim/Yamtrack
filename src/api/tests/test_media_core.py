@@ -16,6 +16,7 @@ from .helpers import (
     check_media_structure,
     check_minimized_lists_structure,
     check_pagination_structure,
+    provider_api_error,
 )
 
 
@@ -1191,6 +1192,49 @@ class MediaCoreTests(YamtrackApiTestCase):
                 response.data,
                 {"detail": "Internal server error.", "debug": "boom"},
             )
+
+    def test_provider_errors_return_the_provider_message(self):
+        """Provider failures should return a 404 or a 502 with their message."""
+        movie = self.movie_medias[0]
+        args = (MediaTypes.MOVIE.value, movie.item.source, movie.item.media_id)
+
+        for provider_status, status in (
+            (404, 404),
+            (401, 502),
+            (503, 502),
+            (None, 502),
+        ):
+            with self.subTest(provider_status=provider_status):
+                with self.assertLogs("app.providers.services", "ERROR"):
+                    error = provider_api_error(provider_status)
+                with patch(
+                    "app.providers.services.get_media_metadata",
+                    side_effect=error,
+                ):
+                    response = self.call_api(
+                        "get", "api_media_detail", args=args, headers=self.auth_headers
+                    )
+                self.assertEqual(response.status_code, status)
+                self.assertEqual(response.json(), {"detail": str(error)})
+
+    def test_provider_error_during_patch_does_not_save(self):
+        """Media PATCH shouldn't save changes when the provider fails."""
+        movie = self.movie_medias[0]
+        with self.assertLogs("app.providers.services", "ERROR"):
+            error = provider_api_error(503)
+
+        with patch("app.providers.services.get_media_metadata", side_effect=error):
+            response = self.call_api(
+                "patch",
+                "api_media_detail",
+                args=(MediaTypes.MOVIE.value, movie.item.source, movie.item.media_id),
+                payload={"score": 4},
+                headers=self.auth_headers,
+            )
+
+        self.assertEqual(response.status_code, 502)
+        movie.refresh_from_db()
+        self.assertNotEqual(movie.score, 4)
 
     def test_media_changes_history_returns_paginated_payload(self):
         """Changes history endpoint should return change entries."""

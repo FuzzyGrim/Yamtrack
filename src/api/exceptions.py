@@ -6,6 +6,8 @@ from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import exception_handler, set_rollback
 
+from app.providers.services import ProviderAPIError
+
 logger = logging.getLogger(__name__)
 
 SERVER_ERROR_DETAIL = "Internal server error."
@@ -28,9 +30,14 @@ class ApiError(APIException):
 def api_exception_handler(exc, context):
     """Return API errors as `{"detail": str}`, plus `errors` for validation errors.
 
+    Provider failures are returned with the provider error message, as a 404 when
+    the provider doesn't have the requested media and as a 502 otherwise.
     Unhandled exceptions are logged and returned as a 500, with the exception
     message under `debug` when DEBUG is enabled.
     """
+    if isinstance(exc, ProviderAPIError):
+        exc = _provider_error(exc)
+
     response = exception_handler(exc, context)
     if response is None:
         return _server_error_response(exc, context)
@@ -54,6 +61,13 @@ def api_exception_handler(exc, context):
         "errors": errors,
     }
     return response
+
+
+def _provider_error(exc):
+    """Return the API error of a provider failure, which the provider logged."""
+    if exc.status_code == HTTP.NOT_FOUND:
+        return ApiError(str(exc), HTTP.NOT_FOUND)
+    return ApiError(str(exc), HTTP.BAD_GATEWAY)
 
 
 def _server_error_response(exc, context):

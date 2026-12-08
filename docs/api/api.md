@@ -115,6 +115,16 @@ Error responses always contain a `detail` message. Validation errors also contai
 }
 ```
 
+### Provider errors
+
+Endpoints that fetch metadata from a provider (TMDB, MyAnimeList, IGDB...) return the provider's error message when it fails: a `404` when the provider doesn't have the requested media, and a `502` for any other failure, such as the provider being down or rejecting the configured API key:
+
+```json
+{
+  "detail": "There was an error contacting the MyAnimeList API (HTTP 503). Check the logs for more details."
+}
+```
+
 ### Debugging
 
 To get detailed error messages from the API, set the `DEBUG` environment variable to `True`: server errors will also include the exception message in the `debug` field.

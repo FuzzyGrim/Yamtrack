@@ -32,6 +32,7 @@ from api.helpers import (
 )
 from api.schemas import (
     PAGINATION_PARAMS,
+    BadGatewayResponse,
     BadRequestResponse,
     ForbiddenResponse,
     ListItemsSearchParam,
@@ -427,6 +428,7 @@ class ListItemView(drf_views.APIView):
             400: BadRequestResponse,
             403: ForbiddenResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
         },
     )
     def get(self, request, list_id, item_id):

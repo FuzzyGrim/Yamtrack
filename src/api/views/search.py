@@ -19,8 +19,10 @@ from api.helpers import (
 )
 from api.schemas import (
     PAGINATION_PARAMS,
+    BadGatewayResponse,
     BadRequestResponse,
     MediaTypeParam,
+    NotFoundResponse,
 )
 from api.serializers import (
     MediaSerializer,
@@ -61,6 +63,8 @@ class SearchProviderView(drf_views.APIView):
                 SearchResponseSerializer,
             ),
             400: BadRequestResponse,
+            404: NotFoundResponse,
+            502: BadGatewayResponse,
         },
     )
     def get(self, request, media_type):
