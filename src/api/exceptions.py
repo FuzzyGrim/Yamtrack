@@ -79,8 +79,15 @@ def _server_error_response(exc, context):
         exc_info=exc,
     )
     set_rollback()
+    return Response(server_error_data(exc), status=HTTP.INTERNAL_SERVER_ERROR)
 
+
+def server_error_data(exc):
+    """Return the body of the 500 response of an unhandled exception.
+
+    The exception message is only added in debug mode, under `debug`.
+    """
     data = {"detail": SERVER_ERROR_DETAIL}
     if settings.DEBUG:
         data["debug"] = str(exc)
-    return Response(data, status=HTTP.INTERNAL_SERVER_ERROR)
+    return data
