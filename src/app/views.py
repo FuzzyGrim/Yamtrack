@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from app import config, helpers, history_processor, sync, tracking
+from app import config, details, helpers, history_processor, sync, tracking
 from app import home as home_helpers
 from app import statistics as stats
 from app.forms import EpisodeForm, get_form_class
@@ -317,18 +317,14 @@ def media_search(request):
 def media_details(request, source, media_type, media_id, title):  # noqa: ARG001 title for URL
     """Return the details page for a media item."""
     media_metadata = services.get_media_metadata(media_type, media_id, source)
-    user_medias = BasicMedia.objects.filter_media_prefetch(
+    user_medias = details.get_user_medias(
         request.user,
-        media_id,
+        media_metadata,
         media_type,
+        media_id,
         source,
     )
     current_instance = user_medias[0] if user_medias else None
-
-    if current_instance is not None:
-        helpers.refresh_item_image_if_missing(
-            current_instance.item, media_metadata.get("image")
-        )
 
     # Enrich related items with user tracking data
     if media_metadata.get("related"):
@@ -369,31 +365,31 @@ def season_details(request, source, media_id, title, season_number):  # noqa: AR
     )
     season_metadata = tv_with_seasons_metadata[f"season/{season_number}"]
 
-    user_medias = BasicMedia.objects.filter_media_prefetch(
+    user_medias = details.get_user_medias(
         request.user,
-        media_id,
+        season_metadata,
         MediaTypes.SEASON.value,
+        media_id,
         source,
         season_number=season_number,
     )
-
     current_instance = user_medias[0] if user_medias else None
-    episodes_in_db = current_instance.episodes.all() if current_instance else []
 
-    if current_instance is not None:
-        helpers.refresh_item_image_if_missing(
-            current_instance.item, season_metadata.get("image")
-        )
-
+    tracked_episodes = details.get_tracked_episodes(
+        request.user,
+        media_id,
+        source,
+        season_number,
+    )
     if source == Sources.MANUAL.value:
         season_metadata["episodes"] = manual.process_episodes(
             season_metadata,
-            episodes_in_db,
+            tracked_episodes,
         )
     else:
         season_metadata["episodes"] = tmdb.process_episodes(
             season_metadata,
-            episodes_in_db,
+            tracked_episodes,
         )
 
     # Enrich related items with user tracking data

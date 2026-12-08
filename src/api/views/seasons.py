@@ -39,6 +39,7 @@ from api.serializers import (
     PaginatedEpisodesSerializer,
     UpdateSeasonSerializer,
 )
+from app import details
 from app.models import BasicMedia, MediaTypes
 from app.providers import services
 
@@ -196,37 +197,31 @@ class MediaSeasonDetailView(drf_views.APIView):
         The tracking data are the user's consumptions and lists of the season and
         of its episodes.
         """
-        user_medias = BasicMedia.objects.filter_media_prefetch(
+        user_medias = details.get_user_medias(
             user,
-            media_id,
+            media_metadata,
             MediaTypes.SEASON.value,
+            media_id,
             source,
             season_number=season_number,
         )
 
-        season_episodes = list(
-            BasicMedia.objects.get_season_episodes(
+        # Each episode shows its latest watch
+        episodes_by_number = {
+            number: watches[0]
+            for number, watches in details.get_tracked_episodes(
                 user,
                 media_id,
                 source,
-                season_number=season_number,
-            ),
-        )
+                season_number,
+            ).items()
+        }
         episode_lists_by_number = BasicMedia.objects.get_season_episode_lists_by_number(
             user,
-            season_episodes,
+            episodes_by_number.values(),
         )
-        for tracked in season_episodes:
-            episode_number = getattr(tracked.item, "episode_number", None)
-            if episode_number is not None:
-                tracked.lists = episode_lists_by_number.get(episode_number, [])
-
-        episodes_by_number = {
-            tracked.item.episode_number: tracked
-            for tracked in season_episodes
-            if getattr(tracked, "item", None) is not None
-            and tracked.item.episode_number is not None
-        }
+        for number, episode in episodes_by_number.items():
+            episode.lists = episode_lists_by_number.get(number, [])
 
         lists = get_item_lists(
             user,
@@ -305,24 +300,17 @@ class MediaSeasonEpisodesView(drf_views.APIView):
             season_number=season_number,
         )
 
-        tracked_by_number = {}
-        if episode_numbers:
-            tracked_episodes = BasicMedia.objects.get_season_episodes(
+        # Each episode shows its latest watch
+        tracked_by_number = {
+            number: watches[0]
+            for number, watches in details.get_tracked_episodes(
                 user,
                 media_id,
                 source,
-                season_number=season_number,
-                episode_numbers=episode_numbers,
-            )
-            for tracked in tracked_episodes:
-                item = getattr(tracked, "item", None)
-                tracked_number = getattr(item, "episode_number", None)
-                if (
-                    tracked_number is not None
-                    and tracked_number in episode_numbers
-                    and tracked_number not in tracked_by_number
-                ):
-                    tracked_by_number[tracked_number] = tracked
+                season_number,
+                episode_numbers,
+            ).items()
+        }
 
         paginated["results"] = EpisodeSerializer(
             paginated["results"],

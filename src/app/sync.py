@@ -92,7 +92,7 @@ def sync_metadata(media_type, media_id, source, season_number=None):
 
 def _sync_episode_items(season_item, metadata):
     """Update the title and image of the episode items of a season."""
-    episodes = tmdb.process_episodes(metadata, [])
+    episodes = tmdb.process_episodes(metadata, {})
     existing_episodes = {
         episode.episode_number: episode
         for episode in Item.objects.filter(

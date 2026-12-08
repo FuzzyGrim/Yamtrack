@@ -1,3 +1,4 @@
+import copy
 from unittest.mock import patch
 
 from django.utils import timezone
@@ -1027,6 +1028,69 @@ class MediaSeasonTests(YamtrackApiTestCase):
             serialized_episode["end_date"],
         )
         self.assertIsNotNone(serialized_episode["end_date"])
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_season_endpoints_show_the_latest_watch(self, mock_metadata):
+        """A rewatched episode should show its latest watch in both endpoints."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        season_item = self.items_by_type[MediaTypes.SEASON.value][0]
+        episode = self.episode_medias[0]
+        now = timezone.now()
+        Episode.objects.filter(pk=episode.pk).update(
+            end_date=now - timezone.timedelta(days=30),
+            notes="first watch",
+        )
+        Episode.objects.create(
+            item=episode.item,
+            related_season=episode.related_season,
+            end_date=now,
+            notes="rewatch",
+        )
+        metadata = {
+            "source": tv_item.source,
+            "media_type": MediaTypes.SEASON.value,
+            "media_id": tv_item.media_id,
+            "title": season_item.title,
+            "image": season_item.image,
+            "season_number": season_item.season_number,
+            "max_progress": 1,
+            "details": {},
+            "episodes": [
+                {
+                    "episode_number": episode.item.episode_number,
+                    "season_number": season_item.season_number,
+                    "show_id": tv_item.media_id,
+                    "name": episode.item.title,
+                    "still_path": None,
+                },
+            ],
+        }
+        # The responses change the metadata they get, so each call gets a copy
+        mock_metadata.side_effect = lambda *_args, **_kwargs: copy.deepcopy(metadata)
+        args = (
+            MediaTypes.TV.value,
+            tv_item.source,
+            tv_item.media_id,
+            season_item.season_number,
+        )
+
+        detail = self.call_api(
+            "get",
+            "api_media_season_detail",
+            args=args,
+            headers=self.auth_headers,
+        )
+        episodes = self.call_api(
+            "get",
+            "api_media_season_episodes",
+            args=args,
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(detail.status_code, 200)
+        self.assertEqual(episodes.status_code, 200)
+        self.assertEqual(detail.json()["related"]["episodes"][0]["notes"], "rewatch")
+        self.assertEqual(episodes.json()["results"][0]["notes"], "rewatch")
 
     @patch("app.providers.services.get_media_metadata", side_effect=Exception("boom"))
     def test_season_episodes_get_invalid_media_id_returns_internal_server_error(

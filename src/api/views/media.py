@@ -73,7 +73,7 @@ from api.serializers import (
     RelatedResponseSerializer,
     TrackMediaSerializer,
 )
-from app import tracking
+from app import details, tracking
 from app.forms import EpisodeForm
 from app.models import BasicMedia, Item, MediaTypes, Sources
 from app.providers import services
@@ -514,10 +514,11 @@ class MediaDetailView(drf_views.APIView):
         The tracking data are the user's consumptions and lists of the media, and
         of its seasons for TV shows.
         """
-        user_medias = BasicMedia.objects.filter_media_prefetch(
+        user_medias = details.get_user_medias(
             user,
-            media_id,
+            media_metadata,
             media_type,
+            media_id,
             source,
         )
 
