@@ -676,9 +676,6 @@ class MediaTypeChangesHistoryDetailView(drf_views.APIView):
 class MediaConsumptionHistoryView(ConsumptionHistoryView, scope=MEDIA):
     """Media consumption history view."""
 
-    # Seasons and episodes return an empty history instead
-    untracked_not_found = True
-
 
 # /api/v1/media/[media_type]/[source]/[media_id]/history/[consumption_id]/
 class MediaConsumptionEntryDetailView(ConsumptionEntryDetailView, scope=MEDIA):

@@ -436,8 +436,8 @@ class MediaEpisodeTests(YamtrackApiTestCase):
         self.assertEqual(entry["progressed_at"], entry["end_date"])
         self.assertIsNotNone(entry["end_date"])
 
-    def test_episode_consumption_history_invalid_media_id_returns_empty_results(self):
-        """Episode history endpoint should return empty results for unknown media."""
+    def test_episode_consumption_history_invalid_media_id_returns_not_found(self):
+        """Episode history endpoint should return 404 for unknown media."""
         response = self.call_api(
             "get",
             "api_media_episode_consumption_history",
@@ -445,11 +445,11 @@ class MediaEpisodeTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["results"], [])
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Episode not found or not tracked.")
 
-    def test_episode_consumption_history_invalid_season_id_returns_empty_results(self):
-        """Episode history endpoint should return empty results for unknown season."""
+    def test_episode_consumption_history_invalid_season_id_returns_not_found(self):
+        """Episode history endpoint should return 404 for unknown season."""
         tv_item = self.items_by_type[MediaTypes.TV.value][0]
         response = self.call_api(
             "get",
@@ -458,11 +458,11 @@ class MediaEpisodeTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["results"], [])
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Episode not found or not tracked.")
 
-    def test_episode_consumption_history_invalid_episode_id_returns_empty_results(self):
-        """Episode history endpoint should return empty results for unknown episode."""
+    def test_episode_consumption_history_invalid_episode_id_returns_not_found(self):
+        """Episode history endpoint should return 404 for unknown episode."""
         tv_item = self.items_by_type[MediaTypes.TV.value][0]
         season_item = self.items_by_type[MediaTypes.SEASON.value][0]
         response = self.call_api(
@@ -478,8 +478,8 @@ class MediaEpisodeTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["results"], [])
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Episode not found or not tracked.")
 
     def test_episode_consumption_entry_detail_get_returns_expected_structure(self):
         """Episode history entry-detail GET should return serialized consumption."""

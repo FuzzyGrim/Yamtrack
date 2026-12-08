@@ -256,8 +256,6 @@ class ConsumptionHistoryView(ScopedView):
     """Consumption history of a media, season or episode."""
 
     serializer_class = PaginatedHistoryResponseSerializer
-    # Return a 404 instead of an empty history if the object isn't tracked
-    untracked_not_found = False
 
     @classmethod
     def get_schemas(cls, scope):
@@ -283,10 +281,7 @@ class ConsumptionHistoryView(ScopedView):
         """Retrieve the consumptions of the object."""
         limit, offset = parse_limit_offset(request)
         path = self.get_path(**kwargs)
-        if self.untracked_not_found:
-            user_medias = self.get_tracked_medias(request.user, path)
-        else:
-            user_medias = path.user_medias(request.user)
+        user_medias = self.get_tracked_medias(request.user, path)
 
         paginated_data = paginate_data(request, user_medias, limit, offset)
         paginated_data["results"] = HistorySerializer(

@@ -1100,8 +1100,8 @@ class MediaSeasonTests(YamtrackApiTestCase):
         for entry in payload["results"]:
             check_consumption_structure(self, entry)
 
-    def test_season_consumption_history_invalid_media_id_returns_empty_results(self):
-        """Season consumption-history should return empty results for unknown media."""
+    def test_season_consumption_history_invalid_media_id_returns_not_found(self):
+        """Season consumption-history should return 404 for unknown media."""
         response = self.call_api(
             "get",
             "api_media_season_consumption_history",
@@ -1109,14 +1109,11 @@ class MediaSeasonTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
 
-        self.assertEqual(response.status_code, 200)
-        payload = response.json()
-        self.assertEqual(payload["results"], [])
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Season not found or not tracked.")
 
-    def test_season_consumption_history_invalid_season_number_returns_empty_results(
-        self,
-    ):
-        """Season consumption-history should return empty results for unknown season."""
+    def test_season_consumption_history_invalid_season_number_returns_not_found(self):
+        """Season consumption-history should return 404 for unknown season."""
         tv_item = self.items_by_type[MediaTypes.TV.value][0]
         response = self.call_api(
             "get",
@@ -1125,9 +1122,8 @@ class MediaSeasonTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
 
-        self.assertEqual(response.status_code, 200)
-        payload = response.json()
-        self.assertEqual(payload["results"], [])
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Season not found or not tracked.")
 
     def test_season_consumption_entry_detail_get_returns_expected_structure(self):
         """Season history entry detail GET should return serialized consumption."""
