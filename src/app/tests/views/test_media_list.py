@@ -2,7 +2,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
 from django.utils.html import escape
 
 from app.models import (
@@ -134,6 +134,42 @@ class MediaListViewTests(TestCase):
         self.assertEqual(self.user.movie_status, Status.COMPLETED.value)
         self.assertEqual(self.user.movie_sort, "score")
         self.assertEqual(self.user.movie_layout, "table")
+
+    def test_media_list_status_filter_uses_latest_entry(self):
+        """Status tabs list an item only under its newest entry's status."""
+        item = Item.objects.get(media_id="278")  # completed in setUp
+        older = Movie.objects.get(item=item, user=self.user)
+        Movie.objects.filter(pk=older.pk).update(status=Status.PLANNING.value)
+        newer = Movie.objects.create(
+            item=item,
+            user=self.user,
+            status=Status.PLANNING.value,
+        )
+        # update() skips save(), which would fetch metadata for Completed media
+        Movie.objects.filter(pk=newer.pk).update(
+            status=Status.COMPLETED.value,
+            progress=1,
+        )
+        Movie.objects.filter(pk=older.pk).update(
+            created_at=newer.created_at - timezone.timedelta(days=1),
+        )
+        newer.refresh_from_db()
+        url = reverse("medialist", args=[self.user.username, MediaTypes.MOVIE.value])
+
+        response = self.client.get(url + "?status=Planning")
+        self.assertNotIn(
+            item.id,
+            [media.item_id for media in response.context["media_list"]],
+        )
+
+        response = self.client.get(url + "?status=Completed")
+        listed = {media.item_id: media for media in response.context["media_list"]}
+        self.assertEqual(listed[item.id], newer)
+        self.assertEqual(listed[item.id].repeats, 2)
+
+        response = self.client.get(url + "?status=All")
+        listed = {media.item_id: media for media in response.context["media_list"]}
+        self.assertEqual(listed[item.id].status, Status.COMPLETED.value)
 
     def test_media_list_htmx_request(self):
         """Test the media list view with HTMX request."""

@@ -19,7 +19,7 @@ from django.db.models import (
     UniqueConstraint,
     Window,
 )
-from django.db.models.functions import RowNumber
+from django.db.models.functions import FirstValue, RowNumber
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
@@ -231,15 +231,14 @@ class MediaManager(models.Manager):
         model = apps.get_model(app_label="app", model_name=media_type)
         queryset = model.objects.filter(user=user.id)
 
-        if status_filter != users.models.MediaStatusChoices.ALL:
-            queryset = queryset.filter(status=status_filter)
-
         if search:
             search_filter = Q(item__title__icontains=search)
             if any(field.name == "notes" for field in model._meta.get_fields()):
                 search_filter |= Q(notes__icontains=search)
             queryset = queryset.filter(search_filter)
 
+        # An item can have several entries (e.g. rewatches); list only the newest
+        latest_first = [F("created_at").desc(), F("id").desc()]
         queryset = queryset.annotate(
             repeats=Window(
                 expression=Count("id"),
@@ -248,9 +247,20 @@ class MediaManager(models.Manager):
             row_number=Window(
                 expression=RowNumber(),
                 partition_by=[F("item")],
-                order_by=F("created_at").desc(),
+                order_by=latest_first,
             ),
         ).filter(row_number=1)
+
+        if status_filter != users.models.MediaStatusChoices.ALL:
+            # Filter on the newest entry's status. A plain status filter would be
+            # applied before the window functions and match older entries.
+            queryset = queryset.annotate(
+                latest_status=Window(
+                    expression=FirstValue("status"),
+                    partition_by=[F("item")],
+                    order_by=latest_first,
+                ),
+            ).filter(latest_status=status_filter)
 
         queryset = queryset.select_related("item")
         queryset = self._apply_prefetch_related(queryset, media_type)
