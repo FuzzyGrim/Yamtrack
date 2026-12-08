@@ -237,18 +237,24 @@ def save_validated_fields(instance, validated_data, detail):
     instance.refresh_from_db()
 
 
+# Seconds after a sync during which the same metadata can't be synced again
+SYNC_COOLDOWN = 3
+
+
 def check_sync_rate_limit(cache_key):
     """Raise a 429 ApiError if the metadata in `cache_key` was just synced.
 
     Otherwise delete the cached metadata, so that the sync fetches it again.
     """
     ttl = cache.ttl(cache_key)
-    if ttl is not None and ttl > (settings.CACHE_TIMEOUT - 3):
+    if ttl is not None and ttl > (settings.CACHE_TIMEOUT - SYNC_COOLDOWN):
         msg = "The data was recently synced, please wait a few seconds."
+        # The metadata was cached with the CACHE_TIMEOUT, and its ttl counts down
+        retry_after = max(1, ttl - (settings.CACHE_TIMEOUT - SYNC_COOLDOWN))
         raise ApiError(
             msg,
             HTTP.TOO_MANY_REQUESTS,
-            headers={"Retry-After": str(ttl)},
+            headers={"Retry-After": str(retry_after)},
         )
     cache.delete(cache_key)
 

@@ -2,10 +2,12 @@ from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 from uuid import UUID
 
+from django.conf import settings
+from django.core.cache import cache
 from django.utils import timezone
 
 from api.exceptions import ApiError, api_exception_handler
-from api.helpers import MEDIA_STATUS_MAP
+from api.helpers import MEDIA_STATUS_MAP, SYNC_COOLDOWN
 from app.models import (
     TV,
     Episode,
@@ -2128,6 +2130,27 @@ class MediaCoreTests(YamtrackApiTestCase):
         movie_item.refresh_from_db()
         self.assertEqual(movie_item.title, "Movie 1 Synced")
         self.assertEqual(movie_item.image, "https://example.com/movie-1-synced.jpg")
+
+    def test_media_sync_rate_limit_returns_seconds_to_wait(self):
+        """A sync right after another should say how many seconds to wait."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        cache_key = (
+            f"{movie_item.source}_{MediaTypes.MOVIE.value}_{movie_item.media_id}"
+        )
+        # The providers cache the metadata with the default timeout, which is
+        # CACHE_TIMEOUT outside of the tests
+        cache.set(cache_key, {"title": movie_item.title}, settings.CACHE_TIMEOUT)
+        self.addCleanup(cache.delete, cache_key)
+
+        response = self.call_api(
+            "post",
+            "api_media_sync",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 429)
+        self.assertIn(int(response["Retry-After"]), range(1, SYNC_COOLDOWN + 1))
 
     @patch("app.providers.services.get_media_metadata", side_effect=Exception("boom"))
     def test_media_sync_invalid_media_id_returns_internal_server_error(
