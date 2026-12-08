@@ -435,6 +435,24 @@ class MediaCoreTests(YamtrackApiTestCase):
             90,
         )
 
+    def test_media_type_list_post_rejects_end_date_before_start_date(self):
+        """Tracking a media should check the date order, like updating it."""
+        response = self._post_manual(
+            MediaTypes.MOVIE.value,
+            {
+                "title": "Manual Movie",
+                "start_date": "2024-02-01T00:00:00Z",
+                "end_date": "2024-01-01T00:00:00Z",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["errors"],
+            {"end_date": ["End date cannot be before start date."]},
+        )
+        self.assertFalse(Movie.objects.filter(item__title="Manual Movie").exists())
+
     def _post_manual(self, media_type, payload, headers=None):
         return self.call_api(
             "post",

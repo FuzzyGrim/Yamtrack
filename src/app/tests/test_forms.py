@@ -98,6 +98,27 @@ class BasicMediaForm(TestCase):
         form = TvForm(data=form_data)
         self.assertTrue(form.is_valid())
 
+    def test_end_date_before_start_date_is_invalid(self):
+        """The end date of a media can't be before its start date."""
+        form_data = {
+            "media_id": "1",
+            "source": Sources.MAL.value,
+            "media_type": MediaTypes.ANIME.value,
+            "status": Status.COMPLETED.value,
+            "progress": 25,
+            "start_date": "2023-06-30",
+            "end_date": "2023-02-01",
+        }
+        form = AnimeForm(data=form_data)
+        self.assertFalse(form.is_valid())
+        self.assertEqual(
+            form.errors["end_date"],
+            ["End date cannot be before start date."],
+        )
+
+        form = AnimeForm(data={**form_data, "end_date": "2023-06-30"})
+        self.assertTrue(form.is_valid())
+
     def test_media_date_fields_are_optional(self):
         """Start and end dates should remain optional in tracking forms."""
         form = AnimeForm()

@@ -262,6 +262,18 @@ class MediaForm(forms.ModelForm):
             ),
         }
 
+    def clean(self):
+        """Validate that the end date is not before the start date."""
+        cleaned_data = super().clean()
+        start_date = cleaned_data.get("start_date")
+        end_date = cleaned_data.get("end_date")
+        if start_date and end_date and start_date > end_date:
+            self.add_error(
+                "end_date",
+                gettext("End date cannot be before start date."),
+            )
+        return cleaned_data
+
 
 class MangaForm(MediaForm):
     """Form for manga."""
