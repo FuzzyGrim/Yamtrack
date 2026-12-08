@@ -82,7 +82,15 @@ class CustomDurationField(forms.CharField):
             raise forms.ValidationError(msg)
 
     def clean(self, value):
-        """Validate and convert the time string to total minutes."""
+        """Validate and convert the duration to total minutes.
+
+        The web form submits strings, which are parsed as durations, with plain
+        numbers as hours. Numbers come from code like the REST API, and they are
+        already minutes.
+        """
+        if isinstance(value, int):
+            return value
+
         cleaned_value = super().clean(value)
         if not cleaned_value:
             return 0

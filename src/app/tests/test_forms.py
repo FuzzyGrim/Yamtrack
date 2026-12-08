@@ -183,6 +183,36 @@ class BasicGameForm(TestCase):
         self.assertTrue(form.is_valid())
         self.assertEqual(form.cleaned_data["progress"], 300)
 
+    def test_integer_progress_is_minutes(self):
+        """Test the game form with an integer, which is already in minutes."""
+        form_data = {
+            "media_id": "1",
+            "source": Sources.IGDB.value,
+            "media_type": MediaTypes.GAME.value,
+            "user": self.user.id,
+            "status": Status.COMPLETED.value,
+            "progress": 90,
+            "repeats": 0,
+        }
+        form = GameForm(data=form_data)
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.cleaned_data["progress"], 90)
+
+    def test_negative_integer_progress_is_invalid(self):
+        """Test the game form with a negative integer of minutes."""
+        form_data = {
+            "media_id": "1",
+            "source": Sources.IGDB.value,
+            "media_type": MediaTypes.GAME.value,
+            "user": self.user.id,
+            "status": Status.COMPLETED.value,
+            "progress": -5,
+            "repeats": 0,
+        }
+        form = GameForm(data=form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn("progress", form.errors)
+
     def test_alternate_progress(self):
         """Test the game form using an alternate progress format."""
         form_data = {

@@ -6,7 +6,16 @@ from django.utils import timezone
 
 from api.exceptions import ApiError, api_exception_handler
 from api.helpers import MEDIA_STATUS_MAP
-from app.models import TV, Episode, MediaTypes, Movie, Season, Sources, Status
+from app.models import (
+    TV,
+    Episode,
+    Game,
+    MediaTypes,
+    Movie,
+    Season,
+    Sources,
+    Status,
+)
 
 from .base import YamtrackApiTestCase
 from .helpers import (
@@ -393,6 +402,20 @@ class MediaCoreTests(YamtrackApiTestCase):
         self.assertEqual(
             Movie.objects.get(item__media_id=manual_media_id).status,
             Status.COMPLETED.value,
+        )
+
+    def test_media_type_list_post_game_progress_is_minutes(self):
+        """Tracking a game should store the progress in minutes, like PATCH."""
+        response = self._post_manual(
+            MediaTypes.GAME.value,
+            {"title": "Manual Game", "progress": 90},
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["progress"], 90)
+        self.assertEqual(
+            Game.objects.get(id=response.json()["consumption_id"]).progress,
+            90,
         )
 
     def _post_manual(self, media_type, payload, headers=None):
