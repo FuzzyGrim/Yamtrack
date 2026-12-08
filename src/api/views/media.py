@@ -31,7 +31,6 @@ from api.helpers import (
     MEDIA_TYPE_COMPLETE_MODEL_MAP,
     InvalidSortError,
     build_lists_by_item_id,
-    check_sync_rate_limit,
     fetch_results_all_types,
     fetch_results_for_type,
     get_item_lists,
@@ -43,6 +42,7 @@ from api.helpers import (
     parse_status_param,
     require_update_fields,
     save_validated_fields,
+    sync_item_metadata,
     validate_media_path,
 )
 from api.schemas import (
@@ -883,28 +883,7 @@ class MediaSyncView(drf_views.APIView):
     def post(self, _, media_type, source, media_id):
         """Trigger sync of metadata from provider (non-manual sources only)."""
         validate_media_path(media_type, source, sync=True)
-
-        cache_key = f"{source}_{media_type}_{media_id}"
-        check_sync_rate_limit(cache_key)
-
-        metadata = services.get_media_metadata(
-            media_type,
-            media_id,
-            source,
-        )
-
-        item, _ = Item.objects.update_or_create(
-            media_id=media_id,
-            source=source,
-            media_type=media_type,
-            defaults={
-                "title": metadata["title"],
-                "image": metadata["image"],
-            },
-        )
-
-        item.fetch_releases(delay=False)
-
+        sync_item_metadata(media_type, media_id, source)
         return Response(
             {"detail": "Metadata synced successfully."},
             status=HTTP.ACCEPTED,

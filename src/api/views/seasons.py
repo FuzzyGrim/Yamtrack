@@ -14,13 +14,13 @@ from api.examples import (
 )
 from api.exceptions import ApiError
 from api.helpers import (
-    check_sync_rate_limit,
     get_item_lists,
     get_lists_by_number,
     paginate_data,
     parse_limit_offset,
     require_update_fields,
     save_validated_fields,
+    sync_item_metadata,
     validate_media_path,
 )
 from api.schemas import (
@@ -38,8 +38,8 @@ from api.serializers import (
     PaginatedEpisodesSerializer,
     UpdateSeasonSerializer,
 )
-from app.models import BasicMedia, Item, MediaTypes
-from app.providers import services, tmdb
+from app.models import BasicMedia, MediaTypes
+from app.providers import services
 
 from .scoped import (
     SEASON,
@@ -386,60 +386,12 @@ class MediaSeasonSyncView(drf_views.APIView):
             sync=True,
         )
 
-        cache_key = f"{source}_season_{media_id}_{season_number}"
-        check_sync_rate_limit(cache_key)
-
-        metadata = services.get_media_metadata(
+        sync_item_metadata(
             MediaTypes.SEASON.value,
             media_id,
             source,
-            [season_number],
+            season_number,
         )
-
-        item, _ = Item.objects.update_or_create(
-            media_id=media_id,
-            source=source,
-            media_type=MediaTypes.SEASON.value,
-            season_number=season_number,
-            defaults={
-                "title": metadata["title"],
-                "image": metadata["image"],
-            },
-        )
-
-        metadata["episodes"] = tmdb.process_episodes(
-            metadata,
-            [],
-        )
-        existing_episodes = {
-            ep.episode_number: ep
-            for ep in Item.objects.filter(
-                source=source,
-                media_type=MediaTypes.EPISODE.value,
-                media_id=media_id,
-                season_number=season_number,
-            )
-        }
-
-        episodes_to_update = []
-
-        for episode_data in metadata["episodes"]:
-            episode_number = episode_data["episode_number"]
-            if episode_number in existing_episodes:
-                episode_item = existing_episodes[episode_number]
-                episode_item.title = metadata["title"]
-                episode_item.image = episode_data["image"]
-                episodes_to_update.append(episode_item)
-
-        if episodes_to_update:
-            Item.objects.bulk_update(
-                episodes_to_update,
-                ["title", "image"],
-                batch_size=100,
-            )
-
-        item.fetch_releases(delay=False)
-
         return Response(
             {"detail": "Metadata synced successfully."},
             status=HTTP.ACCEPTED,

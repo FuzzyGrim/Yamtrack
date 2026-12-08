@@ -7,9 +7,7 @@ from http import HTTPStatus as HTTP  # noqa: N814
 from urllib.parse import urlencode
 
 from dateutil.relativedelta import relativedelta
-from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.cache import cache
 from django.core.exceptions import FieldDoesNotExist
 from django.db.models import Count, F, OrderBy, OuterRef, Subquery
 from django.utils.dateparse import parse_date, parse_datetime
@@ -17,6 +15,7 @@ from django.utils.timezone import is_naive, localdate, make_aware
 from rest_framework.exceptions import ParseError, ValidationError
 
 from api.exceptions import ApiError
+from app import sync
 from app.config import get_sources as get_media_type_sources
 from app.models import (
     TV,
@@ -237,26 +236,17 @@ def save_validated_fields(instance, validated_data, detail):
     instance.refresh_from_db()
 
 
-# Seconds after a sync during which the same metadata can't be synced again
-SYNC_COOLDOWN = 3
-
-
-def check_sync_rate_limit(cache_key):
-    """Raise a 429 ApiError if the metadata in `cache_key` was just synced.
-
-    Otherwise delete the cached metadata, so that the sync fetches it again.
-    """
-    ttl = cache.ttl(cache_key)
-    if ttl is not None and ttl > (settings.CACHE_TIMEOUT - SYNC_COOLDOWN):
+def sync_item_metadata(media_type, media_id, source, season_number=None):
+    """Sync the metadata of an item, or raise a 429 ApiError if it was just synced."""
+    try:
+        sync.sync_metadata(media_type, media_id, source, season_number)
+    except sync.RecentlySyncedError as error:
         msg = "The data was recently synced, please wait a few seconds."
-        # The metadata was cached with the CACHE_TIMEOUT, and its ttl counts down
-        retry_after = max(1, ttl - (settings.CACHE_TIMEOUT - SYNC_COOLDOWN))
         raise ApiError(
             msg,
             HTTP.TOO_MANY_REQUESTS,
-            headers={"Retry-After": str(retry_after)},
-        )
-    cache.delete(cache_key)
+            headers={"Retry-After": str(error.retry_after)},
+        ) from None
 
 
 def get_custom_list(

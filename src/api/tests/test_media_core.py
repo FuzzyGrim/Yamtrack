@@ -7,7 +7,7 @@ from django.core.cache import cache
 from django.utils import timezone
 
 from api.exceptions import ApiError, api_exception_handler
-from api.helpers import MEDIA_STATUS_MAP, SYNC_COOLDOWN
+from api.helpers import MEDIA_STATUS_MAP
 from app.models import (
     TV,
     Episode,
@@ -18,6 +18,7 @@ from app.models import (
     Sources,
     Status,
 )
+from app.sync import SYNC_COOLDOWN
 
 from .base import YamtrackApiTestCase
 from .helpers import (
