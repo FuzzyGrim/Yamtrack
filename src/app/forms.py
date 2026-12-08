@@ -151,11 +151,7 @@ class ManualItemForm(forms.ModelForm):
     def clean(self):
         """Validate the form."""
         cleaned_data = super().clean()
-        image = cleaned_data.get("image")
         media_type = cleaned_data.get("media_type")
-
-        if not image:
-            cleaned_data["image"] = settings.IMG_NONE
 
         # Title not required for season/episode
         if media_type in [MediaTypes.SEASON.value, MediaTypes.EPISODE.value]:
@@ -195,6 +191,11 @@ class ManualItemForm(forms.ModelForm):
         """Save the form and handle manual media ID generation."""
         instance = super().save(commit=False)
         instance.source = Sources.MANUAL.value
+
+        # Set the placeholder here and not in clean(): it is a path to a static
+        # file, which the URLField validation of the model would reject.
+        if not instance.image:
+            instance.image = settings.IMG_NONE
 
         if instance.media_type == MediaTypes.SEASON.value:
             parent_tv = self.cleaned_data["parent_tv"]

@@ -273,7 +273,7 @@ CACHES = {
         "BACKEND": "django_redis.cache.RedisCache",
         "LOCATION": REDIS_URL,
         "TIMEOUT": CACHE_TIMEOUT,
-        "VERSION": 20,
+        "VERSION": 21,
         "KEY_PREFIX": KEY_PREFIX,
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
@@ -433,7 +433,9 @@ SPECTACULAR_SETTINGS = {
 
 TZ = zoneinfo.ZoneInfo(TIME_ZONE)
 
-IMG_NONE = "https://www.themoviedb.org/assets/2/v4/glyphicons/basic/glyphicons-basic-38-picture-grey-c2ebdbb057f2a7614185931650f8cee23fa137b93812ccb132b9df511df1cfac.svg"
+# Placeholder for items without artwork. It is served from Yamtrack's own
+# static files so it does not depend on an external host.
+IMG_NONE = f"{BASE_URL or ''}/static/img/none.svg"
 
 REQUEST_TIMEOUT = 120  # seconds
 PER_PAGE = 24
