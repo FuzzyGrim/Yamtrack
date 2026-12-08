@@ -39,8 +39,9 @@ from api.helpers import (
     paginate_data,
     parse_limit_offset,
     require_update_fields,
-    save_validated_fields,
+    save_update,
     validate_media_path,
+    validate_update,
 )
 from api.schemas import (
     EPISODE_PATH_PARAMS,
@@ -379,11 +380,8 @@ class ConsumptionEntryDetailView(ScopedView):
         )
         serializer.is_valid(raise_exception=True)
         require_update_fields(serializer.validated_data)
-        save_validated_fields(
-            consumption,
-            serializer.validated_data,
-            HTTP.BAD_REQUEST.phrase,
-        )
+        form = validate_update(consumption, serializer.validated_data)
+        save_update(form, HTTP.BAD_REQUEST.phrase)
         return Response(HistorySerializer(consumption).data, status=HTTP.OK)
 
 

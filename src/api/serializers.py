@@ -1056,7 +1056,10 @@ class StatisticsResponseSerializer(serializers.Serializer):
 
 
 class BaseUpdateMediaSerializer(serializers.Serializer):
-    """Base serializer for updating media items with common fields."""
+    """Base serializer for updating media items with common fields.
+
+    It only parses the request: the updates are validated by the app forms.
+    """
 
     score = serializers.FloatField(required=False, allow_null=True)
     status = MediaStatusChoiceField()
@@ -1064,29 +1067,6 @@ class BaseUpdateMediaSerializer(serializers.Serializer):
     start_date = UTCDateTimeField(required=False, allow_null=True)
     end_date = UTCDateTimeField(required=False, allow_null=True)
     notes = serializers.CharField(required=False, allow_null=True, allow_blank=True)
-
-    def validate_score(self, value):
-        """Validate that the score is between 0 and 10 if provided."""
-        if value is not None and not (0 <= value <= 10):  # noqa: PLR2004
-            msg = "Score must be between 0 and 10."
-            raise serializers.ValidationError(msg)
-        return value
-
-    def validate_progress(self, value):
-        """Validate that the progress is not negative."""
-        if value is not None and value < 0:
-            msg = "Progress cannot be negative."
-            raise serializers.ValidationError(msg)
-        return value
-
-    def validate(self, data):  # noqa: D102
-        start_date = data.get("start_date", getattr(self.instance, "start_date", None))
-        end_date = data.get("end_date", getattr(self.instance, "end_date", None))
-        if start_date and end_date and start_date > end_date:
-            raise serializers.ValidationError(
-                {"end_date": "End date cannot be before start date."}
-            )
-        return data
 
 
 class UpdateAnimeSerializer(BaseUpdateMediaSerializer):

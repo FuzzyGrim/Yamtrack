@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 
 from dateutil.relativedelta import relativedelta
 from django.contrib.auth import get_user_model
-from django.core.exceptions import FieldDoesNotExist
+from django.core.exceptions import NON_FIELD_ERRORS
 from django.db.models import Count, F, OrderBy, OuterRef, Subquery
 from django.utils.dateparse import parse_date, parse_datetime
 from django.utils.timezone import is_naive, localdate, make_aware
@@ -17,6 +17,7 @@ from rest_framework.exceptions import ParseError, ValidationError
 from api.exceptions import ApiError
 from app import sync
 from app.config import get_sources as get_media_type_sources
+from app.forms import get_update_form
 from app.models import (
     TV,
     Anime,
@@ -201,39 +202,49 @@ def require_update_fields(validated_data):
         raise ParseError(msg)
 
 
-def apply_validated_fields(instance, validated_data):
-    """Set the validated request fields on a model instance.
+def get_form_errors(form):
+    """Return the errors of a form as the field errors of a ValidationError."""
+    return {
+        "non_field_errors" if field == NON_FIELD_ERRORS else field: [
+            error["message"] for error in field_errors
+        ]
+        for field, field_errors in form.errors.get_json_data().items()
+    }
 
-    A null value clears a nullable field. Raise a ValidationError for fields that
-    are not editable on the instance or that can't be null.
+
+def validate_update(instance, validated_data):
+    """Return the app form that applies the validated request fields to an instance.
+
+    The form validates the updated instance like the web UI does. Raise a
+    ValidationError for fields that can't be updated or be null, and with the
+    errors of the form.
     """
+    form = get_update_form(instance, validated_data)
+
     errors = {}
     for field, value in validated_data.items():
-        try:
-            model_field = instance._meta.get_field(field)
-        except FieldDoesNotExist:
+        if field not in form.fields:
             errors[field] = ["This field can't be updated for this media type."]
-            continue
-        if value is None and not model_field.null:
+        elif value is None and not instance._meta.get_field(field).null:
             errors[field] = ["This field may not be null."]
-            continue
-        setattr(instance, field, value)
-
     if errors:
         raise ValidationError(errors)
 
+    if not form.is_valid():
+        raise ValidationError(get_form_errors(form))
+    return form
 
-def save_validated_fields(instance, validated_data, detail):
-    """Apply validated fields to an instance, save it and refresh from the DB.
+
+def save_update(form, detail):
+    """Save the form of an update and refresh its instance from the DB.
 
     Raise a 400 ApiError with the given detail if the instance can't be saved.
     """
-    apply_validated_fields(instance, validated_data)
     try:
-        instance.save()
+        form.save()
     except Exception as e:
         raise ApiError(detail, HTTP.BAD_REQUEST, exc=e) from e
-    instance.refresh_from_db()
+    form.instance.refresh_from_db()
 
 
 def sync_item_metadata(media_type, media_id, source, season_number=None):

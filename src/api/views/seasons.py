@@ -19,9 +19,10 @@ from api.helpers import (
     paginate_data,
     parse_limit_offset,
     require_update_fields,
-    save_validated_fields,
+    save_update,
     sync_item_metadata,
     validate_media_path,
+    validate_update,
 )
 from api.schemas import (
     PAGINATION_PARAMS,
@@ -174,6 +175,7 @@ class MediaSeasonDetailView(drf_views.APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         require_update_fields(data)
+        form = validate_update(media, data)
 
         # Fetched before saving, so that nothing is saved if the provider fails
         media_metadata = services.get_media_metadata(
@@ -182,7 +184,7 @@ class MediaSeasonDetailView(drf_views.APIView):
             source,
             [season_number],
         )
-        save_validated_fields(media, data, "Failed to update season.")
+        save_update(form, "Failed to update season.")
 
         detail = self.get_detail(user, source, media_id, season_number, media_metadata)
         return Response(detail, status=HTTP.OK)

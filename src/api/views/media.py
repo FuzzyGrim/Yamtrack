@@ -11,6 +11,7 @@ from drf_spectacular.utils import (
     extend_schema,
 )
 from rest_framework import views as drf_views
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from api.changes_history_processor import (
@@ -33,6 +34,7 @@ from api.helpers import (
     build_lists_by_item_id,
     fetch_results_all_types,
     fetch_results_for_type,
+    get_form_errors,
     get_item_lists,
     get_lists_by_number,
     paginate_data,
@@ -41,9 +43,10 @@ from api.helpers import (
     parse_sort_filter,
     parse_status_param,
     require_update_fields,
-    save_validated_fields,
+    save_update,
     sync_item_metadata,
     validate_media_path,
+    validate_update,
 )
 from api.schemas import (
     MEDIA_PATH_PARAMS,
@@ -297,13 +300,7 @@ class MediaTypeListView(drf_views.APIView):
         """Track a manually created media item."""
         form = ManualItemForm(data, user=request.user)
         if not form.is_valid():
-            return Response(
-                {
-                    "detail": "Invalid form data.",
-                    "errors": form.errors,
-                },
-                status=HTTP.BAD_REQUEST,
-            )
+            raise ValidationError(get_form_errors(form))
 
         try:
             item = form.save()
@@ -321,13 +318,7 @@ class MediaTypeListView(drf_views.APIView):
         media_form = get_form_class(item.media_type)(media_data)
         if not media_form.is_valid():
             item.delete()
-            return Response(
-                {
-                    "detail": "Invalid media data.",
-                    "errors": media_form.errors,
-                },
-                status=HTTP.BAD_REQUEST,
-            )
+            raise ValidationError(get_form_errors(media_form))
 
         media_form.instance.user = request.user
         media_form.instance.item = item
@@ -378,13 +369,7 @@ class MediaTypeListView(drf_views.APIView):
             instance=model(item=item, user=request.user),
         )
         if not media_form.is_valid():
-            return Response(
-                {
-                    "detail": "Invalid media data.",
-                    "errors": media_form.errors,
-                },
-                status=HTTP.BAD_REQUEST,
-            )
+            raise ValidationError(get_form_errors(media_form))
 
         try:
             with transaction.atomic():
@@ -512,10 +497,11 @@ class MediaDetailView(drf_views.APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         require_update_fields(data)
+        form = validate_update(media, data)
 
         # Fetched before saving, so that nothing is saved if the provider fails
         media_metadata = services.get_media_metadata(media_type, media_id, source)
-        save_validated_fields(media, data, "Failed to update media.")
+        save_update(form, "Failed to update media.")
 
         detail = self.get_detail(user, media_type, source, media_id, media_metadata)
         return Response(detail, status=HTTP.OK)

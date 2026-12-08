@@ -454,6 +454,19 @@ class MediaCoreTests(YamtrackApiTestCase):
         )
         self.assertFalse(Movie.objects.filter(item__title="Manual Movie").exists())
 
+    def test_media_type_list_post_returns_form_errors_as_validation_errors(self):
+        """Invalid media data should be returned in the validation error format."""
+        response = self._post_manual(MediaTypes.MOVIE.value, {})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json(),
+            {
+                "detail": "Invalid request: title.",
+                "errors": {"title": ["Title is required for this media type"]},
+            },
+        )
+
     def _post_manual(self, media_type, payload, headers=None):
         return self.call_api(
             "post",
@@ -1531,6 +1544,52 @@ class MediaCoreTests(YamtrackApiTestCase):
         check_consumption_structure(self, payload)
         self.assertEqual(payload["progress"], 120)
         self.assertEqual(payload["status"], 1)
+
+    def test_updates_are_validated_like_the_web_forms(self):
+        """Media and history PATCH should apply the rules of the app forms."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        game_item = self.items_by_type[MediaTypes.GAME.value][0]
+        score = self.movie_medias[0].score
+        cases = (
+            (
+                "api_media_detail",
+                (MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+                {"score": 7.25},
+                {"score": ["Ensure that there are no more than 1 decimal place."]},
+            ),
+            (
+                "api_media_consumption_entry_detail",
+                (
+                    MediaTypes.MOVIE.value,
+                    movie_item.source,
+                    movie_item.media_id,
+                    self.movie_medias[0].id,
+                ),
+                {"score": 11},
+                {"score": ["Ensure this value is less than or equal to 10."]},
+            ),
+            (
+                "api_media_detail",
+                (MediaTypes.GAME.value, game_item.source, game_item.media_id),
+                {"progress": -5},
+                {"progress": ["Ensure this value is greater than or equal to 0."]},
+            ),
+        )
+        for url_name, args, payload, errors in cases:
+            with self.subTest(url_name=url_name, payload=payload):
+                response = self.call_api(
+                    "patch",
+                    url_name,
+                    args=args,
+                    payload=payload,
+                    headers=self.auth_headers,
+                )
+
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json()["errors"], errors)
+
+        self.movie_medias[0].refresh_from_db()
+        self.assertEqual(self.movie_medias[0].score, score)
 
     def test_media_consumption_entry_detail_invalid_type_methods(self):
         """Entry-detail endpoints should reject unsupported media types."""

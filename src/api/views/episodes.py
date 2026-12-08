@@ -16,8 +16,9 @@ from api.helpers import (
     fetch_episode_metadata,
     get_item_lists,
     require_update_fields,
-    save_validated_fields,
+    save_update,
     validate_media_path,
+    validate_update,
 )
 from api.schemas import (
     EPISODE_PATH_PARAMS,
@@ -179,15 +180,16 @@ class MediaEpisodeDetailView(drf_views.APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         require_update_fields(data)
+        form = validate_update(media, data)
 
+        # Fetched before saving, so that nothing is saved if the provider fails
         media_metadata, episode = fetch_episode_metadata(
             media_id,
             source,
             season_number,
             episode_number,
         )
-
-        save_validated_fields(media, data, HTTP.BAD_REQUEST.phrase)
+        save_update(form, HTTP.BAD_REQUEST.phrase)
 
         detail = self.get_detail(
             user,

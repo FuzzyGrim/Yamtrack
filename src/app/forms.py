@@ -2,6 +2,7 @@ import math
 
 from django import forms
 from django.conf import settings
+from django.forms.models import model_to_dict
 from django.utils.text import format_lazy
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -28,6 +29,25 @@ def get_form_class(media_type):
     """Return the form class for the media type."""
     class_name = media_type.capitalize() + "Form"
     return globals().get(class_name, None)
+
+
+def get_update_form(media, changes):
+    """Return the form that validates and saves `changes` to a tracked media.
+
+    `changes` maps form fields to their new values. The other fields keep the
+    values of the media, so the form validates the updated media like the web
+    form of an edit.
+    """
+    form_class = get_form_class(media.item.media_type)
+    data = model_to_dict(media, fields=form_class._meta.fields)
+    if issubclass(form_class, MediaForm):
+        data.update(
+            media_type=media.item.media_type,
+            source=media.item.source,
+            media_id=media.item.media_id,
+        )
+    data.update(changes)
+    return form_class(data, instance=media)
 
 
 class CustomDurationField(forms.CharField):
