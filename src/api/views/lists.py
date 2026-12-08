@@ -276,7 +276,7 @@ class ListDetailView(drf_views.APIView):
 
         collaborators = None
         if collaborator_ids is not None:
-            if custom_list.owner != user:
+            if not custom_list.user_can_manage_collaborators(user):
                 msg = "Only the list owner can change the collaborators."
                 raise ApiError(msg, HTTP.FORBIDDEN)
             collaborators = resolve_collaborators(collaborator_ids)

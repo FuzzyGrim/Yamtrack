@@ -59,12 +59,16 @@ class CustomListModelTest(TestCase):
         self.assertTrue(self.custom_list.user_can_view(self.user))
         self.assertTrue(self.custom_list.user_can_edit(self.user))
         self.assertTrue(self.custom_list.user_can_delete(self.user))
+        self.assertTrue(self.custom_list.user_can_manage_collaborators(self.user))
 
     def test_collaborator_permissions(self):
         """Test collaborator permissions on custom list."""
         self.assertTrue(self.custom_list.user_can_view(self.collaborator))
         self.assertTrue(self.custom_list.user_can_edit(self.collaborator))
         self.assertFalse(self.custom_list.user_can_delete(self.collaborator))
+        self.assertFalse(
+            self.custom_list.user_can_manage_collaborators(self.collaborator),
+        )
 
     def test_non_member_permissions(self):
         """Test non-member permissions on custom list."""

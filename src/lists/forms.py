@@ -27,3 +27,9 @@ class CustomListForm(forms.ModelForm):
                 },
             ),
         }
+
+    def __init__(self, *args, can_manage_collaborators=True, **kwargs):
+        """Remove the collaborators for the users who can't change them."""
+        super().__init__(*args, **kwargs)
+        if not can_manage_collaborators:
+            del self.fields["collaborators"]

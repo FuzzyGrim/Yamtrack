@@ -105,6 +105,10 @@ class CustomList(models.Model):
         """Check if the user can delete the list."""
         return self.owner == user
 
+    def user_can_manage_collaborators(self, user):
+        """Check if the user can change the collaborators of the list."""
+        return self.owner == user
+
     def get_list_item(self, list_item_id, *, include_item=False):
         """Return a list item by list-scoped id for this custom list."""
         queryset = CustomListItem.objects.filter(custom_list=self)

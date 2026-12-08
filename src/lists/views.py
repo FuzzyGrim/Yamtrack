@@ -63,6 +63,9 @@ def lists(request):
         custom_list.form = CustomListForm(
             instance=custom_list,
             auto_id=f"id_{i}_%s",
+            can_manage_collaborators=custom_list.user_can_manage_collaborators(
+                request.user,
+            ),
         )
 
     if request.headers.get("HX-Request"):
@@ -192,7 +195,12 @@ def list_detail(request, list_id):
     ):
         context.update(
             {
-                "form": CustomListForm(instance=custom_list),
+                "form": CustomListForm(
+                    instance=custom_list,
+                    can_manage_collaborators=custom_list.user_can_manage_collaborators(
+                        request.user,
+                    ),
+                ),
                 "media_types": MediaTypes.values,
                 "items_count": paginator.count,
                 "collaborators_count": custom_list.collaborators.count() + 1,
@@ -226,7 +234,13 @@ def edit(request):
     list_id = request.POST.get("list_id")
     custom_list = get_object_or_404(CustomList, id=list_id)
     if custom_list.user_can_edit(request.user):
-        form = CustomListForm(request.POST, instance=custom_list)
+        form = CustomListForm(
+            request.POST,
+            instance=custom_list,
+            can_manage_collaborators=custom_list.user_can_manage_collaborators(
+                request.user,
+            ),
+        )
         if form.is_valid():
             form.save()
             logger.info("%s list edited successfully.", custom_list)
