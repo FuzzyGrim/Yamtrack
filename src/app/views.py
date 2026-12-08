@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from app import config, helpers, history_processor, sync
+from app import config, helpers, history_processor, sync, tracking
 from app import home as home_helpers
 from app import statistics as stats
 from app.forms import EpisodeForm, ManualItemForm, get_form_class
@@ -24,7 +24,6 @@ from app.models import (
     TV,
     BasicMedia,
     Episode,
-    Item,
     MediaTypes,
     Season,
     Sources,
@@ -561,21 +560,11 @@ def media_save(request):
     if instance_id:
         instance = helpers.get_owned_media_or_404(request, media_type, instance_id)
     else:
-        metadata = services.get_media_metadata(
+        item = tracking.get_or_create_item(
             media_type,
             media_id,
             source,
-            [season_number],
-        )
-        item, _created = Item.objects.get_or_create(
-            media_id=media_id,
-            source=source,
-            media_type=media_type,
-            season_number=season_number,
-            defaults={
-                "title": metadata["title"],
-                "image": metadata["image"],
-            },
+            season_number,
         )
         model = apps.get_model(app_label="app", model_name=media_type)
         instance = model(item=item, user=request.user)
@@ -637,47 +626,14 @@ def episode_save(request):
         logger.error("Form validation failed: %s", form.errors)
         return HttpResponseBadRequest(_("Invalid form data"))
 
-    try:
-        related_season = Season.objects.get(
-            item__media_id=media_id,
-            item__source=source,
-            item__season_number=season_number,
-            item__episode_number=None,
-            user=request.user,
-        )
-    except Season.DoesNotExist:
-        tv_with_seasons_metadata = services.get_media_metadata(
-            "tv_with_seasons",
-            media_id,
-            source,
-            [season_number],
-        )
-        season_metadata = tv_with_seasons_metadata[f"season/{season_number}"]
-
-        item, _created = Item.objects.get_or_create(
-            media_id=media_id,
-            source=Sources.TMDB.value,
-            media_type=MediaTypes.SEASON.value,
-            season_number=season_number,
-            defaults={
-                "title": tv_with_seasons_metadata["title"],
-                "image": season_metadata["image"],
-            },
-        )
-        related_season = Season.objects.create(
-            item=item,
-            user=request.user,
-            score=None,
-            status=Status.IN_PROGRESS.value,
-            notes="",
-        )
-
-        logger.info("%s did not exist, it was created successfully.", related_season)
-
-    related_season.watch(
+    tracking.watch_episode(
+        request.user,
+        media_id,
+        source,
+        season_number,
         episode_number,
-        form.cleaned_data["end_date"],
-        form.cleaned_data["notes"],
+        end_date=form.cleaned_data["end_date"],
+        notes=form.cleaned_data["notes"],
     )
 
     return helpers.redirect_back(request)

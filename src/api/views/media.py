@@ -71,6 +71,7 @@ from api.serializers import (
     RelatedResponseSerializer,
     TrackMediaSerializer,
 )
+from app import tracking
 from app.forms import ManualItemForm, get_form_class
 from app.models import BasicMedia, Item, MediaTypes, Sources
 from app.providers import services
@@ -354,32 +355,11 @@ class MediaTypeListView(drf_views.APIView):
             msg = f"Tracking `{media_type}` from a provider is not supported yet."
             raise ApiError(msg, HTTP.BAD_REQUEST)
 
-    @staticmethod
-    def _get_or_create_provider_item(media_type, media_id, source, season_number):
-        """Fetch provider metadata and return the item, created if missing."""
-        metadata = services.get_media_metadata(
-            media_type,
-            media_id,
-            source,
-            [season_number],
-        )
-
-        defaults = {"title": metadata.get("title"), "image": metadata.get("image")}
-        item, _ = Item.objects.get_or_create(
-            media_id=media_id,
-            source=source,
-            media_type=media_type,
-            season_number=season_number,
-            defaults=defaults,
-        )
-        item.save()
-        return item
-
     def _track_provider(self, request, data, media_type, source):
         """Track a media item coming from a provider."""
         media_id = data.get("media_id")
         self._validate_provider_request(media_type, source, media_id)
-        item = self._get_or_create_provider_item(
+        item = tracking.get_or_create_item(
             media_type,
             media_id,
             source,

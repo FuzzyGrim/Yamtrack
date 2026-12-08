@@ -544,9 +544,19 @@ class MediaCoreTests(YamtrackApiTestCase):
 
                 self.assertEqual(response.status_code, 400)
 
-    def test_media_type_list_post_provider_already_tracked_returns_conflict(self):
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_type_list_post_provider_already_tracked_returns_conflict(
+        self,
+        mock_metadata,
+    ):
         """Tracking again a media allowed only once per user should return 409."""
         tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        mock_metadata.return_value = {
+            "title": tv_item.title,
+            "image": tv_item.image,
+            "max_progress": None,
+            "related": {"seasons": []},
+        }
         response = self.call_api(
             "post",
             "api_media_type_list",
