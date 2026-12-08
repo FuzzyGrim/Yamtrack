@@ -94,6 +94,7 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
+            params={"search": "matrix"},
             headers=self.auth_headers,
         )
 
@@ -193,13 +194,33 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
-            params={"limit": "999"},
+            params={"search": "matrix", "limit": "999"},
             headers=self.auth_headers,
         )
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(mock_search.call_args.kwargs["limit"], 200)
         self.assertEqual(response.json()["pagination"]["limit"], 200)
+
+    @patch("app.providers.services.search")
+    def test_search_rejects_blank_query(self, mock_search):
+        """Search should require a query, without calling the provider."""
+        for params in ({}, {"search": ""}, {"search": "   "}):
+            with self.subTest(params=params):
+                response = self.call_api(
+                    "get",
+                    "api_search_provider",
+                    args=("movie",),
+                    params=params,
+                    headers=self.auth_headers,
+                )
+
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.json()["detail"],
+                    "The search query can't be blank.",
+                )
+        mock_search.assert_not_called()
 
     def test_search_rejects_invalid_limit(self):
         """Search endpoint should reject non-integer limit values."""
@@ -253,7 +274,12 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
-            params={"source": "manual", "limit": "2", "offset": "2"},
+            params={
+                "search": "matrix",
+                "source": "manual",
+                "limit": "2",
+                "offset": "2",
+            },
             headers=self.auth_headers,
         )
 
@@ -276,7 +302,7 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
-            params={"limit": "10", "offset": "150"},
+            params={"search": "matrix", "limit": "10", "offset": "150"},
             headers=self.auth_headers,
         )
 
@@ -321,7 +347,7 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
-            params={"limit": "2", "offset": "2"},
+            params={"search": "matrix", "limit": "2", "offset": "2"},
             headers=self.auth_headers,
         )
 
@@ -345,6 +371,7 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
+            params={"search": "matrix"},
             headers=self.auth_headers,
         )
 
@@ -362,6 +389,7 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
+            params={"search": "matrix"},
             headers=self.auth_headers,
         )
 

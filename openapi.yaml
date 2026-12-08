@@ -7779,7 +7779,8 @@ paths:
         name: search
         schema:
           type: string
-        description: Search query
+        description: Search query. It can't be blank.
+        required: true
       - in: query
         name: source
         schema:

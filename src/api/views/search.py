@@ -47,7 +47,8 @@ class SearchProviderView(drf_views.APIView):
                 name="search",
                 type=OpenApiTypes.STR,
                 location=OpenApiParameter.QUERY,
-                description="Search query",
+                required=True,
+                description="Search query. It can't be blank.",
             ),
             OpenApiParameter(
                 name="source",
@@ -69,7 +70,7 @@ class SearchProviderView(drf_views.APIView):
     )
     def get(self, request, media_type):
         """Search for media using the specified provider."""
-        search = request.GET.get("search", "")
+        search = request.GET.get("search", "").strip()
         source = request.GET.get("source", None)
         limit, offset = parse_limit_offset(request)
 
@@ -79,6 +80,9 @@ class SearchProviderView(drf_views.APIView):
             # etc.) is not saved in the db but retrieved every time, it's not
             # possible to search for them
             msg = f"Search for {media_type} is not supported."
+            raise ApiError(msg, HTTP.BAD_REQUEST)
+        if not search:
+            msg = "The search query can't be blank."
             raise ApiError(msg, HTTP.BAD_REQUEST)
 
         presliced = source == Sources.MANUAL.value
