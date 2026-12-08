@@ -493,10 +493,8 @@ class ItemListDetailView(ScopedView):
             msg = "Media not found."
             raise ApiError(msg, HTTP.NOT_FOUND) from None
 
-        if user_list.items.filter(id=item.id).exists():
+        if user_list.add_item(item) is None:
             msg = "Media already in the list."
             raise ApiError(msg, HTTP.CONFLICT)
 
-        # items.add() would skip the list_item_id that save() assigns
-        CustomListItem.objects.create(custom_list=user_list, item=item)
         return Response(path.lists(request.user), status=HTTP.OK)

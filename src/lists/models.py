@@ -109,6 +109,25 @@ class CustomList(models.Model):
         """Check if the user can change the collaborators of the list."""
         return self.owner == user
 
+    def add_item(self, item):
+        """Add an item at the end of the list, and return its list item.
+
+        Return None if the list already has the item. Items are added here
+        instead of with items.add(), which skips the list number that
+        CustomListItem.save() assigns.
+        """
+        if self.customlistitem_set.filter(item=item).exists():
+            return None
+        return CustomListItem.objects.create(custom_list=self, item=item)
+
+    def remove_item(self, item):
+        """Remove an item from the list, and return whether the list had it."""
+        list_item = self.customlistitem_set.filter(item=item).first()
+        if list_item is None:
+            return False
+        list_item.delete()
+        return True
+
     def get_list_item(self, list_item_id, *, include_item=False):
         """Return a list item by list-scoped id for this custom list."""
         queryset = CustomListItem.objects.filter(custom_list=self)

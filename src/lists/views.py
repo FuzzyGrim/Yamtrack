@@ -322,17 +322,11 @@ def list_item_toggle(request):
         ).distinct(),  # To prevent duplicates, when user is owner and collaborator
     )
 
-    custom_list_item = CustomListItem.objects.filter(
-        custom_list=custom_list,
-        item=item,
-    ).first()
-
-    if custom_list_item is not None:
-        custom_list_item.delete()
+    if custom_list.remove_item(item):
         logger.info("%s removed from %s.", item, custom_list)
         has_item = False
     else:
-        CustomListItem.objects.create(custom_list=custom_list, item=item)
+        custom_list.add_item(item)
         logger.info("%s added to %s.", item, custom_list)
         has_item = True
 

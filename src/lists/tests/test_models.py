@@ -54,6 +54,45 @@ class CustomListModelTest(TestCase):
         """Test the string representation of a CustomList."""
         self.assertEqual(str(self.custom_list), "Test List")
 
+    def test_add_item_numbers_the_items(self):
+        """Added items should get the next number of the list."""
+        other_item = Item.objects.create(
+            title="Other Item",
+            media_id="456",
+            media_type=MediaTypes.TV.value,
+            source=Sources.TMDB.value,
+        )
+
+        first = self.custom_list.add_item(self.item)
+        second = self.custom_list.add_item(other_item)
+
+        self.assertEqual(first.list_item_id, 0)
+        self.assertEqual(second.list_item_id, 1)
+
+    def test_add_item_already_in_the_list(self):
+        """Adding an item twice should return None and keep one list item."""
+        self.custom_list.add_item(self.item)
+
+        self.assertIsNone(self.custom_list.add_item(self.item))
+        self.assertEqual(self.custom_list.customlistitem_set.count(), 1)
+
+    def test_remove_item(self):
+        """Removing should say whether the list had the item, and renumber."""
+        other_item = Item.objects.create(
+            title="Other Item",
+            media_id="456",
+            media_type=MediaTypes.TV.value,
+            source=Sources.TMDB.value,
+        )
+        self.custom_list.add_item(self.item)
+        self.custom_list.add_item(other_item)
+
+        self.assertTrue(self.custom_list.remove_item(self.item))
+        self.assertFalse(self.custom_list.remove_item(self.item))
+        remaining = self.custom_list.customlistitem_set.get()
+        self.assertEqual(remaining.item, other_item)
+        self.assertEqual(remaining.list_item_id, 0)
+
     def test_owner_permissions(self):
         """Test owner permissions on custom list."""
         self.assertTrue(self.custom_list.user_can_view(self.user))
