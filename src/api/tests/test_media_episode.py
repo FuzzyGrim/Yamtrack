@@ -95,14 +95,19 @@ class MediaEpisodeTests(YamtrackApiTestCase):
         ]
 
         for method, url_name, args, payload in requests:
-            response = self.call_api(
-                method,
-                url_name,
-                args=args,
-                payload=payload,
-                headers=self.auth_headers,
-            )
-            self.assertEqual(response.status_code, 400)
+            with self.subTest(method=method, url_name=url_name):
+                response = self.call_api(
+                    method,
+                    url_name,
+                    args=args,
+                    payload=payload,
+                    headers=self.auth_headers,
+                )
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.json()["detail"],
+                    "Episodes are supported only for 'tv' media type.",
+                )
 
     @patch("app.providers.services.get_media_metadata")
     def test_episode_detail_get_returns_expected_shape(self, mock_metadata):

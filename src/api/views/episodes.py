@@ -301,6 +301,12 @@ class MediaEpisodeSyncView(drf_views.APIView):
         episode_number,  # noqa: ARG002
     ):
         """Redirect episode sync to season sync."""
+        validate_media_path(
+            media_type,
+            source,
+            child_type=MediaTypes.EPISODE.value,
+            sync=True,
+        )
         season_sync = MediaSeasonSyncView()
         return season_sync.post(
             request,
