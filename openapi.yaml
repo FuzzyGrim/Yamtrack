@@ -3565,7 +3565,7 @@ paths:
   /api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/history/:
     get:
       operationId: episode_consumption_history_get
-      description: Retrieve the history timeline for a specific episode of a tv serie.
+      description: Retrieve the history timeline for a specific episode.
       summary: Get episode consumption history
       parameters:
       - in: path
@@ -4352,7 +4352,7 @@ paths:
                   - list_id: 2
                     list_item_id: 28
                   summary: Added to the list
-          description: Season added to list successfully
+          description: Episode added to list successfully
         '400':
           content:
             application/json:
@@ -4486,7 +4486,7 @@ paths:
       - ApiKeyAuth: []
       responses:
         '204':
-          description: Episode removed from the list successfully.
+          description: Episode removed from list successfully
         '400':
           content:
             application/json:
@@ -4693,7 +4693,7 @@ paths:
   /api/v1/media/{media_type}/{source}/{media_id}/{season_number}/changes_history/:
     get:
       operationId: season_changes_history_get
-      description: Retrieve changes history timeline entries for a season.
+      description: Retrieve changes history timeline entries for a specific season.
       summary: Get season changes history
       parameters:
       - in: query
@@ -5015,7 +5015,7 @@ paths:
   /api/v1/media/{media_type}/{source}/{media_id}/{season_number}/history/:
     get:
       operationId: season_consumption_history_get
-      description: Retrieve the history timeline for a specific season of a tv serie.
+      description: Retrieve the history timeline for a specific season.
       summary: Get season consumption history
       parameters:
       - in: query
@@ -6899,7 +6899,7 @@ paths:
     put:
       operationId: media_list_detail_put
       description: Add a specific media to a specific list.
-      summary: Put media in a specific list
+      summary: Add media to list
       parameters:
       - in: path
         name: list_id
@@ -6964,7 +6964,7 @@ paths:
                   - list_id: 2
                     list_item_id: 28
                   summary: Added to the list
-          description: Successful response
+          description: Media added to list successfully
         '400':
           content:
             application/json:
@@ -7033,7 +7033,7 @@ paths:
     delete:
       operationId: media_list_detail_delete
       description: Remove a specific media from a specific list.
-      summary: Remove media from a specific list
+      summary: Remove media from list
       parameters:
       - in: path
         name: list_id

@@ -1433,6 +1433,7 @@ class MediaSeasonTests(YamtrackApiTestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+        self.assertIn(list_id, [entry["list_id"] for entry in response.json()])
         get_response = self.call_api(
             "get",
             "api_media_season_lists",

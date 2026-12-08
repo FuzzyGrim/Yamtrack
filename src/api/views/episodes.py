@@ -7,51 +7,39 @@ from drf_spectacular.utils import (
 from rest_framework import views as drf_views
 from rest_framework.response import Response
 
-from api.changes_history_processor import get_changes_history_entries
 from api.examples import (
-    ADDED_TO_LIST_EXAMPLE,
-    CONSUMPTION_EXAMPLE,
-    CONSUMPTION_HISTORY_EXAMPLE,
-    EPISODE_CHANGES_HISTORY_EXAMPLE,
     EPISODE_DETAILS_EXAMPLE,
-    MEDIA_LISTS_EXAMPLE,
     METADATA_SYNCED_EXAMPLE,
 )
 from api.exceptions import ApiError
 from api.helpers import (
     fetch_episode_metadata,
-    get_custom_list,
     get_item_lists,
-    paginate_data,
-    parse_limit_offset,
     require_update_fields,
     save_validated_fields,
     validate_media_path,
 )
 from api.schemas import (
     EPISODE_PATH_PARAMS,
-    PAGINATION_PARAMS,
     BadRequestResponse,
-    ForbiddenResponse,
-    ListIdParam,
     NotFoundResponse,
     TooManyRequestsResponse,
-    consumption_id_param,
 )
 from api.serializers import (
     ApiMessageResponseSerializer,
-    ChangesHistoryEntrySerializer,
     CompleteEpisodeSerializer,
-    HistorySerializer,
-    ListMinimizedSerializer,
-    PaginatedChangesHistoryResponseSerializer,
-    PaginatedHistoryResponseSerializer,
-    PaginatedListsMinimizedResponseSerializer,
     UpdateEpisodeSerializer,
 )
-from app.models import BasicMedia, Item, MediaTypes
-from lists.models import CustomList, CustomListItem
+from app.models import BasicMedia, MediaTypes
 
+from .scoped import (
+    EPISODE,
+    ChangesHistoryView,
+    ConsumptionEntryDetailView,
+    ConsumptionHistoryView,
+    ItemListDetailView,
+    ItemListsView,
+)
 from .seasons import MediaSeasonSyncView
 
 
@@ -243,417 +231,28 @@ class MediaEpisodeDetailView(drf_views.APIView):
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/[episode_number]/changes_history/  # noqa: E501, W505
-class MediaEpisodeChangesHistoryView(drf_views.APIView):
+class MediaEpisodeChangesHistoryView(ChangesHistoryView, scope=EPISODE):
     """Changes history episode view."""
-
-    serializer_class = PaginatedChangesHistoryResponseSerializer
-
-    @extend_schema(
-        operation_id="episode_changes_history_get",
-        summary="Get episode changes history",
-        parameters=[*EPISODE_PATH_PARAMS, *PAGINATION_PARAMS],
-        responses={
-            200: OpenApiResponse(
-                PaginatedChangesHistoryResponseSerializer,
-                description="Successful response",
-                examples=[EPISODE_CHANGES_HISTORY_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def get(self, request, media_type, source, media_id, season_number, episode_number):
-        """Retrieve changes history timeline entries for a specific episode."""
-        limit, offset = parse_limit_offset(request)
-
-        validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
-
-        user_medias = BasicMedia.objects.filter_media(
-            request.user,
-            media_id,
-            MediaTypes.EPISODE.value,
-            source,
-            season_number=season_number,
-            episode_number=episode_number,
-        )
-
-        if not user_medias:
-            msg = "Episode not found or not tracked."
-            raise ApiError(msg, HTTP.NOT_FOUND)
-
-        entries = get_changes_history_entries(user_medias, MediaTypes.EPISODE.value)
-
-        paginated_data = paginate_data(
-            request,
-            entries,
-            limit,
-            offset,
-        )
-        paginated_data["results"] = ChangesHistoryEntrySerializer(
-            paginated_data["results"],
-            many=True,
-            context={"media_type": MediaTypes.EPISODE.value},
-        ).data
-        return Response(paginated_data, status=HTTP.OK)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/[episode_number]/history/  # noqa: E501, W505
-class MediaEpisodeConsumptionHistoryView(drf_views.APIView):
+class MediaEpisodeConsumptionHistoryView(ConsumptionHistoryView, scope=EPISODE):
     """Episode consumption history view."""
-
-    serializer_class = PaginatedHistoryResponseSerializer
-
-    @extend_schema(
-        operation_id="episode_consumption_history_get",
-        summary="Get episode consumption history",
-        parameters=[*EPISODE_PATH_PARAMS, *PAGINATION_PARAMS],
-        responses={
-            200: OpenApiResponse(
-                PaginatedHistoryResponseSerializer,
-                description="Successful response",
-                examples=[CONSUMPTION_HISTORY_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def get(self, request, media_type, source, media_id, season_number, episode_number):
-        """Retrieve the history timeline for a specific episode of a tv serie."""
-        limit, offset = parse_limit_offset(request)
-
-        validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
-
-        user_medias = BasicMedia.objects.filter_media(
-            request.user,
-            media_id,
-            MediaTypes.EPISODE.value,
-            source,
-            season_number=season_number,
-            episode_number=episode_number,
-        )
-
-        paginated_data = paginate_data(
-            request,
-            user_medias,
-            limit,
-            offset,
-        )
-        consumptions = HistorySerializer(
-            paginated_data["results"],
-            many=True,
-        ).data
-        paginated_data["results"] = consumptions
-        return Response(paginated_data, status=HTTP.OK)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/[episode_number]/history/[consumption_id]/  # noqa: E501, W505
-class MediaEpisodeConsumptionEntryDetailView(drf_views.APIView):
+class MediaEpisodeConsumptionEntryDetailView(ConsumptionEntryDetailView, scope=EPISODE):
     """Episode consumption history entry detail view."""
-
-    serializer_class = HistorySerializer
-
-    @extend_schema(
-        operation_id="episode_consumption_entry_delete",
-        summary="Delete an episode consumption history entry",
-        parameters=[*EPISODE_PATH_PARAMS, consumption_id_param("delete")],
-        responses={
-            204: OpenApiResponse(
-                description="Consumption entry deleted successfully",
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def delete(
-        self,
-        request,
-        media_type,
-        source,
-        media_id,
-        season_number,
-        episode_number,
-        *,
-        consumption_id,
-    ):
-        """Delete a specific consumption history entry for a specific episode."""
-        validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
-
-        user_medias = BasicMedia.objects.filter_media(
-            request.user,
-            media_id,
-            MediaTypes.EPISODE.value,
-            source,
-            season_number=season_number,
-            episode_number=episode_number,
-        )
-
-        consumption = user_medias.filter(id=consumption_id).first()
-        if not consumption:
-            msg = "Consumption entry not found."
-            raise ApiError(msg, HTTP.NOT_FOUND)
-
-        consumption.delete()
-
-        return Response(status=HTTP.NO_CONTENT)
-
-    @extend_schema(
-        operation_id="episode_consumption_entry_get",
-        summary="Get an episode consumption history entry",
-        parameters=[*EPISODE_PATH_PARAMS, consumption_id_param("retrieve")],
-        responses={
-            200: OpenApiResponse(
-                HistorySerializer,
-                description="Successful response",
-                examples=[CONSUMPTION_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def get(
-        self,
-        request,
-        media_type,
-        source,
-        media_id,
-        season_number,
-        episode_number,
-        *,
-        consumption_id,
-    ):
-        """Retrieve a specific consumption history entry for a specific episode."""
-        validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
-
-        user_medias = BasicMedia.objects.filter_media(
-            request.user,
-            media_id,
-            MediaTypes.EPISODE.value,
-            source,
-            season_number=season_number,
-            episode_number=episode_number,
-        )
-
-        consumption = user_medias.filter(id=consumption_id).first()
-        if not consumption:
-            msg = "Consumption entry not found."
-            raise ApiError(msg, HTTP.NOT_FOUND)
-
-        serialized_data = HistorySerializer(
-            consumption,
-        ).data
-        return Response(serialized_data, status=HTTP.OK)
-
-    @extend_schema(
-        operation_id="episode_consumption_entry_patch",
-        summary="Update an episode consumption history entry",
-        parameters=[*EPISODE_PATH_PARAMS, consumption_id_param("update")],
-        request=UpdateEpisodeSerializer,
-        responses={
-            200: OpenApiResponse(
-                HistorySerializer,
-                description="Successful response",
-                examples=[CONSUMPTION_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def patch(
-        self,
-        request,
-        media_type,
-        source,
-        media_id,
-        season_number,
-        episode_number,
-        *,
-        consumption_id,
-    ):
-        """Update a specific consumption history entry for a specific episode."""
-        validate_media_path(media_type, source, child_type=MediaTypes.EPISODE.value)
-
-        user_medias = BasicMedia.objects.filter_media(
-            request.user,
-            media_id,
-            MediaTypes.EPISODE.value,
-            source,
-            season_number=season_number,
-            episode_number=episode_number,
-        )
-
-        consumption = user_medias.filter(id=consumption_id).first()
-        if not consumption:
-            msg = "Consumption entry not found."
-            raise ApiError(msg, HTTP.NOT_FOUND)
-
-        serializer = UpdateEpisodeSerializer(data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
-        require_update_fields(data)
-
-        save_validated_fields(consumption, data, HTTP.BAD_REQUEST.phrase)
-
-        serialized_data = HistorySerializer(
-            consumption,
-        ).data
-        return Response(serialized_data, status=HTTP.OK)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/[episode_number]/lists/
-class MediaEpisodeListsView(drf_views.APIView):
+class MediaEpisodeListsView(ItemListsView, scope=EPISODE):
     """Episode lists view."""
-
-    serializer_class = PaginatedListsMinimizedResponseSerializer
-
-    @extend_schema(
-        operation_id="episode_lists_get",
-        summary="Get episode lists",
-        parameters=[*EPISODE_PATH_PARAMS, *PAGINATION_PARAMS],
-        responses={
-            200: OpenApiResponse(
-                PaginatedListsMinimizedResponseSerializer,
-                description="Successful response",
-                examples=[MEDIA_LISTS_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def get(self, request, media_type, source, media_id, season_number, episode_number):
-        """Retrieve the lists that a specific episode is in."""
-        user = request.user
-
-        limit, offset = parse_limit_offset(request)
-
-        validate_media_path(media_type, source, child_type=MediaTypes.SEASON.value)
-
-        lists = get_item_lists(
-            user,
-            media_id,
-            source,
-            MediaTypes.EPISODE.value,
-            season_number=season_number,
-            episode_number=episode_number,
-        )
-        paginated_data = paginate_data(request, lists, limit, offset)
-
-        return Response(paginated_data, status=HTTP.OK)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/[episode_number]/lists/[list_id]/  # noqa: E501, W505
-class MediaEpisodeListDetailView(drf_views.APIView):
+class MediaEpisodeListDetailView(ItemListDetailView, scope=EPISODE):
     """Episode list detail view."""
-
-    serializer_class = ListMinimizedSerializer
-
-    @extend_schema(
-        operation_id="episode_list_detail_delete",
-        summary="Remove episode from list",
-        parameters=[*EPISODE_PATH_PARAMS, ListIdParam],
-        responses={
-            204: OpenApiResponse(
-                description="Episode removed from the list successfully.",
-            ),
-            400: BadRequestResponse,
-            403: ForbiddenResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def delete(
-        self,
-        request,
-        media_type,
-        source,
-        media_id,
-        season_number,
-        episode_number,
-        *,
-        list_id,
-    ):
-        """Remove a specific episode from a specific list."""
-        user = request.user
-
-        validate_media_path(media_type, source, child_type=MediaTypes.SEASON.value)
-
-        user_list = get_custom_list(list_id, user, CustomList.user_can_edit)
-
-        try:
-            list_item = user_list.get_list_item_by_media(
-                media_id,
-                source,
-                MediaTypes.EPISODE.value,
-                season_number=season_number,
-                episode_number=episode_number,
-            )
-        except CustomListItem.DoesNotExist:
-            msg = "Media not found in the list."
-            raise ApiError(msg, HTTP.NOT_FOUND) from None
-
-        list_item.delete()
-        return Response(status=HTTP.NO_CONTENT)
-
-    @extend_schema(
-        operation_id="episode_list_detail_put",
-        summary="Add episode to list",
-        parameters=[*EPISODE_PATH_PARAMS, ListIdParam],
-        request=None,
-        responses={
-            200: OpenApiResponse(
-                ListMinimizedSerializer(many=True),
-                description="Season added to list successfully",
-                examples=[ADDED_TO_LIST_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            403: ForbiddenResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def put(
-        self,
-        request,
-        media_type,
-        source,
-        media_id,
-        season_number,
-        episode_number,
-        *,
-        list_id,
-    ):
-        """Add a specific episode to a specific list."""
-        user = request.user
-
-        validate_media_path(media_type, source, child_type=MediaTypes.SEASON.value)
-
-        user_list = get_custom_list(list_id, user, CustomList.user_can_edit)
-
-        try:
-            item = Item.objects.get(
-                media_id=media_id,
-                source=source,
-                media_type=MediaTypes.EPISODE.value,
-                season_number=season_number,
-                episode_number=episode_number,
-            )
-        except Item.DoesNotExist:
-            msg = "Media not found."
-            raise ApiError(msg, HTTP.NOT_FOUND) from None
-
-        if user_list.items.filter(id=item.id).exists():
-            msg = "Media already in the list."
-            raise ApiError(msg, HTTP.CONFLICT)
-
-        user_list.items.add(item)
-
-        lists = get_item_lists(
-            user,
-            media_id,
-            source,
-            media_type,
-            season_number=season_number,
-            episode_number=episode_number,
-        )
-
-        return Response(lists, status=HTTP.OK)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/[episode_number]/sync/

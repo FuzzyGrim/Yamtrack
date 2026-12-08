@@ -15,18 +15,12 @@ from rest_framework.response import Response
 
 from api.changes_history_processor import (
     delete_changes_history_entry,
-    get_changes_history_entries,
     get_changes_history_entry,
 )
 from api.examples import (
-    ADDED_TO_LIST_EXAMPLE,
     CHANGES_HISTORY_RECORD_EXAMPLE,
-    CONSUMPTION_EXAMPLE,
-    CONSUMPTION_HISTORY_EXAMPLE,
-    MEDIA_CHANGES_HISTORY_EXAMPLE,
     MEDIA_DETAILS_EXAMPLE,
     MEDIA_LIST_EXAMPLE,
-    MEDIA_LISTS_EXAMPLE,
     METADATA_SYNCED_EXAMPLE,
     RECOMMENDATIONS_EXAMPLE,
     SEASONS_EXAMPLE,
@@ -40,7 +34,6 @@ from api.helpers import (
     check_sync_rate_limit,
     fetch_results_all_types,
     fetch_results_for_type,
-    get_custom_list,
     get_item_lists,
     get_lists_by_number,
     paginate_data,
@@ -57,8 +50,6 @@ from api.schemas import (
     PAGINATION_PARAMS,
     BadRequestResponse,
     ConflictResponse,
-    ForbiddenResponse,
-    ListIdParam,
     MediaSearchParam,
     MediaSortParam,
     MediaStatusFilterParam,
@@ -66,7 +57,6 @@ from api.schemas import (
     MediaTypeCompleteQueryParam,
     NotFoundResponse,
     TooManyRequestsResponse,
-    consumption_id_param,
     history_id_param,
 )
 from api.serializers import (
@@ -74,13 +64,8 @@ from api.serializers import (
     ApiMessageResponseSerializer,
     ChangesHistoryEntrySerializer,
     CompleteMediaSerializer,
-    HistorySerializer,
-    ListMinimizedSerializer,
     MediaSerializer,
     MixedMediaSerializer,
-    PaginatedChangesHistoryResponseSerializer,
-    PaginatedHistoryResponseSerializer,
-    PaginatedListsMinimizedResponseSerializer,
     PaginatedMediaSerializer,
     RelatedResponseSerializer,
     TrackMediaSerializer,
@@ -88,8 +73,16 @@ from api.serializers import (
 from app.forms import ManualItemForm, get_form_class
 from app.models import BasicMedia, Item, MediaTypes, Sources
 from app.providers import services
-from lists.models import CustomList, CustomListItem
 from users.models import MediaStatusChoices
+
+from .scoped import (
+    MEDIA,
+    ChangesHistoryView,
+    ConsumptionEntryDetailView,
+    ConsumptionHistoryView,
+    ItemListDetailView,
+    ItemListsView,
+)
 
 
 # /api/v1/media/
@@ -611,56 +604,8 @@ class MediaDetailView(drf_views.APIView):
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/changes_history/
-class MediaChangesHistoryView(drf_views.APIView):
+class MediaChangesHistoryView(ChangesHistoryView, scope=MEDIA):
     """Media changes history view."""
-
-    serializer_class = PaginatedChangesHistoryResponseSerializer
-
-    @extend_schema(
-        operation_id="media_changes_history_get",
-        summary="Get media changes history",
-        parameters=[*MEDIA_PATH_PARAMS, *PAGINATION_PARAMS],
-        responses={
-            200: OpenApiResponse(
-                PaginatedChangesHistoryResponseSerializer,
-                description="Successful response",
-                examples=[MEDIA_CHANGES_HISTORY_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def get(self, request, media_type, source, media_id):
-        """Retrieve changes history timeline entries for a specific media."""
-        limit, offset = parse_limit_offset(request)
-
-        validate_media_path(media_type, source)
-
-        user_medias = BasicMedia.objects.filter_media(
-            request.user,
-            media_id,
-            media_type,
-            source,
-        )
-
-        if not user_medias:
-            msg = "Media not found or not tracked."
-            raise ApiError(msg, HTTP.NOT_FOUND)
-
-        entries = get_changes_history_entries(user_medias, media_type)
-
-        paginated_data = paginate_data(
-            request,
-            entries,
-            limit,
-            offset,
-        )
-        paginated_data["results"] = ChangesHistoryEntrySerializer(
-            paginated_data["results"],
-            many=True,
-            context={"media_type": media_type},
-        ).data
-        return Response(paginated_data, status=HTTP.OK)
 
 
 # /api/v1/changes_history/[media_type]/[history_id]
@@ -724,302 +669,26 @@ class MediaTypeChangesHistoryDetailView(drf_views.APIView):
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/history/
-class MediaConsumptionHistoryView(drf_views.APIView):
+class MediaConsumptionHistoryView(ConsumptionHistoryView, scope=MEDIA):
     """Media consumption history view."""
 
-    serializer_class = PaginatedHistoryResponseSerializer
-
-    @extend_schema(
-        operation_id="media_consumption_history_get",
-        summary="Get media consumption history",
-        parameters=[*MEDIA_PATH_PARAMS, *PAGINATION_PARAMS],
-        responses={
-            200: OpenApiResponse(
-                PaginatedHistoryResponseSerializer,
-                description="Successful response",
-                examples=[CONSUMPTION_HISTORY_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def get(self, request, media_type, source, media_id):
-        """Retrieve the history timeline for a specific media."""
-        limit, offset = parse_limit_offset(request)
-
-        validate_media_path(media_type, source)
-
-        user_medias = BasicMedia.objects.filter_media(
-            request.user,
-            media_id,
-            media_type,
-            source,
-        )
-
-        if not user_medias:
-            msg = "Media not found or not tracked."
-            raise ApiError(msg, HTTP.NOT_FOUND)
-
-        paginated_data = paginate_data(
-            request,
-            user_medias,
-            limit,
-            offset,
-        )
-        consumptions = HistorySerializer(
-            paginated_data["results"],
-            many=True,
-        )
-        paginated_data["results"] = consumptions.data
-        return Response(paginated_data, status=HTTP.OK)
+    # Seasons and episodes return an empty history instead
+    untracked_not_found = True
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/history/[consumption_id]/
-class MediaConsumptionEntryDetailView(drf_views.APIView):
+class MediaConsumptionEntryDetailView(ConsumptionEntryDetailView, scope=MEDIA):
     """Media consumption history entry detail view."""
-
-    serializer_class = HistorySerializer
-
-    @extend_schema(
-        operation_id="media_consumption_entry_delete",
-        summary="Delete a media consumption history entry",
-        parameters=[*MEDIA_PATH_PARAMS, consumption_id_param("delete")],
-        responses={
-            204: OpenApiResponse(
-                description="Consumption entry deleted successfully",
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def delete(self, request, media_type, source, media_id, consumption_id):
-        """Delete a specific consumption history entry for a specific media."""
-        validate_media_path(media_type, source)
-
-        user_medias = BasicMedia.objects.filter_media(
-            request.user,
-            media_id,
-            media_type,
-            source,
-        )
-
-        consumption = user_medias.filter(id=consumption_id).first()
-        if not consumption:
-            msg = "Consumption entry not found."
-            raise ApiError(msg, HTTP.NOT_FOUND)
-
-        consumption.delete()
-
-        return Response(status=HTTP.NO_CONTENT)
-
-    @extend_schema(
-        operation_id="media_consumption_entry_get",
-        summary="Get a media consumption history entry",
-        parameters=[*MEDIA_PATH_PARAMS, consumption_id_param("retrieve")],
-        responses={
-            200: OpenApiResponse(
-                HistorySerializer,
-                description="Successful response",
-                examples=[CONSUMPTION_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def get(self, request, media_type, source, media_id, consumption_id):
-        """Retrieve a specific consumption history entry for a specific media."""
-        validate_media_path(media_type, source)
-
-        user_medias = BasicMedia.objects.filter_media(
-            request.user,
-            media_id,
-            media_type,
-            source,
-        )
-
-        consumption = user_medias.filter(id=consumption_id).first()
-        if not consumption:
-            msg = " Consumption entry not found."
-            raise ApiError(msg, HTTP.NOT_FOUND)
-
-        serialized_data = HistorySerializer(
-            consumption,
-        ).data
-        return Response(serialized_data, status=HTTP.OK)
-
-    @extend_schema(
-        operation_id="media_consumption_entry_patch",
-        summary="Update a media consumption history entry",
-        parameters=[*MEDIA_PATH_PARAMS, consumption_id_param("update")],
-        request=PolymorphicProxySerializer(
-            component_name="HistoryUpdateRequest",
-            serializers=list(UPDATE_MEDIA_SERIALIZERS.values()),
-            resource_type_field_name=None,
-        ),
-        responses={
-            200: OpenApiResponse(
-                HistorySerializer,
-                description="Successful response",
-                examples=[CONSUMPTION_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def patch(self, request, media_type, source, media_id, consumption_id):
-        """Update a specific consumption history entry for a specific media."""
-        validate_media_path(media_type, source)
-
-        user_medias = BasicMedia.objects.filter_media(
-            request.user,
-            media_id,
-            media_type,
-            source,
-        )
-
-        consumption = user_medias.filter(id=consumption_id).first()
-        if not consumption:
-            msg = "Consumption entry not found."
-            raise ApiError(msg, HTTP.NOT_FOUND)
-
-        serializer_class = UPDATE_MEDIA_SERIALIZERS.get(media_type)
-        if serializer_class is None:
-            msg = "Unsupported media type."
-            raise ApiError(msg, HTTP.BAD_REQUEST)
-
-        serializer = serializer_class(
-            data=request.data,
-            instance=consumption,
-            partial=True,
-        )
-        serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
-        require_update_fields(data)
-
-        save_validated_fields(consumption, data, HTTP.BAD_REQUEST.phrase)
-
-        serialized_data = HistorySerializer(
-            consumption,
-        ).data
-        return Response(serialized_data, status=HTTP.OK)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/lists/
-class MediaListsView(drf_views.APIView):
+class MediaListsView(ItemListsView, scope=MEDIA):
     """Media lists view."""
-
-    serializer_class = PaginatedListsMinimizedResponseSerializer
-
-    @extend_schema(
-        operation_id="media_lists_get",
-        summary="Get media lists",
-        parameters=[*MEDIA_PATH_PARAMS, *PAGINATION_PARAMS],
-        responses={
-            200: OpenApiResponse(
-                PaginatedListsMinimizedResponseSerializer,
-                description="Successful response",
-                examples=[MEDIA_LISTS_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def get(self, request, media_type, source, media_id):
-        """Retrieve the lists that a specific media is in."""
-        user = request.user
-
-        limit, offset = parse_limit_offset(request)
-
-        validate_media_path(media_type, source)
-        lists = get_item_lists(user, media_id, source, media_type)
-        paginated_data = paginate_data(request, lists, limit, offset)
-
-        return Response(paginated_data, status=HTTP.OK)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/lists/[list_id]/
-class MediaListDetailView(drf_views.APIView):
+class MediaListDetailView(ItemListDetailView, scope=MEDIA):
     """Media list detail view."""
-
-    serializer_class = ListMinimizedSerializer
-
-    @extend_schema(
-        operation_id="media_list_detail_delete",
-        summary="Remove media from a specific list",
-        parameters=[*MEDIA_PATH_PARAMS, ListIdParam],
-        responses={
-            204: OpenApiResponse(
-                description="Media removed from list successfully",
-            ),
-            400: BadRequestResponse,
-            403: ForbiddenResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def delete(self, request, media_type, source, media_id, list_id):
-        """Remove a specific media from a specific list."""
-        user = request.user
-
-        validate_media_path(media_type, source)
-
-        user_list = get_custom_list(list_id, user, CustomList.user_can_edit)
-
-        try:
-            list_item = user_list.get_list_item_by_media(
-                media_id,
-                source,
-                media_type,
-            )
-        except CustomListItem.DoesNotExist:
-            msg = "Media not found in the list."
-            raise ApiError(msg, HTTP.NOT_FOUND) from None
-
-        list_item.delete()
-        return Response(status=HTTP.NO_CONTENT)
-
-    @extend_schema(
-        operation_id="media_list_detail_put",
-        summary="Put media in a specific list",
-        parameters=[*MEDIA_PATH_PARAMS, ListIdParam],
-        request=None,
-        responses={
-            200: OpenApiResponse(
-                ListMinimizedSerializer(many=True),
-                description="Successful response",
-                examples=[ADDED_TO_LIST_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            403: ForbiddenResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def put(self, request, media_type, source, media_id, list_id):
-        """Add a specific media to a specific list."""
-        user = request.user
-
-        validate_media_path(media_type, source)
-
-        user_list = get_custom_list(list_id, user, CustomList.user_can_edit)
-
-        try:
-            item = Item.objects.get(
-                media_id=media_id,
-                source=source,
-                media_type=media_type,
-            )
-        except Item.DoesNotExist:
-            msg = "Media not found."
-            raise ApiError(msg, HTTP.NOT_FOUND) from None
-
-        if user_list.items.filter(id=item.id).exists():
-            msg = "Media already in the list."
-            raise ApiError(msg, HTTP.CONFLICT)
-
-        user_list.items.add(item)
-
-        lists = get_item_lists(user, media_id, source, media_type)
-
-        return Response(lists, status=HTTP.OK)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/recommendations/

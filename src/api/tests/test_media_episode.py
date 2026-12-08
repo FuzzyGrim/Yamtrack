@@ -679,8 +679,33 @@ class MediaEpisodeTests(YamtrackApiTestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+        self.assertIn(list_id, [entry["list_id"] for entry in response.json()])
         for entry in response.json():
             check_minimized_lists_structure(self, entry)
+
+    def test_episode_lists_require_tv_media_type(self):
+        """Episode list routes should reject media types other than TV."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        list_id = self.lists_by_name["favorites"].id
+        args = (MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id, 1, 1)
+
+        for method, url_name, extra_args in (
+            ("get", "api_media_episode_lists", ()),
+            ("put", "api_media_episode_list_detail", (list_id,)),
+            ("delete", "api_media_episode_list_detail", (list_id,)),
+        ):
+            with self.subTest(method=method, url_name=url_name):
+                response = self.call_api(
+                    method,
+                    url_name,
+                    args=(*args, *extra_args),
+                    headers=self.auth_headers,
+                )
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.json()["detail"],
+                    "Episodes are supported only for 'tv' media type.",
+                )
 
     def test_episode_list_detail_delete_removes_media_from_list(self):
         """Episode list-detail DELETE should remove episode from list."""
