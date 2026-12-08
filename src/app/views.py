@@ -7,7 +7,6 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
 from django.core.paginator import Paginator
-from django.db import IntegrityError
 from django.db.models import Prefetch, prefetch_related_objects
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -19,7 +18,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from app import config, helpers, history_processor, sync, tracking
 from app import home as home_helpers
 from app import statistics as stats
-from app.forms import EpisodeForm, ManualItemForm, get_form_class
+from app.forms import EpisodeForm, get_form_class
 from app.models import (
     TV,
     BasicMedia,
@@ -557,21 +556,28 @@ def media_save(request):
     season_number = request.POST.get("season_number")
     instance_id = request.POST.get("instance_id")
 
-    if instance_id:
-        instance = helpers.get_owned_media_or_404(request, media_type, instance_id)
-    else:
-        item = tracking.get_or_create_item(
-            media_type,
-            media_id,
-            source,
-            season_number,
-        )
-        model = apps.get_model(app_label="app", model_name=media_type)
-        instance = model(item=item, user=request.user)
+    if not instance_id:
+        try:
+            tracking.track_media(
+                request.user,
+                media_type,
+                media_id,
+                source,
+                request.POST,
+                season_number,
+            )
+        except tracking.InvalidFormError as error:
+            logger.warning(error.form.errors.as_json())
+            helpers.form_error_messages(error.form, request)
+        except tracking.AlreadyTrackedError as error:
+            messages.error(
+                request,
+                _("%(item)s is already tracked.") % {"item": error.item},
+            )
+        return helpers.redirect_back(request)
 
-    # Validate the form and save the instance if it's valid
-    form_class = get_form_class(media_type)
-    form = form_class(request.POST, instance=instance)
+    instance = helpers.get_owned_media_or_404(request, media_type, instance_id)
+    form = get_form_class(media_type)(request.POST, instance=instance)
     if form.is_valid():
         form.save()
         logger.info("%s saved successfully.", form.instance)
@@ -646,68 +652,31 @@ def create_entry(request):
         media_types = MediaTypes.values
         return render(request, "app/create_entry.html", {"media_types": media_types})
 
-    # Process the form submission
-    form = ManualItemForm(request.POST, user=request.user)
-    if not form.is_valid():
-        # Handle form validation errors
-        logger.error(form.errors.as_json())
-        helpers.form_error_messages(form, request)
-        return redirect("create_entry")
-
-    # Try to save the item
     try:
-        item = form.save()
-    except IntegrityError:
-        # Handle duplicate item
-        media_name = form.cleaned_data["title"]
-        if form.cleaned_data.get("season_number"):
+        media = tracking.track_manual_media(request.user, request.POST)
+    except tracking.InvalidFormError as error:
+        logger.warning(error.form.errors.as_json())
+        helpers.form_error_messages(error.form, request)
+    except tracking.DuplicateItemError as error:
+        media_name = error.item.title
+        if error.item.season_number:
             media_name += " - " + _("Season %(season_number)s") % {
-                "season_number": form.cleaned_data["season_number"]
+                "season_number": error.item.season_number
             }
-        if form.cleaned_data.get("episode_number"):
+        if error.item.episode_number:
             media_name += " - " + _("Episode %(episode_number)s") % {
-                "episode_number": form.cleaned_data["episode_number"]
+                "episode_number": error.item.episode_number
             }
-
-        logger.exception("%s already exists in the database.", media_name)
+        logger.warning("%s already exists in the database.", media_name)
         messages.error(
             request,
             _("%(media_name)s already exists in the database.")
             % {"media_name": media_name},
         )
-        return redirect("create_entry")
-
-    # Prepare and validate the media form
-    updated_request = request.POST.copy()
-    updated_request.update({"source": item.source, "media_id": item.media_id})
-    media_form = get_form_class(item.media_type)(updated_request)
-
-    if not media_form.is_valid():
-        # Handle media form validation errors
-        logger.error(media_form.errors.as_json())
-        helpers.form_error_messages(media_form, request)
-
-        # Delete the item since the media creation failed
-        item.delete()
-        logger.info("%s was deleted due to media form validation failure", item)
-        return redirect("create_entry")
-
-    # Save the media instance
-    media_form.instance.user = request.user
-    media_form.instance.item = item
-
-    # Handle relationships based on media type
-    if item.media_type == MediaTypes.SEASON.value:
-        media_form.instance.related_tv = form.cleaned_data["parent_tv"]
-    elif item.media_type == MediaTypes.EPISODE.value:
-        media_form.instance.related_season = form.cleaned_data["parent_season"]
-
-    media_form.save()
-
-    # Success message
-    msg = _("%(item)s added successfully.") % {"item": item}
-    messages.success(request, msg)
-    logger.info(msg)
+    else:
+        msg = _("%(item)s added successfully.") % {"item": media.item}
+        messages.success(request, msg)
+        logger.info(msg)
 
     return redirect("create_entry")
 

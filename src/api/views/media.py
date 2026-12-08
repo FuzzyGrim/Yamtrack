@@ -2,7 +2,6 @@ from http import HTTPStatus as HTTP  # noqa: N814
 
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
-from django.db import IntegrityError, transaction
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
     OpenApiParameter,
@@ -29,7 +28,6 @@ from api.examples import (
 )
 from api.exceptions import ApiError
 from api.helpers import (
-    MEDIA_TYPE_COMPLETE_MODEL_MAP,
     InvalidSortError,
     build_lists_by_item_id,
     fetch_episode_metadata,
@@ -76,7 +74,7 @@ from api.serializers import (
     TrackMediaSerializer,
 )
 from app import tracking
-from app.forms import EpisodeForm, ManualItemForm, get_form_class
+from app.forms import EpisodeForm
 from app.models import BasicMedia, Item, MediaTypes, Sources
 from app.providers import services
 from users.models import MediaStatusChoices
@@ -299,39 +297,20 @@ class MediaTypeListView(drf_views.APIView):
     @staticmethod
     def _track_manual(request, data):
         """Track a manually created media item."""
-        form = ManualItemForm(data, user=request.user)
-        if not form.is_valid():
-            raise ValidationError(get_form_errors(form))
-
         try:
-            item = form.save()
-        except IntegrityError:
-            media_name = form.cleaned_data.get("title", "item")
-            if form.cleaned_data.get("season_number"):
-                media_name += f" - Season {form.cleaned_data['season_number']}"
-            if form.cleaned_data.get("episode_number"):
-                media_name += f" - Episode {form.cleaned_data['episode_number']}"
+            media = tracking.track_manual_media(request.user, data)
+        except tracking.InvalidFormError as error:
+            raise ValidationError(get_form_errors(error.form)) from None
+        except tracking.DuplicateItemError as error:
+            media_name = error.item.title
+            if error.item.season_number:
+                media_name += f" - Season {error.item.season_number}"
+            if error.item.episode_number:
+                media_name += f" - Episode {error.item.episode_number}"
             msg = f"Conflict. {media_name} already exists."
             raise ApiError(msg, HTTP.CONFLICT) from None
 
-        media_data = dict(data)
-        media_data.update({"source": item.source, "media_id": item.media_id})
-        media_form = get_form_class(item.media_type)(media_data)
-        if not media_form.is_valid():
-            item.delete()
-            raise ValidationError(get_form_errors(media_form))
-
-        media_form.instance.user = request.user
-        media_form.instance.item = item
-        if item.media_type == MediaTypes.SEASON.value:
-            media_form.instance.related_tv = form.cleaned_data.get("parent_tv")
-        elif item.media_type == MediaTypes.EPISODE.value:
-            media_form.instance.related_season = form.cleaned_data.get(
-                "parent_season",
-            )
-
-        media_form.save()
-        serialized_data = MediaSerializer(media_form.instance).data
+        serialized_data = MediaSerializer(media).data
         return Response(serialized_data, status=HTTP.CREATED)
 
     @staticmethod
@@ -358,34 +337,23 @@ class MediaTypeListView(drf_views.APIView):
         if media_type == MediaTypes.EPISODE.value:
             return self._watch_provider_episode(request, data, source)
 
-        item = tracking.get_or_create_item(
-            media_type,
-            data["media_id"],
-            source,
-            data["season_number"] if media_type == MediaTypes.SEASON.value else None,
-        )
-
-        model = MEDIA_TYPE_COMPLETE_MODEL_MAP.get(media_type)
-        if model is None:
-            msg = "Unsupported media type."
-            raise ApiError(msg, HTTP.BAD_REQUEST)
-
-        media_data = dict(data)
-        media_data.update({"source": item.source, "media_id": item.media_id})
-        media_form = get_form_class(media_type)(
-            media_data,
-            instance=model(item=item, user=request.user),
-        )
-        if not media_form.is_valid():
-            raise ValidationError(get_form_errors(media_form))
-
+        is_season = media_type == MediaTypes.SEASON.value
         try:
-            with transaction.atomic():
-                media_form.save()
-        except IntegrityError:
-            msg = f"Conflict. {item.title} is already tracked."
+            media = tracking.track_media(
+                request.user,
+                media_type,
+                data["media_id"],
+                source,
+                data,
+                data["season_number"] if is_season else None,
+            )
+        except tracking.InvalidFormError as error:
+            raise ValidationError(get_form_errors(error.form)) from None
+        except tracking.AlreadyTrackedError as error:
+            msg = f"Conflict. {error.item.title} is already tracked."
             raise ApiError(msg, HTTP.CONFLICT) from None
-        serialized_data = MixedMediaSerializer(media_form.instance).data
+
+        serialized_data = MixedMediaSerializer(media).data
         return Response(serialized_data, status=HTTP.CREATED)
 
     @staticmethod

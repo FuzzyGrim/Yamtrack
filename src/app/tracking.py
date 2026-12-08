@@ -1,14 +1,50 @@
-"""Start tracking media from their providers.
+"""Start tracking media, from their providers or created manually.
 
-Used by the web views and by the REST API.
+Used by the web views and by the REST API. The functions raise the errors
+below instead of answering a request, so each caller words them its own way.
 """
 
 import logging
 
+from django.apps import apps
+from django.db import IntegrityError, transaction
+
+from app.forms import ManualItemForm, get_form_class
 from app.models import Item, MediaTypes, Season, Status
 from app.providers import services
 
 logger = logging.getLogger(__name__)
+
+
+class TrackingError(Exception):
+    """Raised when a media can't be tracked."""
+
+
+class InvalidFormError(TrackingError):
+    """Raised when the submitted fields don't validate."""
+
+    def __init__(self, form):
+        """Keep the form, whose errors say what is wrong."""
+        super().__init__(form.errors.as_json())
+        self.form = form
+
+
+class AlreadyTrackedError(TrackingError):
+    """Raised when the user already tracks a media that can only be tracked once."""
+
+    def __init__(self, item):
+        """Keep the item of the media."""
+        super().__init__(f"{item} is already tracked.")
+        self.item = item
+
+
+class DuplicateItemError(TrackingError):
+    """Raised when a manual item with the same title and numbers exists."""
+
+    def __init__(self, item):
+        """Keep the unsaved item, with the title and numbers that were submitted."""
+        super().__init__(f"{item} already exists.")
+        self.item = item
 
 
 def get_or_create_item(media_type, media_id, source, season_number=None):
@@ -34,6 +70,71 @@ def get_or_create_item(media_type, media_id, source, season_number=None):
         },
     )
     return item
+
+
+def track_media(user, media_type, media_id, source, data, season_number=None):
+    """Track a media from a provider for the user, and return it.
+
+    `data` holds the fields of the media form, such as the status and score.
+    """
+    item = get_or_create_item(media_type, media_id, source, season_number)
+    return _save_media(item, data, user=user)
+
+
+def track_manual_media(user, data):
+    """Create a manual item from `data` and track it for the user, and return it.
+
+    `data` holds the fields of the manual item form and of the media form.
+    Seasons and episodes are added to the parent TV show or season they name.
+    """
+    item_form = ManualItemForm(data, user=user)
+    if not item_form.is_valid():
+        raise InvalidFormError(item_form)
+
+    # Episodes belong to the user through their season
+    media_type = item_form.cleaned_data["media_type"]
+    if media_type == MediaTypes.EPISODE.value:
+        owner = {"related_season": item_form.cleaned_data["parent_season"]}
+    elif media_type == MediaTypes.SEASON.value:
+        owner = {"user": user, "related_tv": item_form.cleaned_data["parent_tv"]}
+    else:
+        owner = {"user": user}
+
+    # The item is rolled back if the media fields don't validate
+    with transaction.atomic():
+        try:
+            item = item_form.save()
+        except IntegrityError:
+            raise DuplicateItemError(item_form.instance) from None
+        return _save_media(item, data, **owner)
+
+
+def _save_media(item, data, **owner):
+    """Validate the media form for a new media of `item`, and save it.
+
+    `owner` holds the user, and the parent of a season or an episode.
+    """
+    form_data = data.copy()
+    form_data["media_type"] = item.media_type
+    form_data["source"] = item.source
+    form_data["media_id"] = item.media_id
+
+    model = apps.get_model(app_label="app", model_name=item.media_type)
+    form = get_form_class(item.media_type)(
+        form_data,
+        instance=model(item=item, **owner),
+    )
+    if not form.is_valid():
+        raise InvalidFormError(form)
+
+    try:
+        with transaction.atomic():
+            form.save()
+    except IntegrityError:
+        raise AlreadyTrackedError(item) from None
+
+    logger.info("%s saved successfully.", form.instance)
+    return form.instance
 
 
 def watch_episode(
