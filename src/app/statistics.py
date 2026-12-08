@@ -22,34 +22,51 @@ from users.models import WeekStartDayChoices
 logger = logging.getLogger(__name__)
 
 
-def parse_activity_date_range(request):
-    """Parse ``start-date``/``end-date`` params into an aware datetime range.
+def get_date_range(start_date=None, end_date=None):
+    """Return the aware datetime range of the activity between two ISO dates.
 
-    Defaults to the last year. ``all`` for both means no range (``None``).
+    Used by the statistics and journal pages and by the REST API. The range
+    defaults to the last year, and ``all`` for both dates means no range
+    (``None``, ``None``). Raise ValueError if a date isn't valid.
     """
-    timeformat = "%Y-%m-%d"
     today = timezone.localdate()
     # relativedelta clamps Feb 29 to Feb 28 instead of raising ValueError.
-    one_year_ago = today - relativedelta(years=1)
+    start_date = start_date or (today - relativedelta(years=1)).isoformat()
+    end_date = end_date or today.isoformat()
 
-    start_date_str = request.GET.get("start-date") or one_year_ago.strftime(timeformat)
-    end_date_str = request.GET.get("end-date") or today.strftime(timeformat)
-
-    if start_date_str == "all" and end_date_str == "all":
+    if start_date == "all" and end_date == "all":
         return None, None
 
-    start_date = parse_date(start_date_str)
-    end_date = parse_date(end_date_str)
+    # parse_date returns None for a malformed date and raises ValueError for
+    # a well formed one that doesn't exist, such as 2024-02-30
+    start = parse_date(start_date)
+    end = parse_date(end_date)
+    if start is None or end is None:
+        msg = "Invalid date format"
+        raise ValueError(msg)
 
-    if start_date and end_date:
-        start_date = timezone.make_aware(
-            datetime.datetime.combine(start_date, datetime.datetime.min.time()),
-        )
-        end_date = timezone.make_aware(
-            datetime.datetime.combine(end_date, datetime.datetime.max.time()),
-        )
+    return (
+        timezone.make_aware(
+            datetime.datetime.combine(start, datetime.datetime.min.time()),
+        ),
+        timezone.make_aware(
+            datetime.datetime.combine(end, datetime.datetime.max.time()),
+        ),
+    )
 
-    return start_date, end_date
+
+def parse_activity_date_range(request):
+    """Return the date range of the ``start-date`` and ``end-date`` params.
+
+    An invalid date shows all the activity, like ``all``.
+    """
+    try:
+        return get_date_range(
+            request.GET.get("start-date"),
+            request.GET.get("end-date"),
+        )
+    except ValueError:
+        return None, None
 
 
 def get_user_media(user, start_date, end_date):
