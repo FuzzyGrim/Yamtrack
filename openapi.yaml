@@ -8595,7 +8595,7 @@ components:
           readOnly: true
         items:
           allOf:
-          - $ref: '#/components/schemas/PaginatedMediaResponse'
+          - $ref: '#/components/schemas/PaginatedMedia'
           readOnly: true
       required:
       - collaborators
@@ -8877,19 +8877,6 @@ components:
       - pagination
       - results
     PaginatedMedia:
-      type: object
-      description: Paginated response serializer for media items.
-      properties:
-        pagination:
-          $ref: '#/components/schemas/Pagination'
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/Media'
-      required:
-      - pagination
-      - results
-    PaginatedMediaResponse:
       type: object
       description: Paginated response serializer for media items.
       properties:

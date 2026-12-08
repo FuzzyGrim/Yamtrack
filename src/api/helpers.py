@@ -2,7 +2,7 @@ import calendar
 import logging
 from calendar import monthrange
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import date
 from http import HTTPStatus as HTTP  # noqa: N814
 from urllib.parse import urlencode
 
@@ -10,8 +10,8 @@ from dateutil.relativedelta import relativedelta
 from django.contrib.auth import get_user_model
 from django.core.exceptions import NON_FIELD_ERRORS
 from django.db.models import Count, F, OrderBy, OuterRef, Subquery
-from django.utils.dateparse import parse_date, parse_datetime
-from django.utils.timezone import is_naive, localdate, make_aware
+from django.utils.dateparse import parse_date
+from django.utils.timezone import localdate
 from rest_framework.exceptions import ParseError, ValidationError
 
 from api.exceptions import ApiError
@@ -573,13 +573,6 @@ def get_media_status(status, *, reverse=False):
     return MEDIA_STATUS_MAP.get(status)
 
 
-def get_progress_from_status(status):
-    """Return the progress value based on the media status."""
-    if status == MEDIA_STATUS_MAP["Completed"]:
-        return 1
-    return 0
-
-
 def get_timeline(user_media):
     """Build a timeline of media consumption organized by month-year."""
     timeline = defaultdict(list)
@@ -829,27 +822,6 @@ def try_parse_date(value):
     if not parsed:
         msg = "Invalid date format"
         raise ValueError(msg)
-    return parsed
-
-
-def try_parse_datetime_input(value):
-    """Parse an ISO date or datetime value for writable DateTimeField inputs."""
-    if isinstance(value, datetime):
-        parsed = value
-    elif isinstance(value, date):
-        parsed = datetime.combine(value, datetime.min.time())
-    else:
-        parsed = parse_datetime(value)
-        if parsed is None:
-            parsed_date = parse_date(value)
-            if parsed_date is None:
-                msg = "Invalid date format"
-                raise ValueError(msg)
-            parsed = datetime.combine(parsed_date, datetime.min.time())
-
-    if is_naive(parsed):
-        parsed = make_aware(parsed)
-
     return parsed
 
 

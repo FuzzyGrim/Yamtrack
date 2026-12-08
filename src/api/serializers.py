@@ -896,7 +896,7 @@ class CompleteMediaSerializer(serializers.Serializer):
         )
 
 
-class PaginatedMediaResponseSerializer(serializers.Serializer):
+class PaginatedMediaSerializer(serializers.Serializer):
     """Paginated response serializer for media items."""
 
     pagination = PaginationSerializer()
@@ -931,7 +931,7 @@ class ListSerializer(serializers.Serializer):
             latest_update = CustomListItem.objects.get_last_added_date(obj)
         return UTCDateTimeField().to_representation(latest_update)
 
-    @extend_schema_field(PaginatedMediaResponseSerializer)
+    @extend_schema_field(PaginatedMediaSerializer)
     def get_items(self, _obj):
         """Return the paginated items supplied in the serializer context."""
         items = self.context.get("paginated_items")
@@ -1001,13 +1001,6 @@ class MixedMediaSerializer(serializers.Serializer):
         context = self.context or {}
         serializer = serializer_class(instance, context=context)
         return serializer.data
-
-
-class PaginatedMediaSerializer(serializers.Serializer):
-    """Paginated response serializer for media items."""
-
-    pagination = PaginationSerializer()
-    results = MediaSerializer(many=True)
 
 
 class RelatedResponseSerializer(serializers.Serializer):

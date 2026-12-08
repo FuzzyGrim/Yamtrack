@@ -15,7 +15,6 @@ from .helpers import (
     MEDIA_TYPE_COMPLETE_VALID_LIST,
     MEDIA_TYPE_VALID_LIST,
     SOURCES_COMPLETE_VALID_LIST,
-    SOURCES_VALID_LIST,
     get_sorts,
 )
 from .serializers import ApiErrorResponseSerializer
@@ -269,12 +268,6 @@ MediaTypeCompleteQueryParam = OpenApiParameter(
 )
 
 MediaIdParam = _path_param("media_id", "ID of the media item.")
-
-SourceParam = _path_param(
-    "source",
-    "Source of the media item data.",
-    enum=SOURCES_VALID_LIST,
-)
 
 SourceCompleteParam = _path_param(
     "source",
