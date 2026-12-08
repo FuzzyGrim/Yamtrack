@@ -499,5 +499,6 @@ class ItemListDetailView(ScopedView):
             msg = "Media already in the list."
             raise ApiError(msg, HTTP.CONFLICT)
 
-        user_list.items.add(item)
+        # items.add() would skip the list_item_id that save() assigns
+        CustomListItem.objects.create(custom_list=user_list, item=item)
         return Response(path.lists(request.user), status=HTTP.OK)

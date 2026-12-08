@@ -1717,6 +1717,40 @@ class MediaCoreTests(YamtrackApiTestCase):
             check_minimized_lists_structure(self, item)
             self.assertEqual(item["list_id"], list_id)
 
+    def test_media_list_detail_put_numbers_the_list_item(self):
+        """Media added to a list should be reachable from the list items route."""
+        list_id = self.lists_by_name["favorites"].id
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][1]
+
+        response = self.call_api(
+            "put",
+            "api_media_list_detail",
+            args=(
+                MediaTypes.MOVIE.value,
+                movie_item.source,
+                movie_item.media_id,
+                list_id,
+            ),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        (membership,) = [
+            entry for entry in response.json() if entry["list_id"] == list_id
+        ]
+        self.assertIsNotNone(membership["list_item_id"])
+
+        delete_response = self.call_api(
+            "delete",
+            "api_list_remove_item",
+            args=(list_id, membership["list_item_id"]),
+            headers=self.auth_headers,
+        )
+        self.assertEqual(delete_response.status_code, 204)
+        self.assertFalse(
+            self.lists_by_name["favorites"].items.filter(id=movie_item.id).exists()
+        )
+
     def test_media_list_detail_put_invalid_media_id_returns_not_found(self):
         """Media list detail PUT should reject unknown media ids."""
         list_id = self.lists_by_name["favorites"].id
