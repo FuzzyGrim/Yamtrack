@@ -166,7 +166,7 @@ def manga(media_id):
     if data is None:
         url = f"{base_url}/manga/{media_id}"
         params = {
-            "fields": f"{base_fields},num_chapters,related_manga,recommendations",
+            "fields": f"{base_fields},num_chapters,num_volumes,related_manga,recommendations",
         }
 
         try:
@@ -181,6 +181,7 @@ def manga(media_id):
             handle_error(error)
 
         num_chapters = get_number_of_episodes(response)
+        num_volumes = get_number_of_volumes(response)
 
         data = {
             "media_id": media_id,
@@ -191,6 +192,7 @@ def manga(media_id):
             "image": get_image_url(response),
             "synopsis": get_synopsis(response),
             "max_progress": num_chapters,
+            "max_volumes": num_volumes,
             "genres": get_genres(response),
             "score": get_score(response),
             "score_count": get_score_count(response),
@@ -200,6 +202,7 @@ def manga(media_id):
                 "end_date": response.get("end_date"),
                 "status": get_readable_status(response),
                 "number_of_chapters": num_chapters,
+                "number_of_volumes": num_volumes,
             },
             "related": {
                 "related_manga": get_related(
@@ -277,6 +280,12 @@ def get_number_of_episodes(response):
         episodes = response["num_chapters"]
 
     return episodes if episodes != 0 else None
+
+
+def get_number_of_volumes(response):
+    """Return the number of volumes for a manga."""
+    # MAL returns 0 for e.g. ongoing series
+    return response.get("num_volumes") or None
 
 
 def get_runtime(response):

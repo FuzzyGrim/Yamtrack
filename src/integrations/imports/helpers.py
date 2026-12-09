@@ -55,6 +55,10 @@ EXISTING_MEDIA_UPDATE_FIELDS = {
         )
     },
 }
+EXISTING_MEDIA_UPDATE_FIELDS[MediaTypes.MANGA.value] = [
+    *EXISTING_MEDIA_UPDATE_FIELDS[MediaTypes.MANGA.value],
+    "volume_progress",
+]
 
 
 class MediaImportError(Exception):
@@ -254,6 +258,14 @@ def sync_existing_media(media, values):
     # their episodes
     if values.get("start_date") and media.start_date is None:
         media.start_date = values["start_date"]
+        changed = True
+
+    # Only manga tracks volumes, its values are the only ones that have them
+    volume_progress = values.get("volume_progress")
+    if volume_progress is not None and (
+        media.volume_progress is None or volume_progress > media.volume_progress
+    ):
+        media.volume_progress = volume_progress
         changed = True
 
     # Only finished media has an end date

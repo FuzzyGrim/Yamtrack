@@ -95,6 +95,7 @@ def media_detail_label(name):
         "min_age": lambda: pgettext("media detail", "Minimum age"),
         "number_of_chapters": lambda: pgettext("media detail", "Chapters"),
         "number_of_pages": lambda: pgettext("media detail", "Pages"),
+        "number_of_volumes": lambda: pgettext("media detail", "Volumes"),
         "people": lambda: pgettext("media detail", "People"),
         "physical_format": lambda: pgettext("media detail", "Physical format"),
         "platforms": lambda: pgettext("media detail", "Platforms"),

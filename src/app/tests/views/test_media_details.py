@@ -8,6 +8,7 @@ from django.urls import reverse
 from app import config
 from app.models import (
     Item,
+    Manga,
     MediaTypes,
     Movie,
     Sources,
@@ -60,6 +61,53 @@ class MediaDetailsViewTests(TestCase):
             "238",
             Sources.TMDB.value,
         )
+
+    def get_details(self, media_type, media_id):
+        """Return the media details page of a MAL media."""
+        return self.client.get(
+            reverse(
+                "media_details",
+                kwargs={
+                    "source": Sources.MAL.value,
+                    "media_type": media_type,
+                    "media_id": media_id,
+                    "title": "test-title",
+                },
+            ),
+        )
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_manga_details_show_volume_progress(self, mock_get_metadata):
+        """The volume progress is shown with the volume count of the source."""
+        mock_get_metadata.return_value = {
+            "media_id": "1234",
+            "title": "One Piece",
+            "media_type": MediaTypes.MANGA.value,
+            "source": Sources.MAL.value,
+            "image": "http://example.com/image.jpg",
+            "max_progress": 100,
+            "max_volumes": 10,
+        }
+        item = Item.objects.create(
+            media_id="1234",
+            source=Sources.MAL.value,
+            media_type=MediaTypes.MANGA.value,
+            title="One Piece",
+            image="http://example.com/image.jpg",
+        )
+        Manga.objects.create(
+            item=item,
+            user=self.user,
+            status=Status.IN_PROGRESS.value,
+            progress=50,
+            volume_progress=5,
+        )
+
+        response = self.get_details(MediaTypes.MANGA.value, "1234")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Volumes:")
+        self.assertRegex(response.content.decode(), r"5\s*/\s*10")
 
     def test_anilist_media_details_view(self):
         """Test the media details view for an anime from AniList."""
