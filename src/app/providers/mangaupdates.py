@@ -137,6 +137,7 @@ async def async_manga(media_id):
             "image": get_image_url(response),
             "synopsis": response["description"],
             "max_progress": get_max_progress(response),
+            "max_volumes": get_number_of_volumes(response["status"]),
             "genres": get_genres(response["genres"]),
             "score": get_score(response["bayesian_rating"]),
             "score_count": response["rating_votes"],
@@ -203,6 +204,17 @@ def get_score(score):
     # can be null 29732162445
     if score:
         return round(score, 1)
+    return None
+
+
+def get_number_of_volumes(status):
+    """Return the number of volumes from the free text status."""
+    # MangaUpdates keeps the count up to date for ongoing series too,
+    # e.g. "27 Volumes (Ongoing)"
+    if status:
+        match = re.search(r"(\d+)\s+Volumes?\b", status, re.IGNORECASE)
+        if match:
+            return int(match.group(1))
     return None
 
 

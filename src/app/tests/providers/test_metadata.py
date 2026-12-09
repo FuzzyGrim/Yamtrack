@@ -59,6 +59,14 @@ class Metadata(TestCase):
         self.assertEqual(response["details"]["start_date"], "1994-12-05")
         self.assertEqual(response["details"]["status"], "Finished")
         self.assertEqual(response["details"]["number_of_chapters"], 162)
+        self.assertEqual(response["details"]["number_of_volumes"], 18)
+        self.assertEqual(response["max_volumes"], 18)
+
+    def test_mal_unknown_volumes(self):
+        """MAL returns 0 volumes while the count is unknown."""
+        self.assertIsNone(mal.get_number_of_volumes({"num_volumes": 0}))
+        self.assertIsNone(mal.get_number_of_volumes({}))
+        self.assertEqual(mal.get_number_of_volumes({"num_volumes": 27}), 27)
 
     def test_mangaupdates(self):
         """Test the metadata method for manga from mangaupdates."""
@@ -66,6 +74,22 @@ class Metadata(TestCase):
         self.assertEqual(response["title"], "Monster")
         self.assertEqual(response["details"]["year"], "1994")
         self.assertEqual(response["details"]["format"], "Manga")
+        self.assertEqual(response["max_volumes"], 18)
+
+    def test_mangaupdates_number_of_volumes(self):
+        """The volume count is read from the free text status of MangaUpdates."""
+        cases = {
+            "27 Volumes (Ongoing)": 27,
+            "1 Volume (Complete)": 1,
+            # Other editions follow the original one
+            "18 Volumes (Complete) \n9 Volumes (Kanzenban, Complete)": 18,
+            "Ongoing": None,
+            "": None,
+            None: None,
+        }
+        for status, expected in cases.items():
+            with self.subTest(status=status):
+                self.assertEqual(mangaupdates.get_number_of_volumes(status), expected)
 
     def test_anilist_anime(self):
         """Test the metadata method for anime from AniList."""
@@ -90,6 +114,8 @@ class Metadata(TestCase):
         self.assertEqual(response["details"]["status"], "Finished")
         self.assertEqual(response["details"]["number_of_chapters"], 162)
         self.assertEqual(response["details"]["format"], "Manga")
+        self.assertEqual(response["details"]["number_of_volumes"], 18)
+        self.assertEqual(response["max_volumes"], 18)
 
     @patch("app.providers.anilist.services.api_request")
     def test_anilist_anime_unknown(self, mock_api_request):

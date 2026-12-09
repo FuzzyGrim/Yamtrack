@@ -262,10 +262,26 @@ class MangaForm(MediaForm):
         """Bind form to model."""
 
         model = Manga
+        fields = [
+            "score",
+            "progress",
+            "volume_progress",
+            "status",
+            "start_date",
+            "end_date",
+            "notes",
+        ]
         labels = {
             "progress": format_lazy(
                 _("Progress ({unit})"),
                 unit=config.get_translated_unit(MediaTypes.MANGA.value, plural=True),
+            ),
+            "volume_progress": _("Progress (Volumes)"),
+        }
+        widgets = {
+            **MediaForm.Meta.widgets,
+            "volume_progress": forms.NumberInput(
+                attrs={"min": 0, "placeholder": _("Optional")},
             ),
         }
 

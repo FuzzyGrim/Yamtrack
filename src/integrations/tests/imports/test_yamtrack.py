@@ -181,6 +181,49 @@ class ImportYamtrackEpisodeHistoryDate(TestCase):
         )
 
 
+class ImportYamtrackVolumeProgress(TestCase):
+    """Test importing the volume progress of manga."""
+
+    def setUp(self):
+        """Create a user with no existing media."""
+        self.credentials = {"username": "test", "password": "12345"}
+        self.user = get_user_model().objects.create_user(**self.credentials)
+        self.row = {
+            "media_id": "12345",
+            "source": "mal",
+            "media_type": "manga",
+            "title": "One Piece",
+            "image": "http://example.com/image.jpg",
+            "season_number": "",
+            "episode_number": "",
+            "score": "",
+            "progress": "50",
+            "status": Status.IN_PROGRESS.value,
+            "start_date": "",
+            "end_date": "",
+            "notes": "",
+            "progressed_at": "",
+        }
+
+    def test_volume_progress_imported(self):
+        """The volume progress column of an export is imported."""
+        importer = yamtrack.YamtrackImporter(None, self.user, "new")
+        importer._process_row({**self.row, "volume_progress": "5"})
+
+        manga = importer.bulk_media[MediaTypes.MANGA.value][0]
+        self.assertEqual(manga.progress, 50)
+        self.assertEqual(manga.volume_progress, 5)
+
+    def test_files_without_volume_progress(self):
+        """Exports from before volumes were tracked still import."""
+        importer = yamtrack.YamtrackImporter(None, self.user, "new")
+        importer._process_row(self.row)
+
+        manga = importer.bulk_media[MediaTypes.MANGA.value][0]
+        self.assertEqual(manga.progress, 50)
+        self.assertIsNone(manga.volume_progress)
+
+
 class ImportYamtrackPartials(TestCase):
     """Test importing yamtrack media with no ID."""
 

@@ -2005,6 +2005,10 @@ class Episode(models.Model):
 class Manga(Media):
     """Model for manga."""
 
+    # Optional, tracked alongside chapter progress for reader of volumes
+    # Important: it does not affect status, statistics or calendar.
+    volume_progress = models.PositiveIntegerField(null=True, blank=True)
+
     tracker = FieldTracker()
 
 
