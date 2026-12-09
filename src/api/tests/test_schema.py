@@ -25,6 +25,24 @@ class SchemaTests(SimpleTestCase):
         self.assertEqual(set(MEDIA_STATUS_MAP), set(Status.values))
         self.assertEqual(len(set(MEDIA_STATUS_MAP.values())), len(Status.values))
 
+    def test_status_filters_use_the_api_status_values(self):
+        """The status query filters should accept the values of the status field."""
+        schema = SchemaGenerator().get_schema(request=None, public=True)
+        filters = [
+            (operation["operationId"], parameter)
+            for path in schema["paths"].values()
+            for operation in path.values()
+            for parameter in operation.get("parameters", [])
+            if parameter["in"] == "query" and parameter["name"] == "status"
+        ]
+        self.assertTrue(filters)
+        for operation_id, parameter in filters:
+            with self.subTest(operation=operation_id):
+                self.assertEqual(
+                    parameter["schema"]["enum"],
+                    sorted(MEDIA_STATUS_MAP.values()),
+                )
+
     def test_valid_sources_cover_every_media_type(self):
         """Every media type should accept its provider sources and manual."""
         self.assertEqual(set(VALID_SOURCES), set(MEDIA_TYPE_COMPLETE_VALID_LIST))

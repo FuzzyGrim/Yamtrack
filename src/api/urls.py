@@ -30,12 +30,12 @@ urlpatterns = [
     re_path(
         r"^lists/(?P<list_id>\d+)/items/?$",
         views.ListItemsView.as_view(),
-        name="api_list_add_item",
+        name="api_list_items",
     ),
     re_path(
-        r"^lists/(?P<list_id>\d+)/items/(?P<item_id>\d+)/?$",
+        r"^lists/(?P<list_id>\d+)/items/(?P<list_item_id>\d+)/?$",
         views.ListItemView.as_view(),
-        name="api_list_remove_item",
+        name="api_list_item_detail",
     ),
     re_path(r"^media/?$", views.MediaListView.as_view(), name="api_media_list"),
     re_path(
@@ -162,6 +162,109 @@ urlpatterns = [
         r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/(?P<season_number>\d+)/(?P<episode_number>\d+)/sync/?$",
         views.MediaEpisodeSyncView.as_view(),
         name="api_media_episode_sync",
+    ),
+    re_path(r"^me/?$", views.MeView.as_view(), name="api_me"),
+    re_path(r"^me/password/?$", views.MePasswordView.as_view(), name="api_me_password"),
+    re_path(
+        r"^me/preferences/?$",
+        views.MePreferencesView.as_view(),
+        name="api_me_preferences",
+    ),
+    re_path(
+        r"^me/preferences/webui/?$",
+        views.MeWebUIPreferencesView.as_view(),
+        name="api_me_preferences_webui",
+    ),
+    re_path(
+        r"^me/search-cache/?$",
+        views.MeSearchCacheView.as_view(),
+        name="api_me_search_cache",
+    ),
+    re_path(r"^me/token/?$", views.MeTokenView.as_view(), name="api_me_token"),
+    re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/cast/?$",
+        views.MediaCastView.as_view(),
+        name="api_media_cast",
+    ),
+    re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/characters/?$",
+        views.MediaCharactersView.as_view(),
+        name="api_media_characters",
+    ),
+    re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/companies/?$",
+        views.MediaCompaniesView.as_view(),
+        name="api_media_companies",
+    ),
+    re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/cover/?$",
+        views.MediaCoverView.as_view(),
+        name="api_media_cover",
+    ),
+    re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/creators/?$",
+        views.MediaCreatorsView.as_view(),
+        name="api_media_creators",
+    ),
+    re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/crew/?$",
+        views.MediaCrewView.as_view(),
+        name="api_media_crew",
+    ),
+    re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/images/?$",
+        views.MediaImagesView.as_view(),
+        name="api_media_images",
+    ),
+    re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/providers/?$",
+        views.MediaWatchProvidersView.as_view(),
+        name="api_media_providers",
+    ),
+    re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/(?P<season_number>\d+)/cover/?$",
+        views.MediaSeasonCoverView.as_view(),
+        name="api_media_season_cover",
+    ),
+    re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/(?P<season_number>\d+)/images/?$",
+        views.MediaSeasonImagesView.as_view(),
+        name="api_media_season_images",
+    ),
+    re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/(?P<season_number>\d+)/providers/?$",
+        views.MediaSeasonWatchProvidersView.as_view(),
+        name="api_media_season_providers",
+    ),
+    re_path(
+        r"^people/search/?$",
+        views.PeopleSearchView.as_view(),
+        name="api_people_search",
+    ),
+    re_path(
+        r"^people/(?P<source>[^/]+)/(?P<person_id>\d+)/?$",
+        views.PersonDetailView.as_view(),
+        name="api_person_detail",
+    ),
+    re_path(
+        r"^people/(?P<source>[^/]+)/(?P<person_id>\d+)/images/?$",
+        views.PersonImagesView.as_view(),
+        name="api_person_images",
+    ),
+    re_path(
+        r"^people/(?P<source>[^/]+)/(?P<person_id>\d+)/known_for/?$",
+        views.PersonKnownForView.as_view(),
+        name="api_person_known_for",
+    ),
+    re_path(
+        r"^users/(?P<username>[^/]+)/?$",
+        views.UserProfileView.as_view(),
+        name="api_user_profile",
+    ),
+    re_path(
+        r"^users/(?P<username>[^/]+)/media/(?P<media_type>[^/]+)/?$",
+        views.UserMediaTypeListView.as_view(),
+        name="api_user_media_type_list",
     ),
     re_path(
         r"^search/(?P<media_type>[^/]+)/?$",

@@ -2,41 +2,54 @@ import calendar
 import logging
 from calendar import monthrange
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import date
 from http import HTTPStatus as HTTP  # noqa: N814
 from urllib.parse import urlencode
 
 from dateutil.relativedelta import relativedelta
+from django.apps import apps
 from django.conf import settings
-from django.contrib.auth import get_user_model
-from django.core.exceptions import FieldDoesNotExist
-from django.db.models import Count, F, OrderBy, OuterRef, Subquery
-from django.utils.dateparse import parse_date, parse_datetime
-from django.utils.timezone import is_naive, localdate, make_aware
-from rest_framework.exceptions import ParseError, ValidationError
-from rest_framework.response import Response
+from django.contrib.sessions.models import Session
+from django.core.exceptions import NON_FIELD_ERRORS
+from django.db.models import F, OrderBy
+from django.utils.dateparse import parse_date
+from django.utils.timezone import localdate, now
+from rest_framework.exceptions import ParseError, PermissionDenied, ValidationError
 
+from api.exceptions import ApiError
+from app import sync
 from app.config import get_sources as get_media_type_sources
+from app.forms import get_update_form
 from app.models import (
-    TV,
-    Anime,
     BasicMedia,
-    BoardGame,
-    Book,
-    Comic,
     Episode,
-    Game,
     Item,
-    Manga,
     MediaTypes,
-    Movie,
     Season,
     Sources,
     Status,
 )
-from app.providers import services
-from lists.models import CustomListItem
-from users.models import MediaSortChoices, MediaStatusChoices
+from app.providers import (
+    anilist,
+    bgg,
+    comicvine,
+    fanart,
+    hardcover,
+    igdb,
+    mal,
+    mangadex,
+    mangaupdates,
+    openlibrary,
+    services,
+    tmdb,
+)
+from lists.models import CustomList, CustomListItem
+from users.models import (
+    WATCH_PROVIDER_REGION_UNSET,
+    ListSortChoices,
+    MediaSortChoices,
+    MediaStatusChoices,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -57,33 +70,14 @@ MEDIA_STATUS_CHOICES = [
     (value, Status(status).label) for status, value in MEDIA_STATUS_MAP.items()
 ]
 
-MEDIA_TYPE_COMPLETE_MODEL_MAP = {
-    MediaTypes.TV.value: TV,
-    MediaTypes.SEASON.value: Season,
-    MediaTypes.EPISODE.value: Episode,
-    MediaTypes.MOVIE.value: Movie,
-    MediaTypes.ANIME.value: Anime,
-    MediaTypes.MANGA.value: Manga,
-    MediaTypes.GAME.value: Game,
-    MediaTypes.BOOK.value: Book,
-    MediaTypes.COMIC.value: Comic,
-    MediaTypes.BOARDGAME.value: BoardGame,
-}
+MEDIA_TYPE_COMPLETE_VALID_LIST = MediaTypes.values
 
-MEDIA_TYPE_COMPLETE_VALID_LIST = list(MEDIA_TYPE_COMPLETE_MODEL_MAP.keys())
-
-MEDIA_TYPE_MODEL_MAP = {
-    MediaTypes.TV.value: TV,
-    MediaTypes.MOVIE.value: Movie,
-    MediaTypes.ANIME.value: Anime,
-    MediaTypes.MANGA.value: Manga,
-    MediaTypes.GAME.value: Game,
-    MediaTypes.BOOK.value: Book,
-    MediaTypes.COMIC.value: Comic,
-    MediaTypes.BOARDGAME.value: BoardGame,
-}
-
-MEDIA_TYPE_VALID_LIST = list(MEDIA_TYPE_MODEL_MAP.keys())
+# Seasons and episodes are reached through the routes of their TV show
+MEDIA_TYPE_VALID_LIST = [
+    media_type
+    for media_type in MediaTypes.values
+    if media_type not in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value)
+]
 
 MAX_RESULT_LIMIT = 200
 
@@ -117,12 +111,13 @@ EPISODE_SORTS = [
     "title",
 ]
 
-LIST_SORTS = [
-    "items",
-    "name",
-    "new",
-    "update",
-]
+# The api names of the sorts of the lists page
+LIST_SORTS = {
+    "items": ListSortChoices.ITEMS_COUNT,
+    "name": ListSortChoices.NAME,
+    "new": ListSortChoices.NEWEST_FIRST,
+    "update": ListSortChoices.LAST_ITEM_ADDED,
+}
 
 VALID_SOURCES = {
     media_type: [
@@ -137,34 +132,52 @@ SOURCES_VALID_LIST = [source.value for source in Sources if source != Sources.MA
 SOURCES_COMPLETE_VALID_LIST = [*SOURCES_VALID_LIST, Sources.MANUAL.value]
 
 
-def resolve_collaborators(collaborator_ids):
-    """Return the users for the given collaborator ids.
+IMAGE_TYPES = ["posters", "backdrops", "screenshots", "logos"]
 
-    Duplicated ids are ignored. Raise a ValidationError if any id doesn't match
-    an existing user.
-    """
-    unique_ids = set(collaborator_ids)
-    collaborators = get_user_model().objects.filter(id__in=unique_ids)
-    if collaborators.count() != len(unique_ids):
-        raise ValidationError(
-            {"collaborators": ["One or more collaborator IDs are invalid."]},
-        )
-    return collaborators
+# Sources that provide images for each media type
+IMAGE_SOURCES = {
+    MediaTypes.MOVIE.value: [Sources.TMDB.value],
+    MediaTypes.TV.value: [Sources.TMDB.value],
+    MediaTypes.ANIME.value: [Sources.MAL.value],
+    MediaTypes.MANGA.value: [Sources.MAL.value, Sources.MANGAUPDATES.value],
+    MediaTypes.GAME.value: [Sources.IGDB.value],
+    MediaTypes.BOOK.value: [Sources.OPENLIBRARY.value, Sources.HARDCOVER.value],
+    MediaTypes.COMIC.value: [Sources.COMICVINE.value],
+    MediaTypes.BOARDGAME.value: [Sources.BGG.value],
+}
 
+# Voice actor languages for the anime cast
+VOICE_ACTOR_LANGUAGES = anilist.VOICE_ACTOR_LANGUAGES
 
-def error_response(detail, status, exc=None):
-    """Build an API error response for a handled exception.
+# Sources that provide cast and crew for each media type
+CAST_CREW_SOURCES = {
+    MediaTypes.MOVIE.value: [Sources.TMDB.value],
+    MediaTypes.TV.value: [Sources.TMDB.value],
+    MediaTypes.ANIME.value: [Sources.MAL.value],
+}
 
-    The exception message is returned under `debug` only when DEBUG is enabled,
-    server errors are always logged.
-    """
-    if exc is not None and status >= HTTP.INTERNAL_SERVER_ERROR:
-        logger.error("%s", detail, exc_info=exc)
+# Sources that provide creators or characters for each media type
+CREDIT_SOURCES = {
+    "creators": {
+        MediaTypes.MANGA.value: [Sources.MAL.value, Sources.MANGAUPDATES.value],
+        MediaTypes.BOOK.value: [Sources.OPENLIBRARY.value, Sources.HARDCOVER.value],
+        MediaTypes.COMIC.value: [Sources.COMICVINE.value],
+        MediaTypes.BOARDGAME.value: [Sources.BGG.value],
+    },
+    "characters": {
+        MediaTypes.ANIME.value: [Sources.MAL.value],
+        MediaTypes.MANGA.value: [Sources.MAL.value],
+        MediaTypes.COMIC.value: [Sources.COMICVINE.value],
+    },
+}
 
-    data = {"detail": detail}
-    if exc is not None and settings.DEBUG:
-        data["debug"] = str(exc)
-    return Response(data, status=status)
+# Sources that provide companies for each media type
+COMPANY_SOURCES = {
+    MediaTypes.GAME.value: [Sources.IGDB.value],
+    MediaTypes.BOARDGAME.value: [Sources.BGG.value],
+}
+
+GAME_COMPANY_ROLES = ["developer", "publisher", "porting", "supporting"]
 
 
 def validate_media_path(
@@ -175,35 +188,34 @@ def validate_media_path(
     complete=False,
     sync=False,
 ):
-    """Return a 400 response if the media type or source of a request is invalid.
+    """Raise a 400 ApiError if the media type or source of a request is invalid.
 
     `child_type` is the season or episode media type of the nested routes, which
     are only supported for TV shows. If `source` is None it is not checked, and
-    with `sync` manual sources are rejected. Return None if the request is valid.
+    with `sync` manual sources are rejected.
     """
     if not check_valid_type(media_type, complete=complete):
-        return error_response("Unsupported media type.", HTTP.BAD_REQUEST)
+        msg = "Unsupported media type."
+        raise ApiError(msg, HTTP.BAD_REQUEST)
 
     if child_type is not None and media_type != MediaTypes.TV.value:
-        return error_response(
+        msg = (
             f"{child_type.capitalize()}s are supported only for "
-            f"'{MediaTypes.TV.value}' media type.",
-            HTTP.BAD_REQUEST,
+            f"'{MediaTypes.TV.value}' media type."
         )
+        raise ApiError(msg, HTTP.BAD_REQUEST)
 
     if source is None:
-        return None
+        return
 
     if sync and source == Sources.MANUAL.value:
-        return error_response("Manual items cannot be synced.", HTTP.BAD_REQUEST)
+        msg = "Manual items cannot be synced."
+        raise ApiError(msg, HTTP.BAD_REQUEST)
 
     if not check_source_type(media_type, source):
         action = "sync" if sync else "query"
-        return error_response(
-            f"Cannot {action} `{source}` for `{media_type}` media type",
-            HTTP.BAD_REQUEST,
-        )
-    return None
+        msg = f"Cannot {action} `{source}` for `{media_type}` media type"
+        raise ApiError(msg, HTTP.BAD_REQUEST)
 
 
 def require_update_fields(validated_data):
@@ -217,61 +229,108 @@ def require_update_fields(validated_data):
         raise ParseError(msg)
 
 
-def apply_validated_fields(instance, validated_data):
-    """Set the validated request fields on a model instance.
+def get_form_errors(form):
+    """Return the errors of a form as the field errors of a ValidationError."""
+    return {
+        "non_field_errors" if field == NON_FIELD_ERRORS else field: [
+            error["message"] for error in field_errors
+        ]
+        for field, field_errors in form.errors.get_json_data().items()
+    }
 
-    A null value clears a nullable field. Raise a ValidationError for fields that
-    are not editable on the instance or that can't be null.
+
+def validate_update(instance, validated_data):
+    """Return the app form that applies the validated request fields to an instance.
+
+    The form validates the updated instance like the web UI does. Raise a
+    ValidationError for fields that can't be updated or be null, and with the
+    errors of the form.
     """
+    form = get_update_form(instance, validated_data)
+
     errors = {}
     for field, value in validated_data.items():
-        try:
-            model_field = instance._meta.get_field(field)
-        except FieldDoesNotExist:
+        if field not in form.fields:
             errors[field] = ["This field can't be updated for this media type."]
-            continue
-        if value is None and not model_field.null:
+        elif value is None and not instance._meta.get_field(field).null:
             errors[field] = ["This field may not be null."]
-            continue
-        setattr(instance, field, value)
-
     if errors:
         raise ValidationError(errors)
 
+    if not form.is_valid():
+        raise ValidationError(get_form_errors(form))
+    return form
 
-def save_validated_fields(instance, validated_data, detail):
-    """Apply validated fields to an instance, save it and refresh from the DB.
 
-    Return None on success, or an error response with the given detail.
+def save_update(form, detail):
+    """Save the form of an update and refresh its instance from the DB.
+
+    Raise a 400 ApiError with the given detail if the instance can't be saved.
     """
-    apply_validated_fields(instance, validated_data)
     try:
-        instance.save()
-    except Exception as e:  # noqa: BLE001
-        return error_response(detail, HTTP.BAD_REQUEST, e)
-    instance.refresh_from_db()
-    return None
+        form.save()
+    except Exception as e:
+        raise ApiError(detail, HTTP.BAD_REQUEST, exc=e) from e
+    form.instance.refresh_from_db()
+
+
+def sync_item_metadata(media_type, media_id, source, season_number=None):
+    """Sync the metadata of an item, or raise a 429 ApiError if it was just synced."""
+    try:
+        sync.sync_metadata(media_type, media_id, source, season_number)
+    except sync.RecentlySyncedError as error:
+        msg = "The data was recently synced, please wait a few seconds."
+        raise ApiError(
+            msg,
+            HTTP.TOO_MANY_REQUESTS,
+            headers={"Retry-After": str(error.retry_after)},
+        ) from None
+
+
+# Actions of the permission checks of the lists, for their 403 messages
+LIST_PERMISSION_ACTIONS = {
+    CustomList.user_can_view: "view",
+    CustomList.user_can_edit: "edit",
+    CustomList.user_can_delete: "delete",
+}
+
+
+def get_custom_list(list_id, user, permission, prefetch=("items",)):
+    """Return a custom list after checking that the user has a permission on it.
+
+    `permission` is a `CustomList` check like `CustomList.user_can_edit`. Raise a
+    404 ApiError if the list doesn't exist, and a 403 one if the user doesn't
+    have the permission.
+    """
+    try:
+        custom_list = (
+            CustomList.objects.select_related("owner")
+            .prefetch_related(*prefetch)
+            .get(id=list_id)
+        )
+    except CustomList.DoesNotExist:
+        msg = "List not found."
+        raise ApiError(msg, HTTP.NOT_FOUND) from None
+
+    if not permission(custom_list, user):
+        action = LIST_PERMISSION_ACTIONS[permission]
+        msg = f"You do not have permission to {action} this list."
+        raise ApiError(msg, HTTP.FORBIDDEN)
+    return custom_list
 
 
 def fetch_episode_metadata(media_id, source, season_number, episode_number):
-    """Fetch season metadata and locate one episode in it."""
-    try:
-        media_metadata = services.get_media_metadata(
-            MediaTypes.SEASON.value,
-            media_id,
-            source,
-            [season_number],
-        )
-    except Exception as e:  # noqa: BLE001
-        return (
-            None,
-            None,
-            error_response(
-                "An error occurred while fetching media metadata.",
-                HTTP.INTERNAL_SERVER_ERROR,
-                e,
-            ),
-        )
+    """Fetch season metadata and locate one episode in it.
+
+    Return the season metadata and the episode, or raise a 404 ApiError if the
+    episode isn't in the season.
+    """
+    media_metadata = services.get_media_metadata(
+        MediaTypes.SEASON.value,
+        media_id,
+        source,
+        [season_number],
+    )
 
     episode = None
     if media_metadata:
@@ -284,12 +343,9 @@ def fetch_episode_metadata(media_id, source, season_number, episode_number):
             None,
         )
     if not episode:
-        return (
-            None,
-            None,
-            Response({"detail": "Episode not found."}, status=HTTP.NOT_FOUND),
-        )
-    return media_metadata, episode, None
+        msg = "Episode not found."
+        raise ApiError(msg, HTTP.NOT_FOUND)
+    return media_metadata, episode
 
 
 def build_item_id(item):
@@ -374,9 +430,7 @@ def get_latest_medias_by_item_id(user, items):
 
     medias_by_item_id = {}
     for media_type, type_items in items_by_type.items():
-        model = MEDIA_TYPE_COMPLETE_MODEL_MAP.get(media_type)
-        if model is None:
-            continue
+        model = apps.get_model(app_label="app", model_name=media_type)
 
         user_filter = (
             {"related_season__user": user}
@@ -544,13 +598,6 @@ def get_media_status(status, *, reverse=False):
     return MEDIA_STATUS_MAP.get(status)
 
 
-def get_progress_from_status(status):
-    """Return the progress value based on the media status."""
-    if status == MEDIA_STATUS_MAP["Completed"]:
-        return 1
-    return 0
-
-
 def get_timeline(user_media):
     """Build a timeline of media consumption organized by month-year."""
     timeline = defaultdict(list)
@@ -668,55 +715,31 @@ def parse_excluded_items(request):
 
 
 def parse_limit_offset(request):
-    """Parse and validate limit/offset query params.
+    """Parse and validate the limit and offset query params.
 
-    If no error, error_response is None. On validation error, returns a DRF Response.
+    Return the limit, capped to MAX_RESULT_LIMIT, and the offset. Raise a 400
+    ApiError if they aren't valid.
     """
     raw_limit = request.GET.get("limit")
     raw_offset = request.GET.get("offset")
 
-    if raw_limit in [None, ""]:
-        limit = 20
-    else:
-        try:
-            limit = int(raw_limit)
-        except (TypeError, ValueError):
-            return (
-                None,
-                None,
-                Response(
-                    {"detail": "Invalid limit parameter"},
-                    status=HTTP.BAD_REQUEST,
-                ),
-            )
-    if raw_offset in [None, ""]:
-        offset = 0
-    else:
-        try:
-            offset = int(raw_offset)
-        except (TypeError, ValueError):
-            return (
-                None,
-                None,
-                Response(
-                    {"detail": "Invalid offset parameter"},
-                    status=HTTP.BAD_REQUEST,
-                ),
-            )
-    if limit <= 0 or offset < 0:
-        return (
-            None,
-            None,
-            Response(
-                {
-                    "detail": "limit must be >0 and offset must be >=0",
-                },
-                status=HTTP.BAD_REQUEST,
-            ),
-        )
+    try:
+        limit = 20 if raw_limit in [None, ""] else int(raw_limit)
+    except (TypeError, ValueError):
+        msg = "Invalid limit parameter"
+        raise ApiError(msg, HTTP.BAD_REQUEST) from None
 
-    limit = min(limit, MAX_RESULT_LIMIT)
-    return limit, offset, None
+    try:
+        offset = 0 if raw_offset in [None, ""] else int(raw_offset)
+    except (TypeError, ValueError):
+        msg = "Invalid offset parameter"
+        raise ApiError(msg, HTTP.BAD_REQUEST) from None
+
+    if limit <= 0 or offset < 0:
+        msg = "limit must be >0 and offset must be >=0"
+        raise ApiError(msg, HTTP.BAD_REQUEST)
+
+    return min(limit, MAX_RESULT_LIMIT), offset
 
 
 def parse_status_param(status):
@@ -758,6 +781,7 @@ def fetch_search_results(
             limit=limit,
             offset=offset,
             user=user,
+            show_adult_titles=user.show_adult_titles,
         )
         if not isinstance(last_response, dict) or "results" not in last_response:
             break
@@ -823,27 +847,6 @@ def try_parse_date(value):
     if not parsed:
         msg = "Invalid date format"
         raise ValueError(msg)
-    return parsed
-
-
-def try_parse_datetime_input(value):
-    """Parse an ISO date or datetime value for writable DateTimeField inputs."""
-    if isinstance(value, datetime):
-        parsed = value
-    elif isinstance(value, date):
-        parsed = datetime.combine(value, datetime.min.time())
-    else:
-        parsed = parse_datetime(value)
-        if parsed is None:
-            parsed_date = parse_date(value)
-            if parsed_date is None:
-                msg = "Invalid date format"
-                raise ValueError(msg)
-            parsed = datetime.combine(parsed_date, datetime.min.time())
-
-    if is_naive(parsed):
-        parsed = make_aware(parsed)
-
     return parsed
 
 
@@ -934,33 +937,473 @@ def apply_aggregated_sort(results, sort, direction):
     return [result for _, result in present] + missing
 
 
-def apply_list_sort(queryset, sort, sort_order):
-    """Apply sorting to a List."""
-    if not sort:
-        return queryset
+def get_sorted_lists(user, sort_filter, search=""):
+    """Return the user lists sorted by a `<sort>[_asc|_desc]` api sort.
 
-    if sort not in LIST_SORTS:
-        return None
+    Without a sort, the lists are sorted by name. Raise InvalidSortError if the
+    sort isn't one of LIST_SORTS.
+    """
+    sort, sort_order = parse_sort_filter(sort_filter)
+    if sort and sort not in LIST_SORTS:
+        raise InvalidSortError
+    return CustomList.objects.get_sorted_user_lists(
+        user,
+        LIST_SORTS[sort] if sort else ListSortChoices.NAME,
+        descending=sort_order == "desc",
+        search=search,
+    )
 
-    sort = "id" if sort == "new" else sort
 
-    ordering = ("-" if sort_order == "desc" else "") + sort
+def get_user_season(user, media_id, source, season_number):
+    """Return the user's tracked season, raise a 404 ApiError if it isn't."""
+    season = Season.objects.filter(
+        user=user,
+        item__media_id=media_id,
+        item__source=source,
+        item__season_number=season_number,
+        item__episode_number=None,
+    ).first()
+    if season is None:
+        msg = "Season not found or not tracked."
+        raise ApiError(msg, HTTP.NOT_FOUND)
+    return season
 
-    if sort == "update":
-        return queryset.annotate(
-            update=Subquery(
-                CustomListItem.objects.filter(
-                    custom_list=OuterRef("pk"),
-                )
-                .order_by("-date_added")
-                .values("date_added")[:1],
+
+def group_watch_providers(all_providers, region):
+    """Group a region's watch providers into no charge and paid tiers."""
+    region_providers = (all_providers or {}).get(region, {})
+
+    def merge(*provider_types):
+        # Dedupe by provider id across provider types
+        providers = {}
+        for provider_type in provider_types:
+            for provider in region_providers.get(provider_type, []):
+                providers[provider.get("provider_id")] = {
+                    "provider_id": provider.get("provider_id"),
+                    "provider_name": provider.get("provider_name"),
+                    "image": tmdb.get_image_url(provider.get("logo_path")),
+                    "display_priority": provider.get("display_priority"),
+                }
+        return sorted(
+            providers.values(),
+            key=lambda e: (
+                e["display_priority"] if e["display_priority"] is not None else 999
             ),
-        ).order_by(ordering, "name")
+        )
 
-    if sort == "items":
-        items_ordering = "-items_count" if sort_order == "desc" else "items_count"
-        return queryset.annotate(
-            items_count=Count("items", distinct=True),
-        ).order_by(items_ordering, "name")
+    return {
+        "region": region,
+        "link": region_providers.get("link"),
+        "no_charge": merge("flatrate", "free", "ads"),
+        "paid": merge("buy", "rent"),
+    }
 
-    return queryset.order_by(ordering)
+
+def check_supported_source(supported_sources, media_type, source, feature):
+    """Raise a 400 ApiError if the media type or source is not supported."""
+    if media_type not in supported_sources:
+        supported = ", ".join(f"'{key}'" for key in supported_sources)
+        msg = (
+            f"No {feature} available for `{media_type}` media type. "
+            f"Supported media types: {supported}."
+        )
+        raise ApiError(msg, HTTP.BAD_REQUEST)
+
+    if source not in supported_sources[media_type]:
+        msg = f"Cannot query `{source}` for `{media_type}` media type"
+        raise ApiError(msg, HTTP.BAD_REQUEST)
+
+
+def fetch_images(media_type, source, media_id):
+    """Return the images of a media from its source and the extra artwork sources."""
+    fetchers = {
+        Sources.TMDB.value: lambda: tmdb.media_images(media_type, media_id),
+        Sources.MAL.value: lambda: mal.media_pictures(media_type, media_id),
+        Sources.MANGAUPDATES.value: lambda: mangaupdates.manga_extras(media_id)[
+            "images"
+        ],
+        Sources.IGDB.value: lambda: igdb.game_extras(media_id)["images"],
+        Sources.OPENLIBRARY.value: lambda: openlibrary.book_extras(media_id)["images"],
+        Sources.HARDCOVER.value: lambda: hardcover.book_extras(media_id)["images"],
+        Sources.COMICVINE.value: lambda: comicvine.comic_images(media_id),
+        Sources.BGG.value: lambda: bgg.boardgame_extras(media_id)["images"],
+    }
+    images = tag_images(fetchers[source](), source)
+    add_extra_images(images, get_extra_image_fetchers(media_type, source, media_id))
+    return images
+
+
+def fetch_season_images(media_id, season_number):
+    """Return the posters of a tv season from TMDB and Fanart.tv."""
+    images = tag_images(
+        tmdb.media_images(
+            MediaTypes.TV.value,
+            media_id,
+            season_number=season_number,
+        ),
+        Sources.TMDB.value,
+    )
+    extra_fetchers = []
+    if fanart.is_enabled():
+        extra_fetchers.append(
+            (
+                fanart.PROVIDER,
+                lambda: fanart.tv_images(
+                    tmdb.tv(media_id).get("tvdb_id"),
+                    season_number=season_number,
+                ),
+            ),
+        )
+    add_extra_images(images, extra_fetchers)
+    return images
+
+
+def get_extra_image_fetchers(media_type, source, media_id):
+    """Return the extra artwork sources available for a media."""
+    fetchers = []
+    if media_type == MediaTypes.MOVIE.value and fanart.is_enabled():
+        fetchers.append((fanart.PROVIDER, lambda: fanart.movie_images(media_id)))
+    elif media_type == MediaTypes.TV.value and fanart.is_enabled():
+        fetchers.append(
+            (
+                fanart.PROVIDER,
+                lambda: fanart.tv_images(tmdb.tv(media_id).get("tvdb_id")),
+            ),
+        )
+
+    if source == Sources.MAL.value:
+        fetchers.append(
+            ("anilist", lambda: anilist.media_images(media_type, media_id)),
+        )
+
+    if media_type == MediaTypes.MANGA.value:
+        get_title = (
+            mal.manga if source == Sources.MAL.value else mangaupdates.manga_extras
+        )
+        fetchers.append(
+            (
+                mangadex.PROVIDER,
+                lambda: mangadex.manga_covers(
+                    get_title(media_id)["title"],
+                    source,
+                    media_id,
+                ),
+            ),
+        )
+    return fetchers
+
+
+def tag_images(images, source):
+    """Return a copy of the image groups with the source of every image."""
+    return {
+        group: [{**image, "source": source} for image in group_images]
+        for group, group_images in images.items()
+    }
+
+
+def add_extra_images(images, extra_fetchers):
+    """Append the images of extra sources, skipping duplicates and failures."""
+    seen = {
+        image["original"] for group_images in images.values() for image in group_images
+    }
+    for extra_source, fetch in extra_fetchers:
+        # Extra artwork is optional, a failing source must not break the request
+        try:
+            extra_images = tag_images(fetch(), extra_source)
+        except Exception:
+            logger.exception("Failed to fetch extra images from %s", extra_source)
+            continue
+
+        for group, group_images in extra_images.items():
+            for image in group_images:
+                if image["original"] in seen:
+                    continue
+                seen.add(image["original"])
+                images.setdefault(group, []).append(image)
+
+
+def fetch_cast(media_type, source, media_id, language=None):
+    """Return the cast of a movie, tv serie or anime from its source."""
+    if source == Sources.TMDB.value:
+        return tmdb.media_credits(media_type, media_id)["cast"]
+
+    # Anime cast are the voice actors of each character
+    characters = anilist.media_credits(
+        media_type,
+        media_id,
+        language=language or "japanese",
+    )["characters"]
+    return [
+        {
+            "person_id": actor["id"],
+            "name": actor["name"],
+            "character": character["name"],
+            "image": actor["image"],
+            "order": order,
+            "episode_count": None,
+        }
+        for order, character in enumerate(characters)
+        for actor in character["voice_actors"]
+    ]
+
+
+def fetch_crew(media_type, source, media_id):
+    """Return the crew of a movie, tv serie or anime from its source."""
+    if source == Sources.TMDB.value:
+        return tmdb.media_credits(media_type, media_id)["crew"]
+
+    staff = anilist.media_credits(media_type, media_id)["staff"]
+    return [
+        {
+            "person_id": person["id"],
+            "name": person["name"],
+            "department": None,
+            "jobs": person["roles"],
+            "image": person["image"],
+            "episode_count": None,
+        }
+        for person in staff
+    ]
+
+
+def fetch_credits(credit_type, media_type, source, media_id):
+    """Return the creators or characters of a media from its source."""
+    fetchers = {
+        Sources.MAL.value: lambda: get_anilist_credits(
+            credit_type,
+            media_type,
+            media_id,
+        ),
+        Sources.MANGAUPDATES.value: lambda: mangaupdates.manga_extras(media_id)[
+            "creators"
+        ],
+        Sources.OPENLIBRARY.value: lambda: openlibrary.book_extras(media_id)[
+            "creators"
+        ],
+        Sources.HARDCOVER.value: lambda: hardcover.book_extras(media_id)["creators"],
+        Sources.COMICVINE.value: lambda: comicvine.comic_credits(media_id)[credit_type],
+        Sources.BGG.value: lambda: bgg.boardgame_extras(media_id)["creators"],
+    }
+    return fetchers[source]()
+
+
+def get_anilist_credits(credit_type, media_type, media_id):
+    """Return the staff or characters of an anime or manga from AniList."""
+    anilist_credits = anilist.media_credits(media_type, media_id)
+    if credit_type == "creators":
+        return [{**person, "issue_count": None} for person in anilist_credits["staff"]]
+    return [
+        {
+            "id": character["id"],
+            "name": character["name"],
+            "roles": [character["role"]] if character["role"] else [],
+            "image": character["image"],
+            "issue_count": None,
+            "source_url": character["source_url"],
+        }
+        for character in anilist_credits["characters"]
+    ]
+
+
+def fetch_companies(source, media_id):
+    """Return the companies of a game or board game from its source."""
+    if source == Sources.IGDB.value:
+        return igdb.game_extras(media_id)["companies"]
+    return bgg.boardgame_extras(media_id)["companies"]
+
+
+def get_paginated_credits(request, media_type, source, media_id, credit_type):
+    """Return the paginated creators or characters of a media."""
+    limit, offset = parse_limit_offset(request)
+    check_supported_source(CREDIT_SOURCES[credit_type], media_type, source, credit_type)
+
+    credits_data = fetch_credits(credit_type, media_type, source, media_id)
+    return paginate_data(request, credits_data, limit, offset)
+
+
+def get_cover_state(item, provider_image):
+    """Return the current cover of a media and whether it is a custom one."""
+    custom_image = item.custom_image if item else ""
+    return {
+        "image": custom_image or provider_image,
+        "custom_image": custom_image or None,
+    }
+
+
+def get_cover_metadata(media_type, source, media_id, season_number=None):
+    """Return the metadata and the available images of a media or season."""
+    if season_number is not None:
+        metadata = services.get_media_metadata(
+            MediaTypes.SEASON.value,
+            media_id,
+            source,
+            [season_number],
+        )
+        images = fetch_season_images(media_id, season_number)
+    else:
+        metadata = services.get_media_metadata(media_type, media_id, source)
+        images = fetch_images(media_type, source, media_id)
+    return metadata, images
+
+
+def can_change_cover(media_type, source):
+    """Return whether a media has images to pick a custom cover from."""
+    base_media_type = (
+        MediaTypes.TV.value if media_type == MediaTypes.SEASON.value else media_type
+    )
+    return source in IMAGE_SOURCES.get(base_media_type, [])
+
+
+def get_cover_item_filter(media_type, source, media_id, season_number=None):
+    """Return the Item lookup of the media or season whose cover is customized."""
+    return {
+        "media_id": media_id,
+        "source": source,
+        "media_type": (
+            MediaTypes.SEASON.value if season_number is not None else media_type
+        ),
+        "season_number": season_number,
+    }
+
+
+def set_custom_cover(item_filter, metadata, images, new_image):
+    """Set the custom cover of a media, returning the item or an error message."""
+    # Only images offered by the media images endpoint can be chosen
+    available = {
+        url
+        for image_list in images.values()
+        for image in image_list
+        for url in (image["image"], image["original"])
+    }
+    if new_image not in available:
+        return None, (
+            "image must be one of the images returned by the media images endpoint."
+        )
+
+    item = Item.objects.filter(**item_filter, episode_number=None).first()
+    if item is None:
+        item = Item.objects.create(
+            **item_filter,
+            title=metadata.get("title"),
+            image=new_image,
+            custom_image=new_image,
+        )
+    else:
+        item.custom_image = new_image
+        item.save()
+    return item, None
+
+
+def resolve_cover(request, media_type, source, media_id, season_number=None):
+    """Get, set or reset the custom cover of a media or season.
+
+    Return the cover state of the media. Raise a 400 ApiError if the request is
+    not valid.
+    """
+    check_supported_source(IMAGE_SOURCES, media_type, source, "covers")
+
+    if season_number is not None and media_type != MediaTypes.TV.value:
+        msg = "Seasons are supported only for 'tv' media type."
+        raise ApiError(msg, HTTP.BAD_REQUEST)
+
+    new_image = (request.data or {}).get("image")
+    if request.method == "PUT" and (not new_image or not isinstance(new_image, str)):
+        msg = "image is required."
+        raise ApiError(msg, HTTP.BAD_REQUEST)
+
+    metadata, images = get_cover_metadata(media_type, source, media_id, season_number)
+
+    item_filter = get_cover_item_filter(media_type, source, media_id, season_number)
+    item = Item.objects.filter(**item_filter, episode_number=None).first()
+
+    if request.method == "PUT":
+        item, error = set_custom_cover(item_filter, metadata, images, new_image)
+        if error:
+            raise ApiError(error, HTTP.BAD_REQUEST)
+    elif request.method == "DELETE":
+        reset_custom_cover(item, metadata)
+
+    return get_cover_state(item, metadata.get("image"))
+
+
+def reset_custom_cover(item, metadata):
+    """Remove the custom cover of an item, restoring the provider image."""
+    if item is None or not item.custom_image:
+        return
+    item.custom_image = ""
+    item.image = metadata.get("image") or settings.IMG_NONE
+    item.save(update_fields=["custom_image", "image"])
+
+
+def filter_images(images, image_type=None):
+    """Return every image type, keeping only the given type if one is set."""
+    return {
+        key: (images.get(key, []) if image_type in (None, key) else [])
+        for key in IMAGE_TYPES
+    }
+
+
+def filter_known_for(known_for, media_type=None, department=None):
+    """Filter known for media by type and department, flattening their jobs."""
+    results = []
+    for media in known_for:
+        if media_type and media["media_type"] != media_type:
+            continue
+
+        departments = media["departments"]
+        if department:
+            departments = {
+                name: jobs
+                for name, jobs in departments.items()
+                if name and name.lower() == department.lower()
+            }
+            if not departments:
+                continue
+
+        jobs = []
+        for department_jobs in departments.values():
+            jobs.extend(job for job in department_jobs if job not in jobs)
+
+        results.append(
+            {
+                **media,
+                "character": media["character"] if "Acting" in departments else None,
+                "departments": sorted(
+                    departments,
+                    key=lambda name: (name != "Acting", name),
+                ),
+                "jobs": jobs,
+            },
+        )
+    return results
+
+
+def parse_watch_provider_region(request):
+    """Return the watch provider region, falling back to the user's preference.
+
+    Raise a 400 ApiError if neither is set.
+    """
+    region = request.GET.get("region") or request.user.watch_provider_region
+    if not region or region == WATCH_PROVIDER_REGION_UNSET:
+        msg = (
+            "Watch provider region not set. Pass the `region` query "
+            "parameter or set it in the user preferences."
+        )
+        raise ApiError(msg, HTTP.BAD_REQUEST)
+
+    return region.upper()
+
+
+def forbid_demo_user(user):
+    """Raise PermissionDenied if the user is a demo account (view-only settings)."""
+    if user.is_demo:
+        msg = "This section is view-only for demo accounts."
+        raise PermissionDenied(msg)
+
+
+def revoke_user_sessions(user):
+    """Sign the user out of every web login session."""
+    user_id = str(user.pk)
+    for session in Session.objects.filter(expire_date__gt=now()):
+        if session.get_decoded().get("_auth_user_id") == user_id:
+            session.delete()

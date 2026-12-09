@@ -557,6 +557,19 @@ class EditListViewTest(TestCase):
         self.assertEqual(self.list.name, "Updated List")
         self.assertEqual(self.list.description, "Updated Description")
 
+    def test_edit_list_invalid_shows_errors(self):
+        """An invalid edit should keep the list and say what is wrong."""
+        self.client.login(**self.credentials)
+        response = self.client.post(
+            reverse("list_edit"),
+            {"list_id": self.list.id, "name": ""},
+            follow=True,
+        )
+
+        self.assertContains(response, "This field is required.")
+        self.list.refresh_from_db()
+        self.assertEqual(self.list.name, "Test List")
+
     def test_edit_list_collaborator(self):
         """Test editing an existing custom list as a collaborator."""
         self.client.login(**self.collaborator_credentials)
@@ -571,6 +584,47 @@ class EditListViewTest(TestCase):
         self.list.refresh_from_db()
         self.assertEqual(self.list.name, "Updated List")
         self.assertEqual(self.list.description, "Updated Description")
+        self.assertEqual(list(self.list.collaborators.all()), [self.collaborator])
+
+    def test_edit_list_owner_changes_collaborators(self):
+        """The owner of a list should be able to change its collaborators."""
+        other = get_user_model().objects.create_user(username="other")
+        self.client.login(**self.credentials)
+        self.client.post(
+            reverse("list_edit"),
+            {
+                "list_id": self.list.id,
+                "name": "Test List",
+                "collaborators": [other.id],
+            },
+        )
+        self.assertEqual(list(self.list.collaborators.all()), [other])
+
+    def test_edit_list_collaborator_cannot_change_collaborators(self):
+        """A collaborator should edit the list without changing its collaborators."""
+        other = get_user_model().objects.create_user(username="other")
+        self.client.login(**self.collaborator_credentials)
+        self.client.post(
+            reverse("list_edit"),
+            {
+                "list_id": self.list.id,
+                "name": "Updated List",
+                "collaborators": [other.id],
+            },
+        )
+        self.list.refresh_from_db()
+        self.assertEqual(self.list.name, "Updated List")
+        self.assertEqual(list(self.list.collaborators.all()), [self.collaborator])
+
+    def test_collaborator_edit_form_has_no_collaborators(self):
+        """Only the owner should see the collaborators in the edit form."""
+        self.client.login(**self.collaborator_credentials)
+        response = self.client.get(reverse("list_detail", args=[self.list.id]))
+        self.assertNotIn("collaborators", response.context["form"].fields)
+
+        self.client.login(**self.credentials)
+        response = self.client.get(reverse("list_detail", args=[self.list.id]))
+        self.assertIn("collaborators", response.context["form"].fields)
 
 
 class DeleteListViewTest(TestCase):

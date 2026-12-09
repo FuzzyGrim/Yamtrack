@@ -1,9 +1,10 @@
 import logging
 from http import HTTPStatus as HTTP  # noqa: N814
 
-from django.conf import settings
 from django.http import JsonResponse
 from django.template.response import ContentNotRenderedError, TemplateResponse
+
+from api.exceptions import server_error_data
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +25,7 @@ class ApiJsonErrorMiddleware:
             content_type = self._get_content_type(response)
 
             if self._should_convert_to_json(status, content_type):
-                return self._build_json_error_response(response, status)
+                return self._build_json_error_response(status)
 
         return response
 
@@ -73,28 +74,14 @@ class ApiJsonErrorMiddleware:
             not content_type or "html" in content_type.lower()
         )
 
-    def _build_json_error_response(self, response, status):
-        """Build JSON error response."""
+    @staticmethod
+    def _build_json_error_response(status):
+        """Build the JSON error response of an HTML error response."""
         try:
             detail = HTTP(status).phrase
         except ValueError:
             detail = "Unknown status"
-
-        payload = {"detail": detail}
-
-        if settings.DEBUG and hasattr(response, "content"):
-            detail = self._extract_debug_detail(response)
-            if detail:
-                payload["debug_html_snippet"] = detail[:2000]
-
-        return JsonResponse(payload, status=status)
-
-    def _extract_debug_detail(self, response):
-        """Extract debug detail from response content."""
-        try:
-            return response.content.decode(errors="ignore")
-        except Exception:  # noqa: BLE001
-            return None
+        return JsonResponse({"detail": detail}, status=status)
 
     def process_exception(self, request, exception):
         """Intercept unhandled exceptions for API paths and return JSON.
@@ -113,6 +100,7 @@ class ApiJsonErrorMiddleware:
             exc_info=exception,
         )
 
-        detail = str(exception) if settings.DEBUG else "Internal server error."
-
-        return JsonResponse({"detail": detail}, status=HTTP.INTERNAL_SERVER_ERROR)
+        return JsonResponse(
+            server_error_data(exception),
+            status=HTTP.INTERNAL_SERVER_ERROR,
+        )

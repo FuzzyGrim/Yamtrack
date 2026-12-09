@@ -62,7 +62,7 @@ class HealthView(drf_views.APIView):
                 description="API is healthy",
                 examples=[HEALTH_EXAMPLE],
             ),
-            500: OpenApiResponse(
+            503: OpenApiResponse(
                 HealthResponseSerializer,
                 description="One or more health checks failed",
             ),
@@ -77,7 +77,7 @@ class HealthView(drf_views.APIView):
         }
         response_data = HealthResponseSerializer(health_data).data
         has_errors = any(result.error for result in results)
-        status_code = HTTP.INTERNAL_SERVER_ERROR if has_errors else HTTP.OK
+        status_code = HTTP.SERVICE_UNAVAILABLE if has_errors else HTTP.OK
         return Response(response_data, status=status_code)
 
 

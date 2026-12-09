@@ -3,7 +3,7 @@ from unittest.mock import patch
 from api.helpers import MAX_SEARCH_PROVIDER_PAGES
 
 from .base import YamtrackApiTestCase
-from .helpers import check_pagination_structure
+from .helpers import check_pagination_structure, provider_api_error
 
 
 def _search_result(media_id, title):
@@ -53,6 +53,26 @@ class SearchTests(YamtrackApiTestCase):
         self.assertEqual(episode_response.status_code, 400)
 
     @patch("app.providers.services.search")
+    def test_search_provider_error_returns_bad_gateway(self, mock_search):
+        """Search should return a 502 with the provider message when it fails."""
+        with self.assertLogs("app.providers.services", "ERROR"):
+            mock_search.side_effect = provider_api_error(500)
+
+        response = self.call_api(
+            "get",
+            "api_search_provider",
+            args=("movie",),
+            params={"search": "matrix"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(
+            response.json(),
+            {"detail": str(mock_search.side_effect)},
+        )
+
+    @patch("app.providers.services.search")
     def test_search_returns_paginated_payload(self, mock_search):
         """Search endpoint should return paginated response with provider data."""
         mock_search.return_value = {
@@ -74,6 +94,7 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
+            params={"search": "matrix"},
             headers=self.auth_headers,
         )
 
@@ -122,11 +143,43 @@ class SearchTests(YamtrackApiTestCase):
             limit=5,
             offset=2,
             user=self.user1,
+            show_adult_titles=True,
         )
 
         payload = response.json()
         self.assertEqual(payload["pagination"]["limit"], 5)
         self.assertEqual(payload["pagination"]["offset"], 2)
+
+    @patch("app.providers.services.search")
+    def test_search_respects_show_adult_titles_preference(self, mock_search):
+        """Search endpoint should hide adult titles when the user disabled them."""
+        self.user1.show_adult_titles = False
+        self.user1.save(update_fields=["show_adult_titles"])
+        mock_search.return_value = {
+            "results": [_search_result(1, "Example")],
+            "total_results": 1,
+            "total_pages": 1,
+        }
+
+        response = self.call_api(
+            "get",
+            "api_search_provider",
+            args=("movie",),
+            params={"search": "matrix"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        mock_search.assert_called_once_with(
+            "movie",
+            "matrix",
+            1,
+            None,
+            limit=20,
+            offset=0,
+            user=self.user1,
+            show_adult_titles=False,
+        )
 
     @patch("app.providers.services.search")
     def test_search_enforces_max_limit(self, mock_search):
@@ -141,13 +194,33 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
-            params={"limit": "999"},
+            params={"search": "matrix", "limit": "999"},
             headers=self.auth_headers,
         )
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(mock_search.call_args.kwargs["limit"], 200)
         self.assertEqual(response.json()["pagination"]["limit"], 200)
+
+    @patch("app.providers.services.search")
+    def test_search_rejects_blank_query(self, mock_search):
+        """Search should require a query, without calling the provider."""
+        for params in ({}, {"search": ""}, {"search": "   "}):
+            with self.subTest(params=params):
+                response = self.call_api(
+                    "get",
+                    "api_search_provider",
+                    args=("movie",),
+                    params=params,
+                    headers=self.auth_headers,
+                )
+
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.json()["detail"],
+                    "The search query can't be blank.",
+                )
+        mock_search.assert_not_called()
 
     def test_search_rejects_invalid_limit(self):
         """Search endpoint should reject non-integer limit values."""
@@ -201,7 +274,12 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
-            params={"source": "manual", "limit": "2", "offset": "2"},
+            params={
+                "search": "matrix",
+                "source": "manual",
+                "limit": "2",
+                "offset": "2",
+            },
             headers=self.auth_headers,
         )
 
@@ -224,7 +302,7 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
-            params={"limit": "10", "offset": "150"},
+            params={"search": "matrix", "limit": "10", "offset": "150"},
             headers=self.auth_headers,
         )
 
@@ -269,7 +347,7 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
-            params={"limit": "2", "offset": "2"},
+            params={"search": "matrix", "limit": "2", "offset": "2"},
             headers=self.auth_headers,
         )
 
@@ -293,6 +371,7 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
+            params={"search": "matrix"},
             headers=self.auth_headers,
         )
 
@@ -310,6 +389,7 @@ class SearchTests(YamtrackApiTestCase):
             "get",
             "api_search_provider",
             args=("movie",),
+            params={"search": "matrix"},
             headers=self.auth_headers,
         )
 

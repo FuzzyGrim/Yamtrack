@@ -132,16 +132,11 @@ def episode(media_id, season_number, episode_number):
     return None
 
 
-def process_episodes(season_metadata, episodes_in_db):
-    """Process the episodes for the selected season."""
-    # Convert the queryset to a dictionary for efficient lookups
-    tracked_episodes = {}
-    for ep in episodes_in_db:
-        episode_number = ep.item.episode_number
-        if episode_number not in tracked_episodes:
-            tracked_episodes[episode_number] = []
-        tracked_episodes[episode_number].append(ep)
+def process_episodes(season_metadata, tracked_episodes):
+    """Process the episodes for the selected season.
 
+    `tracked_episodes` maps the episode numbers to the user's watches of them.
+    """
     episodes_metadata = []
 
     for episode in season_metadata["episodes"]:

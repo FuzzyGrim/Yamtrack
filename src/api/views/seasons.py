@@ -1,68 +1,73 @@
 from http import HTTPStatus as HTTP  # noqa: N814
 
-from django.conf import settings
-from django.core.cache import cache
-from drf_spectacular.types import OpenApiTypes
+from django.db import transaction
+from django.utils import timezone
 from drf_spectacular.utils import (
-    OpenApiParameter,
     OpenApiResponse,
     extend_schema,
 )
 from rest_framework import views as drf_views
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
-from api.changes_history_processor import (
-    get_changes_history_entries,
-)
 from api.examples import (
-    ADDED_TO_LIST_EXAMPLE,
     CONSUMPTION_EXAMPLE,
-    CONSUMPTION_HISTORY_EXAMPLE,
-    MEDIA_LISTS_EXAMPLE,
     METADATA_SYNCED_EXAMPLE,
-    SEASON_CHANGES_HISTORY_EXAMPLE,
     SEASON_DETAILS_EXAMPLE,
     SEASON_EPISODES_EXAMPLE,
+    TRACKED_SEASON_EXAMPLE,
 )
+from api.exceptions import ApiError
 from api.helpers import (
-    apply_validated_fields,
-    error_response,
+    get_form_errors,
     get_item_lists,
     get_lists_by_number,
+    get_user_season,
     paginate_data,
     parse_limit_offset,
     require_update_fields,
-    save_validated_fields,
+    save_update,
+    sync_item_metadata,
     validate_media_path,
+    validate_update,
 )
 from api.schemas import (
+    PAGINATION_PARAMS,
+    SEASON_PATH_PARAMS,
+    BadGatewayResponse,
     BadRequestResponse,
-    ForbiddenResponse,
+    ConflictResponse,
     MediaIdParam,
     MediaTypeParam,
     NotFoundResponse,
-    PaginationLimitParam,
-    PaginationOffsetParam,
     SeasonNumberParam,
     SourceCompleteParam,
     TooManyRequestsResponse,
 )
 from api.serializers import (
     ApiMessageResponseSerializer,
-    ChangesHistoryEntrySerializer,
     CompleteMediaSerializer,
     EpisodeSerializer,
     HistorySerializer,
-    ListMinimizedSerializer,
-    PaginatedChangesHistoryResponseSerializer,
+    MediaSerializer,
     PaginatedEpisodesSerializer,
-    PaginatedHistoryResponseSerializer,
-    PaginatedListsMinimizedResponseSerializer,
     UpdateSeasonSerializer,
+    WatchSeasonSerializer,
 )
-from app.models import BasicMedia, Item, MediaTypes
-from app.providers import services, tmdb
-from lists.models import CustomList, CustomListItem
+from app import details, tracking
+from app.forms import get_form_class
+from app.models import TV, BasicMedia, MediaTypes, Season
+from app.providers import services
+from users.models import MediaStatusChoices
+
+from .scoped import (
+    SEASON,
+    ChangesHistoryView,
+    ConsumptionEntryDetailView,
+    ConsumptionHistoryView,
+    ItemListDetailView,
+    ItemListsView,
+)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/
@@ -74,12 +79,7 @@ class MediaSeasonDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="season_detail_delete",
         summary="Delete season",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-        ],
+        parameters=[*SEASON_PATH_PARAMS],
         responses={
             204: OpenApiResponse(description="Media item deleted successfully"),
             400: BadRequestResponse,
@@ -90,32 +90,19 @@ class MediaSeasonDetailView(drf_views.APIView):
         """Delete a tracked season item for the authenticated user."""
         user = request.user
 
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.SEASON.value,
-        )
-        if error is not None:
-            return error
+        validate_media_path(media_type, source, child_type=MediaTypes.SEASON.value)
 
-        try:
-            user_medias = BasicMedia.objects.filter_media(
-                user,
-                media_id,
-                MediaTypes.SEASON.value,
-                source,
-                season_number=season_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                HTTP.INTERNAL_SERVER_ERROR.phrase, HTTP.INTERNAL_SERVER_ERROR, e
-            )
+        user_medias = BasicMedia.objects.filter_media(
+            user,
+            media_id,
+            MediaTypes.SEASON.value,
+            source,
+            season_number=season_number,
+        )
 
         if not user_medias:
-            return Response(
-                {"detail": "Season not found or not tracked."},
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Season not found or not tracked."
+            raise ApiError(msg, HTTP.NOT_FOUND)
 
         for media in user_medias:
             media.delete()
@@ -127,12 +114,7 @@ class MediaSeasonDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="season_detail_get",
         summary="Get season details",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-        ],
+        parameters=[*SEASON_PATH_PARAMS],
         responses={
             200: OpenApiResponse(
                 CompleteMediaSerializer,
@@ -141,104 +123,36 @@ class MediaSeasonDetailView(drf_views.APIView):
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
         },
     )
     def get(self, request, media_type, source, media_id, season_number):
         """Retrieve details of a specific season for the authenticated user."""
-        user = request.user
+        validate_media_path(media_type, source, child_type=MediaTypes.SEASON.value)
 
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.SEASON.value,
-        )
-        if error is not None:
-            return error
-
-        try:
-            media_metadata = services.get_media_metadata(
-                MediaTypes.SEASON.value,
-                media_id,
-                source,
-                [season_number],
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                HTTP.INTERNAL_SERVER_ERROR.phrase, HTTP.INTERNAL_SERVER_ERROR, e
-            )
-
-        if not media_metadata:
-            return Response(
-                {"detail": "Season not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        try:
-            user_medias = BasicMedia.objects.filter_media_prefetch(
-                user,
-                media_id,
-                MediaTypes.SEASON.value,
-                source,
-                season_number=season_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                HTTP.INTERNAL_SERVER_ERROR.phrase, HTTP.INTERNAL_SERVER_ERROR, e
-            )
-
-        season_episodes = list(
-            BasicMedia.objects.get_season_episodes(
-                user,
-                media_id,
-                source,
-                season_number=season_number,
-            ),
-        )
-        episode_lists_by_number = BasicMedia.objects.get_season_episode_lists_by_number(
-            user,
-            season_episodes,
-        )
-        for tracked in season_episodes:
-            episode_number = getattr(tracked.item, "episode_number", None)
-            if episode_number is not None:
-                tracked.lists = episode_lists_by_number.get(episode_number, [])
-
-        episodes_by_number = {
-            tracked.item.episode_number: tracked
-            for tracked in season_episodes
-            if getattr(tracked, "item", None) is not None
-            and tracked.item.episode_number is not None
-        }
-
-        lists = get_item_lists(
-            user,
+        media_metadata = services.get_media_metadata(
+            MediaTypes.SEASON.value,
             media_id,
             source,
-            MediaTypes.SEASON.value,
-            season_number=season_number,
+            [season_number],
         )
+        if not media_metadata:
+            msg = "Season not found."
+            raise ApiError(msg, HTTP.NOT_FOUND)
 
-        data = {
-            "media_metadata": media_metadata,
-            "user_medias": user_medias,
-            "episodes": episodes_by_number,
-            "lists": lists,
-        }
-
-        serialized = CompleteMediaSerializer(
-            data,
-        ).data
-        return Response(serialized, status=HTTP.OK)
+        detail = self.get_detail(
+            request.user,
+            source,
+            media_id,
+            season_number,
+            media_metadata,
+        )
+        return Response(detail, status=HTTP.OK)
 
     @extend_schema(
         operation_id="season_detail_patch",
         summary="Update season",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-        ],
+        parameters=[*SEASON_PATH_PARAMS],
         request=UpdateSeasonSerializer,
         responses={
             200: OpenApiResponse(
@@ -248,38 +162,26 @@ class MediaSeasonDetailView(drf_views.APIView):
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
         },
     )
     def patch(self, request, media_type, source, media_id, season_number):
         """Update a tracked season item."""
         user = request.user
 
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.SEASON.value,
-        )
-        if error is not None:
-            return error
+        validate_media_path(media_type, source, child_type=MediaTypes.SEASON.value)
 
-        try:
-            user_medias = BasicMedia.objects.filter_media(
-                user,
-                media_id,
-                MediaTypes.SEASON.value,
-                source,
-                season_number=season_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                HTTP.INTERNAL_SERVER_ERROR.phrase, HTTP.INTERNAL_SERVER_ERROR, e
-            )
+        user_medias = BasicMedia.objects.filter_media(
+            user,
+            media_id,
+            MediaTypes.SEASON.value,
+            source,
+            season_number=season_number,
+        )
 
         if not user_medias:
-            return Response(
-                {"detail": "Season not found or not tracked."},
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Season not found or not tracked."
+            raise ApiError(msg, HTTP.NOT_FOUND)
 
         media = user_medias[0]
 
@@ -291,22 +193,52 @@ class MediaSeasonDetailView(drf_views.APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         require_update_fields(data)
+        form = validate_update(media, data)
 
-        try:
-            media_metadata = services.get_media_metadata(
-                MediaTypes.SEASON.value,
+        # Fetched before saving, so that nothing is saved if the provider fails
+        media_metadata = services.get_media_metadata(
+            MediaTypes.SEASON.value,
+            media_id,
+            source,
+            [season_number],
+        )
+        save_update(form, "Failed to update season.")
+
+        detail = self.get_detail(user, source, media_id, season_number, media_metadata)
+        return Response(detail, status=HTTP.OK)
+
+    @staticmethod
+    def get_detail(user, source, media_id, season_number, media_metadata):
+        """Return the provider metadata of a season with the user's tracking data.
+
+        The tracking data are the user's consumptions and lists of the season and
+        of its episodes.
+        """
+        user_medias = details.get_user_medias(
+            user,
+            media_metadata,
+            MediaTypes.SEASON.value,
+            media_id,
+            source,
+            season_number=season_number,
+        )
+
+        # Each episode shows its latest watch
+        episodes_by_number = {
+            number: watches[0]
+            for number, watches in details.get_tracked_episodes(
+                user,
                 media_id,
                 source,
-                [season_number],
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                HTTP.INTERNAL_SERVER_ERROR.phrase, HTTP.INTERNAL_SERVER_ERROR, e
-            )
-
-        error = save_validated_fields(media, data, "Failed to update season.")
-        if error is not None:
-            return error
+                season_number,
+            ).items()
+        }
+        episode_lists_by_number = BasicMedia.objects.get_season_episode_lists_by_number(
+            user,
+            episodes_by_number.values(),
+        )
+        for number, episode in episodes_by_number.items():
+            episode.lists = episode_lists_by_number.get(number, [])
 
         lists = get_item_lists(
             user,
@@ -316,87 +248,106 @@ class MediaSeasonDetailView(drf_views.APIView):
             season_number=season_number,
         )
 
-        data = {
-            "media_metadata": media_metadata,
-            "user_medias": user_medias,
-            "lists": lists,
-        }
-
-        serialized = CompleteMediaSerializer(
-            data,
+        return CompleteMediaSerializer(
+            {
+                "media_metadata": media_metadata,
+                "user_medias": user_medias,
+                "episodes": episodes_by_number,
+                "lists": lists,
+            },
         ).data
-        return Response(serialized, status=HTTP.OK)
-
-
-# /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/changes_history/
-class MediaSeasonChangesHistoryView(drf_views.APIView):
-    """Changes history season view."""
-
-    serializer_class = PaginatedChangesHistoryResponseSerializer
 
     @extend_schema(
-        operation_id="season_changes_history_get",
-        summary="Get season changes history",
+        operation_id="media_season_detail_post",
+        summary="Track a season",
         parameters=[
             MediaTypeParam,
             SourceCompleteParam,
             MediaIdParam,
             SeasonNumberParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
         ],
+        request=UpdateSeasonSerializer,
         responses={
-            200: OpenApiResponse(
-                PaginatedChangesHistoryResponseSerializer,
-                description="Successful response",
-                examples=[SEASON_CHANGES_HISTORY_EXAMPLE],
+            201: OpenApiResponse(
+                MediaSerializer,
+                description="Season tracked successfully",
+                examples=[TRACKED_SEASON_EXAMPLE],
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            409: ConflictResponse,
         },
     )
-    def get(self, request, media_type, source, media_id, season_number):
-        """Retrieve changes history timeline entries for a season."""
-        limit, offset, err = parse_limit_offset(request)
-        if err:
-            return err
+    def post(self, request, media_type, source, media_id, season_number):
+        """Track a season of a tv serie for the authenticated user."""
+        user = request.user
 
-        error = validate_media_path(
+        validate_media_path(
             media_type,
             source,
             child_type=MediaTypes.SEASON.value,
         )
-        if error is not None:
-            return error
 
-        user_medias = BasicMedia.objects.filter_media(
-            request.user,
-            media_id,
-            MediaTypes.SEASON.value,
-            source,
-            season_number=season_number,
+        # The season can be tracked only if the user is tracking its tv serie
+        parent_tv = TV.objects.filter(
+            item__media_id=media_id,
+            item__source=source,
+            item__media_type=MediaTypes.TV.value,
+            user=user,
+        ).first()
+        if parent_tv is None:
+            msg = "Parent tv serie is not tracked yet."
+            raise ApiError(msg, HTTP.BAD_REQUEST)
+
+        if Season.objects.filter(
+            user=user,
+            item__media_id=media_id,
+            item__source=source,
+            item__season_number=season_number,
+            item__episode_number=None,
+        ).exists():
+            msg = "Conflict. Season is already tracked."
+            raise ApiError(msg, HTTP.CONFLICT)
+
+        serializer = UpdateSeasonSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = dict(serializer.validated_data)
+        # default status when tracking a new season will be "planning"
+        data["status"] = data.get("status") or MediaStatusChoices.PLANNING
+
+        # Validate the fields before fetching the season from the provider
+        form = get_form_class(MediaTypes.SEASON.value)(
+            {
+                **data,
+                "media_type": MediaTypes.SEASON.value,
+                "source": source,
+                "media_id": media_id,
+            },
         )
+        if not form.is_valid():
+            raise ValidationError(get_form_errors(form))
 
-        if not user_medias:
-            return Response(
-                {"detail": "Season not found or not tracked."},
-                status=HTTP.NOT_FOUND,
+        try:
+            media = tracking.track_media(
+                user,
+                MediaTypes.SEASON.value,
+                media_id,
+                source,
+                data,
+                season_number,
             )
+        except tracking.InvalidFormError as error:
+            raise ValidationError(get_form_errors(error.form)) from None
+        except tracking.AlreadyTrackedError:
+            msg = "Conflict. Season is already tracked."
+            raise ApiError(msg, HTTP.CONFLICT) from None
 
-        entries = get_changes_history_entries(user_medias, MediaTypes.SEASON.value)
+        return Response(MediaSerializer(media).data, status=HTTP.CREATED)
 
-        paginated_data = paginate_data(
-            request,
-            entries,
-            limit,
-            offset,
-        )
-        paginated_data["results"] = ChangesHistoryEntrySerializer(
-            paginated_data["results"],
-            many=True,
-            context={"media_type": MediaTypes.SEASON.value},
-        ).data
-        return Response(paginated_data, status=HTTP.OK)
+
+# /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/changes_history/
+class MediaSeasonChangesHistoryView(ChangesHistoryView, scope=SEASON):
+    """Changes history season view."""
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/episodes/
@@ -408,14 +359,7 @@ class MediaSeasonEpisodesView(drf_views.APIView):
     @extend_schema(
         operation_id="season_episodes_get",
         summary="Get season episodes",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[*SEASON_PATH_PARAMS, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedEpisodesSerializer,
@@ -424,34 +368,22 @@ class MediaSeasonEpisodesView(drf_views.APIView):
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
         },
     )
     def get(self, request, media_type, source, media_id, season_number):
         """Retrieve the episodes for a specific season of a tv serie."""
         user = request.user
-        limit, offset, err = parse_limit_offset(request)
-        if err:
-            return err
+        limit, offset = parse_limit_offset(request)
 
-        error = validate_media_path(
-            media_type,
+        validate_media_path(media_type, source, child_type=MediaTypes.SEASON.value)
+
+        media_metadata = services.get_media_metadata(
+            MediaTypes.SEASON.value,
+            media_id,
             source,
-            child_type=MediaTypes.SEASON.value,
+            [season_number],
         )
-        if error is not None:
-            return error
-
-        try:
-            media_metadata = services.get_media_metadata(
-                MediaTypes.SEASON.value,
-                media_id,
-                source,
-                [season_number],
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                "Failed to retrieve season episodes.", HTTP.INTERNAL_SERVER_ERROR, e
-            )
 
         episodes = []
         if "episodes" in media_metadata and media_metadata["episodes"] is not None:
@@ -472,24 +404,17 @@ class MediaSeasonEpisodesView(drf_views.APIView):
             season_number=season_number,
         )
 
-        tracked_by_number = {}
-        if episode_numbers:
-            tracked_episodes = BasicMedia.objects.get_season_episodes(
+        # Each episode shows its latest watch
+        tracked_by_number = {
+            number: watches[0]
+            for number, watches in details.get_tracked_episodes(
                 user,
                 media_id,
                 source,
-                season_number=season_number,
-                episode_numbers=episode_numbers,
-            )
-            for tracked in tracked_episodes:
-                item = getattr(tracked, "item", None)
-                tracked_number = getattr(item, "episode_number", None)
-                if (
-                    tracked_number is not None
-                    and tracked_number in episode_numbers
-                    and tracked_number not in tracked_by_number
-                ):
-                    tracked_by_number[tracked_number] = tracked
+                season_number,
+                episode_numbers,
+            ).items()
+        }
 
         paginated["results"] = EpisodeSerializer(
             paginated["results"],
@@ -504,508 +429,102 @@ class MediaSeasonEpisodesView(drf_views.APIView):
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/history/
-class MediaSeasonConsumptionHistoryView(drf_views.APIView):
+class MediaSeasonConsumptionHistoryView(ConsumptionHistoryView, scope=SEASON):
     """Season consumption history view."""
 
-    serializer_class = PaginatedHistoryResponseSerializer
+    @staticmethod
+    def _resolve_episode_numbers(media_metadata, requested):
+        """Return the sorted episode numbers of a season watch.
+
+        Raise a 404 ApiError if the season or a requested episode doesn't exist.
+        """
+        available = [
+            ep["episode_number"] for ep in (media_metadata or {}).get("episodes") or []
+        ]
+        if not available:
+            msg = "Season not found."
+            raise ApiError(msg, HTTP.NOT_FOUND)
+
+        episode_numbers = requested or available
+        unknown = sorted(set(episode_numbers) - set(available))
+        if unknown:
+            msg = f"Episodes not found: {unknown}."
+            raise ApiError(msg, HTTP.NOT_FOUND)
+        return sorted(set(episode_numbers))
 
     @extend_schema(
-        operation_id="season_consumption_history_get",
-        summary="Get season consumption history",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        operation_id="season_consumption_history_post",
+        summary="Add season consumption history entries",
+        description=(
+            "Records a new watch entry for every episode of the season (or only "
+            "for `episode_numbers` when given). Calling it again adds another "
+            "entry per episode (re-watch). The season must already be tracked, "
+            "otherwise 404."
+        ),
+        parameters=SEASON_PATH_PARAMS,
+        request=WatchSeasonSerializer,
         responses={
-            200: OpenApiResponse(
-                PaginatedHistoryResponseSerializer,
-                description="Successful response",
-                examples=[CONSUMPTION_HISTORY_EXAMPLE],
+            201: OpenApiResponse(
+                HistorySerializer(many=True),
+                description="Consumptions added successfully",
+                examples=[CONSUMPTION_EXAMPLE],
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
         },
     )
-    def get(self, request, media_type, source, media_id, season_number):
-        """Retrieve the history timeline for a specific season of a tv serie."""
-        limit, offset, err = parse_limit_offset(request)
-        if err:
-            return err
-
-        error = validate_media_path(
+    def post(self, request, media_type, source, media_id, season_number):
+        """Add a new watch entry for each episode of a season."""
+        validate_media_path(
             media_type,
             source,
             child_type=MediaTypes.SEASON.value,
         )
-        if error is not None:
-            return error
 
-        try:
-            user_medias = BasicMedia.objects.filter_media(
-                request.user,
-                media_id,
-                MediaTypes.SEASON.value,
-                source,
-                season_number=season_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                HTTP.INTERNAL_SERVER_ERROR.phrase, HTTP.INTERNAL_SERVER_ERROR, e
-            )
+        serializer = WatchSeasonSerializer(data=request.data or {})
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
 
-        paginated_data = paginate_data(
-            request,
-            user_medias,
-            limit,
-            offset,
+        season = get_user_season(request.user, media_id, source, season_number)
+
+        media_metadata = services.get_media_metadata(
+            MediaTypes.SEASON.value,
+            media_id,
+            source,
+            [season_number],
         )
-        consumptions = HistorySerializer(
-            paginated_data["results"],
-            many=True,
-        ).data
-        paginated_data["results"] = consumptions
-        return Response(paginated_data, status=HTTP.OK)
+        episode_numbers = self._resolve_episode_numbers(
+            media_metadata,
+            data.get("episode_numbers"),
+        )
+
+        end_date = data.get("end_date", timezone.now())
+        notes = data.get("notes") or ""
+        # If a watch fails, everything is rolled back
+        with transaction.atomic():
+            episodes = [
+                season.watch(number, end_date, notes) for number in episode_numbers
+            ]
+
+        return Response(
+            HistorySerializer(episodes, many=True).data,
+            status=HTTP.CREATED,
+        )
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/history/[consumption_id]/  # noqa: E501, W505
-class MediaSeasonConsumptionEntryDetailView(drf_views.APIView):
+class MediaSeasonConsumptionEntryDetailView(ConsumptionEntryDetailView, scope=SEASON):
     """Season consumption history entry detail view."""
-
-    serializer_class = HistorySerializer
-
-    @extend_schema(
-        operation_id="season_consumption_entry_delete",
-        summary="Delete a season consumption history entry",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            OpenApiParameter(
-                name="consumption_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the consumption entry to delete",
-            ),
-        ],
-        responses={
-            204: OpenApiResponse(
-                description="Consumption entry deleted successfully",
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def delete(
-        self,
-        request,
-        media_type,
-        source,
-        media_id,
-        season_number,
-        consumption_id,
-    ):
-        """Delete a specific consumption history entry for a specific season."""
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.SEASON.value,
-        )
-        if error is not None:
-            return error
-
-        try:
-            user_medias = BasicMedia.objects.filter_media(
-                request.user,
-                media_id,
-                MediaTypes.SEASON.value,
-                source,
-                season_number=season_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                "Failed to retrieve consumption entry.", HTTP.INTERNAL_SERVER_ERROR, e
-            )
-
-        consumption = user_medias.filter(id=consumption_id).first()
-        if not consumption:
-            return Response(
-                {"detail": "Consumption entry not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        consumption.delete()
-
-        return Response(status=HTTP.NO_CONTENT)
-
-    @extend_schema(
-        operation_id="season_consumption_entry_get",
-        summary="Get a season consumption history entry",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            OpenApiParameter(
-                name="consumption_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the consumption entry to retrieve",
-            ),
-        ],
-        responses={
-            200: OpenApiResponse(
-                HistorySerializer,
-                description="Successful response",
-                examples=[CONSUMPTION_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def get(self, request, media_type, source, media_id, season_number, consumption_id):
-        """Retrieve a specific consumption history entry for a specific season."""
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.SEASON.value,
-        )
-        if error is not None:
-            return error
-
-        try:
-            user_medias = BasicMedia.objects.filter_media(
-                request.user,
-                media_id,
-                MediaTypes.SEASON.value,
-                source,
-                season_number=season_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                HTTP.INTERNAL_SERVER_ERROR.phrase, HTTP.INTERNAL_SERVER_ERROR, e
-            )
-
-        consumption = user_medias.filter(id=consumption_id).first()
-        if not consumption:
-            return Response(
-                {"detail": "Consumption entry not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        serialized_data = HistorySerializer(
-            consumption,
-        ).data
-        return Response(serialized_data, status=HTTP.OK)
-
-    @extend_schema(
-        operation_id="season_consumption_entry_patch",
-        summary="Update a season consumption history entry",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            OpenApiParameter(
-                name="consumption_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the consumption entry to update",
-            ),
-        ],
-        request=UpdateSeasonSerializer,
-        responses={
-            200: OpenApiResponse(
-                HistorySerializer,
-                description="Successful response",
-                examples=[CONSUMPTION_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def patch(
-        self,
-        request,
-        media_type,
-        source,
-        media_id,
-        season_number,
-        consumption_id,
-    ):
-        """Update a specific consumption history entry for a specific season."""
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.SEASON.value,
-        )
-        if error is not None:
-            return error
-
-        try:
-            user_medias = BasicMedia.objects.filter_media(
-                request.user,
-                media_id,
-                MediaTypes.SEASON.value,
-                source,
-                season_number=season_number,
-            )
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                HTTP.INTERNAL_SERVER_ERROR.phrase, HTTP.INTERNAL_SERVER_ERROR, e
-            )
-
-        consumption = user_medias.filter(id=consumption_id).first()
-        if not consumption:
-            return Response(
-                {"detail": "Consumption entry not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        serializer = UpdateSeasonSerializer(
-            data=request.data,
-            instance=consumption,
-            partial=True,
-        )
-        serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
-        require_update_fields(data)
-
-        apply_validated_fields(consumption, data)
-
-        try:
-            consumption.save()
-        except Exception as e:  # noqa: BLE001
-            return error_response(HTTP.BAD_REQUEST.phrase, HTTP.BAD_REQUEST, e)
-
-        consumption.refresh_from_db()
-
-        serialized_data = HistorySerializer(consumption).data
-        return Response(serialized_data, status=HTTP.OK)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/lists/
-class MediaSeasonListsView(drf_views.APIView):
+class MediaSeasonListsView(ItemListsView, scope=SEASON):
     """Season lists view."""
-
-    serializer_class = PaginatedListsMinimizedResponseSerializer
-
-    @extend_schema(
-        operation_id="season_lists_get",
-        summary="Get season lists",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
-        responses={
-            200: OpenApiResponse(
-                PaginatedListsMinimizedResponseSerializer,
-                description="Successful response",
-                examples=[MEDIA_LISTS_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def get(self, request, media_type, source, media_id, season_number):
-        """Retrieve the lists that a specific season is in."""
-        user = request.user
-
-        limit, offset, err = parse_limit_offset(request)
-        if err:
-            return err
-
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.SEASON.value,
-        )
-        if error is not None:
-            return error
-
-        lists = get_item_lists(
-            user,
-            media_id,
-            source,
-            MediaTypes.SEASON.value,
-            season_number=season_number,
-        )
-        paginated_data = paginate_data(request, lists, limit, offset)
-
-        return Response(paginated_data, status=HTTP.OK)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/lists/[list_id]/
-class MediaSeasonListDetailView(drf_views.APIView):
+class MediaSeasonListDetailView(ItemListDetailView, scope=SEASON):
     """Season list detail view."""
-
-    serializer_class = ListMinimizedSerializer
-
-    @extend_schema(
-        operation_id="season_list_detail_delete",
-        summary="Remove season from list",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list.",
-            ),
-        ],
-        responses={
-            204: OpenApiResponse(
-                description="Season removed from list successfully",
-            ),
-            400: BadRequestResponse,
-            403: ForbiddenResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def delete(self, request, media_type, source, media_id, season_number, list_id):
-        """Remove a specific season from a specific list."""
-        user = request.user
-
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.SEASON.value,
-        )
-        if error is not None:
-            return error
-
-        try:
-            user_list = (
-                CustomList.objects.select_related("owner")
-                .prefetch_related("items")
-                .get(id=list_id)
-            )
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not user_list.user_can_edit(user):
-            return Response(
-                {"detail": HTTP.FORBIDDEN.phrase},
-                status=HTTP.FORBIDDEN,
-            )
-
-        try:
-            list_item = user_list.get_list_item_by_media(
-                media_id,
-                source,
-                MediaTypes.SEASON.value,
-                season_number=season_number,
-            )
-        except CustomListItem.DoesNotExist:
-            return Response(
-                {"detail": "Media not found in the list."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        list_item.delete()
-        return Response(status=HTTP.NO_CONTENT)
-
-    @extend_schema(
-        operation_id="season_list_detail_put",
-        summary="Add season to list",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list.",
-            ),
-        ],
-        request=None,
-        responses={
-            200: OpenApiResponse(
-                ListMinimizedSerializer(many=True),
-                description="Season added to list successfully",
-                examples=[ADDED_TO_LIST_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            403: ForbiddenResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def put(self, request, media_type, source, media_id, season_number, list_id):
-        """Add a specific season to a specific list."""
-        user = request.user
-
-        error = validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.SEASON.value,
-        )
-        if error is not None:
-            return error
-
-        try:
-            user_list = (
-                CustomList.objects.select_related("owner")
-                .prefetch_related("items")
-                .get(id=list_id)
-            )
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not user_list.user_can_edit(user):
-            return Response(
-                {"detail": HTTP.FORBIDDEN.phrase},
-                status=HTTP.FORBIDDEN,
-            )
-
-        try:
-            item = Item.objects.get(
-                media_id=media_id,
-                source=source,
-                media_type=MediaTypes.SEASON.value,
-                season_number=season_number,
-            )
-        except Item.DoesNotExist:
-            return Response(
-                {"detail": "Media not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if user_list.items.filter(id=item.id).exists():
-            return Response(
-                {"detail": "Media already in the list."},
-                status=HTTP.CONFLICT,
-            )
-
-        user_list.items.add(item)
-
-        lists = get_item_lists(
-            user,
-            media_id,
-            source,
-            media_type,
-            season_number=season_number,
-        )
-
-        return Response(lists, status=HTTP.OK)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/sync/
@@ -1017,112 +536,36 @@ class MediaSeasonSyncView(drf_views.APIView):
     @extend_schema(
         operation_id="season_sync_post",
         summary="Sync season metadata",
-        parameters=[
-            MediaTypeParam,
-            SourceCompleteParam,
-            MediaIdParam,
-            SeasonNumberParam,
-        ],
+        parameters=[*SEASON_PATH_PARAMS],
         request=None,
         responses={
-            202: OpenApiResponse(
+            200: OpenApiResponse(
                 ApiMessageResponseSerializer,
-                description="Accepted",
+                description="Metadata synced",
                 examples=[METADATA_SYNCED_EXAMPLE],
             ),
             400: BadRequestResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
             429: TooManyRequestsResponse,
         },
     )
     def post(self, _, media_type, source, media_id, season_number):
         """Trigger sync of metadata from provider (non-manual sources only)."""
-        error = validate_media_path(
+        validate_media_path(
             media_type,
             source,
             child_type=MediaTypes.SEASON.value,
             sync=True,
         )
-        if error is not None:
-            return error
 
-        cache_key = f"{source}_season_{media_id}_{season_number}"
-
-        ttl = cache.ttl(cache_key)
-        if ttl is not None and ttl > (settings.CACHE_TIMEOUT - 3):
-            response = Response(
-                {
-                    "detail": (
-                        "The data was recently synced, please wait a few seconds."
-                    ),
-                },
-                status=HTTP.TOO_MANY_REQUESTS,
-            )
-            response["Retry-After"] = str(ttl)
-            return response
-
-        cache.delete(cache_key)
-
-        try:
-            metadata = services.get_media_metadata(
-                MediaTypes.SEASON.value,
-                media_id,
-                source,
-                [season_number],
-            )
-
-            item, _ = Item.objects.update_or_create(
-                media_id=media_id,
-                source=source,
-                media_type=MediaTypes.SEASON.value,
-                season_number=season_number,
-                defaults={
-                    "title": metadata["title"],
-                    "image": metadata["image"],
-                },
-            )
-
-            metadata["episodes"] = tmdb.process_episodes(
-                metadata,
-                [],
-            )
-            existing_episodes = {
-                ep.episode_number: ep
-                for ep in Item.objects.filter(
-                    source=source,
-                    media_type=MediaTypes.EPISODE.value,
-                    media_id=media_id,
-                    season_number=season_number,
-                )
-            }
-
-            episodes_to_update = []
-
-            for episode_data in metadata["episodes"]:
-                episode_number = episode_data["episode_number"]
-                if episode_number in existing_episodes:
-                    episode_item = existing_episodes[episode_number]
-                    episode_item.title = metadata["title"]
-                    episode_item.image = episode_data["image"]
-                    episodes_to_update.append(episode_item)
-
-            if episodes_to_update:
-                Item.objects.bulk_update(
-                    episodes_to_update,
-                    ["title", "image"],
-                    batch_size=100,
-                )
-
-            item.fetch_releases(delay=False)
-
-            return Response(
-                {"detail": "Metadata synced successfully."},
-                status=HTTP.ACCEPTED,
-            )
-
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                "An error occurred while syncing metadata.",
-                HTTP.INTERNAL_SERVER_ERROR,
-                e,
-            )
+        sync_item_metadata(
+            MediaTypes.SEASON.value,
+            media_id,
+            source,
+            season_number,
+        )
+        return Response(
+            {"detail": "Metadata synced successfully."},
+            status=HTTP.OK,
+        )
