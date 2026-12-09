@@ -59,6 +59,14 @@ class ListsTests(YamtrackApiTestCase):
         names = [item["name"] for item in payload["results"]]
         self.assertEqual(names, sorted(names, reverse=True))
 
+    def test_lists_get_without_sort_returns_lists_by_name(self):
+        """Lists should be sorted by name when no sort is given."""
+        response = self.call_api("get", "api_lists", headers=self.auth_headers)
+
+        self.assertEqual(response.status_code, 200)
+        names = [item["name"] for item in response.json()["results"]]
+        self.assertEqual(names, sorted(names))
+
     def test_lists_get_items_sort_uses_item_count(self):
         """Lists endpoint should sort by number of items, not by join order."""
         response = self.call_api(
@@ -109,6 +117,19 @@ class ListsTests(YamtrackApiTestCase):
         self.assertTrue(
             CustomList.objects.filter(name="New List", owner=self.user1).exists()
         )
+
+    def test_lists_post_with_name_too_long_returns_bad_request(self):
+        """List names should have the length limit of the web form."""
+        response = self.call_api(
+            "post",
+            "api_lists",
+            payload={"name": "a" * 256},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("name", response.json()["errors"])
+        self.assertFalse(CustomList.objects.filter(name="a" * 256).exists())
 
     def test_lists_post_with_invalid_collaborators_type_returns_bad_request(self):
         """POST lists with non-array collaborators should fail with 400."""
@@ -185,6 +206,42 @@ class ListsTests(YamtrackApiTestCase):
 
         self.assertEqual(response.status_code, 403)
 
+    def test_lists_without_permission_say_what_isnt_allowed(self):
+        """List endpoints should name the permission the user doesn't have."""
+        other_list = self.lists_by_name["user2_private"]
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        cases = (
+            ("get", "api_list_detail", (other_list.id,), "view"),
+            ("patch", "api_list_detail", (other_list.id,), "edit"),
+            ("delete", "api_list_detail", (other_list.id,), "delete"),
+            (
+                "put",
+                "api_media_list_detail",
+                (
+                    MediaTypes.MOVIE.value,
+                    movie_item.source,
+                    movie_item.media_id,
+                    other_list.id,
+                ),
+                "edit",
+            ),
+        )
+        for method, url_name, args, action in cases:
+            with self.subTest(method=method, url_name=url_name):
+                response = self.call_api(
+                    method,
+                    url_name,
+                    args=args,
+                    payload={"name": "Renamed"} if method == "patch" else None,
+                    headers=self.auth_headers,
+                )
+
+                self.assertEqual(response.status_code, 403)
+                self.assertEqual(
+                    response.json()["detail"],
+                    f"You do not have permission to {action} this list.",
+                )
+
     def _count_list_queries(self, url_name, custom_list):
         """Return the number of queries made to serve a list endpoint."""
         with CaptureQueriesContext(connection) as queries:
@@ -207,7 +264,7 @@ class ListsTests(YamtrackApiTestCase):
             CustomListItem.objects.create(custom_list=custom_list, item=item)
         few_items_queries = {
             url_name: self._count_list_queries(url_name, custom_list)
-            for url_name in ("api_list_detail", "api_list_add_item")
+            for url_name in ("api_list_detail", "api_list_items")
         }
 
         for item in (*movies[1:], *animes[1:]):
@@ -307,6 +364,43 @@ class ListsTests(YamtrackApiTestCase):
         self.assertEqual(response.status_code, 200)
         custom_list.refresh_from_db()
         self.assertEqual(custom_list.name, "Updated Name")
+
+    def test_list_detail_patch_name_too_long_returns_400(self):
+        """List names should have the length limit of the web form."""
+        custom_list = self.lists_by_name["favorites"]
+        response = self.call_api(
+            "patch",
+            "api_list_detail",
+            args=(custom_list.id,),
+            payload={"name": "a" * 256},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("name", response.json()["errors"])
+        custom_list.refresh_from_db()
+        self.assertEqual(custom_list.name, "Favorites")
+
+    def test_list_detail_patch_keeps_the_fields_not_sent(self):
+        """A PATCH should only change the fields in the request."""
+        custom_list = self.lists_by_name["favorites"]
+        custom_list.description = "Kept"
+        custom_list.save()
+        custom_list.collaborators.set([self.user2])
+
+        response = self.call_api(
+            "patch",
+            "api_list_detail",
+            args=(custom_list.id,),
+            payload={"name": "Renamed"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        custom_list.refresh_from_db()
+        self.assertEqual(custom_list.name, "Renamed")
+        self.assertEqual(custom_list.description, "Kept")
+        self.assertEqual(list(custom_list.collaborators.all()), [self.user2])
 
     def test_list_detail_patch_description(self):
         """List PATCH should update description and return 200."""
@@ -457,7 +551,7 @@ class ListsTests(YamtrackApiTestCase):
         custom_list = self.lists_by_name["favorites"]
         response = self.call_api(
             "get",
-            "api_list_add_item",
+            "api_list_items",
             args=(custom_list.id,),
             headers=self.auth_headers,
         )
@@ -473,7 +567,7 @@ class ListsTests(YamtrackApiTestCase):
         custom_list = self.lists_by_name["favorites"]
         response = self.call_api(
             "get",
-            "api_list_add_item",
+            "api_list_items",
             args=(custom_list.id,),
             params={"sort": "title_desc"},
             headers=self.auth_headers,
@@ -488,7 +582,7 @@ class ListsTests(YamtrackApiTestCase):
         """List items endpoint with non-existent ID should return 404."""
         response = self.call_api(
             "get",
-            "api_list_add_item",
+            "api_list_items",
             args=(99999,),
             headers=self.auth_headers,
         )
@@ -500,7 +594,7 @@ class ListsTests(YamtrackApiTestCase):
         other_list = self.lists_by_name["user2_private"]
         response = self.call_api(
             "get",
-            "api_list_add_item",
+            "api_list_items",
             args=(other_list.id,),
             headers=self.auth_headers,
         )
@@ -516,7 +610,7 @@ class ListsTests(YamtrackApiTestCase):
 
         # Search for item title that matches first item (which contains "Movie 1")
         response = self.client.get(
-            reverse("api_list_add_item", args=(custom_list.id,)) + "?search=Movie%201",
+            reverse("api_list_items", args=(custom_list.id,)) + "?search=Movie%201",
             **self.auth_headers,
         )
 
@@ -529,7 +623,7 @@ class ListsTests(YamtrackApiTestCase):
         """List items endpoint with invalid sort should return 400."""
         custom_list = self.lists_by_name["favorites"]
         response = self.client.get(
-            reverse("api_list_add_item", args=(custom_list.id,)) + "?sort=invalid_sort",
+            reverse("api_list_items", args=(custom_list.id,)) + "?sort=invalid_sort",
             **self.auth_headers,
         )
 
@@ -566,7 +660,7 @@ class ListsTests(YamtrackApiTestCase):
 
         response = self.call_api(
             "get",
-            "api_list_remove_item",
+            "api_list_item_detail",
             args=(custom_list.id, movie_item.id),
             headers=self.auth_headers,
         )
@@ -582,7 +676,7 @@ class ListsTests(YamtrackApiTestCase):
         list_item = custom_list.get_list_item(1, include_item=True)
         response = self.call_api(
             "delete",
-            "api_list_remove_item",
+            "api_list_item_detail",
             args=(custom_list.id, 1),
             headers=self.auth_headers,
         )
@@ -600,7 +694,7 @@ class ListsTests(YamtrackApiTestCase):
         custom_list = self.lists_by_name["favorites"]
         response = self.call_api(
             "delete",
-            "api_list_remove_item",
+            "api_list_item_detail",
             args=(custom_list.id, 99999),
             headers=self.auth_headers,
         )
@@ -611,7 +705,7 @@ class ListsTests(YamtrackApiTestCase):
         """Deleting item from non-existent list should return 404."""
         response = self.call_api(
             "delete",
-            "api_list_remove_item",
+            "api_list_item_detail",
             args=(99999, 1),
             headers=self.auth_headers,
         )
@@ -623,7 +717,7 @@ class ListsTests(YamtrackApiTestCase):
         other_list = self.lists_by_name["user2_private"]
         response = self.call_api(
             "delete",
-            "api_list_remove_item",
+            "api_list_item_detail",
             args=(other_list.id, 1),
             headers=self.auth_headers,
         )

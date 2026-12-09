@@ -1713,7 +1713,7 @@ class Season(Media):
             logger.info("No more episodes to watch.")
 
     def watch(self, episode_number, end_date, notes=""):
-        """Create or add a repeat to an episode of the season and return it."""
+        """Create or add a repeat to an episode of the season, and return it."""
         item = self.get_episode_item(episode_number)
 
         episode = Episode.objects.create(

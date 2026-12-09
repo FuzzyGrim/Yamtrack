@@ -1,6 +1,5 @@
 from http import HTTPStatus as HTTP  # noqa: N814
 
-from django.utils.timezone import datetime, localdate, make_aware
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
     OpenApiParameter,
@@ -10,10 +9,8 @@ from drf_spectacular.utils import (
 from rest_framework import views as drf_views
 from rest_framework.response import Response
 
-from api.helpers import (
-    get_timeline,
-    try_parse_date,
-)
+from api.exceptions import ApiError
+from api.helpers import get_timeline
 from api.schemas import (
     BadRequestResponse,
 )
@@ -22,6 +19,7 @@ from api.serializers import (
 )
 from app.statistics import (
     get_activity_data,
+    get_date_range,
     get_media_type_distribution,
     get_score_distribution,
     get_status_distribution,
@@ -63,45 +61,18 @@ class StatisticsView(drf_views.APIView):
     )
     def get(self, request):
         """Retrieve statistics for the authenticated user."""
-        timeformat = "%Y-%m-%d"
-        today = localdate()
-        try:
-            one_year_ago = today.replace(year=today.year - 1)
-        except ValueError:
-            one_year_ago = today.replace(year=today.year - 1, day=28)
-        one_year_ago = one_year_ago.strftime(timeformat)
-        today = today.strftime(timeformat)
-
         user = request.user
-        start_date = request.GET.get("start_date", one_year_ago)
-        end_date = request.GET.get("end_date", today)
-        if not start_date:
-            start_date = one_year_ago
-        if not end_date:
-            end_date = today
-
-        if start_date == "all" and end_date == "all":
-            start_date = None
-            end_date = None
-        else:
-            try:
-                start_date = try_parse_date(start_date)
-                end_date = try_parse_date(end_date)
-            except (TypeError, ValueError):
-                return Response(
-                    {"detail": "Invalid date format."},
-                    status=HTTP.BAD_REQUEST,
-                )
-
-        start_datetime = None
-        end_datetime = None
-        if start_date and end_date:
-            start_datetime = make_aware(
-                datetime.combine(start_date, datetime.min.time()),
+        try:
+            start_datetime, end_datetime = get_date_range(
+                request.GET.get("start_date"),
+                request.GET.get("end_date"),
             )
-            end_datetime = make_aware(
-                datetime.combine(end_date, datetime.max.time()),
-            )
+        except ValueError:
+            msg = "Invalid date format."
+            raise ApiError(msg, HTTP.BAD_REQUEST) from None
+        start_date = start_datetime.date() if start_datetime else None
+        end_date = end_datetime.date() if end_datetime else None
+
         user_media, media_count = get_user_media(
             user,
             start_datetime,

@@ -96,14 +96,19 @@ class MediaEpisodeTests(YamtrackApiTestCase):
         ]
 
         for method, url_name, args, payload in requests:
-            response = self.call_api(
-                method,
-                url_name,
-                args=args,
-                payload=payload,
-                headers=self.auth_headers,
-            )
-            self.assertEqual(response.status_code, 400)
+            with self.subTest(method=method, url_name=url_name):
+                response = self.call_api(
+                    method,
+                    url_name,
+                    args=args,
+                    payload=payload,
+                    headers=self.auth_headers,
+                )
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.json()["detail"],
+                    "Episodes are supported only for 'tv' media type.",
+                )
 
     @patch("app.providers.services.get_media_metadata")
     def test_episode_detail_get_returns_expected_shape(self, mock_metadata):
@@ -369,106 +374,6 @@ class MediaEpisodeTests(YamtrackApiTestCase):
         self.assertIsNone(payload["consumptions"][0]["end_date"])
         self.assertEqual(payload["consumptions"][0]["notes"], "updated episode notes")
 
-    def test_episode_detail_post_adds_new_watch_entry(self):
-        """Episode POST should add a distinct watch entry each time (re-watch)."""
-        tv_item = self.items_by_type[MediaTypes.TV.value][0]
-        season_item = self.items_by_type[MediaTypes.SEASON.value][0]
-        episode_item = self.items_by_type[MediaTypes.EPISODE.value][0]
-
-        def _metadata_side_effect(media_type, *_args, **_kwargs):
-            if media_type == "tv_with_seasons":
-                return {
-                    f"season/{season_item.season_number}": {"episodes": [{}, {}]},
-                    "related": {
-                        "seasons": [{"season_number": season_item.season_number}]
-                    },
-                }
-            if media_type == "season":
-                return self.build_episode_metadata(
-                    tv_item=tv_item,
-                    season_number=season_item.season_number,
-                    episode_number=episode_item.episode_number,
-                    title=episode_item.title,
-                    image=episode_item.image,
-                )
-            return {}
-
-        args = (
-            MediaTypes.TV.value,
-            tv_item.source,
-            tv_item.media_id,
-            season_item.season_number,
-            episode_item.episode_number,
-        )
-        before = Episode.objects.filter(item=episode_item).count()
-
-        with patch(
-            "app.models.providers.services.get_media_metadata",
-            side_effect=_metadata_side_effect,
-        ):
-            for _ in range(2):
-                response = self.call_api(
-                    "post",
-                    "api_media_episode_consumption_history",
-                    args=args,
-                    payload={"notes": "rewatch"},
-                    headers=self.auth_headers,
-                )
-                self.assertEqual(response.status_code, 201)
-
-        self.assertEqual(Episode.objects.filter(item=episode_item).count(), before + 2)
-
-    def test_episode_detail_post_untracked_season_returns_404(self):
-        """Episode POST should fail, and track nothing, if the season is untracked."""
-        tv_item = self.items_by_type[MediaTypes.TV.value][0]
-        season_item = self.items_by_type[MediaTypes.SEASON.value][0]
-        episode_item = self.items_by_type[MediaTypes.EPISODE.value][0]
-
-        response = self.call_api(
-            "post",
-            "api_media_episode_consumption_history",
-            args=(
-                MediaTypes.TV.value,
-                tv_item.source,
-                tv_item.media_id,
-                season_item.season_number,
-                episode_item.episode_number,
-            ),
-            headers=self.auth_headers2,
-        )
-
-        self.assertEqual(response.status_code, 404)
-        self.assertFalse(
-            Episode.objects.filter(related_season__user=self.user2).exists(),
-        )
-
-    def test_episode_detail_post_untracked_manual_season_returns_404(self):
-        """Episode POST should not create manual seasons."""
-        tv_item = self.items_by_type[MediaTypes.TV.value][0]
-        metadata = self.build_episode_metadata(
-            tv_item=tv_item,
-            season_number=1,
-            episode_number=1,
-            title="Manual episode",
-            image="https://example.com/episode.jpg",
-        )
-
-        with patch(
-            "app.providers.services.get_media_metadata",
-            return_value=metadata,
-        ):
-            response = self.call_api(
-                "post",
-                "api_media_episode_consumption_history",
-                args=(MediaTypes.TV.value, Sources.MANUAL.value, "999999", 1, 1),
-                headers=self.auth_headers,
-            )
-
-        self.assertEqual(response.status_code, 404)
-        self.assertFalse(
-            Episode.objects.filter(item__source=Sources.MANUAL.value).exists(),
-        )
-
     @patch("app.providers.services.get_media_metadata")
     def test_episode_detail_delete_tracked_episode_returns_204(self, mock_metadata):
         """Episode detail DELETE should remove tracked episode."""
@@ -537,8 +442,8 @@ class MediaEpisodeTests(YamtrackApiTestCase):
         self.assertEqual(entry["progressed_at"], entry["end_date"])
         self.assertIsNotNone(entry["end_date"])
 
-    def test_episode_consumption_history_invalid_media_id_returns_empty_results(self):
-        """Episode history endpoint should return empty results for unknown media."""
+    def test_episode_consumption_history_invalid_media_id_returns_not_found(self):
+        """Episode history endpoint should return 404 for unknown media."""
         response = self.call_api(
             "get",
             "api_media_episode_consumption_history",
@@ -546,11 +451,11 @@ class MediaEpisodeTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["results"], [])
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Episode not found or not tracked.")
 
-    def test_episode_consumption_history_invalid_season_id_returns_empty_results(self):
-        """Episode history endpoint should return empty results for unknown season."""
+    def test_episode_consumption_history_invalid_season_id_returns_not_found(self):
+        """Episode history endpoint should return 404 for unknown season."""
         tv_item = self.items_by_type[MediaTypes.TV.value][0]
         response = self.call_api(
             "get",
@@ -559,11 +464,11 @@ class MediaEpisodeTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["results"], [])
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Episode not found or not tracked.")
 
-    def test_episode_consumption_history_invalid_episode_id_returns_empty_results(self):
-        """Episode history endpoint should return empty results for unknown episode."""
+    def test_episode_consumption_history_invalid_episode_id_returns_not_found(self):
+        """Episode history endpoint should return 404 for unknown episode."""
         tv_item = self.items_by_type[MediaTypes.TV.value][0]
         season_item = self.items_by_type[MediaTypes.SEASON.value][0]
         response = self.call_api(
@@ -579,8 +484,8 @@ class MediaEpisodeTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["results"], [])
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Episode not found or not tracked.")
 
     def test_episode_consumption_entry_detail_get_returns_expected_structure(self):
         """Episode history entry-detail GET should return serialized consumption."""
@@ -780,8 +685,33 @@ class MediaEpisodeTests(YamtrackApiTestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+        self.assertIn(list_id, [entry["list_id"] for entry in response.json()])
         for entry in response.json():
             check_minimized_lists_structure(self, entry)
+
+    def test_episode_lists_require_tv_media_type(self):
+        """Episode list routes should reject media types other than TV."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        list_id = self.lists_by_name["favorites"].id
+        args = (MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id, 1, 1)
+
+        for method, url_name, extra_args in (
+            ("get", "api_media_episode_lists", ()),
+            ("put", "api_media_episode_list_detail", (list_id,)),
+            ("delete", "api_media_episode_list_detail", (list_id,)),
+        ):
+            with self.subTest(method=method, url_name=url_name):
+                response = self.call_api(
+                    method,
+                    url_name,
+                    args=(*args, *extra_args),
+                    headers=self.auth_headers,
+                )
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.json()["detail"],
+                    "Episodes are supported only for 'tv' media type.",
+                )
 
     def test_episode_list_detail_delete_removes_media_from_list(self):
         """Episode list-detail DELETE should remove episode from list."""
@@ -849,12 +779,12 @@ class MediaEpisodeTests(YamtrackApiTestCase):
 
     @patch("app.providers.tmdb.process_episodes", return_value=[])
     @patch("app.providers.services.get_media_metadata")
-    def test_episode_sync_returns_accepted(
+    def test_episode_sync_returns_ok(
         self,
         mock_metadata,
         _mock_process_episodes,
     ):
-        """Episode sync endpoint should proxy to season sync and return accepted."""
+        """Episode sync endpoint should proxy to season sync and return OK."""
         tv_item = self.items_by_type[MediaTypes.TV.value][0]
         season_item = self.items_by_type[MediaTypes.SEASON.value][0]
         episode_item = self.items_by_type[MediaTypes.EPISODE.value][0]
@@ -882,7 +812,7 @@ class MediaEpisodeTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
 
-        self.assertEqual(response.status_code, 202)
+        self.assertEqual(response.status_code, 200)
 
     @patch("app.providers.services.get_media_metadata", side_effect=Exception("boom"))
     def test_episode_sync_invalid_ids_return_internal_server_error(
@@ -924,27 +854,105 @@ class MediaEpisodeTests(YamtrackApiTestCase):
 
         self.assertEqual(response.status_code, 400)
 
-    def _episode_metadata_side_effect(self, tv_item, season_number, episodes_count):
-        """Return a metadata stub for tracking episodes of a season."""
+    def test_episode_detail_post_adds_new_watch_entry(self):
+        """Episode POST should add a distinct watch entry each time (re-watch)."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        season_item = self.items_by_type[MediaTypes.SEASON.value][0]
+        episode_item = self.items_by_type[MediaTypes.EPISODE.value][0]
 
-        def _metadata(media_type, *_args, **_kwargs):
+        def _metadata_side_effect(media_type, *_args, **_kwargs):
             if media_type == "tv_with_seasons":
                 return {
-                    f"season/{season_number}": {
-                        "episodes": [{} for _ in range(episodes_count)],
+                    f"season/{season_item.season_number}": {"episodes": [{}, {}]},
+                    "related": {
+                        "seasons": [{"season_number": season_item.season_number}]
                     },
-                    "related": {"seasons": [{"season_number": season_number}]},
                 }
-            if media_type == MediaTypes.EPISODE.value:
-                return {
-                    "title": tv_item.title,
-                    "season_title": f"Season {season_number}",
-                    "episode_title": "New episode",
-                    "image": "https://example.com/new-episode.jpg",
-                }
+            if media_type == "season":
+                return self.build_episode_metadata(
+                    tv_item=tv_item,
+                    season_number=season_item.season_number,
+                    episode_number=episode_item.episode_number,
+                    title=episode_item.title,
+                    image=episode_item.image,
+                )
             return {}
 
-        return _metadata
+        args = (
+            MediaTypes.TV.value,
+            tv_item.source,
+            tv_item.media_id,
+            season_item.season_number,
+            episode_item.episode_number,
+        )
+        before = Episode.objects.filter(item=episode_item).count()
+
+        with patch(
+            "app.models.providers.services.get_media_metadata",
+            side_effect=_metadata_side_effect,
+        ):
+            for _ in range(2):
+                response = self.call_api(
+                    "post",
+                    "api_media_episode_consumption_history",
+                    args=args,
+                    payload={"notes": "rewatch"},
+                    headers=self.auth_headers,
+                )
+                self.assertEqual(response.status_code, 201)
+
+        self.assertEqual(Episode.objects.filter(item=episode_item).count(), before + 2)
+
+    def test_episode_detail_post_untracked_season_returns_404(self):
+        """Episode POST should fail, and track nothing, if the season is untracked."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        season_item = self.items_by_type[MediaTypes.SEASON.value][0]
+        episode_item = self.items_by_type[MediaTypes.EPISODE.value][0]
+
+        response = self.call_api(
+            "post",
+            "api_media_episode_consumption_history",
+            args=(
+                MediaTypes.TV.value,
+                tv_item.source,
+                tv_item.media_id,
+                season_item.season_number,
+                episode_item.episode_number,
+            ),
+            headers=self.auth_headers2,
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(
+            Episode.objects.filter(related_season__user=self.user2).exists(),
+        )
+
+    def test_episode_detail_post_untracked_manual_season_returns_404(self):
+        """Episode POST should not create manual seasons."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        metadata = self.build_episode_metadata(
+            tv_item=tv_item,
+            season_number=1,
+            episode_number=1,
+            title="Manual episode",
+            image="https://example.com/episode.jpg",
+        )
+
+        with patch(
+            "app.providers.services.get_media_metadata",
+            return_value=metadata,
+        ):
+            response = self.call_api(
+                "post",
+                "api_media_episode_consumption_history",
+                args=(MediaTypes.TV.value, Sources.MANUAL.value, "999999", 1, 1),
+                headers=self.auth_headers,
+            )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(
+            Episode.objects.filter(item__source=Sources.MANUAL.value).exists(),
+        )
 
     def test_episode_detail_post_tracks_episode(self):
         """Episode detail POST should track an episode of a tracked season."""
@@ -1095,3 +1103,25 @@ class MediaEpisodeTests(YamtrackApiTestCase):
         )
 
         self.assertEqual(response.status_code, 400)
+
+    def _episode_metadata_side_effect(self, tv_item, season_number, episodes_count):
+        """Return a metadata stub for tracking episodes of a season."""
+
+        def _metadata(media_type, *_args, **_kwargs):
+            if media_type == "tv_with_seasons":
+                return {
+                    f"season/{season_number}": {
+                        "episodes": [{} for _ in range(episodes_count)],
+                    },
+                    "related": {"seasons": [{"season_number": season_number}]},
+                }
+            if media_type == MediaTypes.EPISODE.value:
+                return {
+                    "title": tv_item.title,
+                    "season_title": f"Season {season_number}",
+                    "episode_title": "New episode",
+                    "image": "https://example.com/new-episode.jpg",
+                }
+            return {}
+
+        return _metadata

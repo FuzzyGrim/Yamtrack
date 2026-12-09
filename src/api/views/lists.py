@@ -1,14 +1,13 @@
 from http import HTTPStatus as HTTP  # noqa: N814
 
 from django.db import transaction
-from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
-    OpenApiParameter,
     OpenApiResponse,
     PolymorphicProxySerializer,
     extend_schema,
 )
 from rest_framework import views as drf_views
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from api.examples import (
@@ -19,26 +18,30 @@ from api.examples import (
     LISTS_EXAMPLE,
     SEASON_DETAILS_EXAMPLE,
 )
+from api.exceptions import ApiError
 from api.helpers import (
     InvalidSortError,
     apply_aggregated_sort,
-    apply_list_sort,
     build_lists_by_item_id,
+    get_custom_list,
+    get_form_errors,
     get_latest_medias_by_item_id,
+    get_sorted_lists,
     paginate_data,
     parse_limit_offset,
     parse_sort_filter,
-    resolve_collaborators,
 )
 from api.schemas import (
+    PAGINATION_PARAMS,
+    BadGatewayResponse,
     BadRequestResponse,
     ForbiddenResponse,
+    ListItemsSearchParam,
     ListSearchParam,
     ListSortParam,
     MediaSortParam,
     NotFoundResponse,
-    PaginationLimitParam,
-    PaginationOffsetParam,
+    list_path_param,
 )
 from api.serializers import (
     CompleteEpisodeSerializer,
@@ -52,6 +55,7 @@ from api.serializers import (
     PaginatedMediaSerializer,
 )
 from app.models import MediaTypes
+from lists.forms import CustomListForm, get_list_update_form
 from lists.models import CustomList, CustomListItem
 
 from .episodes import MediaEpisodeDetailView
@@ -68,12 +72,7 @@ class ListsView(drf_views.APIView):
     @extend_schema(
         operation_id="lists_get",
         summary="Get user's lists",
-        parameters=[
-            ListSearchParam,
-            ListSortParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
-        ],
+        parameters=[ListSearchParam, ListSortParam, *PAGINATION_PARAMS],
         responses={
             200: OpenApiResponse(
                 PaginatedListsResponseSerializer,
@@ -91,18 +90,11 @@ class ListsView(drf_views.APIView):
 
         limit, offset = parse_limit_offset(request)
 
-        custom_lists = CustomList.objects.get_user_lists_with_stats(
-            user,
-            search=search,
-        )
-
-        sort, sort_order = parse_sort_filter(sort_filter)
-        sorted_lists = apply_list_sort(custom_lists, sort, sort_order)
-        if sorted_lists is None:
-            return Response(
-                {"detail": "Invalid sorting"},
-                status=HTTP.BAD_REQUEST,
-            )
+        try:
+            sorted_lists = get_sorted_lists(user, sort_filter, search)
+        except InvalidSortError:
+            msg = "Invalid sorting"
+            raise ApiError(msg, HTTP.BAD_REQUEST) from None
 
         paginated_data = paginate_data(request, sorted_lists, limit, offset)
         paginated_data["results"] = ListSummarySerializer(
@@ -130,17 +122,12 @@ class ListsView(drf_views.APIView):
 
         serializer = ListCreateRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
 
-        collaborators = resolve_collaborators(data.get("collaborators", []))
-
+        form = CustomListForm(serializer.validated_data, owner=user)
+        if not form.is_valid():
+            raise ValidationError(get_form_errors(form))
         with transaction.atomic():
-            custom_list = CustomList.objects.create(
-                name=data["name"],
-                description=data.get("description", ""),
-                owner=user,
-            )
-            custom_list.collaborators.set(collaborators)
+            custom_list = form.save()
 
         serialized_data = ListSummarySerializer(custom_list).data
         return Response(serialized_data, status=HTTP.CREATED)
@@ -155,14 +142,7 @@ class ListDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="list_detail_delete",
         summary="Delete a specific list",
-        parameters=[
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list to delete.",
-            ),
-        ],
+        parameters=[list_path_param("list_id", "The ID of the list to delete.")],
         responses={
             204: OpenApiResponse(description="List deleted successfully"),
             403: ForbiddenResponse,
@@ -173,21 +153,12 @@ class ListDetailView(drf_views.APIView):
         """Delete a specific custom list."""
         user = request.user
 
-        try:
-            custom_list = CustomList.objects.get(id=list_id)
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not custom_list.user_can_delete(user):
-            return Response(
-                {
-                    "detail": "You do not have permission to delete this list.",
-                },
-                status=HTTP.FORBIDDEN,
-            )
+        custom_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_delete,
+            prefetch=(),
+        )
 
         custom_list.delete()
         return Response(status=HTTP.NO_CONTENT)
@@ -196,22 +167,10 @@ class ListDetailView(drf_views.APIView):
         operation_id="list_detail_get",
         summary="Get details of a specific list",
         parameters=[
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list to retrieve.",
-            ),
-            OpenApiParameter(
-                name="search",
-                type=OpenApiTypes.STR,
-                location=OpenApiParameter.QUERY,
-                required=False,
-                description="Search query to filter list items by title.",
-            ),
+            list_path_param("list_id", "The ID of the list to retrieve."),
+            ListItemsSearchParam,
             MediaSortParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
+            *PAGINATION_PARAMS,
         ],
         responses={
             200: OpenApiResponse(
@@ -228,25 +187,12 @@ class ListDetailView(drf_views.APIView):
         """Retrieve details and paginated items of a specific list."""
         user = request.user
 
-        try:
-            user_list = (
-                CustomList.objects.select_related("owner")
-                .prefetch_related("collaborators", "items")
-                .get(id=list_id)
-            )
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not user_list.user_can_view(user):
-            return Response(
-                {
-                    "detail": "You do not have permission to view this list.",
-                },
-                status=HTTP.FORBIDDEN,
-            )
+        user_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_view,
+            prefetch=("collaborators", "items"),
+        )
 
         items = user_list.items.all()
 
@@ -267,10 +213,8 @@ class ListDetailView(drf_views.APIView):
             try:
                 media_objects = apply_aggregated_sort(media_objects, sort, sort_order)
             except InvalidSortError:
-                return Response(
-                    {"detail": "Invalid sorting"},
-                    status=HTTP.BAD_REQUEST,
-                )
+                msg = "Invalid sorting"
+                raise ApiError(msg, HTTP.BAD_REQUEST) from None
 
         paginated_data = paginate_data(request, media_objects, limit, offset)
         lists_by_item_id = build_lists_by_item_id(user, paginated_data["results"])
@@ -287,14 +231,7 @@ class ListDetailView(drf_views.APIView):
     @extend_schema(
         operation_id="list_detail_patch",
         summary="Update a specific list",
-        parameters=[
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list to retrieve.",
-            ),
-        ],
+        parameters=[list_path_param("list_id", "The ID of the list to retrieve.")],
         request=ListUpdateRequestSerializer,
         responses={
             200: OpenApiResponse(
@@ -311,50 +248,28 @@ class ListDetailView(drf_views.APIView):
         """Update a specific custom list."""
         user = request.user
 
-        try:
-            custom_list = CustomList.objects.get(id=list_id)
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not custom_list.user_can_edit(user):
-            return Response(
-                {
-                    "detail": "You do not have permission to edit this list.",
-                },
-                status=HTTP.FORBIDDEN,
-            )
+        custom_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_edit,
+            prefetch=(),
+        )
 
         serializer = ListUpdateRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
+        changes = serializer.validated_data
 
-        name = data.get("name")
-        description = data.get("description")
-        collaborator_ids = data.get("collaborators")
+        if "collaborators" in changes and not custom_list.user_can_manage_collaborators(
+            user,
+        ):
+            msg = "Only the list owner can change the collaborators."
+            raise ApiError(msg, HTTP.FORBIDDEN)
 
-        collaborators = None
-        if collaborator_ids is not None:
-            if custom_list.owner != user:
-                return Response(
-                    {
-                        "detail": "Only the list owner can change the collaborators.",
-                    },
-                    status=HTTP.FORBIDDEN,
-                )
-            collaborators = resolve_collaborators(collaborator_ids)
-
-        if name is not None:
-            custom_list.name = name.strip()
-        if description is not None:
-            custom_list.description = description
-
+        form = get_list_update_form(custom_list, user, changes)
+        if not form.is_valid():
+            raise ValidationError(get_form_errors(form))
         with transaction.atomic():
-            custom_list.save()
-            if collaborators is not None:
-                custom_list.collaborators.set(collaborators)
+            custom_list = form.save()
 
         serialized_data = ListSummarySerializer(custom_list).data
         return Response(serialized_data, status=HTTP.OK)
@@ -370,22 +285,10 @@ class ListItemsView(drf_views.APIView):
         operation_id="list_items_get",
         summary="Get items of a list",
         parameters=[
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list to retrieve items from.",
-            ),
-            OpenApiParameter(
-                name="search",
-                type=OpenApiTypes.STR,
-                location=OpenApiParameter.QUERY,
-                required=False,
-                description="Search query to filter list items by title.",
-            ),
+            list_path_param("list_id", "The ID of the list to retrieve items from."),
+            ListItemsSearchParam,
             MediaSortParam,
-            PaginationLimitParam,
-            PaginationOffsetParam,
+            *PAGINATION_PARAMS,
         ],
         responses={
             200: OpenApiResponse(
@@ -402,25 +305,11 @@ class ListItemsView(drf_views.APIView):
         """Get items of a list."""
         user = request.user
 
-        try:
-            user_list = (
-                CustomList.objects.select_related("owner")
-                .prefetch_related("items")
-                .get(id=list_id)
-            )
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not user_list.user_can_view(user):
-            return Response(
-                {
-                    "detail": "You do not have permission to view this list.",
-                },
-                status=HTTP.FORBIDDEN,
-            )
+        user_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_view,
+        )
 
         items = user_list.items.all()
 
@@ -441,10 +330,8 @@ class ListItemsView(drf_views.APIView):
             try:
                 media_objects = apply_aggregated_sort(media_objects, sort, sort_order)
             except InvalidSortError:
-                return Response(
-                    {"detail": "Invalid sorting"},
-                    status=HTTP.BAD_REQUEST,
-                )
+                msg = "Invalid sorting"
+                raise ApiError(msg, HTTP.BAD_REQUEST) from None
 
         paginated_data = paginate_data(request, media_objects, limit, offset)
         lists_by_item_id = build_lists_by_item_id(user, paginated_data["results"])
@@ -460,7 +347,7 @@ class ListItemsView(drf_views.APIView):
         return Response(paginated_data, status=HTTP.OK)
 
 
-# /api/v1/lists/[list_id]/items/[item_id]/
+# /api/v1/lists/[list_id]/items/[list_item_id]/
 class ListItemView(drf_views.APIView):
     """List item detail view."""
 
@@ -470,19 +357,10 @@ class ListItemView(drf_views.APIView):
         operation_id="list_item_delete",
         summary="Delete item from list",
         parameters=[
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list to retrieve items from.",
-                required=True,
-            ),
-            OpenApiParameter(
-                name="item_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="ID of the item to delete",
-                required=True,
+            list_path_param("list_id", "The ID of the list to retrieve items from."),
+            list_path_param(
+                "list_item_id",
+                "Number of the item to delete in the list, its `list_item_id`.",
             ),
         ],
         responses={
@@ -492,37 +370,21 @@ class ListItemView(drf_views.APIView):
             404: NotFoundResponse,
         },
     )
-    def delete(self, request, list_id, item_id):
+    def delete(self, request, list_id, list_item_id):
         """Delete an item from a list."""
         user = request.user
 
-        try:
-            user_list = (
-                CustomList.objects.select_related("owner")
-                .prefetch_related("items")
-                .get(id=list_id)
-            )
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not user_list.user_can_edit(user):
-            return Response(
-                {
-                    "detail": "You do not have permission to edit this list.",
-                },
-                status=HTTP.FORBIDDEN,
-            )
+        user_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_edit,
+        )
 
         try:
-            list_item = user_list.get_list_item(item_id, include_item=True)
+            list_item = user_list.get_list_item(list_item_id, include_item=True)
         except CustomListItem.DoesNotExist:
-            return Response(
-                {"detail": "Item not found in the list."},
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Item not found in the list."
+            raise ApiError(msg, HTTP.NOT_FOUND) from None
 
         list_item.delete()
         return Response(status=HTTP.NO_CONTENT)
@@ -531,19 +393,10 @@ class ListItemView(drf_views.APIView):
         operation_id="list_item_get",
         summary="Get list item details",
         parameters=[
-            OpenApiParameter(
-                name="list_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="The ID of the list to retrieve items from.",
-                required=True,
-            ),
-            OpenApiParameter(
-                name="item_id",
-                type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH,
-                description="ID of the item to retrieve details of.",
-                required=True,
+            list_path_param("list_id", "The ID of the list to retrieve items from."),
+            list_path_param(
+                "list_item_id",
+                "Number of the item to retrieve in the list, its `list_item_id`.",
             ),
         ],
         responses={
@@ -559,40 +412,25 @@ class ListItemView(drf_views.APIView):
             400: BadRequestResponse,
             403: ForbiddenResponse,
             404: NotFoundResponse,
+            502: BadGatewayResponse,
         },
     )
-    def get(self, request, list_id, item_id):
+    def get(self, request, list_id, list_item_id):
         """Get details of a list item."""
         user = request.user
 
-        try:
-            user_list = (
-                CustomList.objects.select_related("owner")
-                .prefetch_related("items")
-                .get(id=list_id)
-            )
-        except CustomList.DoesNotExist:
-            return Response(
-                {"detail": "List not found."},
-                status=HTTP.NOT_FOUND,
-            )
-
-        if not user_list.user_can_view(user):
-            return Response(
-                {
-                    "detail": "You don't have permission to view this list.",
-                },
-                status=HTTP.FORBIDDEN,
-            )
+        user_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_view,
+        )
 
         try:
-            list_item = user_list.get_list_item(item_id, include_item=True)
+            list_item = user_list.get_list_item(list_item_id, include_item=True)
             item = list_item.item
         except CustomListItem.DoesNotExist:
-            return Response(
-                {"detail": "Item not found in the list."},
-                status=HTTP.NOT_FOUND,
-            )
+            msg = "Item not found in the list."
+            raise ApiError(msg, HTTP.NOT_FOUND) from None
 
         view_class = MediaDetailView
         extra_kwargs = {"media_type": item.media_type}

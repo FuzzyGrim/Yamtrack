@@ -365,6 +365,18 @@ def _episode_changes(record, info):
     return [{"description": description, "field": "progress"}]
 
 
+def is_shown_field(field_name, media_type):
+    """Return whether the changes of a field are shown in the history of a media.
+
+    Used by the history page and by the REST API. The fields of the history
+    records and the id don't describe the media, and the progress of a movie
+    only repeats its status.
+    """
+    if field_name.startswith("history_") or field_name == "id":
+        return False
+    return not (field_name == "progress" and media_type == MediaTypes.MOVIE.value)
+
+
 def process_history_entries(history_records, media_type, media_entry_number, user):
     """Process all history records into timeline entries."""
     timeline_entries = []
@@ -433,7 +445,7 @@ def organize_changes(changes, media_type, user):
     end_date_change = None
 
     for change in changes:
-        if change.field == "progress" and media_type == MediaTypes.MOVIE.value:
+        if not is_shown_field(change.field, media_type):
             continue
 
         change_data = {
@@ -473,11 +485,9 @@ def collect_creation_changes(new_record, history_model, media_type, user):
     }
 
     for field in history_model._meta.get_fields():
-        if (
-            field.name.startswith("history_")
-            or field.name == "id"
-            or not hasattr(new_record, field.attname)
-            or (field.name == "progress" and media_type == MediaTypes.MOVIE.value)
+        if not is_shown_field(field.name, media_type) or not hasattr(
+            new_record,
+            field.attname,
         ):
             continue
 

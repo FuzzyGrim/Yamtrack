@@ -11,6 +11,7 @@ from .authentication import API_KEY_HEADER
 from .helpers import (
     EPISODE_SORTS,
     LIST_SORTS,
+    MEDIA_STATUS_CHOICES,
     MEDIA_TYPE_COMPLETE_VALID_LIST,
     MEDIA_TYPE_VALID_LIST,
     SOURCES_COMPLETE_VALID_LIST,
@@ -80,19 +81,6 @@ BadRequestResponse = OpenApiResponse(
     ],
 )
 
-ConflictResponse = OpenApiResponse(
-    ApiErrorResponseSerializer,
-    description="Conflict",
-    examples=[
-        OpenApiExample(
-            "Already tracked example",
-            description="Already tracked example",
-            summary="Already tracked example",
-            value={"detail": "Conflict. Season is already tracked."},
-        )
-    ],
-)
-
 ForbiddenResponse = OpenApiResponse(
     ApiErrorResponseSerializer,
     description="Forbidden",
@@ -134,6 +122,24 @@ ConflictResponse = OpenApiResponse(
             description="Already tracked example",
             summary="Already tracked example",
             value={"detail": "Conflict. Breaking Bad is already tracked."},
+        )
+    ],
+)
+
+BadGatewayResponse = OpenApiResponse(
+    ApiErrorResponseSerializer,
+    description="The metadata provider failed",
+    examples=[
+        OpenApiExample(
+            "Provider error example",
+            description="Provider error example",
+            summary="Provider error example",
+            value={
+                "detail": (
+                    "There was an error contacting the MyAnimeList API (HTTP 503). "
+                    "Check the logs for more details."
+                )
+            },
         )
     ],
 )
@@ -197,7 +203,11 @@ ListSortParam = OpenApiParameter(
     name="sort",
     type=OpenApiTypes.STR,
     location=OpenApiParameter.QUERY,
-    description="Sort order for results.",
+    description=(
+        "Sort order for results, by name when it's missing. Lists with the same "
+        "value are sorted by name, and lists without items come last when sorted "
+        "by update."
+    ),
     enum=[
         suffix_sort
         for sort in LIST_SORTS
@@ -262,15 +272,7 @@ MediaTypeCompleteQueryParam = OpenApiParameter(
     enum=MEDIA_TYPE_COMPLETE_VALID_LIST,
 )
 
-UsernameParam = _path_param("username", "Username of the user.")
-
 MediaIdParam = _path_param("media_id", "ID of the media item.")
-
-SourceParam = _path_param(
-    "source",
-    "Source of the media item data.",
-    enum=SOURCES_VALID_LIST,
-)
 
 SourceCompleteParam = _path_param(
     "source",
@@ -288,6 +290,101 @@ EpisodeNumberParam = _path_param(
     "episode_number",
     "Episode number for the specified media item.",
     param_type=OpenApiTypes.INT,
+)
+
+ListIdParam = _path_param("list_id", "The ID of the list.", param_type=OpenApiTypes.INT)
+
+# Path parameters of the media, season and episode routes
+MEDIA_PATH_PARAMS = [MediaTypeParam, SourceCompleteParam, MediaIdParam]
+SEASON_PATH_PARAMS = [*MEDIA_PATH_PARAMS, SeasonNumberParam]
+EPISODE_PATH_PARAMS = [*SEASON_PATH_PARAMS, EpisodeNumberParam]
+
+PAGINATION_PARAMS = [PaginationLimitParam, PaginationOffsetParam]
+
+
+def consumption_id_param(action):
+    """Build the consumption entry path parameter of an action (e.g. `delete`)."""
+    return _path_param(
+        "consumption_id",
+        f"The ID of the consumption entry to {action}",
+        param_type=OpenApiTypes.INT,
+    )
+
+
+def history_id_param(action):
+    """Build the changes history record path parameter of an action."""
+    return _path_param(
+        "history_id",
+        f"The ID of the changes history record to {action}.",
+    )
+
+
+def list_path_param(name, description):
+    """Build an integer path parameter of the list routes."""
+    return _path_param(name, description, param_type=OpenApiTypes.INT)
+
+
+MediaStatusFilterParam = OpenApiParameter(
+    name="status",
+    type=OpenApiTypes.INT,
+    location=OpenApiParameter.QUERY,
+    required=False,
+    description=(
+        "Filter by tracking status, with the integer values of the `status` "
+        "field: "
+        + ", ".join(f"`{value}` {label}" for value, label in MEDIA_STATUS_CHOICES)
+        + ". Omit it to return all the statuses."
+    ),
+    enum=[value for value, _label in MEDIA_STATUS_CHOICES],
+)
+
+MediaSearchParam = OpenApiParameter(
+    name="search",
+    type=OpenApiTypes.STR,
+    location=OpenApiParameter.QUERY,
+    required=False,
+    description="Search query to filter media by title, case insensitive.",
+)
+
+ListItemsSearchParam = OpenApiParameter(
+    name="search",
+    type=OpenApiTypes.STR,
+    location=OpenApiParameter.QUERY,
+    required=False,
+    description="Search query to filter list items by title.",
+)
+
+
+class ApiAutoSchema(AutoSchema):
+    """Add the error responses shared by all the endpoints.
+
+    Every endpoint can fail with a 500, and the ones that require
+    authentication with a 401, so the views only declare the other responses.
+    """
+
+    def _get_response_bodies(self, direction="response"):
+        """Return the declared responses with the shared error responses."""
+        responses = super()._get_response_bodies(direction)
+
+        shared = {"500": InternalServerErrorResponse}
+        if self.view.permission_classes:
+            shared["401"] = UnauthorizedResponse
+        for code, response in shared.items():
+            if code not in responses:
+                responses[code] = self._get_response_for_code(
+                    response,
+                    code,
+                    direction=direction,
+                )
+        return dict(sorted(responses.items()))
+
+
+UsernameParam = _path_param("username", "Username of the user.")
+
+SourceParam = _path_param(
+    "source",
+    "Source of the media item data.",
+    enum=SOURCES_VALID_LIST,
 )
 
 WatchProviderRegionParam = OpenApiParameter(
@@ -385,27 +482,3 @@ VoiceActorLanguageParam = OpenApiParameter(
         "hungarian",
     ],
 )
-
-
-class ApiAutoSchema(AutoSchema):
-    """Add the error responses shared by all the endpoints.
-
-    Every endpoint can fail with a 500, and the ones that require
-    authentication with a 401, so the views only declare the other responses.
-    """
-
-    def _get_response_bodies(self, direction="response"):
-        """Return the declared responses with the shared error responses."""
-        responses = super()._get_response_bodies(direction)
-
-        shared = {"500": InternalServerErrorResponse}
-        if self.view.permission_classes:
-            shared["401"] = UnauthorizedResponse
-        for code, response in shared.items():
-            if code not in responses:
-                responses[code] = self._get_response_for_code(
-                    response,
-                    code,
-                    direction=direction,
-                )
-        return dict(sorted(responses.items()))

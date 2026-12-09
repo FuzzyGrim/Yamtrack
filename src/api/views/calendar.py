@@ -13,15 +13,15 @@ from api.examples import (
     EVENTS_EXAMPLE,
     TASK_QUEUED_EXAMPLE,
 )
+from api.exceptions import ApiError
 from api.helpers import (
     paginate_data,
     parse_limit_offset,
     resolve_calendar_date_range,
 )
 from api.schemas import (
+    PAGINATION_PARAMS,
     BadRequestResponse,
-    PaginationLimitParam,
-    PaginationOffsetParam,
 )
 from api.serializers import (
     ApiMessageResponseSerializer,
@@ -76,8 +76,7 @@ class CalendarView(drf_views.APIView):
                     "if start_date is not set. Default is current year."
                 ),
             ),
-            PaginationLimitParam,
-            PaginationOffsetParam,
+            *PAGINATION_PARAMS,
         ],
         responses={
             200: OpenApiResponse(
@@ -105,12 +104,11 @@ class CalendarView(drf_views.APIView):
                 year_q,
             )
         except (TypeError, ValueError):
-            return Response(
-                {"detail": "Invalid date format."},
-                status=HTTP.BAD_REQUEST,
-            )
+            msg = "Invalid date format."
+            raise ApiError(msg, HTTP.BAD_REQUEST) from None
 
         releases = Event.objects.get_user_events(request.user, first_day, last_day)
+
         paginated_data = paginate_data(request, releases, limit, offset)
         paginated_data["results"] = EventSerializer(
             paginated_data["results"],

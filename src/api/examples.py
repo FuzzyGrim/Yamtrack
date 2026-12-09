@@ -894,7 +894,6 @@ TRACKED_EPISODE_EXAMPLE = _example(
     },
 )
 
-
 _MEDIA_TYPE_PREFERENCES = {
     media_type: {
         f"{media_type}_enabled": True,
