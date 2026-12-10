@@ -1,0 +1,95 @@
+{% load app_tags %}
+{% load i18n %}
+
+{# Add to lists, activity history and sync. The caller sets the layout through #}
+{# container_classes and button_classes; icon_box_classes sizes the icon boxes #}
+{# (w-8 h-8 by default) and short_labels shortens the button text. #}
+<div class="bg-[#2a2f35] rounded-lg overflow-hidden {{ container_classes }} divide-white/5">
+  {# Custom Lists #}
+  <div x-data="{ listsOpen: false }">
+    <button class="{{ button_classes }} text-gray-200 hover:bg-[#343a40] transition-colors duration-200 cursor-pointer"
+            title="{% trans 'Add to custom lists' %}"
+            hx-get="{% media_view_url 'lists_modal' media %}"
+            hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}"}'
+            hx-target="#{% component_id 'lists' media %}"
+            hx-trigger="click once"
+            @click="listsOpen = true">
+      <span class="flex items-center justify-center {{ icon_box_classes|default:"w-8 h-8" }} rounded-md bg-emerald-600/15 text-emerald-400 shrink-0">
+        {% include "app/icons/list-add.svg" with classes="w-4 h-4" %}
+      </span>
+      <span class="font-medium">
+        {% if short_labels %}
+          {% trans "Add to" %}
+        {% else %}
+          {% trans "Add to lists" %}
+        {% endif %}
+      </span>
+    </button>
+
+    <div x-show="listsOpen"
+         @keydown.escape.window="listsOpen = false"
+         class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div class="w-96 max-h-[90vh] px-4 md:px-0 relative z-60"
+           @click.outside="listsOpen = false">
+        <div id="{% component_id 'lists' media %}"></div>
+      </div>
+    </div>
+  </div>
+
+  {# Activity History #}
+  <div x-data="{ historyOpen: false }">
+    <button class="{{ button_classes }} text-gray-200 hover:bg-[#343a40] transition-colors duration-200 cursor-pointer"
+            title="{% trans 'View your activity history' %}"
+            hx-get="{% media_view_url 'history_modal' media %}"
+            hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}"}'
+            hx-target="#{% component_id 'history' media %}"
+            hx-trigger="click once"
+            @click="historyOpen = true">
+      <span class="flex items-center justify-center {{ icon_box_classes|default:"w-8 h-8" }} rounded-md bg-amber-600/15 text-amber-400 shrink-0">
+        {% include "app/icons/history.svg" with classes="w-4 h-4" %}
+      </span>
+      <span class="font-medium">
+        {% if short_labels %}
+          {% trans "History" %}
+        {% else %}
+          {% trans "Activity history" %}
+        {% endif %}
+      </span>
+    </button>
+
+    <div x-show="historyOpen"
+         @keydown.escape.window="historyOpen = false"
+         class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div class="w-96 max-h-[90vh] px-4 md:px-0 relative z-60"
+           @click.outside="historyOpen = false">
+        <div id="{% component_id 'history' media %}"></div>
+      </div>
+    </div>
+  </div>
+
+  {# Sync metadata #}
+  <button type="button"
+          title="{% trans 'Sync metadata with provider' %}"
+          class="{{ button_classes }} text-gray-200 hover:bg-[#343a40] transition-colors duration-200 cursor-pointer disabled:opacity-75"
+          hx-post="{% media_view_url 'sync_metadata' media %}"
+          hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+          hx-vals='{"next": "{{ request.get_full_path|urlencode }}"}'
+          hx-target="body"
+          hx-swap="none"
+          x-data="{ loading: false }"
+          @click="loading = true"
+          :disabled="loading">
+    <span class="flex items-center justify-center {{ icon_box_classes|default:"w-8 h-8" }} rounded-md bg-fuchsia-600/15 text-fuchsia-400 shrink-0">
+      <span class="flex" :class="{ 'animate-spin': loading }">
+        {% include "app/icons/circle-spinning-clockwise.svg" with classes="w-4 h-4" %}
+      </span>
+    </span>
+    <span class="font-medium">
+      {% if short_labels %}
+        {% trans "Sync" %}
+      {% else %}
+        {% trans "Sync metadata" %}
+      {% endif %}
+    </span>
+  </button>
+</div>
