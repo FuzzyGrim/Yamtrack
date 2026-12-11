@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Yamtrack API
-  version: 0.1.2
+  version: 0.1.7
   description: OpenAPI schema for Yamtrack's API
   license:
     name: GNU AFFERO GENERAL PUBLIC LICENSE v3.0
@@ -1479,6 +1479,704 @@ paths:
                   summary: Not found example
                   description: Not found example
           description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/me/:
+    get:
+      operationId: me_get
+      description: Return the account of the authenticated user.
+      summary: Get the account
+      tags:
+      - me
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+              examples:
+                Account:
+                  value:
+                    id: 1
+                    username: alice
+                    profile_private: true
+                    is_demo: false
+                  summary: Account
+          description: Successful response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+    patch:
+      operationId: me_patch
+      description: Change the username or the profile visibility, as the account page
+        of the web UI does. Only the sent fields are updated. Demo accounts can't
+        change their account.
+      summary: Update the account
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAccountUpdateRequest'
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+              examples:
+                Account:
+                  value:
+                    id: 1
+                    username: alice
+                    profile_private: true
+                    is_demo: false
+                  summary: Account
+          description: Account updated
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoPermissionExample:
+                  value:
+                    detail: Forbidden
+                  summary: No permission example
+                  description: No permission example
+          description: Forbidden
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/me/password/:
+    post:
+      operationId: me_password_post
+      description: The new password is checked like in the web UI. The API token doesn't
+        change, while the web sessions are signed out. Demo accounts can't change
+        their password.
+      summary: Change the password
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '204':
+          description: Password changed
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoPermissionExample:
+                  value:
+                    detail: Forbidden
+                  summary: No permission example
+                  description: No permission example
+          description: Forbidden
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/me/preferences/:
+    get:
+      operationId: me_preferences_get
+      description: Preferences that also change what the API returns, such as the
+        enabled media types and whether the search shows adult titles.
+      summary: Get the general preferences
+      tags:
+      - me
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+              examples:
+                Preferences:
+                  value:
+                    tv_enabled: true
+                    season_enabled: true
+                    movie_enabled: true
+                    anime_enabled: true
+                    manga_enabled: false
+                    game_enabled: true
+                    book_enabled: true
+                    comic_enabled: false
+                    boardgame_enabled: false
+                    language: en
+                    show_adult_titles: false
+                    week_start_day: monday
+                    watch_provider_region: IT
+                  summary: Preferences
+          description: Successful response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+    patch:
+      operationId: me_preferences_patch
+      description: Only the sent fields are updated. Invalid values return 400, while
+        the web UI ignores them. Demo accounts can't change their preferences. Setting
+        `watch_provider_region` fetches the regions from TMDB.
+      summary: Update the general preferences
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPreferencesRequest'
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+              examples:
+                Preferences:
+                  value:
+                    tv_enabled: true
+                    season_enabled: true
+                    movie_enabled: true
+                    anime_enabled: true
+                    manga_enabled: false
+                    game_enabled: true
+                    book_enabled: true
+                    comic_enabled: false
+                    boardgame_enabled: false
+                    language: en
+                    show_adult_titles: false
+                    week_start_day: monday
+                    watch_provider_region: IT
+                  summary: Preferences
+          description: Preferences updated
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoPermissionExample:
+                  value:
+                    detail: Forbidden
+                  summary: No permission example
+                  description: No permission example
+          description: Forbidden
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                ProviderErrorExample:
+                  value:
+                    detail: There was an error contacting the MyAnimeList API (HTTP
+                      503). Check the logs for more details.
+                  summary: Provider error example
+                  description: Provider error example
+          description: The metadata provider failed
+  /api/v1/me/preferences/webui/:
+    get:
+      operationId: me_preferences_webui_get
+      description: Preferences that only change how the web UI looks or behaves, such
+        as the layout, sort and status filter of each media list.
+      summary: Get the web UI preferences
+      tags:
+      - me
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebUIPreferences'
+              examples:
+                WebUIPreferences:
+                  value:
+                    home_sort: upcoming
+                    home_hide_unreleased: false
+                    tv_layout: grid
+                    tv_sort: score
+                    tv_status: null
+                    season_layout: grid
+                    season_sort: score
+                    season_status: null
+                    movie_layout: grid
+                    movie_sort: score
+                    movie_status: null
+                    anime_layout: table
+                    anime_sort: score
+                    anime_status: null
+                    manga_layout: table
+                    manga_sort: score
+                    manga_status: null
+                    game_layout: grid
+                    game_sort: score
+                    game_status: null
+                    book_layout: grid
+                    book_sort: score
+                    book_status: null
+                    comic_layout: grid
+                    comic_sort: score
+                    comic_status: null
+                    boardgame_layout: grid
+                    boardgame_sort: score
+                    boardgame_status: null
+                    clickable_media_cards: false
+                    obfuscate_unseen_episodes: false
+                    quick_watch_date: current_date
+                    date_format: Y-m-d
+                    time_format: H:i
+                    progress_bar: true
+                    hide_completed_recommendations: false
+                    hide_zero_rating: false
+                    calendar_layout: grid
+                    lists_sort: update
+                    list_detail_sort: date_added
+                    list_detail_status: 1
+                  summary: Web UI preferences
+          description: Successful response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+    patch:
+      operationId: me_preferences_webui_patch
+      description: Only the sent fields are updated. Invalid values return 400, while
+        the web UI ignores them. Demo accounts can't change their preferences.
+      summary: Update the web UI preferences
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedWebUIPreferencesRequest'
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebUIPreferences'
+              examples:
+                WebUIPreferences:
+                  value:
+                    home_sort: upcoming
+                    home_hide_unreleased: false
+                    tv_layout: grid
+                    tv_sort: score
+                    tv_status: null
+                    season_layout: grid
+                    season_sort: score
+                    season_status: null
+                    movie_layout: grid
+                    movie_sort: score
+                    movie_status: null
+                    anime_layout: table
+                    anime_sort: score
+                    anime_status: null
+                    manga_layout: table
+                    manga_sort: score
+                    manga_status: null
+                    game_layout: grid
+                    game_sort: score
+                    game_status: null
+                    book_layout: grid
+                    book_sort: score
+                    book_status: null
+                    comic_layout: grid
+                    comic_sort: score
+                    comic_status: null
+                    boardgame_layout: grid
+                    boardgame_sort: score
+                    boardgame_status: null
+                    clickable_media_cards: false
+                    obfuscate_unseen_episodes: false
+                    quick_watch_date: current_date
+                    date_format: Y-m-d
+                    time_format: H:i
+                    progress_bar: true
+                    hide_completed_recommendations: false
+                    hide_zero_rating: false
+                    calendar_layout: grid
+                    lists_sort: update
+                    list_detail_sort: date_added
+                    list_detail_status: 1
+                  summary: Web UI preferences
+          description: Preferences updated
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoPermissionExample:
+                  value:
+                    detail: Forbidden
+                  summary: No permission example
+                  description: No permission example
+          description: Forbidden
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/me/search-cache/:
+    delete:
+      operationId: me_search_cache_delete
+      description: Delete the cached provider search results, as the advanced settings
+        page of the web UI does. The cache is shared by all the users.
+      summary: Clear the search cache
+      tags:
+      - me
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchCache'
+              examples:
+                SearchCacheCleared:
+                  value:
+                    deleted: 12
+                  summary: Search cache cleared
+          description: Search cache cleared
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/me/token/:
+    post:
+      operationId: me_token_post
+      description: The previous token stops working immediately, so the next requests
+        have to use the returned one.
+      summary: Regenerate the API token
+      tags:
+      - me
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+              examples:
+                Token:
+                  value:
+                    token: Zk3j9wq1rXb7T0fU5mYcLdE2aHnOvS4p
+                  summary: Token
+          description: Token regenerated
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
         '500':
           content:
             application/json:
@@ -3837,6 +4535,144 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+    post:
+      operationId: episode_consumption_history_post
+      description: Add a new watch of an episode of a tracked season, like a rewatch.
+      summary: Add an episode consumption history entry
+      parameters:
+      - in: path
+        name: episode_number
+        schema:
+          type: integer
+        description: Episode number for the specified media item.
+        required: true
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        description: ID of the media item.
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - game
+          - manga
+          - movie
+          - tv
+        description: Type of media item.
+        required: true
+      - in: path
+        name: season_number
+        schema:
+          type: integer
+        description: Season number for the specified media item.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - anilist
+          - bgg
+          - comicvine
+          - hardcover
+          - igdb
+          - mal
+          - mangaupdates
+          - manual
+          - openlibrary
+          - tmdb
+        description: Source of the media item data.
+        required: true
+      tags:
+      - media
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEpisodeConsumptionRequest'
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/History'
+              examples:
+                Consumption:
+                  value:
+                    consumption_id: 312
+                    created: '2026-03-19T10:31:55.747255Z'
+                    score: 10.0
+                    progress: 26
+                    progressed_at: '2026-03-19T10:41:00Z'
+                    status: 1
+                    start_date: '2026-03-19T10:31:00Z'
+                    end_date: '2026-03-19T10:41:00Z'
+                    notes: Watched with friends
+                  summary: Consumption
+          description: Consumption added successfully
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/history/{consumption_id}/:
     get:
       operationId: episode_consumption_entry_get
@@ -5307,6 +6143,141 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+    post:
+      operationId: season_consumption_history_post
+      description: Add a new watch of every episode of a tracked season, or of the
+        `episode_numbers` episodes, with the same `end_date` and `notes`.
+      summary: Add a season consumption history entry
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        description: ID of the media item.
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - game
+          - manga
+          - movie
+          - tv
+        description: Type of media item.
+        required: true
+      - in: path
+        name: season_number
+        schema:
+          type: integer
+        description: Season number for the specified media item.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - anilist
+          - bgg
+          - comicvine
+          - hardcover
+          - igdb
+          - mal
+          - mangaupdates
+          - manual
+          - openlibrary
+          - tmdb
+        description: Source of the media item data.
+        required: true
+      tags:
+      - media
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSeasonConsumptionRequest'
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/History'
+              examples:
+                Consumption:
+                  value:
+                  - consumption_id: 312
+                    created: '2026-03-19T10:31:55.747255Z'
+                    score: 10.0
+                    progress: 26
+                    progressed_at: '2026-03-19T10:41:00Z'
+                    status: 1
+                    start_date: '2026-03-19T10:31:00Z'
+                    end_date: '2026-03-19T10:41:00Z'
+                    notes: Watched with friends
+                  summary: Consumption
+          description: Consumption added successfully
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/media/{media_type}/{source}/{media_id}/{season_number}/history/{consumption_id}/:
     get:
       operationId: season_consumption_entry_get
@@ -6495,6 +7466,134 @@ paths:
                       notes: Watched with friends
                   summary: Consumption history
           description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+    post:
+      operationId: media_consumption_history_post
+      description: Add a new consumption of a tracked media, like a rewatch or a reread,
+        instead of updating the last one. The status defaults to completed. TV shows
+        are watched through their seasons and episodes.
+      summary: Add a media consumption history entry
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        description: ID of the media item.
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - game
+          - manga
+          - movie
+          - tv
+        description: Type of media item.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - anilist
+          - bgg
+          - comicvine
+          - hardcover
+          - igdb
+          - mal
+          - mangaupdates
+          - manual
+          - openlibrary
+          - tmdb
+        description: Source of the media item data.
+        required: true
+      tags:
+      - media
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMediaConsumptionRequest'
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/History'
+              examples:
+                Consumption:
+                  value:
+                    consumption_id: 312
+                    created: '2026-03-19T10:31:55.747255Z'
+                    score: 10.0
+                    progress: 26
+                    progressed_at: '2026-03-19T10:41:00Z'
+                    status: 1
+                    start_date: '2026-03-19T10:31:00Z'
+                    end_date: '2026-03-19T10:41:00Z'
+                    notes: Watched with friends
+                  summary: Consumption
+          description: Consumption added successfully
         '400':
           content:
             application/json:
@@ -7960,8 +9059,324 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+  /api/v1/users/{username}/:
+    get:
+      operationId: user_profile_get
+      description: Doesn't require authentication, but an invalid API key returns
+        401. Private profiles return 404, as if the user didn't exist, except to their
+        owner.
+      summary: Get a public profile
+      parameters:
+      - in: path
+        name: username
+        schema:
+          type: string
+        description: Username of the user.
+        required: true
+      tags:
+      - users
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicProfile'
+              examples:
+                PublicProfile:
+                  value:
+                    username: alice
+                    enabled_media_types:
+                    - tv
+                    - movie
+                    - anime
+                  summary: Public profile
+          description: Successful response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/users/{username}/media/{media_type}/:
+    get:
+      operationId: user_media_type_list_get
+      description: Doesn't require authentication, but an invalid API key returns
+        401. Private profiles, and media types the user disabled, return 404 except
+        to their owner. The lists of the media are only shown to their owner.
+      summary: Get the media list by type of a public profile
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+        description: 'Maximum number of results to return (default: 20).'
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - episode
+          - game
+          - manga
+          - movie
+          - season
+          - tv
+        description: Type of media item.
+        required: true
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+        description: 'Number of results to skip before returning items (default: 0).'
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Search query to filter media by title, case insensitive.
+      - in: query
+        name: sort
+        schema:
+          type: string
+          enum:
+          - added
+          - added_asc
+          - added_desc
+          - end_date
+          - end_date_asc
+          - end_date_desc
+          - episode_number
+          - episode_number_asc
+          - episode_number_desc
+          - id
+          - id_asc
+          - id_desc
+          - itemid
+          - itemid_asc
+          - itemid_desc
+          - media_id
+          - media_id_asc
+          - media_id_desc
+          - media_type
+          - media_type_asc
+          - media_type_desc
+          - progress
+          - progress_asc
+          - progress_desc
+          - score
+          - score_asc
+          - score_desc
+          - season_number
+          - season_number_asc
+          - season_number_desc
+          - source
+          - source_asc
+          - source_desc
+          - start_date
+          - start_date_asc
+          - start_date_desc
+          - title
+          - title_asc
+          - title_desc
+          - updated
+          - updated_asc
+          - updated_desc
+        description: 'Sort field, optionally followed by `_asc` or `_desc` (default:
+          ascending). Episodes only support a subset of the sorts: added, end_date,
+          episode_number, id, itemid, season_number, title.'
+      - in: query
+        name: status
+        schema:
+          type: integer
+          enum:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+        description: 'Filter by tracking status, with the integer values of the `status`
+          field: `0` Planning, `1` In Progress, `2` Paused, `3` Completed, `4` Dropped.
+          Omit it to return all the statuses.'
+      - in: path
+        name: username
+        schema:
+          type: string
+        description: Username of the user.
+        required: true
+      tags:
+      - users
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMedia'
+              examples:
+                MediaList:
+                  value:
+                    pagination:
+                      total: 1
+                      limit: 20
+                      offset: 0
+                      next: null
+                      previous: null
+                    results:
+                    - id: 1
+                      consumption_id: 1
+                      item:
+                        media_id: '100088'
+                        source: tmdb
+                        media_type: tv
+                        title: The Last of Us
+                        image: https://image.tmdb.org/t/p/original//dmo6TYuuJgaYinXBPjrgG9mB5od.jpg
+                        season_number: null
+                        episode_number: null
+                      item_id: tv/tmdb/100088
+                      parent_id: null
+                      tracked: true
+                      created_at: '2026-01-15T15:33:03.209328Z'
+                      score: null
+                      status: 0
+                      progress: 0
+                      progressed_at: null
+                      start_date: null
+                      end_date: null
+                      notes: ''
+                      lists:
+                      - list_id: 1
+                        list_item_id: 10
+                  summary: Media list
+          description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
 components:
   schemas:
+    Account:
+      type: object
+      description: Serializer for the account of the authenticated user.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        profile_private:
+          type: boolean
+          readOnly: true
+          description: Whether the media lists are hidden from other users.
+        is_demo:
+          type: boolean
+          readOnly: true
+          description: Demo accounts can't change their account or settings.
+      required:
+      - id
+      - is_demo
+      - profile_private
+      - username
     ApiErrorResponse:
       type: object
       description: Standard API error response serializer.
@@ -7988,6 +9403,14 @@ components:
           type: string
       required:
       - detail
+    CalendarLayoutEnum:
+      enum:
+      - grid
+      - list
+      type: string
+      description: |-
+        * `grid` - Grid
+        * `list` - List
     ChangesHistoryChange:
       type: object
       description: Serializer for a single change in a history entry.
@@ -8206,6 +9629,76 @@ components:
       - synopsis
       - title
       - tracked
+    CreateEpisodeConsumptionRequest:
+      type: object
+      description: Serializer for adding a watch to an episode of a tracked season.
+      properties:
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+    CreateMediaConsumptionRequest:
+      type: object
+      description: |-
+        Serializer for adding a consumption to a tracked media.
+
+        The status defaults to completed. The fields are validated by the app form
+        of the media type.
+      properties:
+        score:
+          type: number
+          format: double
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+        progress:
+          type: integer
+          nullable: true
+        start_date:
+          type: string
+          format: date-time
+          nullable: true
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+    CreateSeasonConsumptionRequest:
+      type: object
+      description: Serializer for adding a watch to the episodes of a tracked season.
+      properties:
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+        episode_numbers:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+          description: Only watch these episodes. Defaults to every episode.
+    DateFormatEnum:
+      enum:
+      - Y-m-d
+      - d/m/Y
+      - m/d/Y
+      - M j, Y
+      - j M, Y
+      type: string
+      description: |-
+        * `Y-m-d` - 2026-01-18 (ISO)
+        * `d/m/Y` - 18/01/2026 (EU)
+        * `m/d/Y` - 01/18/2026 (US)
+        * `M j, Y` - Jan 18, 2026
+        * `j M, Y` - 18 Jan, 2026
     Episode:
       type: object
       description: Serializer used for tracked episodes and episodes from the provider
@@ -8455,6 +9948,20 @@ components:
       - progressed_at
       - score
       - start_date
+    HomeSortEnum:
+      enum:
+      - upcoming
+      - recent
+      - completion
+      - episodes_left
+      - title
+      type: string
+      description: |-
+        * `upcoming` - Upcoming
+        * `recent` - Recent
+        * `completion` - Completion
+        * `episodes_left` - Episodes Left
+        * `title` - Title
     Info:
       type: object
       description: Serializer for the info endpoint.
@@ -8566,6 +10073,14 @@ components:
         * `comicvine` - Comic Vine
         * `bgg` - BoardGameGeek
         * `manual` - Manual
+    LanguageEnum:
+      enum:
+      - en
+      - it-it
+      type: string
+      description: |-
+        * `en` - English
+        * `it-it` - Italiano
     List:
       type: object
       description: Serializer used for custom lists.
@@ -8625,6 +10140,16 @@ components:
           description: List of username ids allowed to collaborate on this list.
       required:
       - name
+    ListDetailSortEnum:
+      enum:
+      - date_added
+      - title
+      - media_type
+      type: string
+      description: |-
+        * `date_added` - Date Added
+        * `title` - Title
+        * `media_type` - Media Type
     ListMinimized:
       type: object
       description: Serializer for minimized list information.
@@ -8675,6 +10200,18 @@ components:
       - latest_update
       - name
       - owner
+    ListsSortEnum:
+      enum:
+      - items
+      - name
+      - new
+      - update
+      type: string
+      description: |-
+        * `items` - items
+        * `name` - name
+        * `new` - new
+        * `update` - update
     Media:
       type: object
       description: Serializer used for media items.
@@ -8913,6 +10450,31 @@ components:
       - offset
       - previous
       - total
+    PasswordChangeRequest:
+      type: object
+      description: Serializer for a password change.
+      properties:
+        old_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - new_password
+      - old_password
+    PatchedAccountUpdateRequest:
+      type: object
+      description: Serializer for updating the account fields.
+      properties:
+        username:
+          type: string
+          minLength: 1
+        profile_private:
+          type: boolean
+          description: Whether the media lists are hidden from other users.
     PatchedHistoryUpdateRequestRequest:
       anyOf:
       - $ref: '#/components/schemas/PatchedUpdateAnimeRequest'
@@ -8937,6 +10499,52 @@ components:
           items:
             type: integer
           description: List of username ids allowed to collaborate on this list.
+    PatchedPreferencesRequest:
+      type: object
+      description: Serializer for the preferences that also change what the API returns.
+      properties:
+        tv_enabled:
+          type: boolean
+        season_enabled:
+          type: boolean
+        movie_enabled:
+          type: boolean
+        anime_enabled:
+          type: boolean
+        manga_enabled:
+          type: boolean
+        game_enabled:
+          type: boolean
+        book_enabled:
+          type: boolean
+        comic_enabled:
+          type: boolean
+        boardgame_enabled:
+          type: boolean
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            Language of the web UI, the notifications and the import results.
+
+            * `en` - English
+            * `it-it` - Italiano
+        show_adult_titles:
+          type: boolean
+          description: Show adult titles in the search results.
+        week_start_day:
+          allOf:
+          - $ref: '#/components/schemas/WeekStartDayEnum'
+          description: |-
+            First day of the week of the calendar and the activity statistics.
+
+            * `monday` - Monday
+            * `sunday` - Sunday
+        watch_provider_region:
+          type: string
+          description: TMDB region of the watch providers, an empty string to disable
+            them, or `UNSET` if it was never set.
+          maxLength: 5
     PatchedUpdateAnimeRequest:
       type: object
       description: Serializer for updating anime media items.
@@ -9156,6 +10764,326 @@ components:
         notes:
           type: string
           nullable: true
+    PatchedWebUIPreferencesRequest:
+      type: object
+      description: Serializer for the preferences that only affect the web UI.
+      properties:
+        home_sort:
+          $ref: '#/components/schemas/HomeSortEnum'
+        home_hide_unreleased:
+          type: boolean
+          description: Hide unreleased media from the home page
+        tv_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        tv_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        tv_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        season_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        season_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        season_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        movie_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        movie_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        movie_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        anime_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        anime_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        anime_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        manga_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        manga_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        manga_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        game_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        game_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        game_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        book_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        book_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        book_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        comic_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        comic_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        comic_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        boardgame_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        boardgame_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        boardgame_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        clickable_media_cards:
+          type: boolean
+          description: Hide hover overlay on touch devices
+        obfuscate_unseen_episodes:
+          type: boolean
+          description: Blur unseen episode images and descriptions
+        quick_watch_date:
+          allOf:
+          - $ref: '#/components/schemas/QuickWatchDateEnum'
+          description: |-
+            Date to use when bulk-marking media as completed
+
+            * `current_date` - Current Date
+            * `release_date` - Release Date
+            * `no_date` - No Date
+        date_format:
+          allOf:
+          - $ref: '#/components/schemas/DateFormatEnum'
+          description: |-
+            Preferred date display format
+
+            * `Y-m-d` - 2026-01-18 (ISO)
+            * `d/m/Y` - 18/01/2026 (EU)
+            * `m/d/Y` - 01/18/2026 (US)
+            * `M j, Y` - Jan 18, 2026
+            * `j M, Y` - 18 Jan, 2026
+        time_format:
+          allOf:
+          - $ref: '#/components/schemas/TimeFormatEnum'
+          description: |-
+            Preferred time display format
+
+            * `H:i` - 14:30 (24-hour)
+            * `g:i A` - 2:30 PM (12-hour)
+        progress_bar:
+          type: boolean
+          description: Show progress bar
+        hide_completed_recommendations:
+          type: boolean
+          description: Hide completed media in recommendations
+        hide_zero_rating:
+          type: boolean
+          description: Hide zero ratings from media cards
+        calendar_layout:
+          $ref: '#/components/schemas/CalendarLayoutEnum'
+        lists_sort:
+          allOf:
+          - $ref: '#/components/schemas/ListsSortEnum'
+          description: |-
+            Sort of the lists page.
+
+            * `items` - items
+            * `name` - name
+            * `new` - new
+            * `update` - update
+        list_detail_sort:
+          $ref: '#/components/schemas/ListDetailSortEnum'
+        list_detail_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+    PreferenceLayoutEnum:
+      enum:
+      - grid
+      - table
+      type: string
+      description: |-
+        * `grid` - Grid
+        * `table` - Table
+    PreferenceSortEnum:
+      enum:
+      - score
+      - title
+      - progress
+      - start_date
+      - end_date
+      type: string
+      description: |-
+        * `score` - Rating
+        * `title` - Title
+        * `progress` - Progress
+        * `start_date` - Start Date
+        * `end_date` - End Date
+    Preferences:
+      type: object
+      description: Serializer for the preferences that also change what the API returns.
+      properties:
+        tv_enabled:
+          type: boolean
+        season_enabled:
+          type: boolean
+        movie_enabled:
+          type: boolean
+        anime_enabled:
+          type: boolean
+        manga_enabled:
+          type: boolean
+        game_enabled:
+          type: boolean
+        book_enabled:
+          type: boolean
+        comic_enabled:
+          type: boolean
+        boardgame_enabled:
+          type: boolean
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          description: |-
+            Language of the web UI, the notifications and the import results.
+
+            * `en` - English
+            * `it-it` - Italiano
+        show_adult_titles:
+          type: boolean
+          description: Show adult titles in the search results.
+        week_start_day:
+          allOf:
+          - $ref: '#/components/schemas/WeekStartDayEnum'
+          description: |-
+            First day of the week of the calendar and the activity statistics.
+
+            * `monday` - Monday
+            * `sunday` - Sunday
+        watch_provider_region:
+          type: string
+          description: TMDB region of the watch providers, an empty string to disable
+            them, or `UNSET` if it was never set.
+          maxLength: 5
+      required:
+      - language
+      - show_adult_titles
+      - watch_provider_region
+      - week_start_day
+    PublicProfile:
+      type: object
+      description: Serializer for the public information of a user.
+      properties:
+        username:
+          type: string
+        enabled_media_types:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/MediaTypeCompleteEnum'
+            nullable: true
+      required:
+      - enabled_media_types
+      - username
+    QuickWatchDateEnum:
+      enum:
+      - current_date
+      - release_date
+      - no_date
+      type: string
+      description: |-
+        * `current_date` - Current Date
+        * `release_date` - Release Date
+        * `no_date` - No Date
     RelatedResponse:
       type: object
       description: Serializer for related media endpoint.
@@ -9180,6 +11108,15 @@ components:
       - image
       - media_id
       - title
+    SearchCache:
+      type: object
+      description: Serializer for the result of clearing the search cache.
+      properties:
+        deleted:
+          type: integer
+          description: Number of cached searches deleted.
+      required:
+      - deleted
     SearchMedia:
       type: object
       description: Serializer for individual media items in search results.
@@ -9330,6 +11267,14 @@ components:
       - status_pie_chart_data
       - timeline
       - top_rated
+    TimeFormatEnum:
+      enum:
+      - H:i
+      - g:i A
+      type: string
+      description: |-
+        * `H:i` - 14:30 (24-hour)
+        * `g:i A` - 2:30 PM (12-hour)
     TimelineItem:
       type: object
       description: Compact serializer used for timeline entries to reduce payload
@@ -9396,6 +11341,14 @@ components:
       - score
       - start_date
       - title
+    Token:
+      type: object
+      description: Serializer for the API token of the authenticated user.
+      properties:
+        token:
+          type: string
+      required:
+      - token
     TrackMediaRequest:
       type: object
       description: |-
@@ -9478,6 +11431,238 @@ components:
       required:
       - id
       - username
+    WebUIPreferences:
+      type: object
+      description: Serializer for the preferences that only affect the web UI.
+      properties:
+        home_sort:
+          $ref: '#/components/schemas/HomeSortEnum'
+        home_hide_unreleased:
+          type: boolean
+          description: Hide unreleased media from the home page
+        tv_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        tv_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        tv_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        season_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        season_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        season_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        movie_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        movie_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        movie_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        anime_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        anime_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        anime_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        manga_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        manga_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        manga_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        game_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        game_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        game_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        book_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        book_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        book_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        comic_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        comic_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        comic_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        boardgame_layout:
+          $ref: '#/components/schemas/PreferenceLayoutEnum'
+        boardgame_sort:
+          $ref: '#/components/schemas/PreferenceSortEnum'
+        boardgame_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+        clickable_media_cards:
+          type: boolean
+          description: Hide hover overlay on touch devices
+        obfuscate_unseen_episodes:
+          type: boolean
+          description: Blur unseen episode images and descriptions
+        quick_watch_date:
+          allOf:
+          - $ref: '#/components/schemas/QuickWatchDateEnum'
+          description: |-
+            Date to use when bulk-marking media as completed
+
+            * `current_date` - Current Date
+            * `release_date` - Release Date
+            * `no_date` - No Date
+        date_format:
+          allOf:
+          - $ref: '#/components/schemas/DateFormatEnum'
+          description: |-
+            Preferred date display format
+
+            * `Y-m-d` - 2026-01-18 (ISO)
+            * `d/m/Y` - 18/01/2026 (EU)
+            * `m/d/Y` - 01/18/2026 (US)
+            * `M j, Y` - Jan 18, 2026
+            * `j M, Y` - 18 Jan, 2026
+        time_format:
+          allOf:
+          - $ref: '#/components/schemas/TimeFormatEnum'
+          description: |-
+            Preferred time display format
+
+            * `H:i` - 14:30 (24-hour)
+            * `g:i A` - 2:30 PM (12-hour)
+        progress_bar:
+          type: boolean
+          description: Show progress bar
+        hide_completed_recommendations:
+          type: boolean
+          description: Hide completed media in recommendations
+        hide_zero_rating:
+          type: boolean
+          description: Hide zero ratings from media cards
+        calendar_layout:
+          $ref: '#/components/schemas/CalendarLayoutEnum'
+        lists_sort:
+          allOf:
+          - $ref: '#/components/schemas/ListsSortEnum'
+          description: |-
+            Sort of the lists page.
+
+            * `items` - items
+            * `name` - name
+            * `new` - new
+            * `update` - update
+        list_detail_sort:
+          $ref: '#/components/schemas/ListDetailSortEnum'
+        list_detail_status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+          description: |-
+            Status filter, null to show all the statuses.
+
+            * `0` - Planning
+            * `1` - In Progress
+            * `2` - Paused
+            * `3` - Completed
+            * `4` - Dropped
+      required:
+      - lists_sort
+    WeekStartDayEnum:
+      enum:
+      - monday
+      - sunday
+      type: string
+      description: |-
+        * `monday` - Monday
+        * `sunday` - Sunday
   securitySchemes:
     ApiKeyAuth:
       type: apiKey

@@ -12,6 +12,7 @@ its scope, which also decorates the subclass with the scope's OpenAPI schema:
 from dataclasses import dataclass
 from http import HTTPStatus as HTTP  # noqa: N814
 
+from django.db import transaction
 from drf_spectacular.utils import (
     OpenApiExample,
     OpenApiResponse,
@@ -20,6 +21,7 @@ from drf_spectacular.utils import (
     extend_schema_view,
 )
 from rest_framework import views as drf_views
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from api.changes_history_processor import get_changes_history_entries
@@ -34,7 +36,9 @@ from api.examples import (
 )
 from api.exceptions import ApiError
 from api.helpers import (
+    fetch_episode_metadata,
     get_custom_list,
+    get_form_errors,
     get_item_lists,
     paginate_data,
     parse_limit_offset,
@@ -57,6 +61,9 @@ from api.schemas import (
 from api.serializers import (
     UPDATE_MEDIA_SERIALIZERS,
     ChangesHistoryEntrySerializer,
+    CreateEpisodeConsumptionSerializer,
+    CreateMediaConsumptionSerializer,
+    CreateSeasonConsumptionSerializer,
     HistorySerializer,
     ListMinimizedSerializer,
     PaginatedChangesHistoryResponseSerializer,
@@ -65,8 +72,12 @@ from api.serializers import (
     UpdateEpisodeSerializer,
     UpdateSeasonSerializer,
 )
+from app import tracking
+from app.forms import EpisodeForm
 from app.models import BasicMedia, Item, MediaTypes
+from app.providers import services
 from lists.models import CustomList, CustomListItem
+from users.models import MediaStatusChoices
 
 
 @dataclass(frozen=True)
@@ -82,6 +93,8 @@ class MediaScope:
     path_params: list
     # Serializer of the consumption updates, None to pick it by media type
     update_serializer: type | None
+    # Serializer of the new consumptions
+    create_serializer: type
     changes_history_example: OpenApiExample
 
     @property
@@ -100,6 +113,7 @@ MEDIA = MediaScope(
     child_type=None,
     path_params=MEDIA_PATH_PARAMS,
     update_serializer=None,
+    create_serializer=CreateMediaConsumptionSerializer,
     changes_history_example=MEDIA_CHANGES_HISTORY_EXAMPLE,
 )
 SEASON = MediaScope(
@@ -108,6 +122,7 @@ SEASON = MediaScope(
     child_type=MediaTypes.SEASON.value,
     path_params=SEASON_PATH_PARAMS,
     update_serializer=UpdateSeasonSerializer,
+    create_serializer=CreateSeasonConsumptionSerializer,
     changes_history_example=SEASON_CHANGES_HISTORY_EXAMPLE,
 )
 EPISODE = MediaScope(
@@ -116,6 +131,7 @@ EPISODE = MediaScope(
     child_type=MediaTypes.EPISODE.value,
     path_params=EPISODE_PATH_PARAMS,
     update_serializer=UpdateEpisodeSerializer,
+    create_serializer=CreateEpisodeConsumptionSerializer,
     changes_history_example=EPISODE_CHANGES_HISTORY_EXAMPLE,
 )
 
@@ -258,10 +274,40 @@ class ConsumptionHistoryView(ScopedView):
 
     serializer_class = PaginatedHistoryResponseSerializer
 
+    POST_DESCRIPTIONS = {
+        "media": (
+            "Add a new consumption of a tracked media, like a rewatch or a reread, "
+            "instead of updating the last one. The status defaults to completed. "
+            "TV shows are watched through their seasons and episodes."
+        ),
+        "season": (
+            "Add a new watch of every episode of a tracked season, or of the "
+            "`episode_numbers` episodes, with the same `end_date` and `notes`."
+        ),
+        "episode": (
+            "Add a new watch of an episode of a tracked season, like a rewatch."
+        ),
+    }
+
     @classmethod
     def get_schemas(cls, scope):
-        """Return the schema of the consumption history operation."""
+        """Return the schemas of the consumption history operations."""
+        many = scope.child_type == MediaTypes.SEASON.value
         return {
+            "post": _operation(
+                scope,
+                "consumption_history_post",
+                f"Add {scope.article} {scope.name} consumption history entry",
+                cls.POST_DESCRIPTIONS[scope.name],
+                {
+                    201: OpenApiResponse(
+                        HistorySerializer(many=many),
+                        description="Consumption added successfully",
+                        examples=[CONSUMPTION_EXAMPLE],
+                    ),
+                },
+                request=scope.create_serializer,
+            ),
             "get": _operation(
                 scope,
                 "consumption_history_get",
@@ -290,6 +336,116 @@ class ConsumptionHistoryView(ScopedView):
             many=True,
         ).data
         return Response(paginated_data, status=HTTP.OK)
+
+    def post(self, request, **kwargs):
+        """Add a consumption of the object."""
+        path = self.get_path(**kwargs)
+        serializer = self.scope.create_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        if self.scope.child_type == MediaTypes.SEASON.value:
+            consumptions = self.watch_season(request.user, path, data)
+        elif self.scope.child_type == MediaTypes.EPISODE.value:
+            consumptions = self.watch_episode(request.user, path, data)
+        else:
+            consumptions = self.add_media_consumption(request.user, path, data)
+
+        return Response(
+            HistorySerializer(consumptions, many=isinstance(consumptions, list)).data,
+            status=HTTP.CREATED,
+        )
+
+    def add_media_consumption(self, user, path, data):
+        """Add a consumption of a tracked media, validated by its app form."""
+        if path.media_type == MediaTypes.TV.value:
+            msg = "TV shows are watched through their seasons and episodes."
+            raise ApiError(msg, HTTP.BAD_REQUEST)
+        self.get_tracked_medias(user, path)
+
+        data["status"] = data.get("status") or MediaStatusChoices.COMPLETED
+        try:
+            return tracking.track_media(
+                user,
+                path.media_type,
+                path.media_id,
+                path.source,
+                data,
+            )
+        except tracking.InvalidFormError as error:
+            raise ValidationError(get_form_errors(error.form)) from None
+
+    @staticmethod
+    def get_episode_form(data):
+        """Return the valid app form of the watch of an episode."""
+        form = EpisodeForm(data)
+        if not form.is_valid():
+            raise ValidationError(get_form_errors(form))
+        return form
+
+    def watch_season(self, user, path, data):
+        """Add a watch of the episodes of a tracked season, all or none."""
+        season = self.get_tracked_medias(user, path).first()
+        form = self.get_episode_form(data)
+
+        metadata = services.get_media_metadata(
+            MediaTypes.SEASON.value,
+            path.media_id,
+            path.source,
+            [path.numbers["season_number"]],
+        )
+        available = {
+            episode["episode_number"] for episode in metadata.get("episodes") or []
+        }
+        episode_numbers = set(data.get("episode_numbers") or available)
+        if not episode_numbers:
+            msg = "The season has no episodes."
+            raise ApiError(msg, HTTP.NOT_FOUND)
+        if unknown := sorted(episode_numbers - available):
+            msg = f"Episodes not found: {unknown}."
+            raise ApiError(msg, HTTP.NOT_FOUND)
+
+        with transaction.atomic():
+            return [
+                season.watch(
+                    number,
+                    form.cleaned_data["end_date"],
+                    form.cleaned_data["notes"],
+                )
+                for number in sorted(episode_numbers)
+            ]
+
+    def watch_episode(self, user, path, data):
+        """Add a watch of an episode of a tracked season."""
+        season_path = TrackedPath(
+            media_type=MediaTypes.SEASON.value,
+            source=path.source,
+            media_id=path.media_id,
+            numbers={"season_number": path.numbers["season_number"]},
+        )
+        if not season_path.user_medias(user):
+            msg = "Season not found or not tracked."
+            raise ApiError(msg, HTTP.NOT_FOUND)
+        form = self.get_episode_form(data)
+
+        season_number = int(path.numbers["season_number"])
+        episode_number = int(path.numbers["episode_number"])
+        # Raise a 404 if the provider doesn't have the episode
+        fetch_episode_metadata(
+            path.media_id,
+            path.source,
+            season_number,
+            episode_number,
+        )
+        return tracking.watch_episode(
+            user,
+            path.media_id,
+            path.source,
+            season_number,
+            episode_number,
+            end_date=form.cleaned_data["end_date"],
+            notes=form.cleaned_data["notes"],
+        )
 
 
 class ConsumptionEntryDetailView(ScopedView):

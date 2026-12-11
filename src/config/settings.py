@@ -404,7 +404,7 @@ SPECTACULAR_LOCAL_SERVER = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "Yamtrack API",
     "DESCRIPTION": "OpenAPI schema for Yamtrack's API",
-    "VERSION": "0.1.2",
+    "VERSION": "0.1.7",
     "LICENSE": {
         "name": "GNU AFFERO GENERAL PUBLIC LICENSE v3.0",
         "url": "https://github.com/FuzzyGrim/Yamtrack/blob/dev/LICENSE",
@@ -428,6 +428,8 @@ SPECTACULAR_SETTINGS = {
         "SourceCompleteEnum": "api.helpers.SOURCES_COMPLETE_VALID_LIST",
         "MediaTypeEnum": "api.helpers.MEDIA_TYPE_VALID_LIST",
         "MediaTypeCompleteEnum": "api.helpers.MEDIA_TYPE_COMPLETE_VALID_LIST",
+        "PreferenceLayoutEnum": "users.models.LayoutChoices",
+        "PreferenceSortEnum": "users.models.MediaSortChoices",
     },
 }
 
