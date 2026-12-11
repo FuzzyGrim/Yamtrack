@@ -539,34 +539,6 @@ class MediaCoreTests(YamtrackApiTestCase):
 
         self.assertEqual(response.status_code, 400)
 
-    def _tv_show_metadata(self, media_type, _media_id, _source, season_numbers=None):
-        """Return the provider metadata of the first TV show and its seasons."""
-        tv_item = self.items_by_type[MediaTypes.TV.value][0]
-        season = {
-            "title": tv_item.title,
-            "image": "https://example.com/season.jpg",
-            "max_progress": 4,
-            "episodes": [
-                {"episode_number": number, "air_date": "2020-01-01"}
-                for number in (1, 2, 3, 4)
-            ],
-        }
-        if media_type == MediaTypes.SEASON.value:
-            return season
-        if media_type == "tv_with_seasons":
-            return {
-                "title": tv_item.title,
-                "image": tv_item.image,
-                **{f"season/{number}": season for number in season_numbers},
-            }
-        return {
-            "title": tv_item.title,
-            "image": tv_item.image,
-            "max_progress": 16,
-            "details": {"seasons": 4},
-            "related": {"seasons": []},
-        }
-
     def _post_provider(self, media_type, payload):
         tv_item = self.items_by_type[MediaTypes.TV.value][0]
         return self.call_api(
@@ -584,7 +556,7 @@ class MediaCoreTests(YamtrackApiTestCase):
     @patch("app.providers.services.get_media_metadata")
     def test_media_type_list_post_tracks_a_provider_season(self, mock_metadata):
         """A season from a provider should be tracked with the request data."""
-        mock_metadata.side_effect = self._tv_show_metadata
+        mock_metadata.side_effect = self.tv_show_metadata
 
         response = self._post_provider(
             MediaTypes.SEASON.value,
@@ -610,7 +582,7 @@ class MediaCoreTests(YamtrackApiTestCase):
         mock_metadata,
     ):
         """Tracking again a tracked season should return 409."""
-        mock_metadata.side_effect = self._tv_show_metadata
+        mock_metadata.side_effect = self.tv_show_metadata
 
         response = self._post_provider(MediaTypes.SEASON.value, {"season_number": 1})
 
@@ -637,7 +609,7 @@ class MediaCoreTests(YamtrackApiTestCase):
     @patch("app.providers.services.get_media_metadata")
     def test_media_type_list_post_watches_a_provider_episode(self, mock_metadata):
         """An episode from a provider should get a new watch."""
-        mock_metadata.side_effect = self._tv_show_metadata
+        mock_metadata.side_effect = self.tv_show_metadata
         season = self.season_medias[0]
         watches = Episode.objects.filter(
             related_season=season,
@@ -668,7 +640,7 @@ class MediaCoreTests(YamtrackApiTestCase):
         mock_metadata,
     ):
         """Watching an episode of an untracked season should track the season."""
-        mock_metadata.side_effect = self._tv_show_metadata
+        mock_metadata.side_effect = self.tv_show_metadata
 
         response = self._post_provider(
             MediaTypes.EPISODE.value,
@@ -695,7 +667,7 @@ class MediaCoreTests(YamtrackApiTestCase):
         mock_metadata,
     ):
         """Watching an episode the provider doesn't have should return 404."""
-        mock_metadata.side_effect = self._tv_show_metadata
+        mock_metadata.side_effect = self.tv_show_metadata
         episode_count = Episode.objects.count()
 
         response = self._post_provider(
@@ -1641,6 +1613,129 @@ class MediaCoreTests(YamtrackApiTestCase):
             headers=self.auth_headers,
         )
 
+        self.assertEqual(response.status_code, 404)
+
+    def _movie_metadata(self, movie_item):
+        """Return the provider metadata of a movie."""
+        return {
+            "title": movie_item.title,
+            "image": movie_item.image,
+            "max_progress": 1,
+            "related": {},
+        }
+
+    def test_media_consumption_history_post_adds_a_consumption(self):
+        """Each POST should add a new consumption instead of updating the last."""
+        created = self._post_manual(
+            MediaTypes.MOVIE.value,
+            {"title": "Rewatched Movie", "status": 3},
+        ).json()
+        media_id = created["item"]["media_id"]
+        movie_item = Item.objects.get(media_id=media_id, source=Sources.MANUAL.value)
+
+        with patch(
+            "app.providers.services.get_media_metadata",
+            return_value=self._movie_metadata(movie_item),
+        ):
+            for _ in range(2):
+                response = self.call_api(
+                    "post",
+                    "api_media_consumption_history",
+                    args=(MediaTypes.MOVIE.value, Sources.MANUAL.value, media_id),
+                    payload={"notes": "Again"},
+                    headers=self.auth_headers,
+                )
+
+                self.assertEqual(response.status_code, 201)
+                self.assertEqual(response.json()["notes"], "Again")
+
+        movies = Movie.objects.filter(item=movie_item, user=self.user1)
+        self.assertEqual(movies.count(), 3)
+        self.assertEqual(
+            movies.filter(notes="Again", status=Status.COMPLETED.value).count(),
+            2,
+        )
+
+    def test_media_consumption_history_post_defaults_to_completed(self):
+        """A consumption without a status should be completed."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        movies = Movie.objects.filter(item=movie_item, user=self.user1)
+        movie_count = movies.count()
+
+        with patch(
+            "app.providers.services.get_media_metadata",
+            return_value=self._movie_metadata(movie_item),
+        ):
+            response = self.call_api(
+                "post",
+                "api_media_consumption_history",
+                args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+                payload={"status": None, "end_date": "2025-01-02T20:00:00Z"},
+                headers=self.auth_headers,
+            )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(movies.count(), movie_count + 1)
+        movie = movies.get(id=response.json()["consumption_id"])
+        self.assertEqual(movie.status, Status.COMPLETED.value)
+        self.assertEqual(movie.end_date, datetime(2025, 1, 2, 20, tzinfo=UTC))
+
+    def test_media_consumption_history_post_returns_form_errors(self):
+        """The consumption should be validated by the app form."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        movie_count = Movie.objects.filter(user=self.user1).count()
+
+        with patch(
+            "app.providers.services.get_media_metadata",
+            return_value=self._movie_metadata(movie_item),
+        ):
+            response = self.call_api(
+                "post",
+                "api_media_consumption_history",
+                args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+                payload={
+                    "start_date": "2025-01-02T20:00:00Z",
+                    "end_date": "2025-01-01T20:00:00Z",
+                },
+                headers=self.auth_headers,
+            )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("end_date", response.json()["errors"])
+        self.assertEqual(Movie.objects.filter(user=self.user1).count(), movie_count)
+
+    def test_media_consumption_history_post_untracked_media_returns_not_found(self):
+        """A media the user doesn't track should return 404 and track nothing."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+
+        response = self.call_api(
+            "post",
+            "api_media_consumption_history",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers2,
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Media not found or not tracked.")
+        self.assertFalse(Movie.objects.filter(user=self.user2).exists())
+
+    def test_media_consumption_history_post_rejects_tv_and_unknown_manual(self):
+        """TV shows should return 400, and unknown manual media 404."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        response = self.call_api(
+            "post",
+            "api_media_consumption_history",
+            args=(MediaTypes.TV.value, tv_item.source, tv_item.media_id),
+            headers=self.auth_headers,
+        )
+        self.assertEqual(response.status_code, 400)
+
+        response = self.call_api(
+            "post",
+            "api_media_consumption_history",
+            args=(MediaTypes.MOVIE.value, Sources.MANUAL.value, str(UUID(int=1))),
+            headers=self.auth_headers,
+        )
         self.assertEqual(response.status_code, 404)
 
     def test_media_consumption_entry_detail_delete_removes_history_entry(self):

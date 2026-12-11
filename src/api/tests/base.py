@@ -546,6 +546,34 @@ class YamtrackApiTestCase(APITestCase):
             ],
         }
 
+    def tv_show_metadata(self, media_type, _media_id, _source, season_numbers=None):
+        """Return the provider metadata of the first TV show and its seasons."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        season = {
+            "title": tv_item.title,
+            "image": "https://example.com/season.jpg",
+            "max_progress": 4,
+            "episodes": [
+                {"episode_number": number, "air_date": "2020-01-01"}
+                for number in (1, 2, 3, 4)
+            ],
+        }
+        if media_type == MediaTypes.SEASON.value:
+            return season
+        if media_type == "tv_with_seasons":
+            return {
+                "title": tv_item.title,
+                "image": tv_item.image,
+                **{f"season/{number}": season for number in season_numbers},
+            }
+        return {
+            "title": tv_item.title,
+            "image": tv_item.image,
+            "max_progress": 16,
+            "details": {"seasons": 4},
+            "related": {"seasons": []},
+        }
+
     def call_api(
         self,
         method,
