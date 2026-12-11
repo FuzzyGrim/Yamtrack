@@ -164,11 +164,31 @@ urlpatterns = [
         name="api_media_episode_sync",
     ),
     re_path(
+        r"^me/preferences/?$",
+        views.PreferencesView.as_view(),
+        name="api_me_preferences",
+    ),
+    re_path(
+        r"^me/preferences/webui/?$",
+        views.WebUIPreferencesView.as_view(),
+        name="api_me_preferences_webui",
+    ),
+    re_path(
         r"^search/(?P<media_type>[^/]+)/?$",
         views.SearchProviderView.as_view(),
         name="api_search_provider",
     ),
     re_path(r"^statistics/?$", views.StatisticsView.as_view(), name="api_statistics"),
+    re_path(
+        r"^users/(?P<username>[^/]+)/?$",
+        views.UserProfileView.as_view(),
+        name="api_user_profile",
+    ),
+    re_path(
+        r"^users/(?P<username>[^/]+)/media/(?P<media_type>[^/]+)/?$",
+        views.UserMediaTypeListView.as_view(),
+        name="api_user_media_type_list",
+    ),
 ]
 
 if settings.SPECTACULAR_ENABLE_SERVE:

@@ -542,3 +542,66 @@ EPISODE_CHANGES_HISTORY_EXAMPLE = _example(
         ],
     ),
 )
+
+PUBLIC_PROFILE_EXAMPLE = _example(
+    "Public profile",
+    {"username": "alice", "enabled_media_types": ["tv", "movie", "anime"]},
+)
+
+PREFERENCES_EXAMPLE = _example(
+    "Preferences",
+    {
+        "tv_enabled": True,
+        "season_enabled": True,
+        "movie_enabled": True,
+        "anime_enabled": True,
+        "manga_enabled": False,
+        "game_enabled": True,
+        "book_enabled": True,
+        "comic_enabled": False,
+        "boardgame_enabled": False,
+        "language": "en",
+        "show_adult_titles": False,
+        "week_start_day": "monday",
+        "watch_provider_region": "IT",
+    },
+)
+
+WEBUI_PREFERENCES_EXAMPLE = _example(
+    "Web UI preferences",
+    {
+        "home_sort": "upcoming",
+        "home_hide_unreleased": False,
+        **{
+            key: value
+            for media_type, layout in (
+                ("tv", "grid"),
+                ("season", "grid"),
+                ("movie", "grid"),
+                ("anime", "table"),
+                ("manga", "table"),
+                ("game", "grid"),
+                ("book", "grid"),
+                ("comic", "grid"),
+                ("boardgame", "grid"),
+            )
+            for key, value in (
+                (f"{media_type}_layout", layout),
+                (f"{media_type}_sort", "score"),
+                (f"{media_type}_status", None),
+            )
+        },
+        "clickable_media_cards": False,
+        "obfuscate_unseen_episodes": False,
+        "quick_watch_date": "current_date",
+        "date_format": "Y-m-d",
+        "time_format": "H:i",
+        "progress_bar": True,
+        "hide_completed_recommendations": False,
+        "hide_zero_rating": False,
+        "calendar_layout": "grid",
+        "lists_sort": "update",
+        "list_detail_sort": "date_added",
+        "list_detail_status": 1,
+    },
+)
