@@ -542,3 +542,8 @@ EPISODE_CHANGES_HISTORY_EXAMPLE = _example(
         ],
     ),
 )
+
+PUBLIC_PROFILE_EXAMPLE = _example(
+    "Public profile",
+    {"username": "alice", "enabled_media_types": ["tv", "movie", "anime"]},
+)

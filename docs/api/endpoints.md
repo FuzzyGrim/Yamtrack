@@ -6,6 +6,13 @@
 !!! warning
     This page is still a WIP
 
+- [ ] `/api/v1/admin/users/`
+    - [ ] GET: List users
+    - [ ] POST: Create a user
+- [ ] `/api/v1/admin/users/{user_id}/`
+    - [ ] DELETE: Delete a user
+    - [ ] GET: Get a user
+    - [ ] PATCH: Edit a user (e.g. make or remove admin, deactivate)
 - [x] `/api/v1/calendar/`
     - [x] GET: List upcoming calendar events
 - [x] `/api/v1/calendar/update/`
@@ -13,6 +20,21 @@
 - [x] `/api/v1/changes_history/{media_type}/{history_id}/`
     - [x] DELETE: Delete specific changes history entry
     - [x] GET: Get specific changes history entry
+- [ ] `/api/v1/export/`
+    - [ ] GET: Export the tracked media as CSV
+- [ ] `/api/v1/imports/`
+    - [ ] GET: List the imports and their status (progress and result)
+    - [ ] POST: Trigger an import (Trakt, Simkl, MAL, AniList, Kitsu, Yamtrack, HLTB, Steam, IMDb, Goodreads)
+- [ ] `/api/v1/imports/{import_id}/`
+    - [ ] GET: Get the status of an import
+- [ ] `/api/v1/imports/schedules/`
+    - [ ] GET: List the recurring import schedules
+- [ ] `/api/v1/imports/schedules/{schedule_id}/`
+    - [ ] DELETE: Delete a recurring import schedule
+- [ ] `/api/v1/journal/`
+    - [ ] GET: Global activity feed (keyset pagination)
+- [ ] `/api/v1/journal/activity/`
+    - [ ] GET: Activity heatmap data
 - [x] `/api/v1/lists/`
     - [x] GET: List all user & shared lists
     - [x] POST: Create new list
@@ -25,6 +47,39 @@
 - [x] `/api/v1/lists/{list_id}/items/{list_item_id}/`
     - [x] DELETE: Delete item from list
     - [x] GET: Get tracked item
+- [ ] `/api/v1/me/`
+    - [ ] GET: Get the authenticated user, with the general preferences
+    - [ ] PATCH: Update the username or the profile visibility
+- [ ] `/api/v1/me/integrations/`
+    - [ ] GET: Get the integration settings (Plex usernames, Jellyfin webhook events, webhook URLs)
+    - [ ] PATCH: Update the integration settings
+- [ ] `/api/v1/me/notifications/`
+    - [ ] GET: Get the notification settings (Apprise URLs, release notifications, daily digest)
+    - [ ] PATCH: Update the notification settings
+- [ ] `/api/v1/me/notifications/excluded-items/`
+    - [ ] GET: List the items excluded from notifications
+    - [ ] POST: Exclude an item from notifications
+- [ ] `/api/v1/me/notifications/excluded-items/{item_id}/`
+    - [ ] DELETE: Include an item in notifications again
+- [ ] `/api/v1/me/notifications/test/`
+    - [ ] POST: Send a test notification
+- [ ] `/api/v1/me/password/`
+    - [ ] POST: Change the password (signs out the web sessions)
+- [ ] `/api/v1/me/preferences/`
+    - [ ] GET: Get the general preferences (enabled media types, week start, watch provider region, home)
+    - [ ] PATCH: Update the general preferences
+- [ ] `/api/v1/me/preferences/webui/`
+    - [ ] GET: Get the preferences that only affect the web UI (layouts, sorting, date and time formats, ...)
+    - [ ] PATCH: Update the web UI preferences
+- [ ] `/api/v1/me/search-cache/`
+    - [ ] DELETE: Clear the search cache
+- [ ] `/api/v1/me/sessions/`
+    - [ ] DELETE: Sign out all the sessions
+    - [ ] GET: List the sessions (type, provider, login time, device)
+- [ ] `/api/v1/me/sessions/{session_id}/`
+    - [ ] DELETE: Sign out a session
+- [ ] `/api/v1/me/token/`
+    - [ ] POST: Regenerate the API token
 - [x] `/api/v1/media/`
     - [x] GET: List tracked media
 - [x] `/api/v1/media/{media_type}/`
@@ -38,6 +93,7 @@
     - [x] GET: Get changes history of tracked item
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/history/`
     - [x] GET: Get consumption history of tracked item
+    - [x] POST: Add consumption to tracked item
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/history/{consumption_id}/`
     - [x] DELETE: Delete specific consumption entry
     - [x] GET: Get specific consumption entry
@@ -53,6 +109,8 @@
     - [x] GET: List seasons of tracked tv serie if media is tv serie
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/sync/`
     - [x] POST: Update metadata of tracked item
+- [ ] `/api/v1/media/{media_type}/{source}/{media_id}/watch-providers/`
+    - [ ] GET: Where to watch it, for the `watch_provider_region` of the user
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/`
     - [x] DELETE: Delete tracked season if media is tv serie
     - [x] GET: Get tracked season if media is tv serie
@@ -63,6 +121,7 @@
     - [x] GET: Get changes history of tracked season
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/history/`
     - [x] GET: Get consumption history of tracked season
+    - [x] POST: Add consumption to tracked season
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/history/{consumption_id}/`
     - [x] DELETE: Delete specific consumption entry
     - [x] GET: Get specific consumption entry
@@ -82,6 +141,7 @@
     - [x] GET: Get changes history of tracked episode
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/history/`
     - [x] GET: Get consumption history of tracked episode
+    - [x] POST: Add consumption to tracked episode
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/history/{consumption_id}/`
     - [x] DELETE: Delete specific consumption entry
     - [x] GET: Get specific consumption entry
@@ -93,10 +153,18 @@
     - [x] PUT: Add tracked item to specific list
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/sync/`
     - [x] POST: Update metadata of tracked episode (season)
+- [ ] `/api/v1/search/`
+    - [ ] GET: Search across all media types
+- [ ] `/api/v1/search/tracked/`
+    - [ ] GET: Search the already tracked media (by `item_id` and tracked fields)
 - [x] `/api/v1/search/{media_type}/`
     - [x] GET: Search for media using the specified provider
 - [x] `/api/v1/statistics/`
     - [x] GET: Get user statistics
+- [x] `/api/v1/users/{username}/`
+    - [x] GET: Get a public profile
+- [x] `/api/v1/users/{username}/media/{media_type}/`
+    - [x] GET: Get the media list by type of a public profile
 - [x] `/api/v1/health/`
     - [x] GET: Health check endpoint
 - [x] `/api/v1/info/`

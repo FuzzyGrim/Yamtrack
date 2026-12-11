@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from django.utils import timezone
 
-from app.models import Episode, MediaTypes, Sources
+from app.models import Episode, MediaTypes, Season, Sources
 
 from .base import YamtrackApiTestCase
 from .helpers import (
@@ -1685,3 +1685,116 @@ class MediaSeasonTests(YamtrackApiTestCase):
         )
 
         self.assertEqual(response.status_code, 400)
+
+    def _post_season_consumption(self, payload=None, headers=None):
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        return self.call_api(
+            "post",
+            "api_media_season_consumption_history",
+            args=(MediaTypes.TV.value, tv_item.source, tv_item.media_id, 1),
+            payload=payload,
+            headers=headers or self.auth_headers,
+        )
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_season_consumption_history_post_watches_every_episode(
+        self,
+        mock_metadata,
+    ):
+        """Each POST should add a new watch of every episode of the season."""
+        mock_metadata.side_effect = self.tv_show_metadata
+        season = self.season_medias[0]
+        watch_count = season.episodes.count()
+
+        for _ in range(2):
+            response = self._post_season_consumption(
+                {"end_date": "2025-01-02T20:00:00Z", "notes": "Rewatched"},
+            )
+
+            self.assertEqual(response.status_code, 201)
+            self.assertEqual(len(response.json()), 4)
+
+        self.assertEqual(season.episodes.count(), watch_count + 8)
+        for number in (1, 2, 3, 4):
+            self.assertEqual(
+                season.episodes.filter(
+                    item__episode_number=number,
+                    notes="Rewatched",
+                ).count(),
+                2,
+            )
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_season_consumption_history_post_watches_episode_numbers(
+        self,
+        mock_metadata,
+    ):
+        """Only the episodes in `episode_numbers` should be watched."""
+        mock_metadata.side_effect = self.tv_show_metadata
+        season = self.season_medias[0]
+        watch_count = season.episodes.count()
+
+        response = self._post_season_consumption({"episode_numbers": [2]})
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(len(response.json()), 1)
+        self.assertEqual(season.episodes.count(), watch_count + 1)
+        self.assertEqual(season.episodes.filter(item__episode_number=2).count(), 2)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_season_consumption_history_post_unknown_episode_returns_not_found(
+        self,
+        mock_metadata,
+    ):
+        """Episodes the season doesn't have should return 404 and watch nothing."""
+        mock_metadata.side_effect = self.tv_show_metadata
+        watch_count = Episode.objects.count()
+
+        response = self._post_season_consumption({"episode_numbers": [2, 9]})
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Episodes not found: [9].")
+        self.assertEqual(Episode.objects.count(), watch_count)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_season_consumption_history_post_untracked_season_returns_not_found(
+        self,
+        mock_metadata,
+    ):
+        """A season the user doesn't track should return 404 and track nothing."""
+        mock_metadata.side_effect = self.tv_show_metadata
+
+        response = self._post_season_consumption(headers=self.auth_headers2)
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"], "Season not found or not tracked.")
+        self.assertFalse(Season.objects.filter(user=self.user2).exists())
+        self.assertFalse(
+            Episode.objects.filter(related_season__user=self.user2).exists(),
+        )
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_season_consumption_history_post_rolls_back_on_failure(
+        self,
+        mock_metadata,
+    ):
+        """No episode should be watched when one of the watches fails."""
+        mock_metadata.side_effect = self.tv_show_metadata
+        season = self.season_medias[0]
+        watch_count = season.episodes.count()
+        watch = Season.watch
+        calls = []
+
+        def failing_watch(season, *args, **kwargs):
+            calls.append(args)
+            if len(calls) == 2:  # noqa: PLR2004
+                msg = "Watch failed"
+                raise RuntimeError(msg)
+            return watch(season, *args, **kwargs)
+
+        with patch.object(Season, "watch", failing_watch):
+            response = self._post_season_consumption()
+
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(season.episodes.count(), watch_count)

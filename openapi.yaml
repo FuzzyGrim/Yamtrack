@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Yamtrack API
-  version: 0.1.2
+  version: 0.1.5
   description: OpenAPI schema for Yamtrack's API
   license:
     name: GNU AFFERO GENERAL PUBLIC LICENSE v3.0
@@ -3837,6 +3837,144 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+    post:
+      operationId: episode_consumption_history_post
+      description: Add a new watch of an episode of a tracked season, like a rewatch.
+      summary: Add an episode consumption history entry
+      parameters:
+      - in: path
+        name: episode_number
+        schema:
+          type: integer
+        description: Episode number for the specified media item.
+        required: true
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        description: ID of the media item.
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - game
+          - manga
+          - movie
+          - tv
+        description: Type of media item.
+        required: true
+      - in: path
+        name: season_number
+        schema:
+          type: integer
+        description: Season number for the specified media item.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - anilist
+          - bgg
+          - comicvine
+          - hardcover
+          - igdb
+          - mal
+          - mangaupdates
+          - manual
+          - openlibrary
+          - tmdb
+        description: Source of the media item data.
+        required: true
+      tags:
+      - media
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEpisodeConsumptionRequest'
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/History'
+              examples:
+                Consumption:
+                  value:
+                    consumption_id: 312
+                    created: '2026-03-19T10:31:55.747255Z'
+                    score: 10.0
+                    progress: 26
+                    progressed_at: '2026-03-19T10:41:00Z'
+                    status: 1
+                    start_date: '2026-03-19T10:31:00Z'
+                    end_date: '2026-03-19T10:41:00Z'
+                    notes: Watched with friends
+                  summary: Consumption
+          description: Consumption added successfully
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/history/{consumption_id}/:
     get:
       operationId: episode_consumption_entry_get
@@ -5307,6 +5445,141 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+    post:
+      operationId: season_consumption_history_post
+      description: Add a new watch of every episode of a tracked season, or of the
+        `episode_numbers` episodes, with the same `end_date` and `notes`.
+      summary: Add a season consumption history entry
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        description: ID of the media item.
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - game
+          - manga
+          - movie
+          - tv
+        description: Type of media item.
+        required: true
+      - in: path
+        name: season_number
+        schema:
+          type: integer
+        description: Season number for the specified media item.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - anilist
+          - bgg
+          - comicvine
+          - hardcover
+          - igdb
+          - mal
+          - mangaupdates
+          - manual
+          - openlibrary
+          - tmdb
+        description: Source of the media item data.
+        required: true
+      tags:
+      - media
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSeasonConsumptionRequest'
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/History'
+              examples:
+                Consumption:
+                  value:
+                  - consumption_id: 312
+                    created: '2026-03-19T10:31:55.747255Z'
+                    score: 10.0
+                    progress: 26
+                    progressed_at: '2026-03-19T10:41:00Z'
+                    status: 1
+                    start_date: '2026-03-19T10:31:00Z'
+                    end_date: '2026-03-19T10:41:00Z'
+                    notes: Watched with friends
+                  summary: Consumption
+          description: Consumption added successfully
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/media/{media_type}/{source}/{media_id}/{season_number}/history/{consumption_id}/:
     get:
       operationId: season_consumption_entry_get
@@ -6495,6 +6768,134 @@ paths:
                       notes: Watched with friends
                   summary: Consumption history
           description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+    post:
+      operationId: media_consumption_history_post
+      description: Add a new consumption of a tracked media, like a rewatch or a reread,
+        instead of updating the last one. The status defaults to completed. TV shows
+        are watched through their seasons and episodes.
+      summary: Add a media consumption history entry
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        description: ID of the media item.
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - game
+          - manga
+          - movie
+          - tv
+        description: Type of media item.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - anilist
+          - bgg
+          - comicvine
+          - hardcover
+          - igdb
+          - mal
+          - mangaupdates
+          - manual
+          - openlibrary
+          - tmdb
+        description: Source of the media item data.
+        required: true
+      tags:
+      - media
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMediaConsumptionRequest'
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/History'
+              examples:
+                Consumption:
+                  value:
+                    consumption_id: 312
+                    created: '2026-03-19T10:31:55.747255Z'
+                    score: 10.0
+                    progress: 26
+                    progressed_at: '2026-03-19T10:41:00Z'
+                    status: 1
+                    start_date: '2026-03-19T10:31:00Z'
+                    end_date: '2026-03-19T10:41:00Z'
+                    notes: Watched with friends
+                  summary: Consumption
+          description: Consumption added successfully
         '400':
           content:
             application/json:
@@ -7960,6 +8361,297 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+  /api/v1/users/{username}/:
+    get:
+      operationId: user_profile_get
+      description: Doesn't require authentication, but an invalid API key returns
+        401. Private profiles return 404, as if the user didn't exist, except to their
+        owner.
+      summary: Get a public profile
+      parameters:
+      - in: path
+        name: username
+        schema:
+          type: string
+        description: Username of the user.
+        required: true
+      tags:
+      - users
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicProfile'
+              examples:
+                PublicProfile:
+                  value:
+                    username: alice
+                    enabled_media_types:
+                    - tv
+                    - movie
+                    - anime
+                  summary: Public profile
+          description: Successful response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/users/{username}/media/{media_type}/:
+    get:
+      operationId: user_media_type_list_get
+      description: Doesn't require authentication, but an invalid API key returns
+        401. Private profiles, and media types the user disabled, return 404 except
+        to their owner. The lists of the media are only shown to their owner.
+      summary: Get the media list by type of a public profile
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+        description: 'Maximum number of results to return (default: 20).'
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - episode
+          - game
+          - manga
+          - movie
+          - season
+          - tv
+        description: Type of media item.
+        required: true
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+        description: 'Number of results to skip before returning items (default: 0).'
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Search query to filter media by title, case insensitive.
+      - in: query
+        name: sort
+        schema:
+          type: string
+          enum:
+          - added
+          - added_asc
+          - added_desc
+          - end_date
+          - end_date_asc
+          - end_date_desc
+          - episode_number
+          - episode_number_asc
+          - episode_number_desc
+          - id
+          - id_asc
+          - id_desc
+          - itemid
+          - itemid_asc
+          - itemid_desc
+          - media_id
+          - media_id_asc
+          - media_id_desc
+          - media_type
+          - media_type_asc
+          - media_type_desc
+          - progress
+          - progress_asc
+          - progress_desc
+          - score
+          - score_asc
+          - score_desc
+          - season_number
+          - season_number_asc
+          - season_number_desc
+          - source
+          - source_asc
+          - source_desc
+          - start_date
+          - start_date_asc
+          - start_date_desc
+          - title
+          - title_asc
+          - title_desc
+          - updated
+          - updated_asc
+          - updated_desc
+        description: 'Sort field, optionally followed by `_asc` or `_desc` (default:
+          ascending). Episodes only support a subset of the sorts: added, end_date,
+          episode_number, id, itemid, season_number, title.'
+      - in: query
+        name: status
+        schema:
+          type: integer
+          enum:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+        description: 'Filter by tracking status, with the integer values of the `status`
+          field: `0` Planning, `1` In Progress, `2` Paused, `3` Completed, `4` Dropped.
+          Omit it to return all the statuses.'
+      - in: path
+        name: username
+        schema:
+          type: string
+        description: Username of the user.
+        required: true
+      tags:
+      - users
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMedia'
+              examples:
+                MediaList:
+                  value:
+                    pagination:
+                      total: 1
+                      limit: 20
+                      offset: 0
+                      next: null
+                      previous: null
+                    results:
+                    - id: 1
+                      consumption_id: 1
+                      item:
+                        media_id: '100088'
+                        source: tmdb
+                        media_type: tv
+                        title: The Last of Us
+                        image: https://image.tmdb.org/t/p/original//dmo6TYuuJgaYinXBPjrgG9mB5od.jpg
+                        season_number: null
+                        episode_number: null
+                      item_id: tv/tmdb/100088
+                      parent_id: null
+                      tracked: true
+                      created_at: '2026-01-15T15:33:03.209328Z'
+                      score: null
+                      status: 0
+                      progress: 0
+                      progressed_at: null
+                      start_date: null
+                      end_date: null
+                      notes: ''
+                      lists:
+                      - list_id: 1
+                        list_item_id: 10
+                  summary: Media list
+          description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
 components:
   schemas:
     ApiErrorResponse:
@@ -8206,6 +8898,62 @@ components:
       - synopsis
       - title
       - tracked
+    CreateEpisodeConsumptionRequest:
+      type: object
+      description: Serializer for adding a watch to an episode of a tracked season.
+      properties:
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+    CreateMediaConsumptionRequest:
+      type: object
+      description: |-
+        Serializer for adding a consumption to a tracked media.
+
+        The status defaults to completed. The fields are validated by the app form
+        of the media type.
+      properties:
+        score:
+          type: number
+          format: double
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+        progress:
+          type: integer
+          nullable: true
+        start_date:
+          type: string
+          format: date-time
+          nullable: true
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+    CreateSeasonConsumptionRequest:
+      type: object
+      description: Serializer for adding a watch to the episodes of a tracked season.
+      properties:
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+        episode_numbers:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+          description: Only watch these episodes. Defaults to every episode.
     Episode:
       type: object
       description: Serializer used for tracked episodes and episodes from the provider
@@ -9156,6 +9904,21 @@ components:
         notes:
           type: string
           nullable: true
+    PublicProfile:
+      type: object
+      description: Serializer for the public information of a user.
+      properties:
+        username:
+          type: string
+        enabled_media_types:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/MediaTypeCompleteEnum'
+            nullable: true
+      required:
+      - enabled_media_types
+      - username
     RelatedResponse:
       type: object
       description: Serializer for related media endpoint.
