@@ -3,6 +3,7 @@ from http import HTTPStatus as HTTP  # noqa: N814
 from django.contrib.auth import get_user_model
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import views as drf_views
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from api.examples import MEDIA_LIST_EXAMPLE, PUBLIC_PROFILE_EXAMPLE
@@ -38,7 +39,7 @@ def get_visible_user(request, username):
 class UserProfileView(drf_views.APIView):
     """Public profile of a user."""
 
-    permission_classes = []
+    permission_classes = [AllowAny]
     serializer_class = PublicProfileSerializer
 
     @extend_schema(
@@ -69,7 +70,7 @@ class UserProfileView(drf_views.APIView):
 class UserMediaTypeListView(drf_views.APIView):
     """Media of a type of a user with a public profile."""
 
-    permission_classes = []
+    permission_classes = [AllowAny]
     serializer_class = PaginatedMediaSerializer
 
     @extend_schema(

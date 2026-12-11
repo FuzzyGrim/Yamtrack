@@ -8380,6 +8380,7 @@ paths:
       security:
       - bearerAuth: []
       - ApiKeyAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -8396,6 +8397,23 @@ paths:
                     - anime
                   summary: Public profile
           description: Successful response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
         '404':
           content:
             application/json:
@@ -8538,6 +8556,7 @@ paths:
       security:
       - bearerAuth: []
       - ApiKeyAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -8592,6 +8611,23 @@ paths:
                   summary: Invalid request example
                   description: Invalid request example
           description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
         '404':
           content:
             application/json:
