@@ -29,14 +29,22 @@ from app.models import (
     Sources,
     Status,
 )
+from app.providers import tmdb
 from events.models import Event
 from lists.models import CustomList, CustomListItem
+from users.models import (
+    WATCH_PROVIDER_REGION_UNSET,
+    MediaStatusChoices,
+    User,
+    WeekStartDayChoices,
+)
 
 from .changes_history_processor import (
     get_changes_from_diff,
     get_changes_from_new_record,
 )
 from .helpers import (
+    LIST_SORTS,
     MEDIA_STATUS_CHOICES,
     MEDIA_TYPE_COMPLETE_VALID_LIST,
     MEDIA_TYPE_VALID_LIST,
@@ -499,6 +507,145 @@ class PublicProfileSerializer(serializers.Serializer):
         child=MediaTypeCompleteChoiceField(),
         source="get_enabled_media_types",
     )
+
+
+# Media types with their own preferences
+PREFERENCE_MEDIA_TYPES = [
+    media_type
+    for media_type in MediaTypes.values
+    if media_type != MediaTypes.EPISODE.value
+]
+
+# Preferences that also change what the API returns
+GENERAL_PREFERENCE_FIELDS = (
+    *(f"{media_type}_enabled" for media_type in PREFERENCE_MEDIA_TYPES),
+    "language",
+    "show_adult_titles",
+    "week_start_day",
+    "watch_provider_region",
+)
+
+# Preferences that only change the web UI
+WEBUI_PREFERENCE_FIELDS = (
+    "home_sort",
+    "home_hide_unreleased",
+    *(
+        f"{media_type}_{suffix}"
+        for media_type in PREFERENCE_MEDIA_TYPES
+        for suffix in ("layout", "sort", "status")
+    ),
+    "clickable_media_cards",
+    "obfuscate_unseen_episodes",
+    "quick_watch_date",
+    "date_format",
+    "time_format",
+    "progress_bar",
+    "hide_completed_recommendations",
+    "hide_zero_rating",
+    "calendar_layout",
+    "lists_sort",
+    "list_detail_sort",
+    "list_detail_status",
+)
+
+
+class PreferenceStatusField(MediaStatusChoiceField):
+    """Status filter preference: an API status, or null for all the statuses."""
+
+    def __init__(self, **kwargs):
+        """Accept null for all the statuses."""
+        kwargs.setdefault("help_text", "Status filter, null to show all the statuses.")
+        super().__init__(**kwargs)
+
+    def to_internal_value(self, data):
+        """Convert null to the model value for all the statuses."""
+        if data is None:
+            return MediaStatusChoices.ALL
+        return super().to_internal_value(data)
+
+    def to_representation(self, value):
+        """Return null for all the statuses."""
+        if value == MediaStatusChoices.ALL:
+            return None
+        return super().to_representation(value)
+
+    def validate_empty_values(self, data):
+        """Pass null to `to_internal_value` instead of keeping it."""
+        if data is None:
+            return (False, data)
+        return super().validate_empty_values(data)
+
+
+class ListsSortField(serializers.ChoiceField):
+    """Sort of the lists page, with the names of the lists endpoint sorts."""
+
+    def __init__(self, **kwargs):
+        """Initialize with the API sort names."""
+        kwargs["choices"] = list(LIST_SORTS)
+        super().__init__(**kwargs)
+
+    def to_internal_value(self, data):
+        """Convert the API sort name to the model value."""
+        return LIST_SORTS[super().to_internal_value(data)]
+
+    def to_representation(self, value):
+        """Convert the model value to the API sort name."""
+        return next(name for name, sort in LIST_SORTS.items() if sort == value)
+
+
+class PreferencesSerializer(serializers.ModelSerializer):
+    """Serializer for the preferences that also change what the API returns."""
+
+    language = serializers.ChoiceField(
+        choices=settings.LANGUAGES,
+        help_text="Language of the web UI, the notifications and the import results.",
+    )
+    show_adult_titles = serializers.BooleanField(
+        help_text="Show adult titles in the search results.",
+    )
+    week_start_day = serializers.ChoiceField(
+        choices=WeekStartDayChoices.choices,
+        help_text="First day of the week of the calendar and the activity statistics.",
+    )
+    watch_provider_region = serializers.CharField(
+        max_length=5,
+        allow_blank=True,
+        help_text=(
+            "TMDB region of the watch providers, an empty string to disable them, "
+            f"or `{WATCH_PROVIDER_REGION_UNSET}` if it was never set."
+        ),
+    )
+
+    class Meta:  # noqa: D106
+        model = User
+        fields = GENERAL_PREFERENCE_FIELDS
+
+    def validate_watch_provider_region(self, value):
+        """Check that the region is one of the TMDB watch provider regions."""
+        if value == WATCH_PROVIDER_REGION_UNSET:
+            return value
+        if value not in {region for region, _name in tmdb.watch_provider_regions()}:
+            msg = "Invalid watch provider region."
+            raise serializers.ValidationError(msg)
+        return value
+
+
+class WebUIPreferencesSerializer(serializers.ModelSerializer):
+    """Serializer for the preferences that only affect the web UI."""
+
+    lists_sort = ListsSortField(help_text="Sort of the lists page.")
+    list_detail_status = PreferenceStatusField()
+
+    class Meta:  # noqa: D106
+        model = User
+        fields = WEBUI_PREFERENCE_FIELDS
+
+    def get_fields(self):
+        """Use the API status values for the status filters of the media lists."""
+        fields = super().get_fields()
+        for media_type in PREFERENCE_MEDIA_TYPES:
+            fields[f"{media_type}_status"] = PreferenceStatusField()
+        return fields
 
 
 class UntrackedMedia:

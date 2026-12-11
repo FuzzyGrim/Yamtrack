@@ -236,6 +236,14 @@ def get_endpoint_cases() -> list[EndpointCase]:
             args=("tv", "tmdb", 1, 1, 1, 1),
         ),
         EndpointCase("post", "api_media_episode_sync", args=("tv", "tmdb", 1, 1, 1)),
+        EndpointCase("get", "api_me_preferences"),
+        EndpointCase("patch", "api_me_preferences", payload={"tv_enabled": True}),
+        EndpointCase("get", "api_me_preferences_webui"),
+        EndpointCase(
+            "patch",
+            "api_me_preferences_webui",
+            payload={"tv_layout": "grid"},
+        ),
         EndpointCase("get", "api_search_provider", args=("movie",)),
         EndpointCase("get", "api_statistics"),
         EndpointCase(
