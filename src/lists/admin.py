@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db.models import Count, OuterRef, Subquery
 
 from lists.models import CustomList, CustomListItem
 
@@ -14,16 +15,30 @@ class CustomListAdmin(admin.ModelAdmin):
     autocomplete_fields = ["collaborators"]
     filter_horizontal = ["collaborators"]
 
+    def get_queryset(self, request):
+        """Annotate the item count and last update used by the list columns."""
+        return (
+            super()
+            .get_queryset(request)
+            .annotate(
+                items_count=Count("items", distinct=True),
+                latest_update=Subquery(
+                    CustomListItem.objects.filter(custom_list=OuterRef("pk"))
+                    .order_by("-date_added")
+                    .values("date_added")[:1],
+                ),
+            )
+        )
+
     @admin.display(description="Number of items")
     def item_count(self, obj):
         """Return the number of items in the list."""
-        return obj.items.count()
+        return obj.items_count
 
     @admin.display(description="Last updated")
     def get_last_update(self, obj):
         """Return the date of the last item added."""
-        last_update = CustomListItem.objects.get_last_added_date(obj)
-        return last_update or "-"
+        return obj.latest_update or "-"
 
 
 @admin.register(CustomListItem)
