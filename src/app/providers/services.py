@@ -26,6 +26,9 @@ from app.providers import (
 
 logger = logging.getLogger(__name__)
 
+# Longest Retry-After the request is retried for; longer waits fail fast.
+MAX_RATE_LIMIT_WAIT = 60
+
 
 def get_redis_client():
     """Return a Redis client."""
@@ -206,7 +209,17 @@ def api_request(
 
         # handle rate limiting
         if status_code == requests.codes.too_many_requests:
-            seconds_to_wait = int(error_resp.headers.get("Retry-After", 5))
+            seconds_to_wait = _retry_after_seconds(error_resp)
+            if seconds_to_wait > MAX_RATE_LIMIT_WAIT:
+                # Sleeping here blocks the web worker, so a long quota reset
+                # (e.g. a daily limit) would hang the page until the proxy
+                # times out. Fail now and let the caller report the error.
+                logger.warning(
+                    "Rate limited for %s seconds, longer than %s; not retrying",
+                    seconds_to_wait,
+                    MAX_RATE_LIMIT_WAIT,
+                )
+                raise error from None
             logger.warning("Rate limited, waiting %s seconds", seconds_to_wait)
             time.sleep(seconds_to_wait + 3)
             logger.info("Retrying request")
@@ -221,6 +234,15 @@ def api_request(
             )
 
         raise error from None
+
+
+def _retry_after_seconds(response):
+    """Return the Retry-After delay of a 429 response, defaulting to 5 seconds."""
+    try:
+        return max(0, int(response.headers.get("Retry-After", 5)))
+    except (TypeError, ValueError):
+        # Retry-After can also be an HTTP date; fall back to the default.
+        return 5
 
 
 def get_media_metadata(

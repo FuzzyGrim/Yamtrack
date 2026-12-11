@@ -91,6 +91,61 @@ class ServicesTests(TestCase):
 
         self.assertEqual(result, {"data": "retry_success"})
 
+    def _rate_limited_response(self, retry_after):
+        response = MagicMock()
+        response.status_code = 429
+        response.headers = {"Retry-After": retry_after}
+        response.raise_for_status.side_effect = requests.exceptions.HTTPError(
+            "429 Too Many Requests",
+            response=response,
+        )
+        return response
+
+    @patch("app.providers.services.time.sleep")
+    @patch("app.providers.services.session.get")
+    def test_api_request_long_rate_limit_fails_fast(self, mock_get, mock_sleep):
+        """A Retry-After past the cap is raised instead of blocking the worker."""
+        mock_get.return_value = self._rate_limited_response("36708")
+
+        with self.assertRaises(requests.exceptions.HTTPError):
+            services.api_request("TEST", "GET", "https://example.com/api")
+
+        mock_sleep.assert_not_called()
+        mock_get.assert_called_once()
+
+    @patch("app.providers.services.time.sleep")
+    @patch("app.providers.services.session.get")
+    def test_api_request_short_rate_limit_retries(self, mock_get, mock_sleep):
+        """A short Retry-After is waited out and the request retried."""
+        ok = MagicMock()
+        ok.json.return_value = {"data": "test"}
+        mock_get.side_effect = [self._rate_limited_response("2"), ok]
+
+        result = services.api_request("TEST", "GET", "https://example.com/api")
+
+        self.assertEqual(result, {"data": "test"})
+        mock_sleep.assert_called_once_with(5)
+
+    @patch("app.providers.services.time.sleep")
+    @patch("app.providers.services.session.get")
+    def test_api_request_http_date_retry_after_uses_default(
+        self,
+        mock_get,
+        mock_sleep,
+    ):
+        """A Retry-After HTTP date falls back to the default wait."""
+        ok = MagicMock()
+        ok.json.return_value = {"data": "test"}
+        mock_get.side_effect = [
+            self._rate_limited_response("Wed, 21 Oct 2015 07:28:00 GMT"),
+            ok,
+        ]
+
+        result = services.api_request("TEST", "GET", "https://example.com/api")
+
+        self.assertEqual(result, {"data": "test"})
+        mock_sleep.assert_called_once_with(8)
+
     @patch("app.providers.igdb.cache.delete")
     def test_handle_error_igdb_unauthorized(
         self,
