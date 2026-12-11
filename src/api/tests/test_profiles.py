@@ -1,3 +1,5 @@
+from drf_spectacular.generators import SchemaGenerator
+
 from app.models import MediaTypes
 
 from .base import YamtrackApiTestCase
@@ -133,3 +135,16 @@ class PublicProfileTests(YamtrackApiTestCase):
         )
 
         self.assertEqual(response.status_code, 401)
+
+    def test_schema_documents_optional_authentication(self):
+        """The schema should allow anonymous requests and document the 401."""
+        paths = SchemaGenerator().get_schema(request=None, public=True)["paths"]
+
+        for path in (
+            "/api/v1/users/{username}/",
+            "/api/v1/users/{username}/media/{media_type}/",
+        ):
+            with self.subTest(path=path):
+                operation = paths[path]["get"]
+                self.assertIn({}, operation["security"])
+                self.assertIn("401", operation["responses"])
