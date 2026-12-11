@@ -491,6 +491,16 @@ class UserSerializer(serializers.Serializer):
     username = serializers.CharField()
 
 
+class PublicProfileSerializer(serializers.Serializer):
+    """Serializer for the public information of a user."""
+
+    username = serializers.CharField()
+    enabled_media_types = serializers.ListField(
+        child=MediaTypeCompleteChoiceField(),
+        source="get_enabled_media_types",
+    )
+
+
 class UntrackedMedia:
     """Media-like wrapper of an Item that the user doesn't track."""
 

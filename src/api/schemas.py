@@ -273,6 +273,8 @@ MediaTypeCompleteQueryParam = OpenApiParameter(
 
 MediaIdParam = _path_param("media_id", "ID of the media item.")
 
+UsernameParam = _path_param("username", "Username of the user.")
+
 SourceCompleteParam = _path_param(
     "source",
     "Source of the media item data.",
