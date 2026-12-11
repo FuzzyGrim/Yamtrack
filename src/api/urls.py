@@ -163,6 +163,12 @@ urlpatterns = [
         views.MediaEpisodeSyncView.as_view(),
         name="api_media_episode_sync",
     ),
+    re_path(r"^me/?$", views.AccountView.as_view(), name="api_me"),
+    re_path(
+        r"^me/password/?$",
+        views.PasswordView.as_view(),
+        name="api_me_password",
+    ),
     re_path(
         r"^me/preferences/?$",
         views.PreferencesView.as_view(),
@@ -173,6 +179,12 @@ urlpatterns = [
         views.WebUIPreferencesView.as_view(),
         name="api_me_preferences_webui",
     ),
+    re_path(
+        r"^me/search-cache/?$",
+        views.SearchCacheView.as_view(),
+        name="api_me_search_cache",
+    ),
+    re_path(r"^me/token/?$", views.TokenView.as_view(), name="api_me_token"),
     re_path(
         r"^search/(?P<media_type>[^/]+)/?$",
         views.SearchProviderView.as_view(),

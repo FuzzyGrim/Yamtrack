@@ -648,6 +648,52 @@ class WebUIPreferencesSerializer(serializers.ModelSerializer):
         return fields
 
 
+class AccountSerializer(serializers.ModelSerializer):
+    """Serializer for the account of the authenticated user."""
+
+    class Meta:  # noqa: D106
+        model = User
+        fields = ("id", "username", "profile_private", "is_demo")
+        read_only_fields = fields
+        extra_kwargs = {
+            "profile_private": {
+                "help_text": "Whether the media lists are hidden from other users.",
+            },
+            "is_demo": {
+                "help_text": "Demo accounts can't change their account or settings.",
+            },
+        }
+
+
+class AccountUpdateSerializer(serializers.Serializer):
+    """Serializer for updating the account fields."""
+
+    username = serializers.CharField(required=False)
+    profile_private = serializers.BooleanField(
+        required=False,
+        help_text="Whether the media lists are hidden from other users.",
+    )
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    """Serializer for a password change."""
+
+    old_password = serializers.CharField(write_only=True, trim_whitespace=False)
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+
+class TokenSerializer(serializers.Serializer):
+    """Serializer for the API token of the authenticated user."""
+
+    token = serializers.CharField()
+
+
+class SearchCacheSerializer(serializers.Serializer):
+    """Serializer for the result of clearing the search cache."""
+
+    deleted = serializers.IntegerField(help_text="Number of cached searches deleted.")
+
+
 class UntrackedMedia:
     """Media-like wrapper of an Item that the user doesn't track."""
 
