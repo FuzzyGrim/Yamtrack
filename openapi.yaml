@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Yamtrack API
-  version: 0.1.6
+  version: 0.1.7
   description: OpenAPI schema for Yamtrack's API
   license:
     name: GNU AFFERO GENERAL PUBLIC LICENSE v3.0
@@ -1491,6 +1491,218 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+  /api/v1/me/:
+    get:
+      operationId: me_get
+      description: Return the account of the authenticated user.
+      summary: Get the account
+      tags:
+      - me
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+              examples:
+                Account:
+                  value:
+                    id: 1
+                    username: alice
+                    profile_private: true
+                    is_demo: false
+                  summary: Account
+          description: Successful response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+    patch:
+      operationId: me_patch
+      description: Change the username or the profile visibility, as the account page
+        of the web UI does. Only the sent fields are updated. Demo accounts can't
+        change their account.
+      summary: Update the account
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAccountUpdateRequest'
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+              examples:
+                Account:
+                  value:
+                    id: 1
+                    username: alice
+                    profile_private: true
+                    is_demo: false
+                  summary: Account
+          description: Account updated
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoPermissionExample:
+                  value:
+                    detail: Forbidden
+                  summary: No permission example
+                  description: No permission example
+          description: Forbidden
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/me/password/:
+    post:
+      operationId: me_password_post
+      description: The new password is checked like in the web UI. The API token doesn't
+        change, while the web sessions are signed out. Demo accounts can't change
+        their password.
+      summary: Change the password
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '204':
+          description: Password changed
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoPermissionExample:
+                  value:
+                    detail: Forbidden
+                  summary: No permission example
+                  description: No permission example
+          description: Forbidden
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/me/preferences/:
     get:
       operationId: me_preferences_get
@@ -1861,6 +2073,110 @@ paths:
                   summary: No permission example
                   description: No permission example
           description: Forbidden
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/me/search-cache/:
+    delete:
+      operationId: me_search_cache_delete
+      description: Delete the cached provider search results, as the advanced settings
+        page of the web UI does. The cache is shared by all the users.
+      summary: Clear the search cache
+      tags:
+      - me
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchCache'
+              examples:
+                SearchCacheCleared:
+                  value:
+                    deleted: 12
+                  summary: Search cache cleared
+          description: Search cache cleared
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/me/token/:
+    post:
+      operationId: me_token_post
+      description: The previous token stops working immediately, so the next requests
+        have to use the returned one.
+      summary: Regenerate the API token
+      tags:
+      - me
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+              examples:
+                Token:
+                  value:
+                    token: Zk3j9wq1rXb7T0fU5mYcLdE2aHnOvS4p
+                  summary: Token
+          description: Token regenerated
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
         '500':
           content:
             application/json:
@@ -9036,6 +9352,31 @@ paths:
           description: Internal server error
 components:
   schemas:
+    Account:
+      type: object
+      description: Serializer for the account of the authenticated user.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        profile_private:
+          type: boolean
+          readOnly: true
+          description: Whether the media lists are hidden from other users.
+        is_demo:
+          type: boolean
+          readOnly: true
+          description: Demo accounts can't change their account or settings.
+      required:
+      - id
+      - is_demo
+      - profile_private
+      - username
     ApiErrorResponse:
       type: object
       description: Standard API error response serializer.
@@ -10109,6 +10450,31 @@ components:
       - offset
       - previous
       - total
+    PasswordChangeRequest:
+      type: object
+      description: Serializer for a password change.
+      properties:
+        old_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - new_password
+      - old_password
+    PatchedAccountUpdateRequest:
+      type: object
+      description: Serializer for updating the account fields.
+      properties:
+        username:
+          type: string
+          minLength: 1
+        profile_private:
+          type: boolean
+          description: Whether the media lists are hidden from other users.
     PatchedHistoryUpdateRequestRequest:
       anyOf:
       - $ref: '#/components/schemas/PatchedUpdateAnimeRequest'
@@ -10742,6 +11108,15 @@ components:
       - image
       - media_id
       - title
+    SearchCache:
+      type: object
+      description: Serializer for the result of clearing the search cache.
+      properties:
+        deleted:
+          type: integer
+          description: Number of cached searches deleted.
+      required:
+      - deleted
     SearchMedia:
       type: object
       description: Serializer for individual media items in search results.
@@ -10966,6 +11341,14 @@ components:
       - score
       - start_date
       - title
+    Token:
+      type: object
+      description: Serializer for the API token of the authenticated user.
+      properties:
+        token:
+          type: string
+      required:
+      - token
     TrackMediaRequest:
       type: object
       description: |-

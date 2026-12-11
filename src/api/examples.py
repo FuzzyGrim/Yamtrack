@@ -548,6 +548,18 @@ PUBLIC_PROFILE_EXAMPLE = _example(
     {"username": "alice", "enabled_media_types": ["tv", "movie", "anime"]},
 )
 
+ACCOUNT_EXAMPLE = _example(
+    "Account",
+    {"id": 1, "username": "alice", "profile_private": True, "is_demo": False},
+)
+
+TOKEN_EXAMPLE = _example(
+    "Token",
+    {"token": "Zk3j9wq1rXb7T0fU5mYcLdE2aHnOvS4p"},
+)
+
+SEARCH_CACHE_EXAMPLE = _example("Search cache cleared", {"deleted": 12})
+
 PREFERENCES_EXAMPLE = _example(
     "Preferences",
     {
