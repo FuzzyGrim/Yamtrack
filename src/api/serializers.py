@@ -1129,6 +1129,31 @@ UPDATE_MEDIA_SERIALIZERS = {
 }
 
 
+class CreateMediaConsumptionSerializer(BaseUpdateMediaSerializer):
+    """Serializer for adding a consumption to a tracked media.
+
+    The status defaults to completed. The fields are validated by the app form
+    of the media type.
+    """
+
+    status = MediaStatusChoiceField()
+
+
+class CreateEpisodeConsumptionSerializer(UpdateEpisodeSerializer):
+    """Serializer for adding a watch to an episode of a tracked season."""
+
+
+class CreateSeasonConsumptionSerializer(CreateEpisodeConsumptionSerializer):
+    """Serializer for adding a watch to the episodes of a tracked season."""
+
+    episode_numbers = serializers.ListField(
+        child=serializers.IntegerField(min_value=0),
+        required=False,
+        allow_empty=False,
+        help_text="Only watch these episodes. Defaults to every episode.",
+    )
+
+
 @extend_schema_field(OpenApiTypes.INT)
 class UserManualParentField(serializers.PrimaryKeyRelatedField):
     """Primary key of a manual media of the request user, used as parent."""
