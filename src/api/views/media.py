@@ -89,6 +89,50 @@ from .scoped import (
 )
 
 
+def get_media_type_page(request, user, media_type, *, with_lists=True):
+    """Return a page of the media of a type tracked by `user`."""
+    status = request.GET.get("status", "")
+    search = request.GET.get("search", "")
+    sort_filter = request.GET.get("sort", "")
+    limit, offset = parse_limit_offset(request)
+
+    status = parse_status_param(status)
+    if status is None:
+        msg = "Invalid status"
+        raise ApiError(msg, HTTP.BAD_REQUEST)
+
+    sort, sort_order = parse_sort_filter(sort_filter)
+
+    validate_media_path(media_type, complete=True)
+
+    try:
+        results = fetch_results_for_type(
+            user,
+            media_type,
+            status,
+            sort,
+            sort_order,
+            search,
+        )
+    except InvalidSortError:
+        msg = "Invalid sorting"
+        raise ApiError(msg, HTTP.BAD_REQUEST) from None
+
+    paginated_data = paginate_data(request, results, limit, offset)
+    lists_by_item_id = (
+        build_lists_by_item_id(user, paginated_data["results"]) if with_lists else {}
+    )
+    paginated_data["results"] = MixedMediaSerializer(
+        paginated_data["results"],
+        context={
+            "request": request,
+            "lists_by_item_id": lists_by_item_id,
+        },
+        many=True,
+    ).data
+    return paginated_data
+
+
 # /api/v1/media/
 class MediaListView(drf_views.APIView):
     """List media view."""
@@ -212,46 +256,10 @@ class MediaTypeListView(drf_views.APIView):
     )
     def get(self, request, media_type):
         """Retrieve the list of media of a specific media type."""
-        user = request.user
-        status = request.GET.get("status", "")
-        search = request.GET.get("search", "")
-        sort_filter = request.GET.get("sort", "")
-        limit, offset = parse_limit_offset(request)
-
-        status = parse_status_param(status)
-        if status is None:
-            msg = "Invalid status"
-            raise ApiError(msg, HTTP.BAD_REQUEST)
-
-        sort, sort_order = parse_sort_filter(sort_filter)
-
-        validate_media_path(media_type, complete=True)
-
-        try:
-            results = fetch_results_for_type(
-                user,
-                media_type,
-                status,
-                sort,
-                sort_order,
-                search,
-            )
-        except InvalidSortError:
-            msg = "Invalid sorting"
-            raise ApiError(msg, HTTP.BAD_REQUEST) from None
-
-        paginated_data = paginate_data(request, results, limit, offset)
-        lists_by_item_id = build_lists_by_item_id(user, paginated_data["results"])
-        serialized_data = MixedMediaSerializer(
-            paginated_data["results"],
-            context={
-                "request": request,
-                "lists_by_item_id": lists_by_item_id,
-            },
-            many=True,
-        ).data
-        paginated_data["results"] = serialized_data
-        return Response(paginated_data, status=HTTP.OK)
+        return Response(
+            get_media_type_page(request, request.user, media_type),
+            status=HTTP.OK,
+        )
 
     @extend_schema(
         operation_id="media_type_list_post",

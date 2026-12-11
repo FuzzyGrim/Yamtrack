@@ -238,4 +238,16 @@ def get_endpoint_cases() -> list[EndpointCase]:
         EndpointCase("post", "api_media_episode_sync", args=("tv", "tmdb", 1, 1, 1)),
         EndpointCase("get", "api_search_provider", args=("movie",)),
         EndpointCase("get", "api_statistics"),
+        EndpointCase(
+            "get",
+            "api_user_profile",
+            args=("api-test-user2",),
+            is_public=True,
+        ),
+        EndpointCase(
+            "get",
+            "api_user_media_type_list",
+            args=("api-test-user2", "movie"),
+            is_public=True,
+        ),
     ]
