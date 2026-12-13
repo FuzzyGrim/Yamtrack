@@ -1,7 +1,7 @@
 [project]
 name = "medialedger"
 version = "0.3.0"
-description = "A self-hosted media journal."
+description = "One ledger for everything you watch, play, read and listen to."
 readme = "README.md"
 requires-python = ">=3.12"
 classifiers = [

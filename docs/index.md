@@ -1,6 +1,6 @@
 # MediaLedger
 
-MediaLedger is a self-hosted journal for everything you watch, play, read and listen to. It records what you finished, what you own, where it is available, what you thought of it and how it connects to other things.
+MediaLedger is one ledger for everything you watch, play, read and listen to, on your own server. It records what you finished, what you thought of it and how it connects to other things; what you own and where it is available are extras kept beside it.
 
 ## What you can do
 

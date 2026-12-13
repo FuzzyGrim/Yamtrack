@@ -20,7 +20,7 @@
   <a href="https://medialedger.darthdemono.com/"><img src="https://img.shields.io/badge/-Docs-%23323330.svg?style=for-the-badge&logoColor=white&logo=readthedocs" alt="Documentation"></a>
 </p>
 
-A self-hosted journal for everything you watch, play and read. It records what you finished, what you own, where it is available, what you thought of it and how it connects to other things, on your own server with no account anywhere else.
+**One ledger for everything you watch, play, read and listen to, on your own server.** Movies, shows, anime, games, books, comics and music in one place: what you finished, what you thought of it and how it connects to other things, with no account anywhere else. Ownership and availability are tracked too, but as extras beside the ledger, not instead of it.
 
 It supports
 
