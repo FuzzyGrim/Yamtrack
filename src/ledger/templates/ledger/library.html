@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Library{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Library</h1>
+  <form method="get" class="flex gap-2 mb-6 text-sm">
+    <select name="store" class="bg-[#2c3136] rounded px-2 py-1">
+      <option value="">All stores</option>
+      {% for s in stores %}<option value="{{ s }}" {% if s == store %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+    <select name="filter" class="bg-[#2c3136] rounded px-2 py-1">
+      <option value="">Everything</option>
+      <option value="unplayed" {% if mode == "unplayed" %}selected{% endif %}>Owned, never played</option>
+      <option value="subscription" {% if mode == "subscription" %}selected{% endif %}>Subscription only</option>
+    </select>
+    <button class="bg-indigo-600 rounded px-3 py-1">Filter</button>
+  </form>
+  <table class="w-full text-sm">
+    <thead><tr class="text-left text-gray-400"><th>Title</th><th>Store</th><th>Kind</th><th>Status</th><th>Acquired</th></tr></thead>
+    <tbody>
+      {% for e in rows %}
+        <tr class="border-t border-[#2c3136]">
+          <td class="py-2"><a class="hover:underline" href="{% url 'ml_work' e.work.id %}">{{ e.work.title }}</a></td>
+          <td>{{ e.store }}</td><td>{{ e.get_kind_display }}</td><td>{{ e.get_status_display }}</td><td>{{ e.acquired_on|default:"" }}</td>
+        </tr>
+      {% empty %}<tr><td class="py-4 text-gray-400" colspan="5">Nothing here.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+{% endblock content %}

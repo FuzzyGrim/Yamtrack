@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from requests import Response
 from requests.exceptions import HTTPError
 
@@ -24,6 +24,7 @@ app_mock_path = (
 )
 
 
+@override_settings(ML_STEAM_OWNERSHIP=False)
 class ImportSteam(TestCase):
     """Test importing media from Steam."""
 

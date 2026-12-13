@@ -30,6 +30,7 @@ urlpatterns = [
         ),
         name="javascript-catalog",
     ),
+    path("ml/", include("ledger.urls")),
     path("", include("app.urls")),
     path("", include("integrations.urls")),
     path("", include("users.urls")),

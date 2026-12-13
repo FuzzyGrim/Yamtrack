@@ -8,16 +8,16 @@
     {# Required meta tags #}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="keywords" content="Yamtrack, Media Tracker">
-    <meta name="description" content="Search and track media on Yamtrack.">
+    <meta name="keywords" content="MediaLedger, Media Tracker">
+    <meta name="description" content="Search and track media on MediaLedger.">
 
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="mobile-web-app-title" content="Yamtrack">
+    <meta name="mobile-web-app-title" content="MediaLedger">
 
     <title>
       {% block title %}
-        Yamtrack
+        MediaLedger
       {% endblock title %}
     </title>
 
@@ -70,7 +70,7 @@
         <aside class="fixed top-0 left-0 z-40 h-screen w-64 bg-[#1a1d20] transform transition-transform duration-300 ease-in-out border-r border-[#2c3136] -translate-x-full lg:translate-x-0 lg:sticky flex flex-col"
                :class="isMobileMenuOpen ? 'translate-x-0' : ''">
           <div class="h-16 flex items-center px-6">
-            <h1 class="text-2xl font-semibold text-gray-100">Yamtrack</h1>
+            <h1 class="text-2xl font-semibold text-gray-100">MediaLedger</h1>
           </div>
           <nav class="p-4 border-t border-[#2c3136] flex-1 overflow-y-auto">
             {% block sidebar_own_media %}
@@ -116,6 +116,12 @@
             {% block sidebar_utilities %}
               <div class="border-t border-[#2c3136] pt-4">
                 <ul class="space-y-1">
+                  {% url 'ml_diary' as ml_diary_url %}
+                  {% url 'ml_library' as ml_library_url %}
+                  {% url 'ml_data' as ml_data_url %}
+                  <li><a href="{{ ml_diary_url }}" class="flex items-center space-x-3 px-4 py-2 rounded-md text-sm {% if request.path == ml_diary_url %}text-white bg-[#2c3136]{% else %}text-gray-400 hover:text-white hover:bg-[#23272b]{% endif %}"><span>Diary</span></a></li>
+                  <li><a href="{{ ml_library_url }}" class="flex items-center space-x-3 px-4 py-2 rounded-md text-sm {% if request.path == ml_library_url %}text-white bg-[#2c3136]{% else %}text-gray-400 hover:text-white hover:bg-[#23272b]{% endif %}"><span>Library</span></a></li>
+                  <li><a href="{{ ml_data_url }}" class="flex items-center space-x-3 px-4 py-2 rounded-md text-sm {% if request.path == ml_data_url %}text-white bg-[#2c3136]{% else %}text-gray-400 hover:text-white hover:bg-[#23272b]{% endif %}"><span>Your data</span></a></li>
                   {% url 'create_entry' as create_entry_url %}
                   <li>
                     <a href="{{ create_entry_url }}"

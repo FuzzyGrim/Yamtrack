@@ -10,8 +10,10 @@ import app
 from app.models import MediaTypes, Sources, Status
 from app.providers import services
 from app.providers.igdb import ExternalGameSource, external_game
+from catalog.backfill import work_for_item
 from integrations.imports import helpers
 from integrations.imports.helpers import MediaImportError, MediaImportUnexpectedError
+from ownership.models import Entitlement
 
 logger = logging.getLogger(__name__)
 
@@ -186,6 +188,11 @@ class SteamImporter:
                 return
 
             media_id = str(igdb_game["media_id"])
+            if settings.ML_STEAM_OWNERSHIP:
+                self._record_entitlement(igdb_game, appid)
+                never_played = playtime_forever == 0
+            else:
+                never_played = False
             existing_game = self.existing_media[MediaTypes.GAME.value][
                 Sources.IGDB.value
             ].get(media_id)
@@ -205,6 +212,10 @@ class SteamImporter:
                     playtime_forever,
                     playtime_2weeks,
                 )
+                return
+
+            # Owned but never played is ownership, not a plan to play it
+            if never_played:
                 return
 
             if not helpers.should_process_media(
@@ -269,6 +280,26 @@ class SteamImporter:
                 _("Failed to process Steam game %(name)s (%(appid)s): %(error)s")
                 % {"name": name, "appid": appid, "error": e}
             )
+
+    def _record_entitlement(self, igdb_game, appid):
+        """Store Steam ownership as an Entitlement on the catalog work."""
+        item, _created = app.models.Item.objects.get_or_create(
+            media_id=str(igdb_game["media_id"]),
+            source=Sources.IGDB.value,
+            media_type=MediaTypes.GAME.value,
+            defaults={"title": igdb_game["title"], "image": igdb_game["image"]},
+        )
+        Entitlement.objects.get_or_create(
+            user=self.user,
+            source="steam",
+            source_ref=appid,
+            defaults={
+                "work": work_for_item(item),
+                "store": "steam",
+                "account": self.steam_id,
+                "kind": Entitlement.Kind.PURCHASE,
+            },
+        )
 
     def _queue_existing_game_update(self, game, playtime_forever, playtime_2weeks):
         """Queue updates for an existing game when Steam overwrite is used."""

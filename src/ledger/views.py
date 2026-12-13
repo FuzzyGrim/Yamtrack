@@ -1,0 +1,171 @@
+"""Pages: diary, item page, ownership library, data (export and import)."""
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse, StreamingHttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.dateparse import parse_datetime
+from django.views.decorators.http import require_http_methods, require_POST
+
+from catalog.models import Work
+from ledger import backfill, markdown, services
+from ledger import diary as diary_feed
+from ledger.jsonl_export import export_jsonl
+from ledger.jsonl_import import import_jsonl
+from ledger.models import Experience, Opinion, Progress
+from ownership import state
+from ownership.models import Entitlement
+from relations.models import FranchiseMembership, Relation
+
+
+@login_required
+def diary(request):
+    """Show experiences, newest first, grouped by month."""
+    kind = request.GET.get("kind", "")
+    year = request.GET.get("year", "")
+    items = diary_feed.entries(request.user, kind, year)
+    context = {"months": diary_feed.by_month(items), "kind": kind, "year": year}
+    return render(request, "ledger/diary.html", context)
+
+
+@login_required
+def work_detail(request, work_id):
+    """Show the item page: status, ownership, review, relations, details."""
+    work = get_object_or_404(Work, pk=work_id)
+    user = request.user
+    experiences = Experience.objects.filter(
+        user=user, work=work, revoked_at__isnull=True
+    ).order_by("-ended_at")
+    franchise_ids = FranchiseMembership.objects.filter(work=work).values("franchise")
+    context = {
+        "work": work,
+        "progress": Progress.objects.filter(user=user, work=work),
+        "experiences": experiences,
+        "standing": Opinion.objects.filter(
+            user=user, work=work, experience=None
+        ).first(),
+        "entries": Opinion.objects.filter(
+            user=user, work=work, experience__isnull=False
+        ),
+        "ownership": state.state(user, work),
+        "relations": Relation.objects.filter(from_work=work)
+        .exclude(status="rejected")
+        .select_related("to_work"),
+        "franchise_works": FranchiseMembership.objects.filter(
+            franchise__in=franchise_ids
+        )
+        .exclude(work=work)
+        .select_related("work", "franchise"),
+        "claims": work.claims.all(),
+        "ids": work.external_ids.all(),
+    }
+    return render(request, "ledger/work_detail.html", context)
+
+
+@login_required
+@require_POST
+def log(request, work_id):
+    """Log a viewing, play or read."""
+    work = get_object_or_404(Work, pk=work_id)
+    when = (
+        parse_datetime(request.POST.get("when", ""))
+        if request.POST.get("when")
+        else None
+    )
+    services.log_experience(
+        request.user,
+        work,
+        when=when,
+        rating=services.parse_rating(request.POST.get("rating", "")),
+        review=request.POST.get("review", ""),
+        spoiler=request.POST.get("spoiler") == "on",
+    )
+    messages.success(request, "Logged.")
+    return redirect("ml_work", work_id=work.id)
+
+
+@login_required
+@require_POST
+def rate(request, work_id):
+    """Set the overall rating and review by hand."""
+    work = get_object_or_404(Work, pk=work_id)
+    services.set_standing(
+        request.user,
+        work,
+        services.parse_rating(request.POST.get("rating", "")),
+        request.POST.get("review", ""),
+        spoiler=request.POST.get("spoiler") == "on",
+    )
+    return redirect("ml_work", work_id=work.id)
+
+
+@login_required
+def library(request):
+    """List entitlements, filtered by store, never played or subscription only."""
+    rows = Entitlement.objects.filter(user=request.user).select_related("work")
+    store = request.GET.get("store", "")
+    mode = request.GET.get("filter", "")
+    if store:
+        rows = rows.filter(store=store)
+    if mode == "subscription":
+        rows = rows.filter(kind="subscription")
+    played = Experience.objects.filter(user=request.user).values("work")
+    if mode == "unplayed":
+        rows = rows.exclude(work__in=played).exclude(
+            kind__in=["subscription", "family_share"]
+        )
+    stores = (
+        Entitlement.objects.filter(user=request.user)
+        .values_list("store", flat=True)
+        .distinct()
+    )
+    return render(
+        request,
+        "ledger/library.html",
+        {
+            "rows": rows.order_by("work__title"),
+            "stores": sorted(stores),
+            "store": store,
+            "mode": mode,
+        },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def data(request):
+    """Export, import and ledger sync."""
+    if request.method == "POST":
+        action = request.POST.get("action")
+        upload = request.FILES.get("file")
+        if action == "sync":
+            messages.success(request, f"Synced: {backfill.run()}")
+        elif action == "import_jsonl" and upload:
+            lines = upload.read().decode().splitlines()
+            messages.success(request, f"Imported: {import_jsonl(request.user, lines)}")
+        elif action == "import_markdown" and upload:
+            applied = markdown.import_markdown(request.user, upload.read())
+            messages.success(request, f"Applied {applied} files.")
+        return redirect("ml_data")
+    return render(request, "ledger/data.html")
+
+
+@login_required
+def export_jsonl_view(request):
+    """Download the JSONL export."""
+    response = StreamingHttpResponse(
+        (line + "\n" for line in export_jsonl(request.user)),
+        content_type="application/x-ndjson",
+    )
+    response["Content-Disposition"] = 'attachment; filename="medialedger.jsonl"'
+    return response
+
+
+@login_required
+def export_markdown_view(request):
+    """Download the Markdown export as a zip."""
+    response = HttpResponse(
+        markdown.export_markdown(request.user), content_type="application/zip"
+    )
+    response["Content-Disposition"] = 'attachment; filename="medialedger-markdown.zip"'
+    return response
