@@ -70,13 +70,14 @@ This page lists the practices MediaLedger follows as a public open source reposi
 | Update backlog | open Dependabot pull requests older than 30 days | at most 10 |
 | First response to issues and security reports | issue timeline | 7 days |
 | Page render time at 20,000 items | benchmark in the performance notes | home at most 500 ms, lists at most 300 ms |
-| Idle memory of the container | `docker stats` after warm-up | at most 200 MiB |
+| Idle memory of the container | `docker stats` after warm-up | at most 200 MiB (146 MiB measured 13-12-2026) |
 
 ### Baseline on 13-12-2026
 
-- Open Dependabot alerts inherited from the upstream lock file: 100 (5 critical, 34 high, 33 medium, 28 low). Dependabot opened 12 update pull requests the same day; the grouped security update passes all checks and is waiting for review. Bringing the high and critical count to 0 is the first maintenance task.
-- First OpenSSF Scorecard result on 13-12-2026: 5.3 of 10 (new repository, so Maintained and Code-Review start at 0; Vulnerabilities is 0 because of the alerts above; Token-Permissions was 0 because of the stale workflow, fixed right after). Branch protection is now on `main`.
-- CodeQL: 0 open alerts. Lint and the test suite pass on the pull requests that touch only dependency pins; the first run on `main` itself is pending.
+- The repository started with 100 open Dependabot alerts inherited from upstream. Most came from a stale `requirements.txt` that nothing used (removed) and from locked packages; the lock was refreshed inside its pinned ranges and the Pillow and Django REST framework pins were raised. `pip-audit` on the locked set reports no known vulnerabilities, and the dependency-review check passes. GitHub's alert count updates after its next scan.
+- First OpenSSF Scorecard result: 5.3 of 10 on a brand-new repository (Maintained and Code-Review start at 0). It is re-scored weekly; see the badge in the README.
+- CodeQL: 0 open alerts. Lint, tests, CodeQL, dependency review and the Docker smoke test pass on `main`. Branch protection is on.
+- Idle memory of the container fell from about 296 MiB to about 146 MiB after Celery and its worker processes were replaced by in-process job threads (see ADR-26).
 
 ## 5. Security milestones
 

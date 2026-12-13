@@ -582,12 +582,6 @@ SIMKL_SECRET = config(
 
 TESTING = False
 
-HEALTHCHECK_CELERY_PING_TIMEOUT = config(
-    "HEALTHCHECK_CELERY_PING_TIMEOUT",
-    default=1,
-    cast=int,
-)
-
 # Third party settings
 
 DEBUG_TOOLBAR_CONFIG = {
@@ -609,36 +603,13 @@ SELECT2_CSS = [
 ]
 SELECT2_THEME = "tailwindcss-4"
 
-# Celery settings
+# Background jobs (see config/jobs.py)
 
-CELERY_BROKER_URL = config("CELERY_REDIS_URL", default=REDIS_URL)
+# django_celery_beat reads this for its crontab time zone
 CELERY_TIMEZONE = TIME_ZONE
-
-if REDIS_PREFIX:
-    CELERY_BROKER_TRANSPORT_OPTIONS = {
-        "global_keyprefix": f"{REDIS_PREFIX}",
-        "queue_prefix": f"{REDIS_PREFIX}",
-    }
-
-CELERY_WORKER_HIJACK_ROOT_LOGGER = False
-CELERY_WORKER_CONCURRENCY = 1
-CELERY_WORKER_MAX_TASKS_PER_CHILD = 1
-CELERY_BEAT_SYNC_EVERY = 1
-
-CELERY_TASK_TRACK_STARTED = True
-CELERY_TASK_TIME_LIMIT = 60 * 60 * 6  # 6 hours
-
-CELERY_RESULT_EXTENDED = True
-CELERY_RESULT_BACKEND = "django-db"
-CELERY_CACHE_BACKEND = "default"
-CELERY_RESULT_EXPIRES = 60 * 60 * 24 * 7  # 7 days
-CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
-
-# https://docs.celeryq.dev/en/stable/userguide/configuration.html#task-serializer
-CELERY_TASK_SERIALIZER = "pickle"
-# https://docs.celeryq.dev/en/stable/userguide/configuration.html#std-setting-accept_content
-CELERY_ACCEPT_CONTENT = ["application/json", "application/x-python-serialize"]
-
+JOBS_EAGER = False  # tests run jobs inline
+JOBS_LOCK_FILE = config("JOBS_LOCK_FILE", default="/tmp/medialedger-jobs.lock")  # noqa: S108
+JOBS_RESULT_EXPIRES = 60 * 60 * 24 * 7  # 7 days
 
 DAILY_DIGEST_HOUR = config(
     "DAILY_DIGEST_HOUR",
@@ -650,7 +621,7 @@ USER_MESSAGE_RETENTION_DAYS = config(
     default=30,
     cast=int,
 )
-CELERY_BEAT_SCHEDULE = {
+JOBS_SCHEDULE = {
     "reload_calendar": {
         "task": "Reload calendar",
         "schedule": 60 * 60 * 24,  # every 24 hours

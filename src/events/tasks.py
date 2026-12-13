@@ -1,7 +1,6 @@
 import logging
 
-from celery import shared_task
-
+from config.jobs import shared_task
 from events import notifications
 from events.calendar.main import fetch_releases
 

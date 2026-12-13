@@ -886,9 +886,6 @@ wheels = [
 ]
 
 [package.optional-dependencies]
-celery = [
-    { name = "celery" },
-]
 redis = [
     { name = "redis" },
 ]
@@ -3029,7 +3026,7 @@ dependencies = [
     { name = "django-celery-beat" },
     { name = "django-celery-results" },
     { name = "django-debug-toolbar" },
-    { name = "django-health-check", extra = ["celery", "redis"] },
+    { name = "django-health-check", extra = ["redis"] },
     { name = "django-model-utils" },
     { name = "django-redis" },
     { name = "django-select2" },
@@ -3096,7 +3093,7 @@ requires-dist = [
     { name = "django-celery-beat", specifier = "~=2.9.0" },
     { name = "django-celery-results", specifier = "~=2.6.0" },
     { name = "django-debug-toolbar", specifier = "~=6.3.0" },
-    { name = "django-health-check", extras = ["celery", "redis"], specifier = "~=4.4.4" },
+    { name = "django-health-check", extras = ["redis"], specifier = "~=4.4.4" },
     { name = "django-model-utils", specifier = "~=5.0.0" },
     { name = "django-redis", specifier = "~=6.0.0" },
     { name = "django-select2", specifier = "~=8.4.8" },

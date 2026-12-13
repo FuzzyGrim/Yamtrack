@@ -1,6 +1,5 @@
 import logging
 
-from celery import shared_task
 from django.contrib.auth import get_user_model
 from django.utils import translation
 from django.utils.translation import gettext as _
@@ -9,6 +8,7 @@ import events
 from app.mixins import disable_fetch_releases
 from app.models import MediaTypes
 from app.templatetags import app_tags
+from config.jobs import shared_task
 from integrations.imports import (
     anilist,
     goodreads,

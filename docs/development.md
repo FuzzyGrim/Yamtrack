@@ -80,8 +80,8 @@ See [Localization](localization.md) for the translation workflow.
 
 ### Run the app
 
-The repository ships a `Procfile` that defines the web server, the Celery
-worker, and the Tailwind watcher. Run all three at once with
+The repository ships a `Procfile` that defines the web server and the Tailwind
+watcher. Run both at once with
 [honcho](https://github.com/nickstenning/honcho):
 
 ```bash
@@ -101,12 +101,7 @@ cd src
 uv run manage.py runserver
 ```
 
-Run the Celery worker with the scheduler in another terminal:
-
-```bash
-cd src
-uv run celery -A config worker --beat --scheduler django --loglevel DEBUG
-```
+Background jobs run inside the web process. Under gunicorn (the Docker image) a worker thread and a scheduler thread start with it. With `runserver` the worker thread starts on the first queued job and scheduled jobs do not fire.
 
 Run Tailwind in another terminal:
 

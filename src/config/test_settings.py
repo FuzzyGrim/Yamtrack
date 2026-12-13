@@ -13,7 +13,7 @@ CACHES = {
     },
 }
 
-CELERY_TASK_ALWAYS_EAGER = True
+JOBS_EAGER = True
 
 TESTING = True
 

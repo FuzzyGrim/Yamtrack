@@ -34,7 +34,6 @@ class HealthView(drf_views.APIView):
     checks = [
         "health_check.Cache",
         "health_check.Database",
-        "health_check.contrib.celery.Ping",
         (
             "health_check.contrib.redis.Redis",
             {"client_factory": lambda: RedisClient.from_url(settings.REDIS_URL)},

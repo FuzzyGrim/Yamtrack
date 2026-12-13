@@ -23,7 +23,7 @@ from events.notifications import (
 )
 
 
-@override_settings(CELERY_TASK_ALWAYS_EAGER=True)
+@override_settings(JOBS_EAGER=True)
 class NotificationTests(TestCase):
     """Tests for the notification system."""
 
