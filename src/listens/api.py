@@ -1,0 +1,79 @@
+"""ListenBrainz-compatible endpoints so Navidrome and scrobblers can submit here."""
+
+import json
+
+from django.contrib.auth.decorators import login_not_required
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_POST
+
+from listens import parsers
+from listens.ingest import record
+from users.models import User
+
+MAX_BODY = 10 * 1024 * 1024
+MAX_LISTENS = 1000
+LISTEN_TYPES = {"single", "import", "playing_now"}
+
+
+def _user(request):
+    header = request.headers.get("Authorization", "")
+    token = header.removeprefix("Token ").strip() if header.startswith("Token ") else ""
+    return User.objects.filter(token=token).first() if token else None
+
+
+def _error(code, message):
+    return JsonResponse({"code": code, "error": message}, status=code)
+
+
+@login_not_required
+@require_GET
+def validate_token(request):
+    """Tell a client whether its token is good."""
+    user = _user(request)
+    if user is None:
+        return JsonResponse({"code": 200, "message": "Token invalid.", "valid": False})
+    return JsonResponse(
+        {
+            "code": 200,
+            "message": "Token valid.",
+            "valid": True,
+            "user_name": user.username,
+        }
+    )
+
+
+@login_not_required
+@csrf_exempt
+@require_POST
+def submit_listens(request):  # noqa: PLR0911
+    """Accept single, import and playing_now submissions."""
+    user = _user(request)
+    if user is None:
+        return _error(401, "Invalid authorization token.")
+    if len(request.body) > MAX_BODY:
+        return _error(413, "Payload too large.")
+    try:
+        body = json.loads(request.body)
+        kind = body["listen_type"]
+        payload = body["payload"]
+        if kind not in LISTEN_TYPES or not isinstance(payload, list):
+            raise ValueError  # noqa: TRY301
+    except (ValueError, KeyError, TypeError, RecursionError):
+        return _error(400, "Invalid JSON: needs listen_type and payload.")
+    if kind == "playing_now":
+        return JsonResponse({"status": "ok"})
+    if len(payload) > MAX_LISTENS:
+        return _error(400, f"At most {MAX_LISTENS} listens per request.")
+    try:
+        rows = [parsers.listenbrainz(item) for item in payload]
+    except ValueError:
+        rows = [None]
+    if None in rows:
+        return _error(
+            400, "Every listen needs listened_at, artist_name and track_name."
+        )
+    for row in rows:
+        client = row["client"] or request.headers.get("User-Agent", "")[:60]
+        record(user, f"submit:{client}", **{**row, "client": client})
+    return JsonResponse({"status": "ok"})

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Music{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">Music</h1>
+  <p class="mb-4 text-sm space-x-3"><a class="text-indigo-400 hover:underline" href="{% url 'ml_music' %}">Overview</a><a class="text-indigo-400 hover:underline" href="{% url 'ml_import_music' %}">Import history</a></p>
+  <form method="get" class="flex gap-2 mb-4 text-sm items-center">
+    <select name="period" class="bg-[#2c3136] rounded px-2 py-1" onchange="this.form.submit()">
+      {% for p, label in periods %}<option value="{{ p }}" {% if p == period %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <span class="text-gray-400">{{ total }} listens, {{ hours }} hours</span>
+    {% for y in years %}<a class="text-indigo-400 hover:underline" href="{% url 'ml_rewind' y %}">Rewind {{ y }}</a>{% endfor %}
+  </form>
+  <div class="grid md:grid-cols-3 gap-4 mb-6 text-sm">
+    <section class="rounded-lg bg-[#2c3136] p-4"><h2 class="font-medium mb-2">Artists</h2><ol class="space-y-1">{% for a in artists %}<li><a class="hover:underline" href="{% url 'ml_artist' %}?name={{ a.artist|urlencode }}">{{ a.artist }}</a> <span class="text-gray-400">{{ a.n }}</span></li>{% empty %}<li class="text-gray-400">No listens yet.</li>{% endfor %}</ol></section>
+    <section class="rounded-lg bg-[#2c3136] p-4"><h2 class="font-medium mb-2">Tracks</h2><ol class="space-y-1">{% for t in tracks %}<li>{{ t.track }} <span class="text-gray-400">{{ t.artist }}, {{ t.n }}</span></li>{% endfor %}</ol></section>
+    <section class="rounded-lg bg-[#2c3136] p-4"><h2 class="font-medium mb-2">Albums</h2><ol class="space-y-1">{% for r in releases %}<li>{{ r.release }} <span class="text-gray-400">{{ r.artist }}, {{ r.n }}</span></li>{% endfor %}</ol></section>
+  </div>
+  <h2 class="font-medium mb-2">Recent</h2>
+  <table class="w-full text-sm"><tbody>
+    {% for l in recent %}<tr class="border-t border-[#2c3136]"><td class="py-1">{{ l.track }}</td><td><a class="hover:underline" href="{% url 'ml_artist' %}?name={{ l.artist|urlencode }}">{{ l.artist }}</a></td><td class="text-gray-400">{{ l.release }}</td><td class="text-gray-400">{{ l.listened_at|date:"Y-m-d H:i" }}</td></tr>{% endfor %}
+  </tbody></table>
+{% endblock content %}

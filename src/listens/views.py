@@ -1,0 +1,131 @@
+"""Music pages: overview, artist, rewind, import, and the Homepage summary."""
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_not_required, login_required
+from django.http import Http404, JsonResponse
+from django.shortcuts import redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_GET, require_http_methods
+
+from app.models import Game
+from listens import stats
+from listens.api import _user
+from listens.importers import import_file
+from ownership.models import Entitlement
+
+
+@login_required
+def music(request):
+    """Recent listens and the top lists for a period."""
+    period = request.GET.get("period", "month")
+    qs = stats.listens(request.user, stats.since_period(period))
+    context = {
+        "period": period,
+        "periods": [
+            ("week", "Last 7 days"),
+            ("month", "Last 30 days"),
+            ("year", "Last 365 days"),
+            ("all", "All time"),
+        ],
+        "total": qs.count(),
+        "hours": stats.hours(qs),
+        "artists": stats.top_artists(qs),
+        "tracks": stats.top_tracks(qs),
+        "releases": stats.top_releases(qs),
+        "recent": stats.listens(request.user)[:30],
+        "years": sorted(
+            {m["month"].year for m in stats.per_month(stats.listens(request.user))},
+            reverse=True,
+        ),
+    }
+    return render(request, "listens/music.html", context)
+
+
+@login_required
+def artist(request):
+    """One artist: counts, top tracks and years."""
+    name = request.GET.get("name", "")
+    qs = stats.listens(request.user).filter(artist__iexact=name)
+    if not name or not qs.exists():
+        raise Http404
+    context = {
+        "name": name,
+        "total": qs.count(),
+        "hours": stats.hours(qs),
+        "span": stats.span(qs),
+        "tracks": stats.top_tracks(qs, 15),
+        "releases": stats.top_releases(qs, 10),
+        "months": stats.per_month(qs),
+    }
+    return render(request, "listens/artist.html", context)
+
+
+@login_required
+def rewind(request, year):
+    """Show a year of listening."""
+    start, end = stats.year_range(year)
+    qs = stats.listens(request.user, start, end)
+    if not qs.exists():
+        raise Http404
+    context = {
+        "year": year,
+        "total": qs.count(),
+        "hours": stats.hours(qs),
+        "artists": stats.top_artists(qs, 10),
+        "tracks": stats.top_tracks(qs, 10),
+        "releases": stats.top_releases(qs, 10),
+        "months": stats.per_month(qs),
+        "distinct_artists": qs.values("artist").distinct().count(),
+    }
+    return render(request, "listens/rewind.html", context)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def import_music(request):
+    """Upload ListenBrainz, Spotify or Last.fm history."""
+    if request.method == "POST":
+        upload = request.FILES.get("file")
+        if not upload:
+            messages.error(request, "Choose a file.")
+        else:
+            try:
+                counts = import_file(request.user, upload.name, upload.read())
+            except (ValueError, KeyError, TypeError, OSError) as e:
+                messages.error(request, f"Import stopped: {e}. Repeating it is safe.")
+            else:
+                messages.success(request, f"Imported: {counts}")
+        return redirect("ml_import_music")
+    return render(request, "listens/import_music.html")
+
+
+@login_not_required
+@require_GET
+def homepage_summary(request):
+    """Flat JSON for a Homepage customapi widget. Auth: Authorization: Token ..."""
+    user = _user(request)
+    if user is None:
+        return JsonResponse({"error": "Invalid token"}, status=401)
+    now = timezone.now()
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    month = stats.listens(user, today.replace(day=1))
+    last = stats.listens(user).first()
+    top = stats.top_artists(month, 1)
+    games = Game.objects.filter(user=user)
+    return JsonResponse(
+        {
+            "listens_total": stats.listens(user).count(),
+            "listens_today": stats.listens(user, today).count(),
+            "listens_month": month.count(),
+            "hours_month": stats.hours(month),
+            "top_artist_month": top[0]["artist"] if top else "",
+            "last_listen": f"{last.artist} - {last.track}" if last else "",
+            "games_backlog": games.filter(status="Backlog").count(),
+            "games_wishlist": games.filter(status="Wishlist").count(),
+            "games_playing": games.filter(status="In progress").count(),
+            "games_owned": Entitlement.objects.filter(user=user)
+            .values("work")
+            .distinct()
+            .count(),
+        }
+    )

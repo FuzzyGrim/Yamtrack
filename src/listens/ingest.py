@@ -1,0 +1,72 @@
+"""Record listens and merge the same listen seen by several sources."""
+
+from datetime import timedelta
+
+from django.db import transaction
+from django.db.models import Q
+
+from catalog.normalize import fold_text
+from listens.models import Listen, ListenSource
+
+WINDOW_SECONDS = 5
+
+
+def name_key(artist, track):
+    """Return a key that matches the same song across sources."""
+    return f"{fold_text(artist)}|{fold_text(track)}"[:300]
+
+
+@transaction.atomic
+def record(user, source, source_ref, listened_at, artist, track, **extra):
+    """Store one listen and return (listen, created).
+
+    The same (source, source_ref) is never stored twice. A listen with the same
+    song within WINDOW_SECONDS that another source reported is the same listen:
+    the new source is attached to it instead of making a copy. Two plays seconds
+    apart from one source stay two listens, except an exact same-second repeat.
+    Optional: release, mbid, track_ms, played_ms, client, raw.
+    """
+    seen = ListenSource.objects.filter(source=source, source_ref=source_ref).first()
+    if seen:
+        return seen.listen, False
+    mbid = extra.get("mbid", "")
+    key = name_key(artist, track)
+    same_song = Q(name_key=key) | (Q(recording_mbid=mbid) if mbid else Q(pk=None))
+    window = timedelta(seconds=WINDOW_SECONDS)
+    near = Listen.objects.filter(
+        same_song,
+        user=user,
+        deleted_at=None,
+        listened_at__range=(listened_at - window, listened_at + window),
+    )
+    own = near.filter(sources__source=source)
+    match = (
+        near.exclude(pk__in=own.values("pk")).first()
+        or own.filter(listened_at=listened_at).first()
+    )
+    created = match is None
+    if created:
+        match = Listen(
+            user=user,
+            listened_at=listened_at,
+            artist=artist,
+            track=track,
+            name_key=key,
+        )
+    _merge(match, extra)
+    match.save()
+    ListenSource.objects.create(listen=match, source=source, source_ref=source_ref)
+    return match, created
+
+
+def _merge(listen, extra):
+    """Fill gaps and keep the largest measured played time."""
+    listen.release = listen.release or extra.get("release", "")
+    listen.recording_mbid = listen.recording_mbid or extra.get("mbid", "")
+    listen.track_ms = listen.track_ms or extra.get("track_ms")
+    listen.client = listen.client or extra.get("client", "")
+    played = extra.get("played_ms")
+    if played is not None:
+        listen.played_ms = max(listen.played_ms or 0, played)
+    if extra.get("raw") and not listen.raw:
+        listen.raw = extra["raw"]

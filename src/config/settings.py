@@ -120,6 +120,7 @@ INSTALLED_APPS = [
     "catalog",
     "events",
     "ledger",
+    "listens",
     "ownership",
     "relations",
     "integrations",
@@ -608,6 +609,8 @@ SELECT2_CSS = [
 SELECT2_THEME = "tailwindcss-4"
 
 # Jellyfin mirror (Availability only). Both must be set to enable it.
+LASTFM_API_KEY = config("LASTFM_API_KEY", default="")
+LASTFM_USER = config("LASTFM_USER", default="")
 JELLYFIN_URL = config("JELLYFIN_URL", default="")
 JELLYFIN_API_KEY = config("JELLYFIN_API_KEY", default="")
 ML_JELLYFIN_USER = config("ML_JELLYFIN_USER", default="")
@@ -677,6 +680,9 @@ if JELLYFIN_URL and JELLYFIN_API_KEY:
         "task": "Mirror Jellyfin",
         "schedule": 60 * 60 * 6,  # every 6 hours
     }
+
+if LASTFM_API_KEY and LASTFM_USER:
+    JOBS_SCHEDULE["sync_lastfm"] = {"task": "Sync Last.fm", "schedule": 60 * 60}
 
 IS_PROD = not any(cmd in sys.argv for cmd in ("runserver", "test"))
 if IS_PROD:

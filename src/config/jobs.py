@@ -269,6 +269,7 @@ def start():
         "ownership.tasks",
         "relations.tasks",
         "ledger.tasks",
+        "listens.tasks",
     ):
         importlib.import_module(module)
     _ensure_worker()

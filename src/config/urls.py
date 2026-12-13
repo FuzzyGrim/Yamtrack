@@ -18,6 +18,8 @@ from django.views.i18n import JavaScriptCatalog
 from health_check.views import HealthCheckView
 from redis.asyncio import Redis as RedisClient
 
+from listens import views as listens_views
+
 last_modified_date = timezone.now()
 
 urlpatterns = [
@@ -30,6 +32,9 @@ urlpatterns = [
         ),
         name="javascript-catalog",
     ),
+    path("1/", include("listens.urls")),
+    path("ml/music/", include("listens.web_urls")),
+    path("api/v1/homepage/summary", listens_views.homepage_summary),
     path("ml/", include("ledger.urls")),
     path("", include("app.urls")),
     path("", include("integrations.urls")),
