@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The Scorecard workflow reads branch protection with its own token so the Branch-Protection check can score.
+- The project description is one sentence about the unified tracker; the governance, roadmap, architecture and security pages are on the docs site.
+
 ## 0.3.0
 
 ### Added
