@@ -1,7 +1,7 @@
 from django.http import HttpResponse
 from django.test import RequestFactory, SimpleTestCase, override_settings
 
-from api.middleware import ApiJsonErrorMiddleware
+from api.middleware import ApiEnabledMiddleware, ApiJsonErrorMiddleware
 
 
 class ApiJsonErrorMiddlewareTests(SimpleTestCase):
@@ -48,3 +48,41 @@ class ApiJsonErrorMiddlewareTests(SimpleTestCase):
             response.content,
             {"detail": "Internal server error.", "debug": "boom"},
         )
+
+
+class ApiEnabledMiddlewareTests(SimpleTestCase):
+    """Test the API_ENABLED setting."""
+
+    def setUp(self):
+        """Create the middleware of a successful response."""
+        self.factory = RequestFactory()
+        self.middleware = ApiEnabledMiddleware(
+            lambda _request: HttpResponse("ok"),
+        )
+
+    @override_settings(API_ENABLED=False)
+    def test_api_paths_are_not_found_when_disabled(self):
+        """API paths should return 404 when the API is disabled."""
+        for path in ("/api/v1/info/", "/api/v1/media/", "/api/v1/docs/"):
+            with self.subTest(path=path):
+                response = self.middleware(self.factory.get(path))
+
+                self.assertEqual(response.status_code, 404)
+                self.assertJSONEqual(
+                    response.content,
+                    {"detail": "The API is disabled."},
+                )
+
+    @override_settings(API_ENABLED=False)
+    def test_other_paths_are_kept_when_disabled(self):
+        """Paths outside of the API should work when the API is disabled."""
+        response = self.middleware(self.factory.get("/home"))
+
+        self.assertEqual(response.content, b"ok")
+
+    @override_settings(API_ENABLED=True)
+    def test_api_paths_are_kept_when_enabled(self):
+        """API paths should reach the views when the API is enabled."""
+        response = self.middleware(self.factory.get("/api/v1/info/"))
+
+        self.assertEqual(response.content, b"ok")
