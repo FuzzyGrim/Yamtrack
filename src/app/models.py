@@ -14,12 +14,14 @@ from django.db.models import (
     Count,
     F,
     Max,
+    OuterRef,
     Prefetch,
     Q,
+    Subquery,
     UniqueConstraint,
     Window,
 )
-from django.db.models.functions import RowNumber
+from django.db.models.functions import Coalesce, Lower, RowNumber
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
@@ -436,6 +438,33 @@ class MediaManager(models.Manager):
                 sort_filter=None,
             )
 
+            sql_sorts = {
+                users.models.HomeSortChoices.UPCOMING,
+                users.models.HomeSortChoices.RECENT,
+                users.models.HomeSortChoices.TITLE,
+            }
+            has_progressed_at = any(
+                field.name == "progressed_at" for field in media_list.model._meta.fields
+            )
+            if items_limit is not None and sort_by in sql_sorts and has_progressed_at:
+                # Fast path: order and slice in SQL so only one page of rows
+                # becomes model instances (the full list can be thousands).
+                total_count = media_list.count()
+                if not total_count:
+                    continue
+                ordered = self._order_home_queryset(media_list, sort_by)
+                if specific_media_type:
+                    paginated_list = list(ordered[items_limit:])
+                else:
+                    paginated_list = list(ordered[:items_limit])
+                self.annotate_max_progress(paginated_list, media_type)
+                self._annotate_next_event(paginated_list)
+                list_by_type[media_type] = {
+                    "items": paginated_list,
+                    "total": total_count,
+                }
+                continue
+
             if not media_list:
                 continue
 
@@ -461,6 +490,25 @@ class MediaManager(models.Manager):
             }
 
         return list_by_type
+
+    def _order_home_queryset(self, queryset, sort_by):
+        """Order a home queryset in SQL like _sort_home_media does in Python."""
+        recent = Coalesce("progressed_at", "created_at")
+        if sort_by == users.models.HomeSortChoices.TITLE:
+            return queryset.order_by(Lower("item__title"), recent.desc())
+        if sort_by == users.models.HomeSortChoices.UPCOMING:
+            next_event = events.models.Event.objects.filter(
+                item_id=OuterRef("item_id"),
+                datetime__gt=timezone.now(),
+            ).order_by("datetime")
+            return queryset.annotate(
+                next_event_datetime=Subquery(next_event.values("datetime")[:1]),
+            ).order_by(
+                F("next_event_datetime").asc(nulls_last=True),
+                recent.desc(),
+                Lower("item__title"),
+            )
+        return queryset.order_by(recent.desc(), Lower("item__title"))
 
     def _get_media_types_to_process(self, user, specific_media_type):
         """Determine which media types to process based on user settings."""
