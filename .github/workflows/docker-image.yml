@@ -219,6 +219,15 @@ jobs:
       - name: Install cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
+      - name: Generate the software bill of materials
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
       - name: Build and sign release files
         env:
           TAG: ${{ github.ref_name }}
@@ -228,8 +237,9 @@ jobs:
           git archive --format=tar.gz --prefix="medialedger-${VERSION}/" \
             -o "dist/medialedger-${VERSION}-source.tar.gz" "$TAG"
           cp docker-compose.yml dist/docker-compose.yml
+          cp sbom.cdx.json "dist/medialedger-${VERSION}.cdx.json"
           (cd dist && sha256sum -- * > SHA256SUMS)
-          for f in "dist/medialedger-${VERSION}-source.tar.gz" dist/docker-compose.yml dist/SHA256SUMS; do
+          for f in "dist/medialedger-${VERSION}-source.tar.gz" "dist/medialedger-${VERSION}.cdx.json" dist/docker-compose.yml dist/SHA256SUMS; do
             cosign sign-blob --yes --bundle "$f.sigstore.json" "$f"
           done
           awk -v v="$VERSION" '/^## /{p=($2==v)} p' CHANGELOG.md > notes.md

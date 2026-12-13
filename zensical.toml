@@ -14,7 +14,13 @@ nav = [
   { "Setup" = "setup.md" },
   { "Your ledger" = "ledger.md" },
   { "Development" = "development.md" },
-  { "Fuzzing" = "project/fuzzing.md" },
+  { "Project" = [
+    "project/governance.md",
+    "project/roadmap.md",
+    "project/architecture.md",
+    "project/fuzzing.md",
+    "project/best-practices.md"
+  ]},
   { "Code reference (Doxygen)" = "https://medialedger.darthdemono.com/reference/" },
   { "Localization" = "localization.md" },
   { "Environment Variables" = "env-variables.md" },

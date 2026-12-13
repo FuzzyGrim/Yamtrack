@@ -77,7 +77,7 @@ jobs:
 
       - name: Run Tests
         run: |
-          uv run coverage run src/manage.py test app users integrations lists events api --parallel
+          uv run coverage run src/manage.py test --parallel
 
       - name: Build Coverage Report
         run: |
