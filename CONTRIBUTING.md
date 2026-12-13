@@ -20,7 +20,7 @@ uv sync --locked
 ```bash
 uv run ruff check src
 uv run ruff format --check src
-uv run src/manage.py test --parallel
+uv run src/manage.py test app users integrations lists events api catalog ledger ownership relations listens --parallel
 ```
 
 CI runs the same checks with coverage, CodeQL and a dependency review on every pull request. **Tests are required for new functionality:** every new feature or behaviour change must add or update tests in the same pull request, and bug fixes add a regression test. Fuzz and property tests for parsers are described in [docs/project/fuzzing.md](docs/project/fuzzing.md).
