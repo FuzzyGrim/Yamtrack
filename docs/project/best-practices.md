@@ -75,6 +75,7 @@ This page lists the practices MediaLedger follows as a public open source reposi
 ### Baseline on 13-12-2026
 
 - Open Dependabot alerts inherited from the upstream lock file: 100 (5 critical, 34 high, 33 medium, 28 low). Dependabot opened 12 update pull requests the same day; the grouped security update passes all checks and is waiting for review. Bringing the high and critical count to 0 is the first maintenance task.
+- First OpenSSF Scorecard result on 13-12-2026: 5.3 of 10 (new repository, so Maintained and Code-Review start at 0; Vulnerabilities is 0 because of the alerts above; Token-Permissions was 0 because of the stale workflow, fixed right after). Branch protection is now on `main`.
 - CodeQL: 0 open alerts. Lint and the test suite pass on the pull requests that touch only dependency pins; the first run on `main` itself is pending.
 
 ## 5. Security milestones
