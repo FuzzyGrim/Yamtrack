@@ -65,6 +65,8 @@ class ViewTests(TestCase):
         """Out-of-range ratings are dropped, not stored."""
         self.assertIsNone(services.parse_rating("9"))
         self.assertIsNone(services.parse_rating("abc"))
+        for bad in ("NaN", "sNaN", "Infinity", "-Infinity", "nan"):
+            self.assertIsNone(services.parse_rating(bad))
         self.assertEqual(services.parse_rating("3.7"), Decimal("3.5"))
 
     def test_export_downloads(self):

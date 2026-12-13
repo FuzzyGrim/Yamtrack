@@ -1,6 +1,6 @@
 [project]
 site_name = "MediaLedger Documentation"
-site_url = "https://darthdemono.github.io/MediaLedger/"
+site_url = "https://medialedger.darthdemono.com/"
 site_author = "FuzzyGrim"
 site_description = "MediaLedger is a self hosted media tracker for movies, tv shows, anime, manga, video games, books, comics, and board games."
 repo_name = "darthdemono/MediaLedger"

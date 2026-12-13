@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: a rating of `NaN` or `Infinity` typed into a form caused a server error; it is now ignored.
+- Added an Atheris fuzz harness for the import parsers (`fuzz/fuzz_ledger.py`).
+- The documentation site moved to https://medialedger.darthdemono.com/.
+
 ## 0.1.0
 
 First release. It is an early version: expect breaking changes and keep your own backups.

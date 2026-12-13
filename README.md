@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/-Docker-%23323330.svg?style=for-the-badge&logoColor=white&logo=docker" alt="Docker">
   <img src="https://img.shields.io/badge/-SQLite%20%7C%20PostgreSQL-%23323330.svg?style=for-the-badge&logoColor=white&logo=postgresql" alt="SQLite or PostgreSQL">
   <a href="LICENSE"><img src="https://img.shields.io/badge/-AGPL--3.0-%23323330.svg?style=for-the-badge&logoColor=white&logo=gnu" alt="Licence: AGPL-3.0"></a>
-  <a href="https://darthdemono.github.io/MediaLedger/"><img src="https://img.shields.io/badge/-Docs-%23323330.svg?style=for-the-badge&logoColor=white&logo=readthedocs" alt="Documentation"></a>
+  <a href="https://medialedger.darthdemono.com/"><img src="https://img.shields.io/badge/-Docs-%23323330.svg?style=for-the-badge&logoColor=white&logo=readthedocs" alt="Documentation"></a>
 </p>
 
 A self-hosted journal for everything you watch, play and read. It records what you finished, what you own, where it is available, what you thought of it and how it connects to other things, on your own server with no account anywhere else.
@@ -37,7 +37,7 @@ It supports
 
 ![The diary, grouped by month, with ratings and a spoiler-hidden review](Screenshots/diary.png)
 
-**[Documentation](https://darthdemono.github.io/MediaLedger/)** · **[Your ledger](https://darthdemono.github.io/MediaLedger/ledger/)** · **[Setup](https://darthdemono.github.io/MediaLedger/setup/)** · **[Code reference](https://darthdemono.github.io/MediaLedger/reference/)** · **[Changelog](CHANGELOG.md)**
+**[Documentation](https://medialedger.darthdemono.com/)** · **[Your ledger](https://medialedger.darthdemono.com/ledger/)** · **[Setup](https://medialedger.darthdemono.com/setup/)** · **[Code reference](https://medialedger.darthdemono.com/reference/)** · **[Changelog](CHANGELOG.md)**
 
 ## Installation
 

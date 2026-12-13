@@ -15,7 +15,7 @@ def parse_rating(raw):
         value = Decimal(str(raw).strip())
     except (InvalidOperation, ValueError):
         return None
-    if value < STEP or value > Decimal(5):
+    if not value.is_finite() or value < STEP or value > Decimal(5):
         return None
     return (value / STEP).to_integral_value() * STEP
 
