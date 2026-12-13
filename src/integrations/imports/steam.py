@@ -55,8 +55,7 @@ class SteamImporter:
         self.bulk_media_updates = defaultdict(list)
 
         logger.info(
-            "Initialized Steam importer for Steam ID %s with mode %s",
-            steam_id,
+            "Initialized Steam importer with mode %s",
             mode,
         )
 
@@ -65,7 +64,7 @@ class SteamImporter:
         owned_games = self._get_owned_games()
 
         if not owned_games:
-            logger.info("No games found for Steam user %s", self.steam_id)
+            logger.info("No games found for the Steam user")
             return {}, ""
 
         for game_data in owned_games:
@@ -118,16 +117,14 @@ class SteamImporter:
                 if "games" not in response["response"]:
                     # User might have private profile or no games
                     logger.warning(
-                        "No games found in Steam response for user %s",
-                        self.steam_id,
+                        "No games found in Steam response",
                     )
                     return []
 
                 games = response["response"]["games"]
                 logger.info(
-                    "Found %d games for Steam user %s",
+                    "Found %d games for the Steam user",
                     len(games),
-                    self.steam_id,
                 )
                 return games  # noqa: TRY300
 

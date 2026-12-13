@@ -1,6 +1,6 @@
 {
-    "name": "Yamtrack - Media Tracker",
-    "short_name": "Yamtrack",
+    "name": "MediaLedger - Media Tracker",
+    "short_name": "MediaLedger",
     "description": "Track your movies, TV shows, anime, manga, games and books",
     "start_url": "/",
     "id": "/",
@@ -36,21 +36,6 @@
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
-        }
-    ],
-    "screenshots": [
-        {
-            "src": "https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/homepage.png?v2",
-            "sizes": "2305x1350",
-            "type": "image/png",
-            "label": "Home screen showing main navigation and featured content"
-        },
-        {
-            "src": "https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/statistics.png",
-            "sizes": "2305x1350",
-            "type": "image/png",
-            "form_factor": "wide",
-            "label": "Dashboard view displaying statistics"
         }
     ],
     "categories": [

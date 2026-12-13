@@ -200,9 +200,9 @@ def test_notification(request):
 
         # Send test notification
         result = apobj.notify(
-            title=_("YamTrack Test Notification"),
+            title=_("MediaLedger Test Notification"),
             body=_(
-                "This is a test notification from YamTrack. "
+                "This is a test notification from MediaLedger. "
                 "If you're seeing this, your notifications are working correctly!"
             ),
         )

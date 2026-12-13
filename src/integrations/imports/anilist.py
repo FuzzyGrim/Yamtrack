@@ -136,8 +136,7 @@ class AniListImporter:
         self.bulk_media = defaultdict(list)
 
         logger.info(
-            "Initialized AniList importer for user %s with mode %s",
-            username,
+            "Initialized AniList importer with mode %s",
             mode,
         )
 

@@ -69,8 +69,7 @@ class KitsuImporter:
             self.kitsu_mu_mapping = json.load(f)
 
         logger.info(
-            "Initialized Kitsu importer for user %s with mode %s",
-            kitsu_id,
+            "Initialized Kitsu importer with mode %s",
             mode,
         )
 
@@ -80,7 +79,7 @@ class KitsuImporter:
         if not self.kitsu_id.isdigit():
             self.kitsu_id = self._get_kitsu_id(self.kitsu_id)
 
-        logger.info("Starting Kitsu import for user id %s", self.kitsu_id)
+        logger.info("Starting Kitsu import")
 
         self._process_media_type(MediaTypes.ANIME.value)
         self._process_media_type(MediaTypes.MANGA.value)

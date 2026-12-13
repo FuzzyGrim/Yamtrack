@@ -1,7 +1,7 @@
 services:
   medialedger:
     container_name: medialedger
-    image: ghcr.io/darthdemono/medialedger
+    image: ghcr.io/darthdemono/medialedger:0.1.0
     restart: unless-stopped
     depends_on:
       - redis
@@ -10,7 +10,7 @@ services:
       - SECRET=longstring
       - REDIS_URL=redis://redis:6379
     volumes:
-      - ./db:/yamtrack/db
+      - ./db:/medialedger/db
     ports:
       - "8000:8000"
 

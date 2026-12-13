@@ -3,7 +3,7 @@
 !!! warning
     The API is still in development and may change at any time.
 
-The Yamtrack's API is reachable at `/api/v1/`.
+The MediaLedger's API is reachable at `/api/v1/`.
 
 ## Integrated Swagger docs
 
@@ -11,7 +11,7 @@ The integrated Swagger documentation is enabled if `DEBUG` is active, or if `SPE
 
 When enabled, the schema (`/api/v1/schema/`) and the Swagger documentation (`/api/v1/docs/`) are publicly accessible, without authentication.
 
-Currently the schema version is the version of the API, and it's independent from the Yamtrack version.
+Currently the schema version is the version of the API, and it's independent from the MediaLedger version.
 
 ## Authentication
 

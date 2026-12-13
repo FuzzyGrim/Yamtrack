@@ -33,7 +33,7 @@ SOURCES_CONFIG = {
         "logo": static("img/simkl-logo.png"),
     },
     "yamtrack": {
-        "name": "YamTrack",
+        "name": "MediaLedger",
         "logo": static("favicon/apple-touch-icon.png"),
     },
     "hltb": {

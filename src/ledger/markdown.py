@@ -6,6 +6,8 @@ import zipfile
 from decimal import Decimal
 from io import BytesIO
 
+from django.db import DatabaseError
+
 from catalog.models import ExternalId
 from ledger.models import Opinion
 
@@ -60,7 +62,24 @@ def _find_work(ids_field):
 
 
 def import_markdown(user, data):
-    """Apply rating, spoiler, tags and review from a zip made by export_markdown."""
+    """Apply rating, spoiler, tags and review from a zip made by export_markdown.
+
+    A bad zip or a bad file raises ValueError.
+    """
+    try:
+        return _import_markdown(user, data)
+    except (
+        zipfile.BadZipFile,
+        KeyError,
+        TypeError,
+        ArithmeticError,
+        DatabaseError,
+    ) as e:
+        msg = f"Malformed Markdown export: {type(e).__name__}"
+        raise ValueError(msg) from e
+
+
+def _import_markdown(user, data):
     applied = 0
     with zipfile.ZipFile(BytesIO(data)) as archive:
         for name in archive.namelist():

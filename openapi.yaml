@@ -1,11 +1,11 @@
 openapi: 3.0.3
 info:
-  title: Yamtrack API
+  title: MediaLedger API
   version: 0.1.2
-  description: OpenAPI schema for Yamtrack's API
+  description: OpenAPI schema for MediaLedger's API
   license:
     name: GNU AFFERO GENERAL PUBLIC LICENSE v3.0
-    url: https://github.com/FuzzyGrim/Yamtrack/blob/dev/LICENSE
+    url: https://github.com/darthdemono/MediaLedger/blob/main/LICENSE
 paths:
   /api/v1/calendar/:
     get:

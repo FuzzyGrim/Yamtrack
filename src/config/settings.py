@@ -1,4 +1,4 @@
-"""Django settings for Yamtrack project."""
+"""Django settings for the MediaLedger project."""
 
 import json
 import sys
@@ -383,7 +383,7 @@ LOGIN_REDIRECT_URL = "home"
 
 AUTH_USER_MODEL = "users.User"
 
-# Yamtrack settings
+# MediaLedger settings
 
 # For CSV imports and the Trakt export archive
 FILE_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024  # 50 MB
@@ -406,12 +406,12 @@ SPECTACULAR_LOCAL_SERVER = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Yamtrack API",
-    "DESCRIPTION": "OpenAPI schema for Yamtrack's API",
+    "TITLE": "MediaLedger API",
+    "DESCRIPTION": "OpenAPI schema for MediaLedger's API",
     "VERSION": "0.1.2",
     "LICENSE": {
         "name": "GNU AFFERO GENERAL PUBLIC LICENSE v3.0",
-        "url": "https://github.com/FuzzyGrim/Yamtrack/blob/dev/LICENSE",
+        "url": "https://github.com/darthdemono/MediaLedger/blob/main/LICENSE",
     },
     "SERVERS": [{"url": BASE_URL}] if BASE_URL else [SPECTACULAR_LOCAL_SERVER],
     "SCHEMA_PATH_PREFIX": "/api/v1",

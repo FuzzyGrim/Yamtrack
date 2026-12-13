@@ -1,6 +1,6 @@
 # Development
 
-This page covers working on Yamtrack from source.
+This page covers working on MediaLedger from source.
 
 ## Prerequisites
 
@@ -15,8 +15,8 @@ This page covers working on Yamtrack from source.
 ### Clone the repository
 
 ```bash
-git clone https://github.com/FuzzyGrim/Yamtrack.git
-cd Yamtrack
+git clone https://github.com/darthdemono/MediaLedger.git
+cd MediaLedger
 ```
 
 ### Start Redis
@@ -89,7 +89,7 @@ uvx honcho -e /dev/null start
 ```
 
 The `-e /dev/null` flag stops honcho from loading the `.env` file into the
-process environment; Yamtrack reads `.env` itself, so honcho should leave it
+process environment; MediaLedger reads `.env` itself, so honcho should leave it
 alone.
 
 Alternatively, run each process in its own terminal.

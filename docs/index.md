@@ -1,2 +1,25 @@
---8<-- "README.md:docs-index-intro"
---8<-- "README.md:docs-index-body"
+# MediaLedger
+
+MediaLedger is a self-hosted journal for everything you watch, play, read and listen to. It records what you finished, what you own, where it is available, what you thought of it and how it connects to other things.
+
+## What you can do
+
+- Track movies, TV shows, anime, manga, games, books, comics and board games with status, score, progress, repeats, dates and notes.
+- Keep a **diary**: every viewing, play or read is its own entry, with a half-star rating and a Markdown review that can hide spoilers.
+- Keep **ownership** apart from **availability**: owning a game on a store is not the same as a film being on your Jellyfin server or a subscription.
+- Import a Steam library as ownership without filling your Planning list with games you never started.
+- Mirror a Jellyfin server so each title shows where it can be watched.
+- Link works to each other: prequels and sequels, TMDB collections and Wikidata franchises.
+- Track seasons and episodes, build custom lists, follow a release calendar and get release notifications.
+- Sign in with a password, OIDC or social login, and use API tokens.
+- Import from Trakt, Simkl, MyAnimeList, AniList, Kitsu, IMDb, Goodreads, Plex, Jellyfin and Emby.
+- Export everything as JSONL (exact, re-importable) or Markdown (readable), and keep automatic backups.
+
+## Start here
+
+- [Setup](setup.md): run it with Docker.
+- [Your ledger](ledger.md): diary, ownership, relations, export and backup.
+- [Environment variables](env-variables.md)
+- [Media imports](media-imports.md)
+- [API](api/api.md)
+- [API reference for the code (Doxygen)](reference/index.html)

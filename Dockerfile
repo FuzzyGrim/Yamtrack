@@ -4,7 +4,7 @@ ARG PYTHON_VERSION=3.12
 ARG ALPINE_VERSION=3.23
 
 # --- Builder stage: build the virtualenv with uv ---
-FROM ghcr.io/astral-sh/uv:python${PYTHON_VERSION}-alpine${ALPINE_VERSION} AS builder
+FROM ghcr.io/astral-sh/uv:python${PYTHON_VERSION}-alpine${ALPINE_VERSION}@sha256:4f6efb9642bf208b1f89909abc2c2674549dd49d2b3070c8b10a3f92a5c315ae AS builder
 
 # Disable development dependencies
 ENV UV_NO_DEV=1
@@ -13,7 +13,7 @@ ENV UV_COMPILE_BYTECODE=1
 # Copy from cache instead of symlinking (cache is discarded with the builder)
 ENV UV_LINK_MODE=copy
 
-WORKDIR /yamtrack
+WORKDIR /medialedger
 
 COPY ./pyproject.toml ./pyproject.toml
 COPY ./uv.lock ./uv.lock
@@ -21,7 +21,7 @@ COPY ./uv.lock ./uv.lock
 RUN uv sync --locked
 
 # --- Final stage: minimal runtime image ---
-FROM python:${PYTHON_VERSION}-alpine${ALPINE_VERSION}
+FROM python:${PYTHON_VERSION}-alpine${ALPINE_VERSION}@sha256:9a7b46da82fe49a9118e0aa7e35ac3b831aa53ad4f4ebf3e16654732bc958a62
 
 # https://stackoverflow.com/questions/58701233/docker-logs-erroneously-appears-empty-until-container-stops
 ENV PYTHONUNBUFFERED=1
@@ -31,9 +31,9 @@ ARG VERSION=dev
 # Set it as an environment variable
 ENV VERSION=$VERSION
 # Put the virtualenv on PATH so python/gunicorn/celery/supervisord resolve directly
-ENV PATH="/yamtrack/.venv/bin:$PATH"
+ENV PATH="/medialedger/.venv/bin:$PATH"
 
-WORKDIR /yamtrack
+WORKDIR /medialedger
 
 COPY --chmod=755 ./entrypoint.sh /entrypoint.sh
 COPY ./supervisord.conf /etc/supervisord.conf
@@ -49,7 +49,7 @@ RUN apk add --no-cache nginx shadow gettext \
     && mkdir -p /var/lib/nginx/body
 
 # Copy the pre-built virtualenv from the builder stage
-COPY --from=builder /yamtrack/.venv /yamtrack/.venv
+COPY --from=builder /medialedger/.venv /medialedger/.venv
 
 # Django app
 COPY src ./

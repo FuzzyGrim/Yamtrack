@@ -3,7 +3,7 @@
 import json
 from decimal import Decimal
 
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.utils.dateparse import parse_date, parse_datetime
 
 from catalog.models import Edition, ExternalId, Part, Work
@@ -193,16 +193,25 @@ class Importer:
 
 
 def import_jsonl(user, lines):
-    """Load JSON lines made by export_jsonl for a user. Returns created counts."""
-    records = [json.loads(line) for line in lines if line.strip()]
-    for rec in records:
-        if rec["type"] == "header" and rec.get("schema") != SCHEMA:
-            msg = f"Unsupported export schema {rec.get('schema')}"
-            raise ValueError(msg)
-    run = Importer(user)
-    with transaction.atomic():  # all or nothing
-        run.catalog(records)
-        for name in PERSONAL:
-            run.personal(name, records)
-        run.graph(records)
+    """Load JSON lines made by export_jsonl for a user. Returns created counts.
+
+    Malformed input of any kind raises ValueError and changes nothing.
+    """
+    try:
+        records = [json.loads(line) for line in lines if line.strip()]
+        for rec in records:
+            if rec["type"] == "header" and rec.get("schema") != SCHEMA:
+                msg = f"Unsupported export schema {rec.get('schema')}"
+                raise ValueError(msg)  # noqa: TRY301
+        run = Importer(user)
+        with transaction.atomic():  # all or nothing
+            run.catalog(records)
+            for name in PERSONAL:
+                run.personal(name, records)
+            run.graph(records)
+    except ValueError:
+        raise
+    except (KeyError, TypeError, AttributeError, ArithmeticError, DatabaseError) as e:
+        msg = f"Malformed export: {type(e).__name__}"
+        raise ValueError(msg) from e
     return run.counts

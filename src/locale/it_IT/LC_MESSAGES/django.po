@@ -1199,12 +1199,12 @@ msgid "No users with release notifications enabled"
 msgstr "Nessun utente con le notifiche di rilascio abilitate"
 
 #: events/notifications.py:52
-msgid "🔔 YamTrack: New Releases Available! 🔔"
-msgstr "🔔 YamTrack: nuove uscite disponibili! 🔔"
+msgid "🔔 MediaLedger: New Releases Available! 🔔"
+msgstr "🔔 MediaLedger: nuove uscite disponibili! 🔔"
 
 #: events/notifications.py:107 events/tests/test_notification.py:1186
-msgid "📆 YamTrack: Today's Releases 📆"
-msgstr "📆 YamTrack: uscite di oggi 📆"
+msgid "📆 MediaLedger: Today's Releases 📆"
+msgstr "📆 MediaLedger: uscite di oggi 📆"
 
 #: events/notifications.py:457 events/tests/test_notification.py:1191
 msgid "Enjoy your media!"
@@ -1548,12 +1548,12 @@ msgid "The task to import media from Kitsu has been queued."
 msgstr "Il task per importare i media da Kitsu è stato messo in coda."
 
 #: integrations/views.py:388
-msgid "Yamtrack CSV file is required."
-msgstr "È richiesto il file CSV di Yamtrack."
+msgid "MediaLedger CSV file is required."
+msgstr "È richiesto il file CSV di MediaLedger."
 
 #: integrations/views.py:399
-msgid "The task to import media from Yamtrack CSV file has been queued."
-msgstr "Il task per importare i media dal file CSV di Yamtrack è stato messo in coda."
+msgid "The task to import media from MediaLedger CSV file has been queued."
+msgstr "Il task per importare i media dal file CSV di MediaLedger è stato messo in coda."
 
 #: integrations/views.py:410
 msgid "HowLongToBeat CSV file is required."
@@ -1654,8 +1654,8 @@ msgstr "Stai utilizzando un reverse proxy?"
 
 #: templates/403_csrf.html:23
 #, python-format
-msgid "If you're accessing YamTrack through a reverse proxy, you need to set the %(urls_code)s environment variable to your application URL."
-msgstr "Se stai accedendo a YamTrack tramite un reverse proxy, devi impostare la variabile d'ambiente %(urls_code)s con l'URL della tua applicazione."
+msgid "If you're accessing MediaLedger through a reverse proxy, you need to set the %(urls_code)s environment variable to your application URL."
+msgstr "Se stai accedendo a MediaLedger tramite un reverse proxy, devi impostare la variabile d'ambiente %(urls_code)s con l'URL della tua applicazione."
 
 #: templates/403_csrf.html:29
 msgid "For example "
@@ -2071,8 +2071,8 @@ msgid "Journal"
 msgstr "Diario"
 
 #: templates/app/journal.html:13
-msgid "A feed of everything you've done in Yamtrack"
-msgstr "Un riepilogo di tutte le attività svolte su Yamtrack"
+msgid "A feed of everything you've done in MediaLedger"
+msgstr "Un riepilogo di tutte le attività svolte su MediaLedger"
 
 #: templates/app/journal.html:37 templates/app/statistics.html:36
 msgid "Predefined Ranges"
@@ -2603,16 +2603,16 @@ msgid "About"
 msgstr "Informazioni"
 
 #: templates/users/about.html:13
-msgid "About Yamtrack"
-msgstr "Riguardo Yamtrack"
+msgid "About MediaLedger"
+msgstr "Riguardo MediaLedger"
 
 #: templates/users/about.html:19
 msgid "Description"
 msgstr "Descrizione"
 
 #: templates/users/about.html:22
-msgid "Yamtrack is an open-source media tracker that helps you organize and track your media."
-msgstr "Yamtrack è un tracker multimediale open-source che ti aiuta a organizzare e tracciare i tuoi media."
+msgid "MediaLedger is an open-source media tracker that helps you organize and track your media."
+msgstr "MediaLedger è un tracker multimediale open-source che ti aiuta a organizzare e tracciare i tuoi media."
 
 #: templates/users/about.html:37
 msgid "Source Code"
@@ -2631,8 +2631,8 @@ msgid "License"
 msgstr "Licenza"
 
 #: templates/users/about.html:67
-msgid "Yamtrack is licensed under the"
-msgstr "Yamtrack è concesso in licenza sotto la"
+msgid "MediaLedger is licensed under the"
+msgstr "MediaLedger è concesso in licenza sotto la"
 
 #: templates/users/about.html:79
 msgid "Attribution"
@@ -2721,8 +2721,8 @@ msgid "Clear Search Cache"
 msgstr "Pulisci cache di ricerca"
 
 #: templates/users/advanced.html:26
-msgid "Yamtrack stores your search results in a cache to speed up performance and reduce API calls."
-msgstr "Yamtrack memorizza i risultati della ricerca in una cache per velocizzare le prestazioni e ridurre le chiamate API."
+msgid "MediaLedger stores your search results in a cache to speed up performance and reduce API calls."
+msgstr "MediaLedger memorizza i risultati della ricerca in una cache per velocizzare le prestazioni e ridurre le chiamate API."
 
 #: templates/users/advanced.html:28
 msgid "Normally, these cached results expire automatically after 24 hours."
@@ -2816,8 +2816,8 @@ msgid "Show traceback"
 msgstr "Mostra traceback"
 
 #: templates/users/import_data.html:15
-msgid "Import from YamTrack backup"
-msgstr "Importa da un backup di Yamtrack"
+msgid "Import from MediaLedger backup"
+msgstr "Importa da un backup di MediaLedger"
 
 #: templates/users/import_data.html:16
 msgid "Import games"
@@ -3106,8 +3106,8 @@ msgid "Process MarkUnplayed events"
 msgstr "Elabora eventi \"MarkUnplayed\""
 
 #: templates/users/integrations.html:151
-msgid "Remove watched progress when it is manually marked unplayed in Jellyfin. This event can delete media from Yamtrack."
-msgstr "Rimuovi il progresso di visione quando il contenuto viene contrassegnato manualmente come “non riprodotto” in Jellyfin. Questa operazione può comportare l'eliminazione dei media da Yamtrack."
+msgid "Remove watched progress when it is manually marked unplayed in Jellyfin. This event can delete media from MediaLedger."
+msgstr "Rimuovi il progresso di visione quando il contenuto viene contrassegnato manualmente come “non riprodotto” in Jellyfin. Questa operazione può comportare l'eliminazione dei media da MediaLedger."
 
 #: templates/users/integrations.html:175
 msgid "Official Webhook Plugin"
@@ -3130,8 +3130,8 @@ msgid "Click on the \"Add Generic Destination\" button to create a new webhook."
 msgstr "Clicca sul pulsante \"Aggiungi destinazione generica\" per creare un nuovo webhook."
 
 #: templates/users/integrations.html:187
-msgid "Name: Yamtrack"
-msgstr "Nome: Yamtrack"
+msgid "Name: MediaLedger"
+msgstr "Nome: MediaLedger"
 
 #: templates/users/integrations.html:201
 msgid "Notification Type: Playback Start and Playback Stop"
@@ -3706,12 +3706,12 @@ msgid "No notification URLs configured."
 msgstr "Nessun URL di notifica configurato."
 
 #: users/views.py:203
-msgid "YamTrack Test Notification"
-msgstr "Notifica di test YamTrack"
+msgid "MediaLedger Test Notification"
+msgstr "Notifica di test MediaLedger"
 
 #: users/views.py:205
-msgid "This is a test notification from YamTrack. If you're seeing this, your notifications are working correctly!"
-msgstr "Questa è una notifica di test da YamTrack. Se stai vedendo questo, le tue notifiche funzionano correttamente!"
+msgid "This is a test notification from MediaLedger. If you're seeing this, your notifications are working correctly!"
+msgstr "Questa è una notifica di test da MediaLedger. Se stai vedendo questo, le tue notifiche funzionano correttamente!"
 
 #: users/views.py:211
 msgid "Test notification sent successfully!"

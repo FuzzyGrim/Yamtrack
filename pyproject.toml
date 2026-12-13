@@ -1,7 +1,7 @@
 [project]
 name = "medialedger"
-version = "0.26.3"
-description = "A self-hosted media journal, forked from Yamtrack."
+version = "0.1.0"
+description = "A self-hosted media journal."
 readme = "README.md"
 requires-python = ">=3.12"
 classifiers = [
@@ -50,6 +50,7 @@ lint = [
 ]
 test = [
   "coverage~=7.15.3",
+  "hypothesis~=6.152",
   "fakeredis[lua]>=2.35.1,<2.40.0",
   "jsonschema~=4.26.0",
   "pytest-django~=4.12.0",

@@ -7,7 +7,7 @@ Currently configured languages:
 - `en` (default)
 - `it-it`
 
-## Translating Yamtrack
+## Translating MediaLedger
 
 Translations are managed on [Crowdin](https://crowdin.com/project/yamtrack). Sign in, pick a language and translate the strings there; you don't need to edit any files in the repository.
 

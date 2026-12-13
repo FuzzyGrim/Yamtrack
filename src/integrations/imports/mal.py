@@ -62,8 +62,7 @@ class MyAnimeListImporter:
         self.bulk_media = defaultdict(list)
 
         logger.info(
-            "Initialized MyAnimeList importer for user %s with mode %s",
-            username,
+            "Initialized MyAnimeList importer with mode %s",
             mode,
         )
 

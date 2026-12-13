@@ -1,0 +1,77 @@
+name: Docs
+
+# Publishes the guide and the Doxygen code reference to GitHub Pages:
+#   /            the guide (docs/, built with zensical)
+#   /reference/  the Doxygen reference for src/
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "src/**/*.py"
+      - "Doxyfile"
+      - "zensical.toml"
+      - "README.md"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install doxygen and graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends doxygen graphviz
+
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+
+      - name: Build the guide
+        run: uvx --from zensical==0.0.53 zensical build --clean
+
+      - name: Build the code reference
+        run: |
+          export ML_VERSION="$(git describe --tags --always)"
+          doxygen Doxyfile
+
+      - name: Doxygen warnings
+        if: always()
+        run: |
+          if [ -s site/doxygen-warnings.log ]; then
+            { echo "### Doxygen warnings"; echo '```'; head -40 site/doxygen-warnings.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            rm -f site/doxygen-warnings.log
+          fi
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

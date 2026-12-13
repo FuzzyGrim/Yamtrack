@@ -4,7 +4,7 @@
 {% load i18n %}
 
 {% block title %}
-  {% trans "Import" %} - Yamtrack
+  {% trans "Import" %} - MediaLedger
 {% endblock title %}
 
 {% block settings_content %}
@@ -12,7 +12,7 @@
   {% trans "Show failed items" as show_failed_items_label %}
   {% trans "Hide traceback" as hide_traceback_label %}
   {% trans "Show traceback" as show_traceback_label %}
-  {% trans "Import from YamTrack backup" as import_from_yamtrack_backup_label %}
+  {% trans "Import from MediaLedger backup" as import_from_yamtrack_backup_label %}
   {% trans "Import games" as import_games_label %}
   {% trans "Import movies and TV shows from your ratings" as import_imdb_ratings_label %}
   {% trans "Import from GoodReads backup" as import_from_goodreads_backup_label %}
@@ -73,7 +73,7 @@
         {# Translators: In "Some of these require additional configuration, check the import configuration guide.", this is the linked text. #}
         {% trans "import configuration guide" as import_guide_link_label %}
         {% with html_class="text-indigo-400 hover:text-indigo-300 underline" %}
-          {% inline_link "https://github.com/FuzzyGrim/Yamtrack/wiki/Media-Import-Configuration" html_class import_guide_link_label new_tab=True as import_guide_link %}
+          {% inline_link "https://github.com/darthdemono/MediaLedger/tree/main/docs/media-imports.md" html_class import_guide_link_label new_tab=True as import_guide_link %}
           {% blocktrans trimmed %}
             Some of these require additional configuration, check the {{ import_guide_link }}.
           {% endblocktrans %}
@@ -284,11 +284,11 @@
           </form>
         </div>
 
-        {# Yamtrack #}
+        {# MediaLedger #}
         <div class="bg-[#39404b] p-4 rounded-lg">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center">{% source_display "yamtrack" %}</div>
-            <a href="https://github.com/FuzzyGrim/Yamtrack/wiki/Media-Import-Configuration#yamtrack-csv-format"
+            <a href="https://github.com/darthdemono/MediaLedger/tree/main/docs/media-imports.md"
                target="_blank"
                class="text-gray-400 hover:text-indigo-400 transition-colors p-1 rounded-md hover:bg-gray-600/50"
                title="{% trans 'View CSV format documentation' %}">

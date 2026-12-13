@@ -236,8 +236,7 @@ class TraktImporter:
         self.media_instances = defaultdict(lambda: defaultdict(list))
 
         logger.info(
-            "Initialized Trakt importer for user %s with mode %s",
-            username,
+            "Initialized Trakt importer with mode %s",
             mode,
         )
 
@@ -318,24 +317,22 @@ class TraktImporter:
             all_data.extend(page_data)
             page += 1
             logger.info(
-                "Retrieved page %s of %s for user %s (%s items)",
+                "Retrieved page %s of %s (%s items)",
                 page - 1,
                 item_type,
-                self.username,
                 len(page_data),
             )
 
         logger.info(
-            "Retrieved %s total %s for user %s",
+            "Retrieved %s total %s",
             len(all_data),
             item_type,
-            self.username,
         )
         return all_data
 
     def process_history(self):
         """Process watch history from Trakt."""
-        logger.info("Importing watch history for user %s", self.username)
+        logger.info("Importing watch history")
         history_endpoint = f"{self.user_base_url}/history"
         full_history = self._get_paginated_data(history_endpoint, "history entries")
 
@@ -784,7 +781,7 @@ class TraktImporter:
 
     def process_watchlist(self):
         """Process watchlist from Trakt."""
-        logger.info("Importing watchlist for user %s", self.username)
+        logger.info("Importing watchlist")
         watchlist_endpoint = f"{self.user_base_url}/watchlist"
         watchlist_data = self._make_api_request(watchlist_endpoint)
 
@@ -803,7 +800,7 @@ class TraktImporter:
 
     def process_ratings(self):
         """Process ratings from Trakt."""
-        logger.info("Importing ratings for user %s", self.username)
+        logger.info("Importing ratings")
         ratings_endpoint = f"{self.user_base_url}/ratings"
         ratings_data = self._make_api_request(ratings_endpoint)
 
@@ -820,7 +817,7 @@ class TraktImporter:
 
     def process_comments(self):
         """Process comments from Trakt."""
-        logger.info("Importing comments for user %s", self.username)
+        logger.info("Importing comments")
         comments_endpoint = f"{self.user_base_url}/comments"
         full_comments = self._get_paginated_data(comments_endpoint, "comments")
 
@@ -1041,16 +1038,15 @@ class TraktExportImporter(TraktImporter):
         prefixes = ENDPOINTS_TO_FILES.get(relative_filepath)
 
         if prefixes is None:
-            logger.warning("No Trakt export file mapped for endpoint %s", endpoint)
+            logger.warning("No Trakt export file mapped for this endpoint")
             return []
 
         # Read the JSON files from the export archive and concatenate their contents.
         entries = self.export_archive.load(*prefixes)
         logger.info(
-            "Retrieved %s total %s for user %s from export archive",
+            "Retrieved %s total %s from export archive",
             len(entries),
             item_type,
-            self.username,
         )
         return entries
 

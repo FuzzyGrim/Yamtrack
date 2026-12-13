@@ -2,11 +2,11 @@
 
 ## Supported versions
 
-MediaLedger is in early development. Only the latest commit on `main` receives security fixes. There are no stable releases yet.
+MediaLedger is in early development. Only the latest release and the latest commit on `main` receive security fixes.
 
 ## Reporting a vulnerability
 
-Please report privately through GitHub: open the repository's **Security** tab and choose **Report a vulnerability** (private vulnerability reporting). Do not open a public issue or pull request for a security problem.
+Please report privately through GitHub: [report a vulnerability](https://github.com/darthdemono/MediaLedger/security/advisories/new) (private vulnerability reporting), or open the repository's **Security** tab. See also [GitHub's guide to coordinated disclosure](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability). Do not open a public issue or pull request for a security problem.
 
 Please include:
 
@@ -27,7 +27,7 @@ You will be told the outcome, and credited in the advisory if you wish.
 
 ## Scope
 
-In scope: this repository's code and its default Docker configuration. Out of scope: issues that need an already-compromised host or admin account, denial of service by exhausting your own hardware, findings that only apply to third-party services (TMDB, IGDB and similar), and vulnerabilities in upstream Yamtrack code that also exist in Yamtrack (please report those upstream as well; tell us and we will track the fix).
+In scope: this repository's code and its default Docker configuration. Out of scope: issues that need an already-compromised host or admin account, denial of service by exhausting your own hardware, findings that only apply to third-party services (TMDB, IGDB and similar), and vulnerabilities in the upstream project this fork is based on (please report those upstream as well; tell us and we will track the fix).
 
 ## Safe harbour
 

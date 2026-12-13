@@ -36,7 +36,7 @@ jobs:
         with:
           context: .
           load: true
-          tags: yamtrack:test
+          tags: medialedger:test
           # Separate scope, otherwise this amd64-only cache replaces the
           # multi-platform one and arm64 never gets a cache hit
           cache-from: type=gha,scope=test
@@ -48,25 +48,25 @@ jobs:
 
       - name: Start container
         run: |
-          docker network create yamtrack-test
-          docker run -d --name yamtrack-redis --network yamtrack-test redis:8-alpine
-          docker run -d --name yamtrack --network yamtrack-test \
+          docker network create medialedger-test
+          docker run -d --name medialedger-redis --network medialedger-test redis:8-alpine
+          docker run -d --name medialedger --network medialedger-test \
             -e TZ=UTC \
             -e SECRET=github-actions-testing-secret \
-            -e REDIS_URL=redis://yamtrack-redis:6379 \
+            -e REDIS_URL=redis://medialedger-redis:6379 \
             -p 8000:8000 \
-            yamtrack:test
+            medialedger:test
 
       # The image HEALTHCHECK covers database, cache, redis and celery
       - name: Wait for container to become healthy
         run: |
           for _ in $(seq 1 60); do
-            STATUS=$(docker inspect --format '{{.State.Health.Status}}' yamtrack)
+            STATUS=$(docker inspect --format '{{.State.Health.Status}}' medialedger)
             if [ "$STATUS" = "healthy" ]; then
               echo "Container is healthy"
               exit 0
             fi
-            if [ "$(docker inspect --format '{{.State.Running}}' yamtrack)" != "true" ]; then
+            if [ "$(docker inspect --format '{{.State.Running}}' medialedger)" != "true" ]; then
               echo "::error::Container exited before becoming healthy"
               exit 1
             fi
@@ -82,7 +82,7 @@ jobs:
       - name: Check login page is served
         run: |
           curl --fail --silent --show-error http://127.0.0.1:8000/accounts/login/ \
-            | grep -q "Yamtrack"
+            | grep -q "MediaLedger"
 
       - name: Check static files are served
         run: |
@@ -91,13 +91,13 @@ jobs:
 
       - name: Check version was baked into the image
         run: |
-          test "$(docker exec yamtrack printenv VERSION)" = "test"
+          test "$(docker exec medialedger printenv VERSION)" = "test"
 
       - name: Dump container logs
         if: failure()
         run: |
-          docker logs yamtrack
-          docker logs yamtrack-redis
+          docker logs medialedger
+          docker logs medialedger-redis
 
   build:
     needs: test
@@ -108,6 +108,7 @@ jobs:
       contents: read
       packages: write
       id-token: write
+      attestations: write
 
     steps:
       - name: Checkout repository
@@ -159,6 +160,11 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Registry names must be lowercase; the repository name is not.
+      - name: Lowercase image name
+        id: image
+        run: echo "name=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
       - name: Build and push Docker image
         id: build-and-push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
@@ -173,3 +179,73 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             VERSION=${{ steps.get-version.outputs.VERSION }}
+
+      - name: Install cosign
+        if: steps.push-flag.outputs.PUSH == 'true'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      # Keyless signature by digest, recorded in the public Sigstore log.
+      - name: Sign the image
+        if: steps.push-flag.outputs.PUSH == 'true'
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+          DIGEST: ${{ steps.build-and-push.outputs.digest }}
+        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+
+      - name: Attest build provenance
+        if: steps.push-flag.outputs.PUSH == 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.image.outputs.name }}
+          subject-digest: ${{ steps.build-and-push.outputs.digest }}
+          push-to-registry: true
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Build and sign release files
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          mkdir dist
+          git archive --format=tar.gz --prefix="medialedger-${VERSION}/" \
+            -o "dist/medialedger-${VERSION}-source.tar.gz" "$TAG"
+          cp docker-compose.yml dist/docker-compose.yml
+          (cd dist && sha256sum -- * > SHA256SUMS)
+          for f in "dist/medialedger-${VERSION}-source.tar.gz" dist/docker-compose.yml dist/SHA256SUMS; do
+            cosign sign-blob --yes --bundle "$f.sigstore.json" "$f"
+          done
+          awk -v v="$VERSION" '/^## /{p=($2==v)} p' CHANGELOG.md > notes.md
+
+      - name: Attest provenance of the source archive
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/medialedger-*-source.tar.gz
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" dist/provenance.intoto.jsonl
+          gh release create "$TAG" dist/* --title "MediaLedger ${TAG#v}" \
+            --notes-file notes.md --verify-tag --latest

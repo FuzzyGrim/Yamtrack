@@ -385,7 +385,7 @@ def import_yamtrack(request):
     file = request.FILES.get("yamtrack_csv")
 
     if not file:
-        messages.error(request, _("Yamtrack CSV file is required."))
+        messages.error(request, _("MediaLedger CSV file is required."))
         return redirect("import_data")
 
     mode = request.POST["mode"]
@@ -396,7 +396,7 @@ def import_yamtrack(request):
     )
     messages.info(
         request,
-        _("The task to import media from Yamtrack CSV file has been queued."),
+        _("The task to import media from MediaLedger CSV file has been queued."),
     )
     return redirect("import_data")
 
@@ -502,7 +502,9 @@ def export_csv(request):
     response = StreamingHttpResponse(
         streaming_content=exports.generate_rows(request.user),
         content_type="text/csv",
-        headers={"Content-Disposition": f'attachment; filename="yamtrack_{now}.csv"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="medialedger_{now}.csv"'
+        },
     )
     logger.info("User %s started CSV export", request.user.username)
     return response

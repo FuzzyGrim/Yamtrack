@@ -1,10 +1,10 @@
 [project]
-site_name = "Yamtrack Documentation"
-site_url = "https://FuzzyGrim.github.io/Yamtrack/"
+site_name = "MediaLedger Documentation"
+site_url = "https://darthdemono.github.io/MediaLedger/"
 site_author = "FuzzyGrim"
-site_description = "Yamtrack is a self hosted media tracker for movies, tv shows, anime, manga, video games, books, comics, and board games."
-repo_name = "FuzzyGrim/Yamtrack"
-repo_url = "https://github.com/FuzzyGrim/Yamtrack"
+site_description = "MediaLedger is a self hosted media tracker for movies, tv shows, anime, manga, video games, books, comics, and board games."
+repo_name = "darthdemono/MediaLedger"
+repo_url = "https://github.com/darthdemono/MediaLedger"
 copyright = "Copyright &copy; 2022 - 2026 FuzzyGrim"
 edit_uri = "edit/dev/docs/"
 extra_css = ["stylesheets/extra.css"]
@@ -12,6 +12,7 @@ extra_css = ["stylesheets/extra.css"]
 nav = [
   { "Home" = "index.md" },
   { "Setup" = "setup.md" },
+  { "Your ledger" = "ledger.md" },
   { "Development" = "development.md" },
   { "Localization" = "localization.md" },
   { "Environment Variables" = "env-variables.md" },
@@ -78,7 +79,7 @@ alias = true
 
 [[project.extra.social]]
 icon = "fontawesome/brands/github"
-link = "https://github.com/FuzzyGrim/Yamtrack"
+link = "https://github.com/darthdemono/MediaLedger"
 
 [project.markdown_extensions.admonition]
 [project.markdown_extensions.tables]

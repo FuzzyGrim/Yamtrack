@@ -37,3 +37,7 @@ GEMINI*.md
 
 # Generated graph output
 graphify-out/
+.hypothesis/
+.cache/
+site/
+Screenshots/*.tmp

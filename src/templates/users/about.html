@@ -5,12 +5,12 @@
 {% load i18n %}
 
 {% block title %}
-  {% trans "About" %} - Yamtrack
+  {% trans "About" %} - MediaLedger
 {% endblock title %}
 
 {% block settings_content %}
   <div class="bg-[#2a2f35] rounded-lg p-6">
-    <h2 class="text-2xl font-bold mb-6">{% trans "About Yamtrack" %}</h2>
+    <h2 class="text-2xl font-bold mb-6">{% trans "About MediaLedger" %}</h2>
 
     <div class="space-y-6">
       <div class="space-y-2">
@@ -19,7 +19,7 @@
           <h3>{% trans "Description" %}</h3>
         </div>
         <p class="text-gray-300 pl-7">
-          {% trans "Yamtrack is an open-source media tracker that helps you organize and track your media." %}
+          {% trans "MediaLedger is an open-source media tracker that helps you organize and track your media." %}
         </p>
       </div>
 
@@ -29,7 +29,7 @@
           <h3>{% trans "Links" %}</h3>
         </div>
         <div class="grid gap-3 pl-7">
-          <a href="https://github.com/FuzzyGrim/Yamtrack"
+          <a href="https://github.com/darthdemono/MediaLedger"
              target="_blank"
              rel="noopener noreferrer"
              class="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 transition-colors">
@@ -38,7 +38,7 @@
             {% include "app/icons/external-link.svg" with classes="w-3 h-3 ml-1" %}
           </a>
 
-          <a href="https://github.com/FuzzyGrim/Yamtrack/wiki"
+          <a href="https://github.com/darthdemono/MediaLedger/tree/main/docs"
              target="_blank"
              rel="noopener noreferrer"
              class="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 transition-colors">
@@ -47,7 +47,7 @@
             {% include "app/icons/external-link.svg" with classes="w-3 h-3 ml-1" %}
           </a>
 
-          <a href="https://github.com/FuzzyGrim/Yamtrack/issues"
+          <a href="https://github.com/darthdemono/MediaLedger/issues"
              target="_blank"
              rel="noopener noreferrer"
              class="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 transition-colors">
@@ -64,9 +64,9 @@
           <h3>{% trans "License" %}</h3>
         </div>
         <p class="text-gray-300 pl-7">
-          {% trans "Yamtrack is licensed under the" %}
+          {% trans "MediaLedger is licensed under the" %}
 
-          <a href="https://github.com/FuzzyGrim/Yamtrack/blob/dev/LICENSE"
+          <a href="https://github.com/darthdemono/MediaLedger/blob/dev/LICENSE"
              target="_blank"
              rel="noopener noreferrer"
              class="text-indigo-400 hover:text-indigo-300 transition-colors">GNU Affero General Public License v3.0 (AGPL-3.0)</a>
