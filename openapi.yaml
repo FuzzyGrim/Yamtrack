@@ -1609,9 +1609,11 @@ paths:
           - 2
           - 3
           - 4
+          - 5
+          - 6
         description: 'Filter by tracking status, with the integer values of the `status`
-          field: `0` Planning, `1` In Progress, `2` Paused, `3` Completed, `4` Dropped.
-          Omit it to return all the statuses.'
+          field: `0` Planning, `1` In Progress, `2` Paused, `3` Completed, `4` Dropped,
+          `5` Backlog, `6` Wishlist. Omit it to return all the statuses.'
       tags:
       - media
       security:
@@ -1802,9 +1804,11 @@ paths:
           - 2
           - 3
           - 4
+          - 5
+          - 6
         description: 'Filter by tracking status, with the integer values of the `status`
-          field: `0` Planning, `1` In Progress, `2` Paused, `3` Completed, `4` Dropped.
-          Omit it to return all the statuses.'
+          field: `0` Planning, `1` In Progress, `2` Paused, `3` Completed, `4` Dropped,
+          `5` Backlog, `6` Wishlist. Omit it to return all the statuses.'
       tags:
       - media
       security:
@@ -8749,6 +8753,8 @@ components:
       - 2
       - 3
       - 4
+      - 5
+      - 6
       type: integer
       description: |-
         * `0` - Planning
@@ -8756,6 +8762,8 @@ components:
         * `2` - Paused
         * `3` - Completed
         * `4` - Dropped
+        * `5` - Backlog
+        * `6` - Wishlist
     MediaTypeCompleteEnum:
       enum:
       - tv

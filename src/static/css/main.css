@@ -50,8 +50,13 @@
     --color-indigo-700: oklch(45.7% 0.24 277.023);
     --color-violet-600: oklch(54.1% 0.281 293.009);
     --color-purple-400: oklch(71.4% 0.203 305.504);
+    --color-purple-500: oklch(62.7% 0.265 303.9);
+    --color-purple-600: oklch(55.8% 0.288 302.321);
+    --color-purple-700: oklch(49.6% 0.265 301.924);
     --color-fuchsia-400: oklch(74% 0.238 322.16);
+    --color-fuchsia-500: oklch(66.7% 0.295 322.15);
     --color-fuchsia-600: oklch(59.1% 0.293 322.896);
+    --color-fuchsia-700: oklch(51.8% 0.253 323.949);
     --color-slate-200: oklch(92.9% 0.013 255.508);
     --color-slate-400: oklch(70.4% 0.04 256.788);
     --color-slate-500: oklch(55.4% 0.046 257.417);
@@ -631,9 +636,6 @@
   .h-10 {
     height: calc(var(--spacing) * 10);
   }
-  .h-14 {
-    height: calc(var(--spacing) * 14);
-  }
   .h-16 {
     height: calc(var(--spacing) * 16);
   }
@@ -729,9 +731,6 @@
   }
   .w-10 {
     width: calc(var(--spacing) * 10);
-  }
-  .w-12 {
-    width: calc(var(--spacing) * 12);
   }
   .w-15 {
     width: calc(var(--spacing) * 15);
@@ -1381,6 +1380,12 @@
   .bg-fuchsia-400 {
     background-color: var(--color-fuchsia-400);
   }
+  .bg-fuchsia-500 {
+    background-color: var(--color-fuchsia-500);
+  }
+  .bg-fuchsia-600 {
+    background-color: var(--color-fuchsia-600);
+  }
   .bg-fuchsia-600\/15 {
     background-color: color-mix(in srgb, oklch(59.1% 0.293 322.896) 15%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
@@ -1461,6 +1466,12 @@
   }
   .bg-purple-400 {
     background-color: var(--color-purple-400);
+  }
+  .bg-purple-500 {
+    background-color: var(--color-purple-500);
+  }
+  .bg-purple-600 {
+    background-color: var(--color-purple-600);
   }
   .bg-red-400 {
     background-color: var(--color-red-400);
@@ -2265,6 +2276,9 @@
     .hover\:bg-emerald-700:hover {
       background-color: var(--color-emerald-700);
     }
+    .hover\:bg-fuchsia-700:hover {
+      background-color: var(--color-fuchsia-700);
+    }
     .hover\:bg-gray-600:hover {
       background-color: var(--color-gray-600);
     }
@@ -2290,6 +2304,9 @@
     }
     .hover\:bg-orange-700:hover {
       background-color: var(--color-orange-700);
+    }
+    .hover\:bg-purple-700:hover {
+      background-color: var(--color-purple-700);
     }
     .hover\:bg-red-400\/10:hover {
       background-color: color-mix(in srgb, oklch(70.4% 0.191 22.216) 10%, transparent);

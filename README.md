@@ -8,6 +8,7 @@
   <a href="https://github.com/darthdemono/MediaLedger/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/darthdemono/MediaLedger/codeql.yml?branch=main&amp;style=for-the-badge&amp;labelColor=323330&amp;logoColor=white&amp;logo=github&amp;label=CodeQL%20code%20scanning" alt="CodeQL%20code%20scanning"></a>
   <a href="https://github.com/darthdemono/MediaLedger/releases/latest"><img src="https://img.shields.io/github/v/release/darthdemono/MediaLedger?display_name=tag&amp;style=for-the-badge&amp;labelColor=323330&amp;logoColor=white&amp;logo=github&amp;label=Latest%20release" alt="Latest release"></a>
   <a href="https://github.com/darthdemono/MediaLedger/pkgs/container/medialedger"><img src="https://img.shields.io/badge/-ghcr.io%2Fdarthdemono%2Fmedialedger-%23323330.svg?style=for-the-badge&amp;logoColor=white&amp;logo=docker" alt="Container image on GHCR"></a>
+  <a href="https://github.com/darthdemono/MediaLedger/pkgs/container/medialedger"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fmedialedger.darthdemono.com%2Fbadges%2Fdownloads.json&amp;style=for-the-badge&amp;labelColor=323330&amp;logoColor=white&amp;logo=docker" alt="Image downloads"></a>
 </p>
 
 <p align="center">
@@ -24,7 +25,9 @@ A self-hosted journal for everything you watch, play and read. It records what y
 It supports
 
 - movies, TV shows, anime, manga, games, books, comics and board games, with status, score, progress, repeats, dates and notes
-- a **diary** where every viewing, play or read is its own entry, with half-star ratings and Markdown reviews that can hide spoilers
+- entries where every viewing, play or read is its own record, with half-star ratings and Markdown reviews that can hide spoilers
+- **game statuses beyond Planning**: Backlog (owned, not started) and Wishlist
+- **your own listening history**: a ListenBrainz-compatible endpoint for Navidrome, imports from ListenBrainz, Spotify and Last.fm, artist pages and a yearly Rewind
 - **ownership kept apart from availability**: a game you bought on a store, a film on your Jellyfin server and a title in a subscription are three different things
 - Steam imports that record what you own without filling your Planning list with games you never started
 - links between works: prequels, sequels, TMDB collections and Wikidata franchises, with the source of each link kept
@@ -35,8 +38,6 @@ It supports
 - ownership from store libraries (Steam, Epic, or any CSV or JSON list), physical copies, and a tool to merge duplicate titles
 - exact JSONL export and import, readable Markdown export, and daily backups you can restore
 - SQLite or PostgreSQL, one container plus Redis, about 150 MiB of memory when idle
-
-![The diary, grouped by month, with ratings and a spoiler-hidden review](Screenshots/diary.png)
 
 **[Documentation](https://medialedger.darthdemono.com/)** · **[Your ledger](https://medialedger.darthdemono.com/ledger/)** · **[Setup](https://medialedger.darthdemono.com/setup/)** · **[Code reference](https://medialedger.darthdemono.com/reference/)** · **[Changelog](CHANGELOG.md)**
 
@@ -55,7 +56,7 @@ Open <http://localhost:8000>, create an account, and the first user can add medi
 ```sh
 docker run -d --name medialedger -p 8000:8000 -v ./db:/medialedger/db \
   -e SECRET=change-me -e REDIS_URL=redis://redis-host:6379 \
-  ghcr.io/darthdemono/medialedger:0.2.1
+  ghcr.io/darthdemono/medialedger:0.3.0
 ```
 
 Every image is signed with Sigstore and carries build provenance. Check it with
@@ -78,8 +79,11 @@ Settings are environment variables, described in [docs/env-variables.md](docs/en
 
 ![A title page with ownership, review, log, relations and details](Screenshots/item.png)
 
-| ![The ownership library](Screenshots/library.png) | ![Export, import and sync](Screenshots/data.png) | ![The sign-in page](Screenshots/login.png) |
-|---|---|---|
+| ![Music: top artists, tracks and albums](Screenshots/music.png) | ![Games with Backlog and Wishlist statuses](Screenshots/games.png) |
+|---|---|
+| ![The game library under Settings](Screenshots/library.png) | ![Export, import and sync](Screenshots/data.png) |
+
+![The sign-in page](Screenshots/login.png)
 
 ## Planned
 

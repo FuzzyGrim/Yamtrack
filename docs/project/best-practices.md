@@ -23,7 +23,7 @@ This page lists the practices MediaLedger follows as a public open source reposi
 | 2 security.txt on a website | N/A | no project website yet |
 | 3 Internal response policy | Done | "What to expect" and "Handling" in SECURITY.md (acknowledge, triage, fix, advisory); supply-chain incidents covered |
 | 4 Tests in CI | Done | `app-tests.yml` runs the full Django test suite on every pull request and push to `main` |
-| 4 Fuzzing and property-based tests | Open | add Hypothesis tests for importers and the listen de-duplication before the listening-history work ships |
+| 4 Fuzzing and property-based tests | Done | every kind used is labelled in [fuzzing.md](fuzzing.md): Hypothesis generation-based tests, Atheris coverage-guided harnesses for the ledger and listen parsers, and a metamorphic de-duplication test |
 | 4 Code review before merge | Done | branch protection on `main` requires a pull request and passing checks |
 | 4 Dependency checks and static analysis in CI | Done | Dependabot, dependency review, CodeQL (Python, JavaScript), Ruff |
 | 4 Secrets handling | Partly | no secrets in the repo, GitHub secret scanning and push protection on; provider keys will be encrypted at rest before any are stored (planned before the first credential feature) |
@@ -52,7 +52,7 @@ This page lists the practices MediaLedger follows as a public open source reposi
 | Security-Policy | SECURITY.md |
 | License | AGPL-3.0 |
 | Maintained | active commits |
-| Fuzzing | Open (see section 2) |
+| Fuzzing | Atheris harnesses in `fuzz/`, documented in fuzzing.md |
 | CII-Best-Practices | Open: needs the maintainer to register the project at bestpractices.dev and answer the questionnaire |
 | Signed-Releases, Packaging | Open: no releases yet; signing and provenance are added with the first tag |
 | Binary-Artifacts | no committed binaries other than vendored front-end assets inherited from Yamtrack |

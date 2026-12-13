@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.0
+
+### Added
+
+- **Backlog** and **Wishlist** statuses on every list. A store library import puts games on the Games list as Backlog (or Wishlist) and never as Planning.
+- **Music**: your own listening history. A ListenBrainz-compatible endpoint (`/1/validate-token`, `/1/submit-listens`) so Navidrome and other scrobblers can submit straight to MediaLedger, with your API token.
+- Imports from ListenBrainz exports, Spotify extended streaming history and Last.fm, as a file, a zip, `manage.py import_listens`, or an hourly Last.fm sync (`LASTFM_API_KEY`, `LASTFM_USER`).
+- The same listen seen by several sources within 5 seconds is stored once with every source kept.
+- Music overview, artist pages, a yearly Rewind and a Homepage summary endpoint (`/api/v1/homepage/summary`).
+- The logo in the sidebar and on the sign-in pages.
+- An image download count badge in the README, refreshed daily from the public package page.
+- A Fuzzing page that labels every kind of fuzzing used (mutation, generation, coverage-guided, black, gray and white box), a link to the Doxygen code reference in the site menu, and fuzz tests for the new parsers, importers and endpoint.
+
+### Changed
+
+- The diary page is gone. **Game library** and **Your data** moved from the sidebar to Settings.
+- Title matching keeps Japanese and other non-Latin titles apart instead of reducing them to nothing.
+
+
 ## 0.2.1
 
 - The duplicates page no longer pairs titles that differ only in `!` or `?` marks, such as two seasons of one anime.

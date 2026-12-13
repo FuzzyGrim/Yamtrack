@@ -5,7 +5,7 @@ MediaLedger is a self-hosted journal for everything you watch, play, read and li
 ## What you can do
 
 - Track movies, TV shows, anime, manga, games, books, comics and board games with status, score, progress, repeats, dates and notes.
-- Keep a **diary**: every viewing, play or read is its own entry, with a half-star rating and a Markdown review that can hide spoilers.
+- Keep entries: every viewing, play or read is its own entry, with a half-star rating and a Markdown review that can hide spoilers.
 - Keep **ownership** apart from **availability**: owning a game on a store is not the same as a film being on your Jellyfin server or a subscription.
 - Import a Steam library as ownership without filling your Planning list with games you never started.
 - Mirror a Jellyfin server so each title shows where it can be watched.
@@ -18,8 +18,9 @@ MediaLedger is a self-hosted journal for everything you watch, play, read and li
 ## Start here
 
 - [Setup](setup.md): run it with Docker.
-- [Your ledger](ledger.md): diary, ownership, relations, export and backup.
+- [Your ledger](ledger.md): entries, game statuses, ownership, music, relations, export and backup.
 - [Environment variables](env-variables.md)
 - [Media imports](media-imports.md)
 - [API](api/api.md)
-- [API reference for the code (Doxygen)](reference/index.html)
+- [Fuzzing and testing](project/fuzzing.md): every kind of fuzzing used, and where.
+- [Code reference (Doxygen)](https://medialedger.darthdemono.com/reference/)
