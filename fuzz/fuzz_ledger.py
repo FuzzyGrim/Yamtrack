@@ -21,7 +21,9 @@ import django  # noqa: E402
 
 django.setup()
 
-from ledger import fuzz_target  # noqa: E402
+# Only code imported inside this block reports coverage back to the fuzzer.
+with atheris.instrument_imports(include=["ledger", "catalog"]):
+    from ledger import fuzz_target
 
 
 def test_one_input(data: bytes) -> None:
