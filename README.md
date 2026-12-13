@@ -62,7 +62,7 @@ docker run -d --name medialedger -p 8000:8000 -v ./db:/medialedger/db \
 Every image is signed with Sigstore and carries build provenance. Check it with
 
 ```sh
-cosign verify ghcr.io/darthdemono/medialedger:0.1.0 \
+cosign verify ghcr.io/darthdemono/medialedger:0.3.0 \
   --certificate-identity-regexp 'https://github.com/darthdemono/MediaLedger/.github/workflows/docker-image.yml@refs/tags/v.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

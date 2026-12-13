@@ -18,6 +18,7 @@ nav = [
     "project/governance.md",
     "project/roadmap.md",
     "project/architecture.md",
+    "project/security.md",
     "project/fuzzing.md",
     "project/best-practices.md"
   ]},
