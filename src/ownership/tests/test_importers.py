@@ -4,6 +4,7 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
+from app.models import Game, Item
 from catalog.models import Kind, Work
 from ledger.models import Progress
 from ownership import importers
@@ -40,7 +41,9 @@ class ImporterTests(TestCase):
         rows = importers.parse_legendary(LEGENDARY)
         self.assertEqual([r["store_id"] for r in rows], ["Sugar", "Fortnite"])
         counts = importers.apply(self.user, rows, "import:legendary")
-        self.assertEqual(counts, {"rows": 2, "new_entitlements": 2, "new_works": 1})
+        self.assertEqual(
+            counts, {"rows": 2, "new_entitlements": 2, "new_works": 1, "new_listed": 2}
+        )
         self.assertEqual(Entitlement.objects.get(work=self.hades).store, "epic")
         self.assertEqual(Work.objects.filter(kind=Kind.GAME).count(), 2)
 
@@ -72,8 +75,36 @@ class ImporterTests(TestCase):
         self.assertFalse(Work.objects.filter(title="Fine").exists())
 
     def test_never_touches_planning(self):
-        """Ownership is recorded without any progress row."""
+        """Nothing imported becomes Planning."""
         importers.apply(
             self.user, importers.parse_legendary(LEGENDARY), "import:legendary"
         )
-        self.assertEqual(Progress.objects.count(), 0)
+        self.assertFalse(Progress.objects.filter(status="Planning").exists())
+
+    def test_lands_on_game_list_as_backlog_never_planning(self):
+        """Owned games get Backlog; wishlist rows get Wishlist and no ownership."""
+        importers.apply(
+            self.user, importers.parse_legendary(LEGENDARY), "import:legendary"
+        )
+        text = "store,title,status\nepic,Silksong,Wishlist\n"
+        importers.apply(self.user, importers.parse_csv(text), "import:csv")
+        statuses = {g.item.title: g.status for g in Game.objects.filter(user=self.user)}
+        self.assertEqual(
+            statuses,
+            {"Hades": "Backlog", "Outer Wilds": "Backlog", "Silksong": "Wishlist"},
+        )
+        self.assertFalse(Entitlement.objects.filter(work__title="Silksong").exists())
+        self.assertEqual(Game.objects.filter(status="Planning").count(), 0)
+
+    def test_existing_list_entry_keeps_its_status(self):
+        """A game already marked Completed stays Completed."""
+        item = Item.objects.create(
+            media_id="9", source="igdb", media_type="game", title="Hades", image="x"
+        )
+        self.hades.item = item
+        self.hades.save()
+        Game.objects.bulk_create([Game(item=item, user=self.user, status="Completed")])
+        importers.apply(
+            self.user, importers.parse_legendary(LEGENDARY), "import:legendary"
+        )
+        self.assertEqual(Game.objects.get(item=item).status, "Completed")

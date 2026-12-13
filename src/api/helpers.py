@@ -43,6 +43,8 @@ MEDIA_STATUS_MAP = {
     Status.PAUSED.value: 2,
     Status.COMPLETED.value: 3,
     Status.DROPPED.value: 4,
+    Status.BACKLOG.value: 5,
+    Status.WISHLIST.value: 6,
 }
 
 MEDIA_STATUS_CHOICES = [

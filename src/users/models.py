@@ -54,6 +54,8 @@ class MediaStatusChoices(models.TextChoices):
     PLANNING = Status.PLANNING.value, Status.PLANNING.label
     PAUSED = Status.PAUSED.value, Status.PAUSED.label
     DROPPED = Status.DROPPED.value, Status.DROPPED.label
+    BACKLOG = Status.BACKLOG.value, Status.BACKLOG.label
+    WISHLIST = Status.WISHLIST.value, Status.WISHLIST.label
 
 
 class LayoutChoices(models.TextChoices):

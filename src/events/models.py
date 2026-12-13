@@ -22,6 +22,8 @@ from app.models import TV, Item, MediaTypes, Season, Status
 INACTIVE_TRACKING_STATUSES = [
     Status.PAUSED.value,
     Status.DROPPED.value,
+    Status.BACKLOG.value,
+    Status.WISHLIST.value,
 ]
 
 

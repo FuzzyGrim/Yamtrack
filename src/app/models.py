@@ -933,6 +933,8 @@ class Status(models.TextChoices):
     PLANNING = "Planning", _("Planning")
     PAUSED = "Paused", _("Paused")
     DROPPED = "Dropped", _("Dropped")
+    BACKLOG = "Backlog", _("Backlog")
+    WISHLIST = "Wishlist", _("Wishlist")
 
 
 class UserMessageLevel(models.TextChoices):

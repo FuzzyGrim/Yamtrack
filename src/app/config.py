@@ -16,6 +16,8 @@ COLORS = {
     "purple": {
         "text": "text-purple-400",
         "background": "bg-purple-400",
+        "background_strong": "bg-purple-500",
+        "button": "bg-purple-600 hover:bg-purple-700",
         "hex": "#a855f7",
     },
     "indigo": {
@@ -53,6 +55,8 @@ COLORS = {
     "fuchsia": {
         "text": "text-fuchsia-400",
         "background": "bg-fuchsia-400",
+        "background_strong": "bg-fuchsia-500",
+        "button": "bg-fuchsia-600 hover:bg-fuchsia-700",
         "hex": "#d946ef",
     },
     "cyan": {
@@ -344,6 +348,22 @@ STATUS_CONFIG = {
         "background_color_strong": COLORS["red"]["background_strong"],
         "button_color": COLORS["red"]["button"],
         "icon": "app/icons/states/dropped.svg",
+    },
+    Status.BACKLOG.value: {
+        "text_color": COLORS["purple"]["text"],
+        "stats_color": COLORS["purple"]["hex"],
+        "background_color": COLORS["purple"]["background"],
+        "background_color_strong": COLORS["purple"]["background_strong"],
+        "button_color": COLORS["purple"]["button"],
+        "icon": "app/icons/states/planning.svg",
+    },
+    Status.WISHLIST.value: {
+        "text_color": COLORS["fuchsia"]["text"],
+        "stats_color": COLORS["fuchsia"]["hex"],
+        "background_color": COLORS["fuchsia"]["background"],
+        "background_color_strong": COLORS["fuchsia"]["background_strong"],
+        "button_color": COLORS["fuchsia"]["button"],
+        "icon": "app/icons/states/planning.svg",
     },
 }
 

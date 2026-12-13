@@ -9,11 +9,15 @@ import io
 import json
 from decimal import Decimal, InvalidOperation
 
+from django.conf import settings
 from django.db import transaction
 from django.utils.dateparse import parse_date
 
+from app.mixins import disable_fetch_releases
+from app.models import Game, Item, MediaTypes, Sources
 from catalog.models import ExternalId, Kind, Work
 from catalog.normalize import normalize_title
+from ledger.models import Progress
 from ownership.models import Entitlement
 
 KINDS = {k for k, _ in Entitlement.Kind.choices}
@@ -73,7 +77,12 @@ def _clean(row):
         msg = f"Bad price {price!r}"
         raise ValueError(msg) from e
     acquired = row.get("acquired_on") or None
+    status = (row.get("status") or "Backlog").strip().capitalize()
+    if status not in ("Backlog", "Wishlist"):
+        msg = f"Status must be Backlog or Wishlist, not {status!r}"
+        raise ValueError(msg)
     return {
+        "status": status,
         "store": store,
         "store_id": str(row.get("store_id") or "").strip(),
         "title": title,
@@ -111,12 +120,42 @@ def _work_for(row, index):
     return work, created
 
 
-def apply(user, rows, source):
-    """Record ownership for rows. All or nothing; safe to repeat.
+def _track(user, work, status):
+    """Put the game on the user's game list with this status, unless already there.
 
-    Returns counts: rows, new_entitlements, new_works. Raises ValueError on a bad row.
+    The classic game list is what people look at, so an import that only wrote
+    ownership would be invisible. An existing entry keeps whatever status it has.
     """
-    counts = {"rows": 0, "new_entitlements": 0, "new_works": 0}
+    item = work.item
+    with disable_fetch_releases():  # manual games have no releases to look up
+        if item is None:
+            item = Item.objects.create(
+                media_id=Item.generate_manual_id(),
+                source=Sources.MANUAL.value,
+                media_type=MediaTypes.GAME.value,
+                title=work.title,
+                image=settings.IMG_NONE,
+            )
+            work.item = item
+            work.save(update_fields=["item"])
+        _, made = Game.objects.get_or_create(
+            item=item, user=user, defaults={"status": status}
+        )
+    if made:
+        Progress.objects.update_or_create(
+            user=user, work=work, mode="default", defaults={"status": status}
+        )
+    return made
+
+
+def apply(user, rows, source):
+    """Record ownership and list entries for rows. All or nothing; safe to repeat.
+
+    Owned games land on the list as Backlog, wishlist rows as Wishlist; neither
+    is ever Planning. Returns counts: rows, new_entitlements, new_works, new_listed.
+    Raises ValueError on a bad row.
+    """
+    counts = {"rows": 0, "new_entitlements": 0, "new_works": 0, "new_listed": 0}
     with transaction.atomic():
         index = {
             normalize_title(w.title): w for w in Work.objects.filter(kind=Kind.GAME)
@@ -124,6 +163,11 @@ def apply(user, rows, source):
         for raw in rows:
             row = _clean(raw)
             work, created = _work_for(row, index)
+            counts["rows"] += 1
+            counts["new_works"] += created
+            counts["new_listed"] += _track(user, work, row["status"])
+            if row["status"] == "Wishlist":
+                continue
             ref = row["store_id"] or normalize_title(row["title"])
             _, new = Entitlement.objects.update_or_create(
                 user=user,
@@ -138,7 +182,5 @@ def apply(user, rows, source):
                     "currency": row["currency"],
                 },
             )
-            counts["rows"] += 1
             counts["new_entitlements"] += new
-            counts["new_works"] += created
     return counts
