@@ -19,3 +19,21 @@ TODO.txt
 .cache
 *.mo
 src/locale/*.pot
+
+# Local working files
+.agents/
+.claude/
+.codex/
+.gemini/
+.serena/
+Handoff/
+handoff/
+Research/
+research/
+CLAUDE*.md
+AGENTS*.md
+CODEX*.md
+GEMINI*.md
+
+# Generated graph output
+graphify-out/
