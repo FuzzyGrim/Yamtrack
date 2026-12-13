@@ -30,6 +30,21 @@
         </section>
       {% endif %}
 
+      <section class="rounded-lg bg-[#2c3136] p-4" id="physical">
+        <h2 class="font-medium mb-2">Physical copies</h2>
+        <ul class="text-sm mb-2">{% for p in possessions %}<li>{{ p.form }}{% if p.location %}, {{ p.location }}{% endif %}{% if p.condition %}, {{ p.condition }}{% endif %}{% if p.price %}, {{ p.price }} {{ p.currency }}{% endif %}</li>{% empty %}<li class="text-gray-400">None recorded.</li>{% endfor %}</ul>
+        <form method="post" action="{% url 'ml_add_possession' work.id %}" class="flex flex-wrap gap-2 text-sm">
+          {% csrf_token %}
+          <input name="form" placeholder="disc, cartridge, book" required class="bg-[#23272b] rounded px-2 py-1">
+          <input name="location" placeholder="shelf" class="bg-[#23272b] rounded px-2 py-1 w-28">
+          <input name="condition" placeholder="condition" class="bg-[#23272b] rounded px-2 py-1 w-28">
+          <input name="barcode" placeholder="barcode" class="bg-[#23272b] rounded px-2 py-1 w-32">
+          <input name="price" placeholder="price" class="bg-[#23272b] rounded px-2 py-1 w-20">
+          <input name="currency" placeholder="EUR" maxlength="3" class="bg-[#23272b] rounded px-2 py-1 w-16">
+          <button class="bg-indigo-600 rounded px-3 py-1">Add</button>
+        </form>
+      </section>
+
       <section class="rounded-lg bg-[#2c3136] p-4" id="review">
         <h2 class="font-medium mb-2">Your review</h2>
         {% if standing and standing.review_md %}

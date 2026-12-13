@@ -1,8 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
-- Fixed: a rating of `NaN` or `Infinity` typed into a form caused a server error; it is now ignored.
+### Added
+
+- Import a store library (Epic through `legendary list --json`, or any CSV or JSON list with store, title and optional id, kind, date and price). It records ownership only, matches games you already have by title, and never adds to Planning. Safe to repeat.
+- Physical copies on the title page: form, shelf, condition, barcode and price.
+- A duplicates page that finds works with the same title once case, accents and edition words are ignored, and merges them. Merging moves every entry, rating, ownership row and link onto the chosen work.
+- Property tests and a fuzz harness for the new parsers.
+
+### Fixed
+
+- A rating of `NaN` or `Infinity` no longer causes a server error.
+
+## Also in this version
+
 - Added an Atheris fuzz harness for the import parsers (`fuzz/fuzz_ledger.py`).
 - The documentation site moved to https://medialedger.darthdemono.com/.
 

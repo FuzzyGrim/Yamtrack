@@ -2,6 +2,7 @@
 {% block title %}Library{% endblock title %}
 {% block content %}
   <h1 class="text-2xl font-semibold mb-4">Library</h1>
+  <p class="mb-3 text-sm"><a class="text-indigo-400 hover:underline" href="{% url 'ml_import_library' %}">Import a store library</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_duplicates' %}">Find duplicates</a></p>
   <form method="get" class="flex gap-2 mb-6 text-sm">
     <select name="store" class="bg-[#2c3136] rounded px-2 py-1">
       <option value="">All stores</option>

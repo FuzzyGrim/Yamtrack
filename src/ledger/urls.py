@@ -1,8 +1,18 @@
 from django.urls import path
 
+from catalog import views as catalog_views
 from ledger import views
+from ownership import views as ownership_views
 
 urlpatterns = [
+    path("library/import", ownership_views.import_library, name="ml_import_library"),
+    path(
+        "work/<int:work_id>/possession",
+        ownership_views.add_possession,
+        name="ml_add_possession",
+    ),
+    path("duplicates/", catalog_views.duplicates, name="ml_duplicates"),
+    path("duplicates/merge", catalog_views.merge_works, name="ml_merge"),
     path("diary/", views.diary, name="ml_diary"),
     path("library/", views.library, name="ml_library"),
     path("data/", views.data, name="ml_data"),

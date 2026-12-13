@@ -14,7 +14,7 @@ from ledger.jsonl_export import export_jsonl
 from ledger.jsonl_import import import_jsonl
 from ledger.models import Experience, Opinion, Progress
 from ownership import state
-from ownership.models import Entitlement
+from ownership.models import Entitlement, Possession
 from relations.models import FranchiseMembership, Relation
 
 
@@ -48,6 +48,7 @@ def work_detail(request, work_id):
             user=user, work=work, experience__isnull=False
         ),
         "ownership": state.state(user, work),
+        "possessions": Possession.objects.filter(user=user, work=work),
         "relations": Relation.objects.filter(from_work=work)
         .exclude(status="rejected")
         .select_related("to_work"),

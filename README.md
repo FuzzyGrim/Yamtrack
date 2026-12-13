@@ -32,6 +32,7 @@ It supports
 - a release calendar with an iCalendar feed, and release notifications through Apprise
 - several users, password login, OIDC and social sign-in, and API tokens
 - Jellyfin, Plex and Emby integration, and imports from Trakt, Simkl, MyAnimeList, AniList, Kitsu, IMDb and Goodreads
+- ownership from store libraries (Steam, Epic, or any CSV or JSON list), physical copies, and a tool to merge duplicate titles
 - exact JSONL export and import, readable Markdown export, and daily backups you can restore
 - SQLite or PostgreSQL, one container plus Redis, about 150 MiB of memory when idle
 
@@ -54,7 +55,7 @@ Open <http://localhost:8000>, create an account, and the first user can add medi
 ```sh
 docker run -d --name medialedger -p 8000:8000 -v ./db:/medialedger/db \
   -e SECRET=change-me -e REDIS_URL=redis://redis-host:6379 \
-  ghcr.io/darthdemono/medialedger:0.1.0
+  ghcr.io/darthdemono/medialedger:0.2.0
 ```
 
 Every image is signed with Sigstore and carries build provenance. Check it with
@@ -89,6 +90,7 @@ Not built yet, in rough order:
 - books, comics, albums, podcasts and courses in the ledger, not only movies, shows and games
 - a Letterboxd-style theme and a first-run walkthrough
 - imports straight into the catalog from TMDB and TVDB, and richer lists and search
+- GOG and Amazon library importers, and a Navidrome mirror once music lands
 - a re-importable round trip for the classic lists, and one-click restore from the web page
 
 ## Develop

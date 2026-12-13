@@ -25,6 +25,26 @@ The **Library** page lists entitlements and can show only games you own but have
 
 Set `JELLYFIN_URL` and `JELLYFIN_API_KEY` to mirror a Jellyfin server every six hours (titles are matched by their TMDB id). The Steam import records ownership and no longer adds never-played games to Planning; set `ML_STEAM_OWNERSHIP=False` for the old behaviour.
 
+## Importing a store library
+
+**Library > Import a store library** records what you own from a store export. Nothing is added to Planning, and importing the same file again changes nothing. A bad row stops the whole import so you never get half a library.
+
+| Format | What to upload |
+|---|---|
+| Epic Games | the output of `legendary list --json` (DLC is skipped) |
+| CSV | a header row with `store`, `title` and optional `store_id`, `kind`, `acquired_on`, `price`, `currency` |
+| JSON | a list of objects with the same fields |
+
+A game already in your catalog is matched by store id, then by title (case, accents, trademark signs and words like "Deluxe Edition" are ignored). Otherwise a new game is created. `kind` is one of purchase, key, free_claim, free_to_play, subscription, family_share.
+
+## Physical copies
+
+The title page has a **Physical copies** box: form (disc, cartridge, book), shelf, condition, barcode and price.
+
+## Duplicates
+
+**Library > Find duplicates** lists works of the same kind with the same normalised title. Choose which one to keep and press merge: entries, ratings, ownership, links and ids move onto it, clashes keep the kept work's value, and the other work is deleted. This cannot be undone, so take a backup first.
+
 ## Relations
 
 Works can be linked as prequel, sequel, adaptation and similar. A weekly job adds TMDB collections and Wikidata series automatically and keeps the source of every link.

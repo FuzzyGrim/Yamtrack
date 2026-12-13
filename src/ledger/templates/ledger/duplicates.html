@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Duplicates{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Possible duplicates</h1>
+  <p class="text-sm text-gray-400 mb-4">Works of the same kind with the same title once case, accents and edition words are ignored. Merging moves everything onto the chosen work and cannot be undone, so take a backup first.</p>
+  {% if messages %}{% for m in messages %}<p class="text-sm text-green-400">{{ m }}</p>{% endfor %}{% endif %}
+  {% for group in groups %}
+    <form method="post" action="{% url 'ml_merge' %}" class="rounded-lg bg-[#2c3136] p-4 mb-3">
+      {% csrf_token %}
+      {% for w in group %}
+        <label class="block text-sm"><input type="radio" name="target" value="{{ w.id }}" {% if forloop.first %}checked{% endif %}>
+          <input type="hidden" name="work" value="{{ w.id }}">
+          <a class="hover:underline" href="{% url 'ml_work' w.id %}">{{ w.title }}</a>
+          <span class="text-gray-400">{{ w.get_kind_display }}, {{ w.first_release_date|default:"no date" }}, {{ w.external_ids.count }} ids</span></label>
+      {% endfor %}
+      <button class="mt-2 bg-indigo-600 rounded px-3 py-1 text-sm">Merge into the selected one</button>
+    </form>
+  {% empty %}<p class="text-gray-400">No duplicates found.</p>{% endfor %}
+{% endblock content %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Import library{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Import a store library</h1>
+  <div class="max-w-xl space-y-4">
+    <p class="text-sm text-gray-400">Records what you own. Nothing is added to Planning. Safe to repeat: the same game is not counted twice.</p>
+    {% if messages %}{% for m in messages %}<p class="text-sm {% if m.tags == 'error' %}text-red-400{% else %}text-green-400{% endif %}">{{ m }}</p>{% endfor %}{% endif %}
+    <form method="post" enctype="multipart/form-data" class="rounded-lg bg-[#2c3136] p-4 space-y-3">
+      {% csrf_token %}
+      <select name="format" class="bg-[#23272b] rounded px-2 py-1">
+        <option value="legendary">Epic Games: output of <code>legendary list --json</code></option>
+        <option value="csv">CSV: store, title, store_id, kind, acquired_on, price, currency</option>
+        <option value="json">JSON list with the same fields</option>
+      </select>
+      <input type="file" name="file" required>
+      <button class="bg-indigo-600 rounded px-3 py-1">Import</button>
+    </form>
+    <p class="text-sm text-gray-400">Kinds: purchase, key, free_claim, free_to_play, subscription, family_share. Default is purchase.</p>
+  </div>
+{% endblock content %}
