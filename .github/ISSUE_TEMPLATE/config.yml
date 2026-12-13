@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/darthdemono/MediaLedger/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue.
