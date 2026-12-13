@@ -14,7 +14,10 @@ def find_duplicates():
     """Return groups of works (as lists) that share a kind and a normalised title."""
     groups = {}
     for work in Work.objects.all().order_by("id"):
-        groups.setdefault((work.kind, normalize_title(work.title)), []).append(work)
+        # ! and ? count, so "Title!" and "Title!!" (two seasons) stay apart
+        marks = "".join(c for c in work.title if c in "!?")
+        key = (work.kind, normalize_title(work.title), marks)
+        groups.setdefault(key, []).append(work)
     return [g for key, g in groups.items() if len(g) > 1 and key[1]]
 
 

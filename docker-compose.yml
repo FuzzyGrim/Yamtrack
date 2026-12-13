@@ -1,7 +1,7 @@
 services:
   medialedger:
     container_name: medialedger
-    image: ghcr.io/darthdemono/medialedger:0.2.0
+    image: ghcr.io/darthdemono/medialedger:0.2.1
     restart: unless-stopped
     depends_on:
       - redis

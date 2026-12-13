@@ -44,6 +44,12 @@ class MergeTests(TestCase):
         groups = merge.find_duplicates()
         self.assertEqual([[w.id for w in g] for g in groups], [[self.a.id, self.b.id]])
 
+    def test_sequel_marks_keep_titles_apart(self):
+        """Titles that differ by exclamation or question marks are not duplicates."""
+        Work.objects.create(kind=Kind.SHOW, title="Maou-sama!")
+        Work.objects.create(kind=Kind.SHOW, title="Maou-sama!!")
+        self.assertEqual(len(merge.find_duplicates()), 1)  # still only Hades/HADES
+
     def test_merge_moves_data_and_resolves_conflicts(self):
         """Rows move; clashing progress and standing opinions keep the target's."""
         Experience.objects.create(user=self.user, work=self.b)

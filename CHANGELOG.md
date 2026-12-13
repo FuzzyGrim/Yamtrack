@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- The duplicates page no longer pairs titles that differ only in `!` or `?` marks, such as two seasons of one anime.
+
 ## 0.2.0
 
 ### Added
