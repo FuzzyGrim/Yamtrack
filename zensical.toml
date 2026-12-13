@@ -2,7 +2,7 @@
 site_name = "MediaLedger Documentation"
 site_url = "https://medialedger.darthdemono.com/"
 site_author = "FuzzyGrim"
-site_description = "One self-hosted ledger for everything you watch, play, read and listen to: movies, shows, anime, games, books, comics, board games and music in a single journal, with ratings, reviews, progress, links between works and a ListenBrainz-compatible listen history. Ownership and availability are optional extras. AGPL-3.0, Docker, SQLite or PostgreSQL."
+site_description = "One self-hosted tracker for everything you watch, play, read and listen to: movies, shows, anime, games, books, comics, board games and music in a single journal, with ratings, reviews, progress, links between works and a listen history."
 repo_name = "darthdemono/MediaLedger"
 repo_url = "https://github.com/darthdemono/MediaLedger"
 copyright = "Copyright &copy; 2022 - 2026 FuzzyGrim"
