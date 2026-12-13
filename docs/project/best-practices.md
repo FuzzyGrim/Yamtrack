@@ -72,6 +72,11 @@ This page lists the practices MediaLedger follows as a public open source reposi
 | Page render time at 20,000 items | benchmark in the performance notes | home at most 500 ms, lists at most 300 ms |
 | Idle memory of the container | `docker stats` after warm-up | at most 200 MiB |
 
+### Baseline on 13-12-2026
+
+- Open Dependabot alerts inherited from the upstream lock file: 100 (5 critical, 34 high, 33 medium, 28 low). Dependabot opened 12 update pull requests the same day; the grouped security update passes all checks and is waiting for review. Bringing the high and critical count to 0 is the first maintenance task.
+- CodeQL: 0 open alerts. Lint and the test suite pass on the pull requests that touch only dependency pins; the first run on `main` itself is pending.
+
 ## 5. Security milestones
 
 Revisit and tighten the practices above at each of these points:
