@@ -1,4 +1,4 @@
-"""Pages: diary, item page, ownership library, data (export and import)."""
+"""Pages: item page, ownership library, data (export and import)."""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -9,23 +9,12 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog.models import Work
 from ledger import backfill, markdown, services
-from ledger import diary as diary_feed
 from ledger.jsonl_export import export_jsonl
 from ledger.jsonl_import import import_jsonl
 from ledger.models import Experience, Opinion, Progress
 from ownership import state
 from ownership.models import Entitlement, Possession
 from relations.models import FranchiseMembership, Relation
-
-
-@login_required
-def diary(request):
-    """Show experiences, newest first, grouped by month."""
-    kind = request.GET.get("kind", "")
-    year = request.GET.get("year", "")
-    items = diary_feed.entries(request.user, kind, year)
-    context = {"months": diary_feed.by_month(items), "kind": kind, "year": year}
-    return render(request, "ledger/diary.html", context)
 
 
 @login_required

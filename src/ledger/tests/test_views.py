@@ -11,7 +11,7 @@ from ownership.models import Entitlement
 
 
 class ViewTests(TestCase):
-    """The diary pages render and the forms write."""
+    """The pages render and the forms write."""
 
     def setUp(self):
         """Create a user, log in and make a movie."""
@@ -22,7 +22,7 @@ class ViewTests(TestCase):
     def test_pages_need_login(self):
         """Anonymous users are redirected to log in."""
         self.client.logout()
-        for name in ("ml_diary", "ml_library", "ml_data"):
+        for name in ("ml_library", "ml_data"):
             self.assertEqual(self.client.get(reverse(name)).status_code, 302)
 
     def test_log_creates_experience_and_follows_rating(self):
@@ -40,7 +40,7 @@ class ViewTests(TestCase):
         self.client.post(reverse("ml_log", args=[self.work.id]), {"rating": "2"})
         self.assertEqual(Opinion.objects.get(experience=None).rating, Decimal(5))
 
-    def test_item_page_diary_library_render(self):
+    def test_item_page_and_library_render(self):
         """Pages render with data and show the expected content."""
         services.log_experience(
             self.user, self.work, rating=Decimal("4.5"), review="Great"
@@ -56,7 +56,6 @@ class ViewTests(TestCase):
         page = self.client.get(reverse("ml_work", args=[self.work.id]))
         self.assertContains(page, "Heat")
         self.assertContains(page, "Owned")
-        self.assertContains(self.client.get(reverse("ml_diary")), "Heat")
         library = self.client.get(reverse("ml_library") + "?filter=unplayed")
         self.assertNotContains(library, "Heat")  # played, so not in "never played"
         self.assertContains(self.client.get(reverse("ml_library")), "steam")

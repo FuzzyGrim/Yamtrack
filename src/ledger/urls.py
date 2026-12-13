@@ -13,7 +13,6 @@ urlpatterns = [
     ),
     path("duplicates/", catalog_views.duplicates, name="ml_duplicates"),
     path("duplicates/merge", catalog_views.merge_works, name="ml_merge"),
-    path("diary/", views.diary, name="ml_diary"),
     path("library/", views.library, name="ml_library"),
     path("data/", views.data, name="ml_data"),
     path("export/jsonl", views.export_jsonl_view, name="ml_export_jsonl"),

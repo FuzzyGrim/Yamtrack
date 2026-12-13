@@ -1,11 +1,12 @@
 {% extends "allauth/layouts/base.html" %}
-{% load allauth account %}
+{% load allauth account static %}
 
 {% block body %}
   <div class="flex min-h-screen bg-[#212529] text-gray-100">
     <div class="flex-1 flex flex-col justify-center lg:pb-40 items-center p-4">
       <div class="w-full max-w-md">
         <div class="text-center mb-8">
+          <img src="{% static 'img/medialedger-logo.png' %}" alt="" class="w-16 h-16 mx-auto mb-3 rounded-xl">
           {% element h1 %}
             MediaLedger
           {% endelement %}
