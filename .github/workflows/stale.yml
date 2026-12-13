@@ -6,13 +6,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: write
-  issues: write
-  pull-requests: write
+  contents: read
 
 jobs:
   stale:
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      issues: write
+      pull-requests: write
     steps:
       - name: Mark and close stale issues and pull requests
         uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11
