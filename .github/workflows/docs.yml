@@ -14,6 +14,8 @@ on:
       - "zensical.toml"
       - "README.md"
       - ".github/workflows/docs.yml"
+  schedule:
+    - cron: "17 3 * * *"  # refreshes the image download badge
   workflow_dispatch:
 
 permissions:
@@ -47,6 +49,18 @@ jobs:
         run: |
           export ML_VERSION="$(git describe --tags --always)"
           doxygen Doxyfile
+
+      - name: Write the image download badge
+        # GitHub has no API for container downloads, so read the public package
+        # page. A failure only leaves the badge without data.
+        continue-on-error: true
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          n="$(curl -fsSL "https://github.com/$REPO/pkgs/container/medialedger" | grep -A1 'Total downloads' | grep -oE 'title="[0-9]+"' | head -1 | grep -oE '[0-9]+')"
+          test -n "$n"
+          mkdir -p site/badges
+          printf '{"schemaVersion":1,"label":"image pulls","message":"%s","color":"blue"}\n' "$n" > site/badges/downloads.json
 
       - name: Doxygen warnings
         if: always()
