@@ -1,110 +1,61 @@
-<!-- --8<-- [start:docs-index-intro] -->
+# MediaLedger
 
-# Yamtrack
+[![App Tests](https://github.com/darthdemono/MediaLedger/actions/workflows/app-tests.yml/badge.svg)](https://github.com/darthdemono/MediaLedger/actions/workflows/app-tests.yml)
+[![Lint](https://github.com/darthdemono/MediaLedger/actions/workflows/lint.yml/badge.svg)](https://github.com/darthdemono/MediaLedger/actions/workflows/lint.yml)
+[![CodeQL](https://github.com/darthdemono/MediaLedger/actions/workflows/codeql.yml/badge.svg)](https://github.com/darthdemono/MediaLedger/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/darthdemono/MediaLedger/badge)](https://scorecard.dev/viewer/?uri=github.com/darthdemono/MediaLedger)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
-![App Tests](https://github.com/FuzzyGrim/Yamtrack/actions/workflows/app-tests.yml/badge.svg)
-![Docker Image](https://github.com/FuzzyGrim/Yamtrack/actions/workflows/docker-image.yml/badge.svg)
-![CodeFactor](https://www.codefactor.io/repository/github/fuzzygrim/yamtrack/badge)
-![Codecov](https://codecov.io/github/FuzzyGrim/Yamtrack/branch/dev/graph/badge.svg?token=PWUG660120)
-![GitHub](https://img.shields.io/badge/license-AGPL--3.0-blue)
+MediaLedger is a self-hosted journal for everything you watch, play, read and listen to. It is an early-stage fork of [Yamtrack](https://github.com/FuzzyGrim/Yamtrack) that aims to record not only what you finished, but also what you own, where it is available, what you thought of it and how it connects to other things.
 
-Yamtrack is a self hosted media tracker for movies, tv shows, anime, manga, video games, books, comics, and board games.
+**Status: early development.** Today MediaLedger behaves like Yamtrack with a few performance fixes. The features below under "Direction" are planned, not built. Expect breaking changes and do not rely on it for data you cannot recover.
 
-<!-- --8<-- [end:docs-index-intro] -->
+## What works today (inherited from Yamtrack)
 
-## 📚 Documentation
+- Track movies, TV shows, anime, manga, games, books, comics and board games, with score, status, progress, repeats, dates and notes.
+- Per-season and per-episode tracking for TV, a tracking history, custom entries and personal lists.
+- A release calendar with an iCalendar feed, and release notifications through Apprise.
+- Multiple users, OIDC and social sign-in, SQLite or PostgreSQL.
+- Jellyfin, Plex and Emby integration, imports from Trakt, Simkl, MyAnimeList, AniList and Kitsu, and CSV export and import.
 
-The full documentation is available at [fuzzygrim.github.io/Yamtrack](https://fuzzygrim.github.io/Yamtrack/).
+## Changes so far
 
-<!-- --8<-- [start:docs-index-body] -->
+- The home page now orders and slices in the database, so it stays fast with tens of thousands of entries (a 20,000-item library went from about 1.8 s to about 0.3 s to render).
 
-## 🚀 Demo
+## Direction
 
-You can try the app at [yamtrack.fuzzygrim.com](https://yamtrack.fuzzygrim.com) using the username `demo` and password `demo`.
+- Ownership kept separate from availability: owning something on a store or disc is different from it being on your server or a subscription.
+- A native listening history, with ListenBrainz-compatible submission, to replace a separate scrobble server.
+- Relations between works (franchises, adaptations, soundtracks) with the source of each link kept.
+- Per-viewing reviews, Markdown export and import, and an exact round-trip back-up.
+- Low memory use in a single container.
 
-## ✨ Features
+## Run it
 
-- 🎬 Track movies, tv shows, anime, manga, games, books, comics, and board games.
-- 📺 Track each season of a tv show individually and episodes watched.
-- ⭐ Save score, status, progress, repeats (rewatches, rereads...), start and end dates, or write a note.
-- 📈 Keep a tracking history with each action with a media, such as when you added it, when you started it, when you started watching it again, etc.
-- ✏️ Create custom media entries, for niche media that cannot be found by the supported APIs.
-- 📂 Create personal lists to organize your media for any purpose, add other members to collaborate on your lists.
-- 📅 Keep up with your upcoming media with a calendar, which can be subscribed to in external applications using a iCalendar (.ics) URL.
-- 🔔 Receive notifications of upcoming releases via Apprise (supports Discord, Telegram, ntfy, Slack, email, and many more).
-- 🐳 Easy deployment with Docker via docker-compose with SQLite or PostgreSQL.
-- 👥 Multi-users functionality allowing individual accounts with personalized tracking.
-- 🔑 Flexible authentication options including OIDC and 100+ social providers (Google, GitHub, Discord, etc.) via django-allauth.
-- 🦀 Integration with [Jellyfin](https://jellyfin.org/), [Plex](https://plex.tv/) and [Emby](https://emby.media/) to automatically track new media watched.
-- 📥 Import from [Trakt](https://trakt.tv/), [Simkl](https://simkl.com/), [MyAnimeList](https://myanimelist.net/), [AniList](https://anilist.co/) and [Kitsu](https://kitsu.app/) with support for periodic automatic imports.
-- 📊 Export all your tracked media to a CSV file and import it back.
-
-## 📱 Screenshots
-
-| Homepage                                                                                       | Calendar                                                                                    |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| <img src="https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/homepage.png?v2" alt="Homepage" /> | <img src="https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/calendar.png" alt="calendar" /> |
-
-| Media List Grid                                                                                    | Media List Table                                                                                     |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| <img src="https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/medialist_grid.png" alt="List Grid" /> | <img src="https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/medialist_table.png" alt="List Table" /> |
-
-| Media Details                                                                                         | Tracking                                                                                    |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| <img src="https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/media_details.png" alt="Media Details" /> | <img src="https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/tracking.png" alt="Tracking" /> |
-
-| Season Details                                                                                          | Tracking Episodes                                                                                            |
-| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| <img src="https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/season_details.png" alt="Season Details" /> | <img src="https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/tracking_episode.png" alt="Tracking Episodes" /> |
-
-| Lists                                                                                 | Statistics                                                                                      |
-| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| <img src="https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/lists.png" alt="Lists" /> | <img src="https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/statistics.png" alt="Statistics" /> |
-
-| Create Manual Entries                                                                                         | Import Data                                                                                       |
-| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| <img src="https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/create_custom.png" alt="Create Manual Entries" /> | <img src="https://cdn.fuzzygrim.com/file/fuzzygrim/yamtrack/import_data.png" alt="Import Data" /> |
-
-## 🐳 Installing with Docker
-
-Download the default `docker-compose.yml` file from the repository, update the environment values, and start Yamtrack:
+There is no published image yet. Build and start it locally:
 
 ```bash
-docker compose up -d
+git clone https://github.com/darthdemono/MediaLedger.git
+cd MediaLedger
+docker build -t medialedger .
 ```
 
-The default Compose file uses SQLite, which is enough for most personal installs. For full SQLite, PostgreSQL, and reverse proxy setup instructions, see the [Setup documentation](https://fuzzygrim.github.io/Yamtrack/release/setup/).
+Then adapt `docker-compose.yml` to use `image: medialedger` and set `SECRET` to a long random value. Settings and environment variables are described in [docs/setup.md](docs/setup.md) and [docs/env-variables.md](docs/env-variables.md) (inherited from Yamtrack and still accurate for this fork).
 
-## 💻 Development
+## Develop
 
-Development instructions are available in the [Development documentation](https://fuzzygrim.github.io/Yamtrack/release/development/).
+```bash
+uv sync --locked
+uv run ruff check src && uv run ruff format --check src
+uv run src/manage.py test app users integrations lists events api --parallel
+```
 
-## 💪 Support the Project
+See [CONTRIBUTING.md](CONTRIBUTING.md). Project quality and security practices, and where each one is met, are listed in [docs/project/best-practices.md](docs/project/best-practices.md).
 
-There are many ways you can support Yamtrack's development:
+## Security
 
-### ⭐ Star the Project
+Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md). Please do not open a public issue for a security problem.
 
-The simplest way to show your support is to star the repository on GitHub. It helps increase visibility and shows appreciation for the work.
+## Licence and credit
 
-### 🐛 Bug Reports
-
-Found a bug? Open an [issue](https://github.com/FuzzyGrim/Yamtrack/issues) on GitHub with detailed steps to reproduce it. Quality bug reports are incredibly valuable for improving stability.
-
-### 💡 Feature Suggestions
-
-Have ideas for new features? Share them through [GitHub issues](https://github.com/FuzzyGrim/Yamtrack/issues). Your feedback helps shape the future of Yamtrack.
-
-### 🧪 Contributing
-
-Pull requests are welcome! Whether it's fixing typos, improving documentation, or adding new features, your contributions help make Yamtrack better for everyone.
-
-### 🌍 Translations
-
-Help translate Yamtrack into your language on [Crowdin](https://crowdin.com/project/yamtrack), no coding required. See the [localization guide](https://fuzzygrim.github.io/Yamtrack/dev/localization/) for how translations work and how to request a new language.
-
-### ☕ Donate
-
-If you'd like to support the project financially:
-
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/fuzzygrim)
+AGPL-3.0, the same as Yamtrack. Copyright for the original code belongs to FuzzyGrim and contributors; modifications are copyright Jubair Hasan. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Metadata comes from third-party providers (TMDB, IGDB, MyAnimeList and others) under their own terms; you supply your own API keys.
