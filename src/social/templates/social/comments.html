@@ -1,6 +1,6 @@
-{% extends "users/base.html" %}
+{% extends "base.html" %}
 {% block title %}Friends and plans{% endblock title %}
-{% block settings_content %}
+{% block content %}
   <h1 class="text-2xl font-semibold mb-4">Comments on {{ work.title }}</h1>
   {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
   {% for c in comments %}
@@ -15,4 +15,4 @@
     <select name="visibility" class="bg-[#2c3136] rounded px-2 py-1"><option value="private">Only me</option><option value="friends">Friends</option></select>
     <label><input type="checkbox" name="spoiler"> Spoiler</label> <button class="bg-indigo-600 rounded px-3 py-1">Post</button>
   </form>
-{% endblock settings_content %}
+{% endblock content %}

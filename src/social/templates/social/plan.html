@@ -1,6 +1,6 @@
-{% extends "users/base.html" %}
+{% extends "base.html" %}
 {% block title %}Friends and plans{% endblock title %}
-{% block settings_content %}
+{% block content %}
   <h1 class="text-2xl font-semibold mb-4">{{ plan.title }}</h1>
   {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
   <p class="text-sm mb-3">Owner: {{ plan.owner.username }}. Members: {% for m in members %}{{ m.user.username }}{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}</p>
@@ -19,4 +19,4 @@
       <input name="username" placeholder="Friend's username" class="bg-[#2c3136] rounded px-2 py-1"><button class="bg-indigo-600 rounded px-3 py-1">Add person</button>
     </form>
   {% endif %}
-{% endblock settings_content %}
+{% endblock content %}

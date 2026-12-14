@@ -1,9 +1,9 @@
-{% extends "users/base.html" %}
+{% extends "base.html" %}
 {% block title %}Friends and plans{% endblock title %}
-{% block settings_content %}
+{% block content %}
   <h1 class="text-2xl font-semibold mb-4">Events</h1>
   {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
-  <table class="w-full text-sm mb-6">
+  <div class="ml-scroll mb-6"><table class="ml-table text-sm">
     <thead><tr class="text-left text-gray-400"><th>When</th><th>Event</th><th>Type</th><th>Competition</th><th>Me</th></tr></thead>
     <tbody>
       {% for e, status in rows %}
@@ -12,7 +12,7 @@
           <td>{{ e.get_type_display }}</td><td>{{ e.competition }}</td><td>{{ status }}</td></tr>
       {% empty %}<tr><td class="py-4 text-gray-400" colspan="5">No events.</td></tr>{% endfor %}
     </tbody>
-  </table>
+  </table></div>
   <form method="post" action="{% url 'ml_event_add' %}" class="grid grid-cols-2 gap-2 text-sm max-w-xl">{% csrf_token %}
     <input name="title" placeholder="Title" class="bg-[#2c3136] rounded px-2 py-1">
     <select name="type" class="bg-[#2c3136] rounded px-2 py-1">{% for v, l in types %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
@@ -21,4 +21,4 @@
     <input name="participants" placeholder="Participants, comma separated" class="bg-[#2c3136] rounded px-2 py-1"><input name="result" placeholder="Result" class="bg-[#2c3136] rounded px-2 py-1">
     <button class="bg-indigo-600 rounded px-3 py-1">Add event</button>
   </form>
-{% endblock settings_content %}
+{% endblock content %}

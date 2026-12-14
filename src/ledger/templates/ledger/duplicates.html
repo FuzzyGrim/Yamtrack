@@ -1,6 +1,6 @@
-{% extends "users/base.html" %}
+{% extends "base.html" %}
 {% block title %}Duplicates{% endblock title %}
-{% block settings_content %}
+{% block content %}
   <h1 class="text-2xl font-semibold mb-4">Possible duplicates</h1>
   <p class="text-sm text-gray-400 mb-4">Works of the same kind with the same title once case, accents and edition words are ignored. Merging moves everything onto the chosen work and cannot be undone, so take a backup first.</p>
   {% if messages %}{% for m in messages %}<p class="text-sm text-green-400">{{ m }}</p>{% endfor %}{% endif %}
@@ -16,4 +16,4 @@
       <button class="mt-2 bg-indigo-600 rounded px-3 py-1 text-sm">Merge into the selected one</button>
     </form>
   {% empty %}<p class="text-gray-400">No duplicates found.</p>{% endfor %}
-{% endblock settings_content %}
+{% endblock content %}

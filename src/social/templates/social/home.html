@@ -1,6 +1,6 @@
-{% extends "users/base.html" %}
+{% extends "base.html" %}
 {% block title %}Friends and plans{% endblock title %}
-{% block settings_content %}
+{% block content %}
   <h1 class="text-2xl font-semibold mb-4">Friends and plans</h1>
   {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
   <h2 class="font-semibold mt-4 mb-2">Friends</h2>
@@ -20,4 +20,4 @@
   <form method="post" action="{% url 'ml_plan_new' %}" class="flex gap-2 text-sm">{% csrf_token %}
     <input name="title" placeholder="Plan title" class="bg-[#2c3136] rounded px-2 py-1"><button class="bg-indigo-600 rounded px-3 py-1">Create plan</button>
   </form>
-{% endblock settings_content %}
+{% endblock content %}

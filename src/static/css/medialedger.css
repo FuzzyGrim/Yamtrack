@@ -1,0 +1,22 @@
+/* Utilities the prebuilt Tailwind file lacks, used by MediaLedger's own pages. */
+.aspect-\[2\/3\] { aspect-ratio: 2 / 3; }
+.aspect-video { aspect-ratio: 16 / 9; }
+.divide-\[\#2c3136\] > :not(:last-child) { border-bottom: 1px solid #2c3136; }
+.font-normal { font-weight: 400; }
+.list-none { list-style: none; }
+.max-w-3xl { max-width: 48rem; }
+.pb-2 { padding-bottom: 0.5rem; }
+.pl-4 { padding-left: 1rem; }
+.select-none { user-select: none; }
+.text-pink-400 { color: #f472b6; }
+.w-72 { width: 18rem; }
+.w-80 { width: 20rem; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] > summary > svg:last-child { transform: rotate(90deg); }
+details > summary > svg:last-child { transition: transform 0.15s; }
+@media (max-width: 640px) { .w-72, .w-80 { width: 100%; } }
+.bg-\[\#3e454d\] { background-color: #3e454d; }
+.ml-scroll { overflow-x: auto; }
+.ml-table { width: 100%; border-collapse: collapse; }
+.ml-table th, .ml-table td { padding: 0.4rem 1rem 0.4rem 0; text-align: left; vertical-align: top; }
+.ml-table th { font-weight: 500; }

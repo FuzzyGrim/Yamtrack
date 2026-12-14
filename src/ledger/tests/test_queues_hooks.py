@@ -76,8 +76,7 @@ class QueueTests(TestCase):
         self.assertIn("Franchises", page)
         self.assertIn("Friends and plans", page)
         self.assertNotIn("Browse comics and books", page)
-        before = page.split("<span>Franchises</span>")[0]
-        self.assertIn("<svg", before[-900:])
+        self.assertIn("<svg", page.split(">Franchises<")[0][-900:])
 
 
 class HookTests(TestCase):

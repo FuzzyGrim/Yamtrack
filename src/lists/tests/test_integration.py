@@ -42,7 +42,7 @@ class IntegrationTest(StaticLiveServerTestCase):
     def test_blank_modal(self):
         """Test the blank modal for creating a list."""
         self.page.get_by_role("button", name="TV Shows").click()
-        self.page.locator("li").filter(has_text=re.compile(r"^Anime$")).click()
+        self.page.locator("li").filter(has_text=re.compile(r"^Anime$")).last.click()
         self.page.get_by_placeholder("Search anime...").fill("perfect blue")
         self.page.locator("form").filter(has_text="Anime TV").get_by_role(
             "button",
@@ -67,7 +67,7 @@ class IntegrationTest(StaticLiveServerTestCase):
 
         # Add item to list
         self.page.get_by_role("button", name="TV Shows").click()
-        self.page.locator("li").filter(has_text=re.compile(r"^Anime$")).click()
+        self.page.locator("li").filter(has_text=re.compile(r"^Anime$")).last.click()
         self.page.get_by_placeholder("Search anime...").click()
         self.page.get_by_placeholder("Search anime...").fill("perfect blue")
         self.page.locator("form").filter(has_text="Anime TV").get_by_role(

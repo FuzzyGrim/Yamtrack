@@ -2,10 +2,12 @@
 
 from django import template
 
+from ledger import navigation, richtext
 from ledger.models import BackupRun
 from ownership import reshelf
 
 register = template.Library()
+HALF = 0.5
 
 
 @register.simple_tag
@@ -18,3 +20,25 @@ def reshelf_count(user):
 def backup_runs():
     """Return the most recent backup runs, newest first."""
     return list(BackupRun.objects.all()[:5])
+
+
+@register.simple_tag
+def sidebar_groups(user, path):
+    """Return the grouped sidebar for this user and page."""
+    return navigation.build(user, path, user.get_enabled_media_types())
+
+
+@register.filter
+def review(text):
+    """Render a review with the small safe Markdown subset."""
+    return richtext.render(text)
+
+
+@register.filter
+def stars(value):
+    """Return a star string for a rating of 0.5 to 5."""
+    if value is None:
+        return ""
+    full = int(value)
+    half = chr(0xBD) if value - full >= HALF else ""
+    return chr(0x2605) * full + half

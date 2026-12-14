@@ -36,7 +36,8 @@ class ViewTests(TestCase):
             self.assertContains(page, text)
             self.assertContains(page, "Account")  # the settings sidebar is there
         library = self.client.get(reverse("ml_library"))
-        self.assertContains(library, "Preferences")  # the settings sidebar is there
+        self.assertContains(library, "Game library")  # the main sidebar, not settings
+        self.assertNotContains(library, "Import Data")
         self.assertRedirects(
             self.client.get(reverse("ml_data")),
             reverse("import_data"),

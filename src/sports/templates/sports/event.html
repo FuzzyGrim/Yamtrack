@@ -1,6 +1,6 @@
-{% extends "users/base.html" %}
+{% extends "base.html" %}
 {% block title %}Friends and plans{% endblock title %}
-{% block settings_content %}
+{% block content %}
   <h1 class="text-2xl font-semibold mb-2">{{ event.title }}</h1>
   {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
   <p class="text-sm text-gray-400 mb-3">{{ event.get_type_display }}, {{ event.starts_at|date:"Y-m-d H:i" }}{% if event.venue %}, {{ event.venue }}{% endif %}{% if event.competition %}, {{ event.competition }} {{ event.season }}{% endif %}</p>
@@ -11,4 +11,4 @@
     <input name="rating" placeholder="Rating 0.5-5" value="{{ mine.rating|default:'' }}" class="bg-[#2c3136] rounded px-2 py-1">
     <input name="note" placeholder="Note" value="{{ mine.note|default:'' }}" class="bg-[#2c3136] rounded px-2 py-1"><button class="bg-indigo-600 rounded px-3 py-1">Save</button>
   </form>
-{% endblock settings_content %}
+{% endblock content %}

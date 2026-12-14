@@ -17,7 +17,13 @@ def event_list(request):
     mine = dict(
         Attendance.objects.filter(user=request.user).values_list("event_id", "status")
     )
-    rows = [(e, mine.get(e.id, "")) for e in Event.objects.all()[:500]]
+    kind = request.GET.get("type", "")
+    events = (
+        Event.objects.filter(type=kind)
+        if kind in Event.Type.values
+        else Event.objects.all()
+    )
+    rows = [(e, mine.get(e.id, "")) for e in events[:500]]
     return render(
         request, "sports/events.html", {"rows": rows, "types": Event.Type.choices}
     )
