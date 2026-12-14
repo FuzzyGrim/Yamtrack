@@ -23,6 +23,22 @@ This page outlines the environment variables used in the MediaLedger project.
 
     AniList allows its data to be used in self-hosted instances, but not in instances open to the public. Don't offer AniList as a source on an instance anyone can sign up to.
 
+## Music, servers and games
+
+| Name | Notes |
+| ---- | ----- |
+| `LASTFM_API_KEY`, `LASTFM_USER` | Pull new Last.fm scrobbles every hour. |
+| `LISTENBRAINZ_TOKEN` | Relay every listen submitted to MediaLedger on to ListenBrainz. |
+| `LISTENBRAINZ_USER` | With the token, also pull new ListenBrainz listens every hour. |
+| `LISTENBRAINZ_URL` | Default `https://api.listenbrainz.org`. |
+| `NAVIDROME_URL`, `NAVIDROME_API_KEY` | Mirror the albums on a Navidrome server (Subsonic API key). |
+| `JELLYFIN_URL`, `JELLYFIN_API_KEY` | Mirror a Jellyfin server and list its unseen titles as Available. |
+| `ML_JELLYFIN_LISTS` | Default `True`. Set `False` to stop listing server titles as Available. |
+| `STEAM_API_KEY` | Steam import and Steam achievements. |
+| `STEAMGRIDDB_API_KEY` | Game artwork from SteamGridDB. |
+| `ML_LEGENDARY_CMD` | Command for Epic's legendary on this server. Default `legendary`. |
+| `ML_SAVE_ANALYZER_CMD` | Command that prints a save summary as JSON; the save path is appended. |
+
 ## Media Import
 
 See [media-imports](media-imports.md).

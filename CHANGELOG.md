@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0
+
+The milestone that closes phases 5 and 6 and the gaps left in the music and integration work. The full plan is checked line by line in [Plan traceability](docs/project/traceability.md).
+
+### Added
+
+- **More statuses** on every list: **Owned, not planned** (you have it, you do not plan to play it), **Available, not planned** (on your Jellyfin server, not on your list), **Endless**, **Active**, **Lapsed** and **Retired**. A store import can put new games on the list as Backlog, Owned or Wishlist, and **Settings > Advanced** can move owned, never-started games out of Planning.
+- **Jellyfin titles** you do not track are listed as Available, not planned (`ML_JELLYFIN_LISTS=false` turns it off).
+- **Music**: manual listen entry, music in Statistics and the Journal, import of Navidrome play history, a relay of every submission to ListenBrainz and an hourly ListenBrainz sync (`LISTENBRAINZ_TOKEN`, `LISTENBRAINZ_USER`), and a Navidrome album mirror (`NAVIDROME_URL`, `NAVIDROME_API_KEY`).
+- **Games**: per-mode status (story, live, endless) with a completion flag, runs, identities and rank snapshots, a Warframe profile import, achievements from a file, Steam or RetroAchievements, a save-file-analyzer adapter, and artwork from SteamGridDB (`STEAMGRIDDB_API_KEY`).
+- **Stores**: Heroic library cache import (Epic, GOG, Amazon) and running legendary on the server.
+- **Relations**: add links from a work page, a review queue for found links, franchise pages with release order and progress, a soundtrack link with listen counts.
+- **Comics and books**: typed facets (origin, format, demographic, publication status, reading direction, colour; authors, ISBN, publisher, pages, narrator) and a browse page.
+- **Accounts**: profile photos, six colour themes, and sub-accounts under a main account that the main account can switch into.
+
+### Changed
+
+- The ledger's export, import, sync and Game library are sections of the Settings pages, with the Settings sidebar always visible. The separate "Your data" page is gone.
+
 ## 0.3.1
 
 ### Added

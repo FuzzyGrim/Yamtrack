@@ -17,6 +17,7 @@ nav = [
   { "Project" = [
     "project/governance.md",
     "project/roadmap.md",
+    "project/traceability.md",
     "project/architecture.md",
     "project/security.md",
     "project/fuzzing.md",
