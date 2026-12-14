@@ -5,8 +5,9 @@
     {% include "users/components/avatar.html" with who=user size="w-20 h-20" %}
     <form method="post" action="{% url 'upload_avatar' %}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3 text-sm">
       {% csrf_token %}
-      <input type="file" name="avatar" accept="image/*" class="max-w-56">
-      <button class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">{% trans "Upload photo" %}</button>
+      <input type="file" name="avatar" accept="image/*" class="hidden"
+             onchange="if (this.files[0] && this.files[0].size > 5 * 1024 * 1024) { alert('{% trans "Choose an image under 5 MB." %}'); this.value = ''; } else if (this.files[0]) { this.form.submit(); }">
+      <button type="button" onclick="this.form.avatar.click()" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">{% trans "Upload photo" %}</button>
       {% if user.avatar %}<button name="remove" value="1" class="px-4 py-2 bg-[#39404b] rounded-md hover:bg-[#434b57] transition-colors">{% trans "Remove" %}</button>{% endif %}
     </form>
   </div>

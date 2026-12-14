@@ -244,7 +244,7 @@ class SteamImporter:
                 status=status,
                 score=None,
                 progress=playtime_forever,
-                notes="Imported from Steam",
+                notes="",  # where it came from lives on the Entitlement
                 start_date=None,
                 end_date=None,
             )
