@@ -15,7 +15,7 @@ Status words: **done** (shipped and tested), **partial** (shipped with a named g
 | SteamGridDB art | done | `STEAMGRIDDB_API_KEY`; never replaces an image you chose |
 | OMDb and IMDb dataset lookups | open | IMDb has no API; the ratings CSV import exists. OMDb adds nothing TMDB lacks |
 | Provider priority order per media type | open | The base project picks one source per type; a priority list is a larger change to its search |
-| UnENVerse connector (secrets backend) | open | Phase 7c. The research itself says one-click approval needs a new endpoint in unv-server, a change in that repository. Env and `*_FILE` secrets work today |
+| UnENVerse connector (secrets backend) | partial | Phase 7c, see below. The research itself says one-click approval needs a new endpoint in unv-server, a change in that repository. Env and `*_FILE` secrets work today |
 
 ## Stores and servers
 
@@ -59,6 +59,29 @@ Status words: **done** (shipped and tested), **partial** (shipped with a named g
 | Soundtrack links with listen counts | done | |
 | Rip queue, order guides, catch-up digest | partial | Release-order guide per franchise; rip queue and digest are open |
 
-## Not in 0.5.0 by decision
+## Phase 7: portability and automation (0.6.0)
 
-Phases 7 to 9 (portable vault and `ml` CLI, reliability work, social, sports, video, MCP, plugins).
+| Requirement | Status | Notes |
+|---|---|---|
+| Full Markdown vault with version stamps | done | Every tracked work, index, wikilinks, stamp-checked import. Obsidian Bases files are not generated |
+| `ml` command with plan, apply and undo | done | A Django command with a JSON envelope and exit codes. It calls the database directly, not the REST API |
+| Per-token scopes and audit log for the CLI | open | The command runs as the server administrator; plans are stored |
+| UnENVerse connector | partial | `NAME_FILE` secrets and `unv exec` work. One-click approval needs a new endpoint in unv-server, a change in that repository |
+
+## Phase 8: reliability (0.6.0)
+
+| Requirement | Status | Notes |
+|---|---|---|
+| Configurable backups | done | TOML jobs: parts, folder, keep, schedule, mount check, checksum |
+| Restore tests | done | Run after every backup and on demand |
+| Backup targets over rclone, restic or borg, encryption, bandwidth limits, notifications | open | Copy the folder with your own tool |
+| Profiling against targets | done | `bench_library`; it found and fixed a failing JSONL export and a slow vault export at 20,000 works |
+| CI performance gate | open | Needs a workflow change, which must be its own change |
+| Health checks | done | `/health/` and `/ml/status` |
+| Upgrade tooling | done | `upgrade_check --backup` |
+| Hardening | partial | Capabilities dropped, no-new-privileges, memory and CPU limits, tested. A read-only root filesystem fails because the entrypoint rewrites system files at start |
+| Multi-arch images | partial | The workflow builds amd64 and arm64; it has not run on real arm64 hardware |
+
+## Not in 0.6.0 by decision
+
+Phase 9 (social and plans, sports, video, MCP, isolated plugins).

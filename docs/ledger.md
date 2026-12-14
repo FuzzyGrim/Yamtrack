@@ -69,13 +69,42 @@ Works can be linked as prequel, sequel, adaptation and similar, from the **Links
 
 - **Export JSONL** is exact. Importing it into an empty instance rebuilds the same data, and importing it twice changes nothing.
 - **Export Markdown** gives one readable file per title with your rating, tags and review.
+- **Download vault** gives the whole ledger as a Markdown vault: one file per work in a folder per media type, an `index.md`, frontmatter with the archive keys plus `ml_id`, `ml_version`, status and rating, your review as the body and `[[wikilinks]]` to related works. Edit a file in any editor and import the zip again (Import Data, "Import vault zip"). A file is applied only while the work has not changed since the export: its `ml_version` stamp must still match. A file written against older state is reported as changed and skipped, so a newer change is never overwritten.
 - **Sync with your lists** (Settings > Advanced) copies what you track in the classic lists into the ledger. It runs every hour as well.
 
 These sections live inside Settings (Import Data, Export Data, Advanced) and Game library is part of Settings too.
 
+## Command line
+
+`python manage.py ml` makes bulk edits that you can preview. It takes `--user` and prints JSON `{ok, command, data}`; run `ml describe` for the contract.
+
+```bash
+docker exec medialedger python manage.py ml ls --user me --select 'kind=game status=Planning'
+docker exec medialedger python manage.py ml edit --user me --select 'kind=game status=Planning' --set status=Backlog
+docker exec medialedger python manage.py ml apply --user me 12
+docker exec medialedger python manage.py ml undo --user me 12
+```
+
+`edit` only stores a plan and shows every change. `apply` runs it in one transaction and refuses (exit 6) if any row changed since the plan was made; more than 100 changes need `--yes` (exit 8). `undo` puts the old values back under the same check. Selectors: `kind=`, `status=`, `title~`, `rating>=`, `rating<=`, `rating=`. You can set `status` and `rating`. Exit codes: 3 not found, 6 conflict, 8 needs `--yes`, 10 invalid. Batches are limited to 1000 rows.
+
 ## Backups
 
 Set `ML_BACKUP_DIR` (and optionally `ML_BACKUP_KEEP`, default 7) to write a backup zip every day. Each zip holds one JSONL export per user and, on SQLite, a copy of the database.
+
+For more control set `ML_BACKUP_POLICY` to a TOML file with any number of jobs:
+
+```toml
+[[job]]
+name = "nightly"
+what = ["db", "exports", "vault"]   # database copy, JSONL per user, Markdown vault per user
+where = "/mnt/backups/medialedger"
+require_mountpoint = true           # refuse to write unless this is a real mount
+keep = 14
+every_hours = 24
+verify = true                       # read the backup back as a restore test
+```
+
+Jobs are checked hourly and run when due. Every backup gets a `.sha256` file. A job is only reported ok when its restore test passes: the checksum matches, the zip and each export parse, and the database copy passes SQLite's integrity check and has the ledger tables. Settings > Advanced (administrators) lists the latest runs and has **Back up now** and **Test restore**. Copying the files off the machine is left to your own tool (rsync, restic, rclone) pointed at the folder.
 
 ```bash
 docker exec medialedger python manage.py backup --dir /medialedger/db/backups
@@ -83,6 +112,17 @@ docker exec medialedger python manage.py restore_ledger /medialedger/db/backups/
 ```
 
 A nightly job compares the classic lists with the ledger and logs any mismatch.
+
+## Health, upgrades and speed
+
+- `/health/` is the container health check (database, cache, Redis). `/ml/status` is a public JSON summary for monitors: version, pending migrations, and the state of the newest backup (`none`, `ok`, `stale`, `failed`).
+- Before an upgrade run `python manage.py upgrade_check --backup`. It runs the backup jobs, then fails if migrations are pending and there is no fresh good backup.
+- `python manage.py bench_library --items 20000` builds a synthetic library inside a transaction, times the main reads and rolls everything back. It fails when a target is missed: selection 2 s, JSONL export 15 s, vault export 30 s for 20,000 works. On the development machine it takes 0.5 s, 1.3 s and 2.7 s.
+- The sample Compose file drops all Linux capabilities except the five the entrypoint needs and sets a memory and CPU limit. The image idled at about 200 MB under that limit.
+
+## Secrets
+
+Every key in the environment variables page can be given as `NAME_FILE` pointing at a file, which suits Docker secrets. With the UnENVerse vault, `unv exec --entry NAME=VAR:field -- docker compose up -d` injects the keys for one run without writing them anywhere.
 
 ## Music
 

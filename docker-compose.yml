@@ -1,7 +1,7 @@
 services:
   medialedger:
     container_name: medialedger
-    image: ghcr.io/darthdemono/medialedger:0.5.0
+    image: ghcr.io/darthdemono/medialedger:0.6.0
     restart: unless-stopped
     depends_on:
       - redis
@@ -13,6 +13,20 @@ services:
       - ./db:/medialedger/db
     ports:
       - "8000:8000"
+    # Hardening, tested: no extra privileges, only the capabilities the
+    # entrypoint needs to map PUID and PGID, and a memory and CPU ceiling.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+      - FOWNER
+    mem_limit: 512m
+    cpus: 1
 
   redis:
     container_name: medialedger-redis

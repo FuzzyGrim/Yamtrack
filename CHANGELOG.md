@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.0
+
+Phases 7 and 8. The plan check is updated in [Plan traceability](docs/project/traceability.md).
+
+### Added
+
+- **Markdown vault**: download your whole ledger as one Markdown file per work, edit it anywhere and import it back. Files carry a version stamp, so a file older than a later change is reported and skipped instead of overwriting it.
+- **`ml` command**: bulk edits with a preview. `ml edit` stores a plan, `ml apply` runs it in one transaction and refuses if anything moved, `ml undo` restores it. JSON output and exit codes, `ml describe` for the contract.
+- **Backup jobs**: any number of jobs from a TOML policy file (`ML_BACKUP_POLICY`), with database, JSONL and vault parts, a mount check, retention, a checksum and a restore test after every run. A Backups panel in Settings > Advanced shows the runs and has Back up now and Test restore.
+- **Status and upgrades**: `/ml/status` for monitors, `manage.py upgrade_check --backup` before an upgrade, and `manage.py bench_library` to time the ledger on a synthetic library.
+- The sample Compose file drops all capabilities except the five needed and sets memory and CPU limits.
+
+### Fixed
+
+- JSONL export and backups failed on libraries of about 16,000 works or more because SQLite limits bound variables per query; they now query in chunks.
+
 ## 0.5.0
 
 The milestone that closes phases 5 and 6 and the gaps left in the music and integration work. The full plan is checked line by line in [Plan traceability](docs/project/traceability.md).
