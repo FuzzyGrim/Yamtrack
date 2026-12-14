@@ -9,7 +9,7 @@ from django.utils.html import format_html
 from django.utils.translation import pgettext
 from unidecode import unidecode
 
-from app import config, helpers
+from app import config, formatters, helpers
 from app.models import MediaTypes, Sources, Status
 from users.models import WATCH_PROVIDER_REGION_UNSET
 
@@ -595,6 +595,12 @@ def get_pagination_range(current_page, total_pages, window):
         result.append(total_pages)
 
     return result
+
+
+@register.filter
+def rating_display(score, user):
+    """Return a 0 to 10 score as text on the user's chosen rating scale."""
+    return formatters.display(score, getattr(user, "rating_scale", formatters.TEN))
 
 
 @register.filter

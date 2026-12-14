@@ -96,7 +96,7 @@
           {% if media.score|show_media_score:user %}
             <span class="flex items-center gap-1.5 shrink-0">
               {% include "app/icons/star.svg" with classes="w-3.5 h-3.5 text-yellow-400 fill-current" %}
-              {{ media.formatted_score }}
+              {{ media.score|rating_display:user }}
             </span>
           {% endif %}
         </div>

@@ -5,6 +5,7 @@ from users import accounts, views
 urlpatterns = [
     path("settings/account", views.account, name="account"),
     path("settings/theme", accounts.set_theme, name="set_theme"),
+    path("settings/rating-scale", accounts.set_rating_scale, name="set_rating_scale"),
     path("settings/avatar", accounts.upload_avatar, name="upload_avatar"),
     path("avatar/<str:username>", accounts.avatar, name="avatar"),
     path("settings/accounts/add", accounts.add_sub_account, name="add_sub_account"),

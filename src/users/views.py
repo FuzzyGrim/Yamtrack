@@ -21,6 +21,7 @@ from users.models import (
     WATCH_PROVIDER_REGION_UNSET,
     DateFormatChoices,
     QuickWatchDateChoices,
+    RatingScaleChoices,
     ThemeChoices,
     TimeFormatChoices,
     WeekStartDayChoices,
@@ -83,6 +84,7 @@ def account(request):
         "user_form": user_form,
         "password_form": password_form,
         "themes": ThemeChoices.choices,
+        "rating_scales": RatingScaleChoices.choices,
         "sub_accounts": request.user.sub_accounts.order_by("username"),
         "switched": bool(request.session.get("main_account_id")),
     }

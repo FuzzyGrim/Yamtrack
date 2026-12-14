@@ -138,9 +138,22 @@ class ThemeChoices(models.TextChoices):
     MOCHA = "mocha", _("Mocha")
 
 
+class RatingScaleChoices(models.TextChoices):
+    """How ratings are shown; storage is always 0 to 10."""
+
+    FIVE = "5", _("5 stars, with halves")
+    TEN = "10", _("0 to 10, whole numbers")
+    TEN_DECIMAL = "10d", _("0 to 10, one decimal")
+    HUNDRED = "100", _("0 to 100")
+    THUMBS = "thumbs", _("Down, up, double up")
+
+
 class User(AbstractUser):
     """Custom user model."""
 
+    rating_scale = models.CharField(
+        max_length=8, default=RatingScaleChoices.FIVE, choices=RatingScaleChoices
+    )
     theme = models.CharField(
         max_length=20, default=ThemeChoices.DARK, choices=ThemeChoices
     )

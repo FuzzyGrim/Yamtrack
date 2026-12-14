@@ -30,3 +30,40 @@ details > summary > svg:last-child { transition: transform 0.15s; }
   letter-spacing: 0.02em;
   color: #cbd5e1;
 }
+
+/* Design tokens: every component reads these, so a theme only sets variables. */
+:root {
+  --ml-radius: 6px;
+  --ml-border: #2c3136;
+  --ml-border-hover: #64748b;
+  --ml-panel: #1d2125;
+  --ml-text-dim: #94a3b8;
+  --ml-font-mono: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+  --ml-gap: 1rem;
+}
+.ml-panel {
+  background: var(--ml-panel);
+  border: 1px solid var(--ml-border);
+  border-radius: var(--ml-radius);
+}
+.ml-panel:hover { border-color: var(--ml-border-hover); }
+.ml-chip {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--ml-border);
+  border-radius: var(--ml-radius);
+  font-family: var(--ml-font-mono);
+  font-size: 0.75rem;
+}
+.ml-chip.active { border-color: #cbd5e1; color: #fff; }
+.ml-chip:hover { border-color: var(--ml-border-hover); }
+.ml-poster { aspect-ratio: 2 / 3; object-fit: cover; background: var(--ml-border); }
+.ml-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ml-gap);
+  font-family: var(--ml-font-mono);
+  font-size: 0.75rem;
+  color: var(--ml-text-dim);
+}

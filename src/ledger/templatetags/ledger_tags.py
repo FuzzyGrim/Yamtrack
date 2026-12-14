@@ -2,6 +2,7 @@
 
 from django import template
 
+from app import formatters
 from ledger import navigation, richtext
 from ledger.models import BackupRun
 from ownership import reshelf
@@ -47,6 +48,18 @@ def thread(context, work):
 def review(text):
     """Render a review with the small safe Markdown subset."""
     return richtext.render(text)
+
+
+@register.filter
+def rating_stars(value, user):
+    """Return a 0.5 to 5 rating on the user's chosen scale (stars on the 5 scale)."""
+    if value is None:
+        return ""
+    scale = getattr(user, "rating_scale", formatters.FIVE)
+    score = float(value) * 2
+    if scale == formatters.FIVE:
+        return formatters.stars(score)
+    return formatters.display(score, scale)
 
 
 @register.filter

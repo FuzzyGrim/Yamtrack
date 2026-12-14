@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_GET, require_POST
 from PIL import Image, UnidentifiedImageError
 
-from users.models import ThemeChoices
+from users.models import RatingScaleChoices, ThemeChoices
 
 BACKEND = "django.contrib.auth.backends.ModelBackend"
 MAX_UPLOAD = 5 * 1024 * 1024
@@ -35,6 +35,18 @@ def set_theme(request):
         request.user.save(update_fields=["theme"])
     else:
         messages.error(request, "Unknown theme.")
+    return redirect("account")
+
+
+@require_POST
+def set_rating_scale(request):
+    """Save how ratings are shown; stored values never change."""
+    scale = request.POST.get("rating_scale", "")
+    if scale in RatingScaleChoices.values:
+        request.user.rating_scale = scale
+        request.user.save(update_fields=["rating_scale"])
+    else:
+        messages.error(request, "Unknown rating scale.")
     return redirect("account")
 
 
