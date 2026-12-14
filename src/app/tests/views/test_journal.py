@@ -199,7 +199,7 @@ class JournalViewTests(TestCase):
         self.assertEqual(len(episode_entries), 1)
         self.assertEqual(
             [change["description"] for change in episode_entries[0]["changes"]],
-            ["Watched episode 1", "Added notes"],
+            ["Watched episode 1", "Great episode"],
         )
         self.assertEqual(episode_entries[0]["accent"], Status.COMPLETED.value)
 

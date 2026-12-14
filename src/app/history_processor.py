@@ -565,6 +565,17 @@ def build_changes_list(changes, processed_entry):
     processed_entry["changes"].extend(changes["other_changes"])
 
 
+NOTE_PREVIEW = 280
+
+
+def _note_text(text):
+    """Return the comment itself, shortened, instead of a label about it."""
+    text = " ".join(str(text).split())
+    if len(text) > NOTE_PREVIEW:
+        return text[: NOTE_PREVIEW - 1].rstrip() + chr(0x2026)
+    return text
+
+
 def format_description(field_name, old_value, new_value, media_type=None, user=None):  # noqa: C901, PLR0911, PLR0912
     """Format change description in a human-readable way.
 
@@ -609,7 +620,7 @@ def format_description(field_name, old_value, new_value, media_type=None, user=N
             return pgettext("history", "Finished without date")
 
         if field_name == "notes":
-            return pgettext("history", "Added notes")
+            return _note_text(new_value)
 
         # Translators: %(field)s is the name of a tracked field, e.g. "repeats".
         return pgettext("history", "Set %(field)s to %(value)s") % {
@@ -674,11 +685,9 @@ def format_description(field_name, old_value, new_value, media_type=None, user=N
         }
 
     if field_name == "notes":
-        if not old_value:
-            return pgettext("history", "Added notes")
         if not new_value:
             return pgettext("history", "Removed notes")
-        return pgettext("history", "Updated notes")
+        return _note_text(new_value)
 
     # Translators: %(field)s is the name of a tracked field, e.g. "repeats".
     return pgettext("history", "Updated %(field)s from %(old)s to %(new)s") % {

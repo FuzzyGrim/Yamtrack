@@ -180,13 +180,13 @@ class HistoryProcessorTests(TestCase):
         # Initial notes
         self.assertEqual(
             format_description("notes", None, "Test notes"),
-            "Added notes",
+            "Test notes",
         )
 
         # Update notes
         self.assertEqual(
             format_description("notes", "Old notes", "New notes"),
-            "Updated notes",
+            "New notes",
         )
 
         # Remove notes
