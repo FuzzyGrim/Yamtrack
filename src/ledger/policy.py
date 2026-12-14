@@ -5,6 +5,7 @@ import io
 import json
 import os
 import sqlite3
+import subprocess
 import tempfile
 import time
 import tomllib
@@ -19,6 +20,19 @@ from ledger import backup
 from ledger.models import BackupRun
 
 PARTS = {"db", "exports", "vault"}
+HOOK_TIMEOUT = 3600
+
+
+def _hook(argv, **fields):
+    """Run a user command with {placeholders} filled in. Returns (ok, detail)."""
+    cmd = [str(part).format(**fields) for part in argv]
+    try:
+        done = subprocess.run(  # noqa: S603
+            cmd, capture_output=True, text=True, timeout=HOOK_TIMEOUT, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return False, f"{cmd[0]}: {type(e).__name__}"
+    return done.returncode == 0, f"{cmd[0]} exit {done.returncode}"
 
 
 def load_jobs(path=None):
@@ -101,10 +115,15 @@ def run_job(job):
         if job.get("verify", True):
             run.verified, run.detail = restore_test(target)
             run.ok = run.verified
+        if run.ok and job.get("after"):
+            run.ok, note = _hook(job["after"], path=target, name=job["name"])
+            run.detail = f"{run.detail}; after: {note}"
     except (OSError, ValueError, zipfile.BadZipFile, sqlite3.Error) as e:
         run.detail = f"{type(e).__name__}: {e}"
     run.seconds = round(time.monotonic() - start, 2)
     run.save()
+    if not run.ok and job.get("on_failure"):
+        _hook(job["on_failure"], name=job["name"], detail=run.detail)
     return run
 
 
