@@ -1,0 +1,65 @@
+"""Diary and reviews: commentary first, poster second (Letterboxd style)."""
+
+from collections import OrderedDict
+
+from catalog.models import Kind
+from ledger.models import Experience, Opinion, Progress
+from relations.models import Relation
+
+PAGE = 60
+
+
+def reviews(user, limit=PAGE):
+    """Return the user's written reviews, newest first."""
+    return list(
+        Opinion.objects.filter(user=user)
+        .exclude(review_md="")
+        .select_related("work", "experience")
+        .order_by("-updated_at")[:limit]
+    )
+
+
+def diary(user, limit=PAGE * 2):
+    """Return watched, played and read entries grouped by month, newest first."""
+    rows = list(
+        Experience.objects.filter(user=user, revoked_at__isnull=True)
+        .select_related("work")
+        .order_by("-ended_at", "-created_at")[:limit]
+    )
+    entry_opinions = {
+        o.experience_id: o
+        for o in Opinion.objects.filter(user=user, experience__in=[r.id for r in rows])
+    }
+    standing = {
+        o.work_id: o
+        for o in Opinion.objects.filter(
+            user=user, experience=None, work__in=[r.work_id for r in rows if r.work_id]
+        )
+    }
+    months = OrderedDict()
+    for row in rows:
+        when = row.ended_at or row.created_at
+        key = when.strftime("%B %Y")
+        opinion = entry_opinions.get(row.id) or standing.get(row.work_id)
+        months.setdefault(key, []).append(
+            {"exp": row, "when": when, "opinion": opinion}
+        )
+    return months
+
+
+def videos(user):
+    """Return the user's videos with status and channel name, by channel."""
+    rows = list(
+        Progress.objects.filter(user=user, work__kind=Kind.VIDEO)
+        .select_related("work")
+        .order_by("work__title")
+    )
+    channels = {
+        r.to_work_id: r.from_work.title
+        for r in Relation.objects.filter(
+            type="contains", to_work__in=[p.work_id for p in rows]
+        ).select_related("from_work")
+    }
+    for row in rows:
+        row.channel = channels.get(row.work_id, "")
+    return sorted(rows, key=lambda r: (r.channel, r.work.title))

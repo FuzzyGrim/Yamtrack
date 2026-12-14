@@ -10,6 +10,19 @@
     </div>
   {% endif %}
   {% for entry in day.entries %}
+    {% if entry.music %}
+    <article id="journal-music-{{ entry.id }}" data-journal-entry-day="{{ day.day_iso }}"
+             class="relative flex gap-4 bg-[#2a2f35] rounded-xl p-4 ring-1 ring-white/5">
+      <div class="min-w-0 flex-1">
+        <a href="{% url 'ml_music' user.username %}" class="font-semibold text-white hover:text-indigo-400">{% blocktrans count n=entry.music.count %}Listened to {{ n }} track{% plural %}Listened to {{ n }} tracks{% endblocktrans %}</a>
+        <span class="mt-1 flex items-center gap-1.5 text-xs font-medium text-pink-400"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>{% trans "Music" %}</span>
+        <ul class="mt-2 text-sm text-gray-300 space-y-0.5">
+          {% for a in entry.music.albums %}<li>{{ a.artist }}{% if a.release %}, <span class="text-gray-400">{{ a.release }}</span>{% endif %} <span class="text-gray-500">x{{ a.n }}</span></li>{% endfor %}
+          {% if entry.music.more %}<li class="text-gray-500">{% blocktrans with n=entry.music.more %}and {{ n }} more{% endblocktrans %}</li>{% endif %}
+        </ul>
+      </div>
+    </article>
+    {% else %}
     <article id="journal-{{ entry.media_type }}-{{ entry.id }}"
              data-journal-entry-day="{{ day.day_iso }}"
              x-data="{ confirmOpen: false }"
@@ -76,6 +89,7 @@
         </div>
       </div>
     </article>
+    {% endif %}
   {% endfor %}
 {% endfor %}
 

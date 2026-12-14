@@ -89,10 +89,10 @@ def add_video(request):
         work = video.add_video(request.user, request.POST.get("url", ""))
     except video.VideoError as e:
         messages.error(request, str(e))
-        return redirect("ml_library")
+        return redirect("ml_videos")
     except requests.RequestException:
         messages.error(request, "Could not reach YouTube to read the title")
-        return redirect("ml_library")
+        return redirect("ml_videos")
     return redirect("ml_work", work.id)
 
 

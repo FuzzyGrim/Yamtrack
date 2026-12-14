@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Videos{% endblock title %}
+{% block content %}
+  <h1 class="text-3xl font-bold mb-4">Videos</h1>
+  <form method="post" action="{% url 'ml_add_video' %}" class="flex gap-2 mb-6 text-sm">{% csrf_token %}
+    <input name="url" placeholder="YouTube link" class="bg-[#2c3136] rounded px-2 py-1 w-80"><button class="bg-indigo-600 rounded px-3 py-1">Add video</button>
+  </form>
+  {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
+  <ul class="space-y-2 text-sm">
+    {% for p in rows %}
+      <li class="flex gap-3 items-center">{% if p.work.image %}<img class="w-20 aspect-video object-cover rounded bg-[#3e454d]" loading="lazy" src="{{ p.work.image }}" alt="">{% else %}<div class="w-16 aspect-[2/3] rounded bg-[#3e454d]"></div>{% endif %}
+        <div><a class="font-semibold hover:text-indigo-400" href="{% url 'ml_work' p.work.id %}">{{ p.work.title }}</a>
+          <div class="text-gray-500">{% if p.channel %}{{ p.channel }}, {% endif %}{{ p.status }}</div></div></li>
+    {% empty %}<li class="text-gray-500">No videos yet.</li>{% endfor %}
+  </ul>
+{% endblock content %}

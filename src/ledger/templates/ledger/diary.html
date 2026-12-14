@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load ledger_tags %}
+{% block title %}Diary{% endblock title %}
+{% block content %}
+  <h1 class="text-3xl font-bold mb-2">Diary</h1>
+  <div class="flex gap-4 mb-6 text-sm border-b border-[#2c3136]">
+    <a href="?tab=reviews" class="pb-2 {% if tab != 'diary' %}text-white border-b-2 border-indigo-400{% else %}text-gray-400 hover:text-white{% endif %}">Reviews</a>
+    <a href="?tab=diary" class="pb-2 {% if tab == 'diary' %}text-white border-b-2 border-indigo-400{% else %}text-gray-400 hover:text-white{% endif %}">Diary</a>
+  </div>
+  {% if tab == "diary" %}
+    {% for month, rows in months.items %}
+      <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wide mt-6 mb-2">{{ month }}</h2>
+      <div class="divide-y divide-[#2c3136]">
+        {% for r in rows %}
+          <div class="py-3 flex gap-4">
+            <div class="w-10 text-gray-500 text-sm shrink-0">{{ r.when|date:"j" }}</div>
+            <div class="min-w-0 flex-1">
+              <a class="font-semibold hover:text-indigo-400" href="{% url 'ml_work' r.exp.work.id %}">{{ r.exp.work.title }}</a>
+              <span class="text-gray-500 text-sm">{{ r.exp.work.get_kind_display }}</span>
+              {% if r.opinion.rating %}<span class="text-amber-400 ml-2">{{ r.opinion.rating|stars }}</span>{% endif %}
+              {% if r.opinion.liked %}<span class="text-pink-400 ml-1" title="Liked">&#9829;</span>{% endif %}
+              {% if r.opinion.review_md %}
+                {% if r.opinion.spoiler %}<details class="text-sm text-gray-300"><summary class="cursor-pointer text-gray-500">Spoiler review</summary>{{ r.opinion.review_md|review }}</details>
+                {% else %}<div class="text-sm text-gray-300 mt-1 space-y-1">{{ r.opinion.review_md|review }}</div>{% endif %}
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% empty %}<p class="text-gray-500">Nothing logged yet.</p>{% endfor %}
+  {% else %}
+    <div class="space-y-6 max-w-3xl">
+      {% for o in reviews %}
+        <article class="flex gap-4">
+          <a href="{% url 'ml_work' o.work.id %}" class="shrink-0">{% if o.work.image %}<img class="w-16 aspect-[2/3] object-cover rounded bg-[#3e454d]" loading="lazy" src="{{ o.work.image }}" alt="">{% else %}<div class="w-16 aspect-[2/3] rounded bg-[#3e454d]"></div>{% endif %}</a>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-lg font-semibold"><a class="hover:text-indigo-400" href="{% url 'ml_work' o.work.id %}">{{ o.work.title }}</a>
+              <span class="text-gray-500 text-sm font-normal">{{ o.work.get_kind_display }}{% if o.work.first_release_date %}, {{ o.work.first_release_date|date:"Y" }}{% endif %}</span></h2>
+            <p class="text-sm text-gray-500">{% if o.rating %}<span class="text-amber-400">{{ o.rating|stars }}</span> {% endif %}{% if o.liked %}<span class="text-pink-400">&#9829;</span> {% endif %}{{ o.updated_at|date:"j M Y" }}{% if o.experience_id %} (entry){% endif %}</p>
+            {% if o.spoiler %}<details class="mt-2 text-gray-300"><summary class="cursor-pointer text-gray-500">Contains spoilers</summary><div class="space-y-2">{{ o.review_md|review }}</div></details>
+            {% else %}<div class="mt-2 text-gray-200 space-y-2">{{ o.review_md|review }}</div>{% endif %}
+            <a class="text-xs text-gray-500 hover:text-indigo-400" href="{% url 'ml_comments' o.work.id %}">Comments</a>
+          </div>
+        </article>
+      {% empty %}<p class="text-gray-500">No reviews yet. Open any title and write what you thought.</p>{% endfor %}
+    </div>
+  {% endif %}
+{% endblock content %}

@@ -32,6 +32,7 @@ from app.models import (
 from app.providers import manual, services, tmdb
 from app.templatetags import app_tags
 from events.models import Event
+from listens import journal as music_journal
 from listens import stats as listen_stats
 from users.models import (
     DateFormatChoices,
@@ -158,6 +159,24 @@ def progress_edit(request, media_type, instance_id):
     )
 
 
+def _fall_back_to_all(
+    request, target_user, media_type, queryset, status_filter, *, sort_filter, search
+):
+    """Swap a saved filter that matches nothing for All, so the list is not blank."""
+    if status_filter == MediaStatusChoices.ALL or search or queryset.exists():
+        return queryset, status_filter, None
+    if request.user == target_user:
+        target_user.update_preference(f"{media_type}_status", MediaStatusChoices.ALL)
+    queryset = BasicMedia.objects.get_media_list(
+        user=target_user,
+        media_type=media_type,
+        status_filter=MediaStatusChoices.ALL,
+        sort_filter=sort_filter,
+        search=search,
+    )
+    return queryset, MediaStatusChoices.ALL, status_filter
+
+
 @login_not_required
 @require_GET
 def media_list(request, username, media_type):
@@ -225,6 +244,16 @@ def media_list(request, username, media_type):
         search=search_query,
     )
 
+    media_queryset, status_filter, fell_back_from = _fall_back_to_all(
+        request,
+        target_user,
+        media_type,
+        media_queryset,
+        status_filter,
+        sort_filter=sort_filter,
+        search=search_query,
+    )
+
     # Paginate results
     items_per_page = 32
     paginator = Paginator(media_queryset, items_per_page)
@@ -246,6 +275,7 @@ def media_list(request, username, media_type):
         "sort_choices": MediaSortChoices.choices,
         "status_choices": MediaStatusChoices.choices,
         "target_user": target_user,
+        "fell_back_from": fell_back_from,
     }
 
     # Handle HTMX requests for partial updates. Soft-navigation requests (e.g.
@@ -878,6 +908,10 @@ def journal(request):
         cursor=cursor,
     )
     entries = history_processor.build_journal_entries(page_rows, request.user)
+    # Music has no history table: add one listening summary per day in this span.
+    upper = cursor[0] if cursor is not None else None
+    lower = page_rows[-1][0] if has_next and page_rows else start_date
+    entries = music_journal.merge(entries, request.user, lower, upper)
     journal_days = history_processor.build_journal_days(entries, request.user)
 
     # Preserve the active date range when the feed paginates via HTMX.
