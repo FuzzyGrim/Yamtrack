@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.9.0
+
+### Changed
+
+- Games take only the basic statuses (Playing, Paused, Dropped, Completed, Endless). Planned, Backlog and Wishlist rows no longer sit in game lists; those are wants.
+- Statuses with no end (Planning, Backlog, Wishlist, Owned, Endless...) clear the end date, so moving a game from Playing to Endless no longer asks for one.
+- Store imports (Steam, Epic, GOG, local) fill the library only, with cover art. Steam games you never played no longer appear as Playing.
+- Grid view shows journal-style cards: poster on the left, text on the right. Status, repeats and score sit under the title, not on the cover.
+- Activity rows show the comment itself instead of "Added notes".
+
+### Added
+
+- **Wants**: plan any medium, owned or not, with priority and a date. Plan, Start and Remove on the work page, bulk actions on the Wants page. `migrate_wants` moves old Planning, Backlog and Wishlist rows into wants.
+- The work page says whether you hold it, where it is available, and whether it is planned.
+- Rating scale setting: 5 stars, 0 to 10, 0 to 10 with a decimal, 0 to 100 or thumbs. Only the display changes.
+- Toasts for every save, and a Ctrl+K command palette.
+- Library: poster grid, source chips with counts, search, kind filter, and an add-ons filter. `link_addons` links DLC-like entries (soundtracks, packs, expansions) to their base game and hides them from the main library.
+- `repair_library` removes never-played list rows and stale end dates (dry run by default).
+- Book taxonomy from research papers and academic works to story books.
+
 ## 0.8.2
 
 ### Fixed

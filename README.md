@@ -56,13 +56,13 @@ Open <http://localhost:8000>, create an account, and the first user can add medi
 ```sh
 docker run -d --name medialedger -p 8000:8000 -v ./db:/medialedger/db \
   -e SECRET=change-me -e REDIS_URL=redis://redis-host:6379 \
-  ghcr.io/darthdemono/medialedger:0.8.2
+  ghcr.io/darthdemono/medialedger:0.9.0
 ```
 
 Every image is signed with Sigstore and carries build provenance. Check it with
 
 ```sh
-cosign verify ghcr.io/darthdemono/medialedger:0.8.2 \
+cosign verify ghcr.io/darthdemono/medialedger:0.9.0 \
   --certificate-identity-regexp 'https://github.com/darthdemono/MediaLedger/.github/workflows/docker-image.yml@refs/tags/v.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
