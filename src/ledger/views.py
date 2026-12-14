@@ -17,6 +17,7 @@ from ledger.jsonl_export import export_jsonl
 from ledger.jsonl_import import import_jsonl
 from ledger.models import BackupRun, Experience, Opinion, Progress
 from ownership import reshelf, state
+from ownership import standing as standing_mod
 from ownership.models import Entitlement, Possession
 from relations.models import FranchiseMembership, Relation
 from relations.views import soundtrack_plays
@@ -41,6 +42,7 @@ def work_detail(request, work_id):
         "entries": Opinion.objects.filter(
             user=user, work=work, experience__isnull=False
         ),
+        "where": standing_mod.standing(user, work),
         "ownership": state.state(user, work),
         "possessions": Possession.objects.filter(user=user, work=work),
         "relations": Relation.objects.filter(from_work=work)

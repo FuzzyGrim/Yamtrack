@@ -12,6 +12,17 @@
           {% if work.first_release_date %} &middot; {{ work.first_release_date|date:"Y" }}{% endif %}
         </p>
         {% if standing and standing.rating %}<p class="text-amber-400 text-xl">{{ standing.rating }}&#9733;</p>{% endif %}
+        <div class="ml-card-meta mt-3 flex flex-wrap items-center gap-x-5 gap-y-2" id="where">
+          <span>{% if where.engagement %}{{ where.engagement }}{% else %}not on a list{% endif %}</span>
+          <span class="{% if where.held %}text-emerald-400{% else %}text-gray-500{% endif %}">{% if where.held %}held: {{ where.held|join:", " }}{% else %}not held{% endif %}</span>
+          {% if where.available %}<span class="text-sky-400">on {{ where.available|join:", " }}</span>{% endif %}
+          {% if where.planned %}
+            <form method="post" action="{% url 'ml_want_start' work.id %}" class="inline">{% csrf_token %}<button class="text-indigo-400 hover:underline">Start</button></form>
+            <form method="post" action="{% url 'ml_want_remove' work.id %}" class="inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="text-gray-400 hover:underline">Remove from wants</button></form>
+          {% else %}
+            <form method="post" action="{% url 'ml_want_add' work.id %}" class="inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="text-indigo-400 hover:underline">Plan</button></form>
+          {% endif %}
+        </div>
       </div>
 
       {% if experiences or progress %}
