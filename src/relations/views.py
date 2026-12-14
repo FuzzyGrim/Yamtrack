@@ -93,7 +93,7 @@ def _card(node):
         "node": node,
         "total": len(works),
         "series": node.children.count(),
-        "posters": [w.image for w in _order(works) if w.image][:4],
+        "posters": [w.cover for w in _order(works) if w.cover][:4],
     }
 
 

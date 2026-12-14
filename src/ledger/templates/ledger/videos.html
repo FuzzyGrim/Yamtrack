@@ -8,7 +8,7 @@
   {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
   <ul class="space-y-2 text-sm">
     {% for p in rows %}
-      <li class="flex gap-3 items-center">{% if p.work.image %}<img class="w-20 aspect-video object-cover rounded bg-[#3e454d]" loading="lazy" src="{{ p.work.image }}" alt="">{% else %}<div class="w-16 aspect-[2/3] rounded bg-[#3e454d]"></div>{% endif %}
+      <li class="flex gap-3 items-center">{% if p.work.cover %}<img class="w-20 aspect-video object-cover rounded bg-[#3e454d]" loading="lazy" src="{{ p.work.cover }}" alt="">{% else %}<div class="w-16 aspect-[2/3] rounded bg-[#3e454d]"></div>{% endif %}
         <div><a class="font-semibold hover:text-indigo-400" href="{% url 'ml_work' p.work.id %}">{{ p.work.title }}</a>
           <div class="text-gray-500">{% if p.channel %}{{ p.channel }}, {% endif %}{{ p.status }}</div></div></li>
     {% empty %}<li class="text-gray-500">No videos yet.</li>{% endfor %}

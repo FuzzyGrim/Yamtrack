@@ -14,7 +14,13 @@
       {% endfor %}
     </form>
   {% endif %}
-  <ul class="grid md:grid-cols-2 xl:grid-cols-3 gap-2 text-sm">
-    {% for w in works %}<li class="rounded bg-[#2c3136] p-3"><a class="hover:underline" href="{% url 'ml_work' w.id %}">{{ w.title }}</a> <span class="text-gray-500">{% if kind == "comic" %}{{ w.comic.get_origin_display }} {{ w.comic.get_demographic_display }}{% else %}{{ w.book.authors }}{% endif %}</span></li>{% empty %}<li class="text-gray-500">Nothing matches.</li>{% endfor %}
-  </ul>
+  <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7 gap-4 text-sm">
+    {% for w in works %}
+      <a href="{% url 'ml_work' w.id %}" class="block" title="{{ w.title }}">
+        {% if w.cover %}<img class="w-full aspect-[2/3] object-cover rounded bg-[#3e454d]" loading="lazy" src="{{ w.cover }}" alt="">{% else %}<div class="w-full aspect-[2/3] rounded bg-[#3e454d] p-2 text-xs text-gray-400">{{ w.title }}</div>{% endif %}
+        <p class="mt-1 truncate">{{ w.title }}</p>
+        <p class="text-xs text-gray-500 truncate">{% if kind == "comic" %}{{ w.comic.get_origin_display }} {{ w.comic.get_demographic_display }}{% else %}{{ w.book.authors }}{% endif %}</p>
+      </a>
+    {% endfor %}
+  </div>
 {% endblock content %}

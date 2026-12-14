@@ -1,5 +1,5 @@
 <a href="{% url 'ml_work' w.work.id %}" class="block w-28 shrink-0" title="{{ w.work.title }}">
-  {% if w.work.image %}<img class="w-28 aspect-[2/3] object-cover rounded bg-[#3e454d]" loading="lazy" src="{{ w.work.image }}" alt="">{% else %}<div class="w-28 aspect-[2/3] rounded bg-[#3e454d] p-2 text-xs text-gray-400">{{ w.work.title }}</div>{% endif %}
+  {% if w.work.cover %}<img class="w-28 aspect-[2/3] object-cover rounded bg-[#3e454d]" loading="lazy" src="{{ w.work.cover }}" alt="">{% else %}<div class="w-28 aspect-[2/3] rounded bg-[#3e454d] p-2 text-xs text-gray-400">{{ w.work.title }}</div>{% endif %}
   <p class="mt-1 text-xs truncate">{{ w.work.title }}</p>
   <p class="text-xs {% if w.status %}text-indigo-400{% else %}text-gray-600{% endif %}">{{ w.work.first_release_date|date:"Y" }}{% if w.status %} · {{ w.status }}{% endif %}</p>
 </a>

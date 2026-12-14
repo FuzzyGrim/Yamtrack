@@ -3,7 +3,7 @@
 {% block title %}{{ work.title }}{% endblock title %}
 {% block content %}
   <div class="flex gap-6">
-    {% if work.image %}<img src="{{ work.image }}" alt="" class="w-40 rounded-lg self-start">{% endif %}
+    {% if work.cover %}<img src="{{ work.cover }}" alt="" class="w-40 rounded-lg self-start">{% endif %}
     <div class="flex-1 space-y-4">
       <div>
         <h1 class="text-3xl font-semibold">{{ work.title }}</h1>
@@ -60,6 +60,8 @@
           <label class="text-sm"><input type="checkbox" name="spoiler" {% if standing.spoiler %}checked{% endif %}> Spoiler</label>
           <button class="bg-indigo-600 rounded px-3 py-1">Save</button>
         </form>
+        <h3 class="font-medium mt-4 text-sm text-gray-400">Comments</h3>
+        {% thread work %}
       </section>
 
       <section class="rounded-lg bg-[#2c3136] p-4" id="log">

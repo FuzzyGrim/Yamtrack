@@ -46,6 +46,14 @@ class Work(models.Model):
         """Return the title."""
         return self.title
 
+    @property
+    def cover(self):
+        """The picture to show: its own image, else the tracker row's."""
+        if self.image:
+            return self.image
+        picture = getattr(self.item, "image", "") if self.item_id else ""
+        return "" if not picture or "none" in picture else picture
+
 
 class Edition(models.Model):
     """A season, volume, platform version or particular release."""

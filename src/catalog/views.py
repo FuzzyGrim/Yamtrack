@@ -76,13 +76,13 @@ def browse(request):
     """Browse comics or books by their facets."""
     kind = request.GET.get("kind", Kind.COMIC)
     if kind == Kind.BOOK:
-        works = Work.objects.filter(kind=Kind.BOOK).select_related("book")
+        works = Work.objects.filter(kind=Kind.BOOK).select_related("book", "item")
         if request.GET.get("audiobook"):
             works = works.filter(book__audiobook=True)
         filters = []
     else:
         kind = Kind.COMIC
-        works = Work.objects.filter(kind=Kind.COMIC).select_related("comic")
+        works = Work.objects.filter(kind=Kind.COMIC).select_related("comic", "item")
         filters = []
         for name in COMIC_FIELDS:
             field = ComicDetail._meta.get_field(name)
