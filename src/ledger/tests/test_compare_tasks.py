@@ -41,10 +41,13 @@ class CompareTests(TestCase):
 
     def test_backup_job_needs_a_directory(self):
         """No directory configured means no backup and no error."""
-        with override_settings(ML_BACKUP_DIR=""):
+        with override_settings(ML_BACKUP_DIR="", ML_BACKUP_POLICY=""):
             self.assertIsNone(tasks.run_backup())
-        with tempfile.TemporaryDirectory() as tmp, override_settings(ML_BACKUP_DIR=tmp):
-            self.assertTrue(tasks.run_backup().endswith(".zip"))
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            override_settings(ML_BACKUP_DIR=tmp, ML_BACKUP_POLICY=""),
+        ):
+            self.assertTrue(tasks.run_backup()[0].endswith(".zip"))
 
     def test_job_modules_import(self):
         """Every module the job runner imports at start exists."""

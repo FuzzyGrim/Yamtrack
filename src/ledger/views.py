@@ -10,10 +10,10 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog.models import Work
 from gameplay import panel
-from ledger import backfill, markdown, services, vault
+from ledger import backfill, markdown, policy, services, vault
 from ledger.jsonl_export import export_jsonl
 from ledger.jsonl_import import import_jsonl
-from ledger.models import Experience, Opinion, Progress
+from ledger.models import BackupRun, Experience, Opinion, Progress
 from ownership import reshelf, state
 from ownership.models import Entitlement, Possession
 from relations.models import FranchiseMembership, Relation
@@ -207,3 +207,28 @@ def export_markdown_view(request):
     )
     response["Content-Disposition"] = 'attachment; filename="medialedger-markdown.zip"'
     return response
+
+
+@login_required
+@require_POST
+def backups(request):
+    """Run the configured backup jobs, or restore-test the newest backup."""
+    if not request.user.is_superuser:
+        messages.error(request, "Only an administrator can run backups.")
+    elif request.POST.get("action") == "test":
+        run = BackupRun.objects.filter(ok=True).exclude(path="").first()
+        if run is None:
+            messages.error(request, "No backup to test yet.")
+        else:
+            ok, detail = policy.restore_test(run.path)
+            messages.success(
+                request, f"Restore test {'passed' if ok else 'FAILED'}: {detail}"
+            )
+    else:
+        runs = [policy.run_job(job) for job in policy.load_jobs()]
+        messages.success(
+            request,
+            f"Ran {len(runs)} backup job(s): "
+            + ", ".join(f"{r.job} {'ok' if r.ok else 'failed'}" for r in runs),
+        )
+    return redirect(_next(request))

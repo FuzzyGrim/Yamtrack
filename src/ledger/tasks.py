@@ -3,15 +3,15 @@
 from django.conf import settings
 
 from config.jobs import shared_task
-from ledger import backup
+from ledger import policy
 
 
 @shared_task(name="Backup")
 def run_backup():
     """Write a backup when a backup directory is configured."""
-    if not settings.ML_BACKUP_DIR:
+    if not (settings.ML_BACKUP_DIR or settings.ML_BACKUP_POLICY):
         return None
-    return str(backup.make_backup())
+    return [r.path or r.detail for r in policy.run_due()]
 
 
 @shared_task(name="Sync ledger")

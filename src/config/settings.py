@@ -628,6 +628,8 @@ ML_JELLYFIN_LISTS = config("ML_JELLYFIN_LISTS", default=True, cast=bool)
 # Backups: set ML_BACKUP_DIR to enable the daily "Backup" job.
 ML_BACKUP_DIR = config("ML_BACKUP_DIR", default="")
 ML_BACKUP_KEEP = config("ML_BACKUP_KEEP", default=7, cast=int)
+# Optional TOML policy with any number of backup jobs (see docs/ledger.md).
+ML_BACKUP_POLICY = config("ML_BACKUP_POLICY", default="")
 
 # Steam import records ownership as Entitlements and no longer adds never-played
 # games to Planning (set to False for Yamtrack's old behaviour).
@@ -682,8 +684,8 @@ JOBS_SCHEDULE = {
     },
 }
 
-if ML_BACKUP_DIR:
-    JOBS_SCHEDULE["backup"] = {"task": "Backup", "schedule": 60 * 60 * 24}
+if ML_BACKUP_DIR or ML_BACKUP_POLICY:
+    JOBS_SCHEDULE["backup"] = {"task": "Backup", "schedule": 60 * 60}
 
 if JELLYFIN_URL and JELLYFIN_API_KEY:
     JOBS_SCHEDULE["mirror_jellyfin"] = {

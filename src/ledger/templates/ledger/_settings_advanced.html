@@ -17,3 +17,17 @@
     <button name="target" value="Owned" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">Move to Owned, not planned</button>
   </form>
 </div>
+{% if user.is_superuser %}{% backup_runs as runs %}
+<div class="bg-[#2a2f35] rounded-lg p-6 mt-6">
+  <h2 class="text-xl font-semibold mb-2">Backups</h2>
+  <p class="text-gray-400 mb-4 text-sm">Backup jobs come from <code>ML_BACKUP_DIR</code> or a policy file (<code>ML_BACKUP_POLICY</code>). Each backup is checksummed and read back as a restore test.</p>
+  {% if runs %}<table class="text-sm mb-4 w-full"><thead><tr class="text-left text-gray-400"><th>When</th><th>Job</th><th>Size</th><th>Time</th><th>Result</th></tr></thead><tbody>
+    {% for r in runs %}<tr><td>{{ r.created_at|date:"Y-m-d H:i" }}</td><td>{{ r.job }}</td><td>{{ r.size|filesizeformat }}</td><td>{{ r.seconds }}s</td><td>{% if r.ok %}ok, {{ r.detail }}{% else %}failed: {{ r.detail }}{% endif %}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p class="text-gray-400 text-sm mb-4">No backup has run yet.</p>{% endif %}
+  <form method="post" action="{% url 'ml_backups' %}" class="flex flex-wrap gap-3 text-sm">{% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'advanced' %}">
+    <button name="action" value="run" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">Back up now</button>
+    <button name="action" value="test" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">Test restore of the newest backup</button>
+  </form>
+</div>
+{% endif %}

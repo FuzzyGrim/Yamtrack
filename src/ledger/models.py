@@ -211,3 +211,21 @@ class Plan(models.Model):
     state = models.CharField(max_length=8, choices=State.choices, default=State.PLANNED)
     created_at = models.DateTimeField(auto_now_add=True)
     changed_at = models.DateTimeField(auto_now=True)
+
+
+class BackupRun(models.Model):
+    """One backup job run: where it went, how big, whether the restore test passed."""
+
+    job = models.CharField(max_length=60)
+    path = models.TextField(blank=True, default="")
+    size = models.BigIntegerField(default=0)
+    seconds = models.FloatField(default=0)
+    ok = models.BooleanField(default=False)
+    verified = models.BooleanField(default=False)
+    detail = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        """Newest first."""
+
+        ordering = ["-created_at"]

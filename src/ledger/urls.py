@@ -18,6 +18,7 @@ urlpatterns = [
     path("library/", views.library, name="ml_library"),
     path("data/", views.data, name="ml_data"),
     path("export/jsonl", views.export_jsonl_view, name="ml_export_jsonl"),
+    path("backup", views.backups, name="ml_backups"),
     path("export/vault", views.export_vault_view, name="ml_export_vault"),
     path("export/markdown", views.export_markdown_view, name="ml_export_markdown"),
     path("work/<int:work_id>/", views.work_detail, name="ml_work"),
