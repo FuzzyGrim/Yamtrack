@@ -7,7 +7,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from listens import parsers
+from listens import parsers, relay
 from listens.ingest import record
 from users.models import User
 
@@ -62,6 +62,7 @@ def submit_listens(request):  # noqa: PLR0911
     except (ValueError, KeyError, TypeError, RecursionError):
         return _error(400, "Invalid JSON: needs listen_type and payload.")
     if kind == "playing_now":
+        relay.forward(request.body)
         return JsonResponse({"status": "ok"})
     if len(payload) > MAX_LISTENS:
         return _error(400, f"At most {MAX_LISTENS} listens per request.")
@@ -76,4 +77,5 @@ def submit_listens(request):  # noqa: PLR0911
     for row in rows:
         client = row["client"] or request.headers.get("User-Agent", "")[:60]
         record(user, f"submit:{client}", **{**row, "client": client})
+    relay.forward(request.body)
     return JsonResponse({"status": "ok"})
