@@ -14,6 +14,7 @@ from relations.models import Franchise, FranchiseMembership, Relation
 from relations.sources import link
 
 DONE = ("Completed", "Finished")
+MAX_DEPTH = 8
 
 
 def _find(post):
@@ -69,9 +70,31 @@ def review(request):
 
 @login_required
 def franchises(request):
-    """List franchises with how many works each holds."""
-    rows = Franchise.objects.order_by("name")
-    return render(request, "relations/franchises.html", {"franchises": rows})
+    """List franchises, then series that belong to none."""
+    top = Franchise.objects.filter(parent=None).prefetch_related("members__work")
+    cards = [_card(f) for f in top.order_by("name")]
+    return render(
+        request,
+        "relations/franchises.html",
+        {
+            "franchises": [c for c in cards if c["node"].kind == "franchise"],
+            "series": [c for c in cards if c["node"].kind == "series"],
+        },
+    )
+
+
+def _card(node):
+    """Summary of a franchise or series: posters, work and series counts."""
+    works = {m.work for m in node.members.all()}
+    for child in node.children.all():
+        for sub in Franchise.objects.filter(pk__in=_subtree_ids(child)):
+            works |= {m.work for m in sub.members.all()}
+    return {
+        "node": node,
+        "total": len(works),
+        "series": node.children.count(),
+        "posters": [w.image for w in _order(works) if w.image][:4],
+    }
 
 
 def _order(works):
@@ -82,42 +105,85 @@ def _order(works):
     )
 
 
+def _tree(node, mine):
+    """Return a node with its own works, child trees and rolled-up progress."""
+    own = _order(m.work for m in node.members.select_related("work"))
+    kids = [_tree(c, mine) for c in node.children.order_by("name")]
+    ids = {w.pk for w in own}
+    for kid in kids:
+        ids |= kid["ids"]
+    return {
+        "node": node,
+        "own": [{"work": w, "status": mine.get(w.pk, "")} for w in own],
+        "children": kids,
+        "ids": ids,
+        "done": sum(mine.get(pk, "") in DONE for pk in ids),
+        "count": len(ids),
+    }
+
+
+def _mine(user):
+    """Map work id to this user's status."""
+    return dict(Progress.objects.filter(user=user).values_list("work_id", "status"))
+
+
 @login_required
 def franchise(request, franchise_id):
-    """Show a franchise: members by kind, release order, your progress."""
+    """Show a franchise as a tree: sub-franchises, series and loose works."""
     node = get_object_or_404(Franchise, pk=franchise_id)
-    works = _order(
-        m.work
-        for m in FranchiseMembership.objects.filter(franchise=node).select_related(
-            "work"
-        )
-    )
-    mine = {
-        p.work_id: p.status
-        for p in Progress.objects.filter(user=request.user, work__in=works)
-    }
-    groups = {}
-    for work in works:
-        groups.setdefault(work.get_kind_display(), []).append(
-            {"work": work, "status": mine.get(work.pk, "")}
-        )
-    summary = [
-        {
-            "kind": kind,
-            "total": len(rows),
-            "done": sum(r["status"] in DONE for r in rows),
-        }
-        for kind, rows in groups.items()
-    ]
-    chosen = request.GET.get("kind", "")
+    tree = _tree(node, _mine(request.user))
+    trail, up = [], node.parent
+    while up is not None and len(trail) < MAX_DEPTH:
+        trail.insert(0, up)
+        up = up.parent
     context = {
         "franchise": node,
-        "groups": {k: v for k, v in groups.items() if not chosen or k == chosen},
-        "summary": summary,
-        "order": [{"work": w, "status": mine.get(w.pk, "")} for w in works],
-        "chosen": chosen,
+        "tree": tree,
+        "trail": trail,
+        "others": Franchise.objects.exclude(pk__in=_subtree_ids(node)).order_by("name"),
     }
     return render(request, "relations/franchise.html", context)
+
+
+def _subtree_ids(node):
+    """Ids of a node and everything below it."""
+    ids, frontier = {node.pk}, [node.pk]
+    while frontier:
+        frontier = list(
+            Franchise.objects.filter(parent__in=frontier)
+            .exclude(pk__in=ids)
+            .values_list("pk", flat=True)
+        )
+        ids.update(frontier)
+    return ids
+
+
+@login_required
+@require_POST
+def set_parent(request, franchise_id):
+    """Move a franchise under another one, or to the top; never into itself."""
+    node = get_object_or_404(Franchise, pk=franchise_id)
+    pick = request.POST.get("parent", "")
+    parent = Franchise.objects.filter(pk=pick).first() if pick.isdigit() else None
+    if parent and parent.pk in _subtree_ids(node):
+        messages.error(request, "A franchise cannot sit inside itself.")
+    else:
+        node.parent = parent
+        node.save(update_fields=["parent"])
+    return redirect("ml_franchise", franchise_id=node.id)
+
+
+@login_required
+@require_POST
+def add_child(request, franchise_id):
+    """Create a sub-franchise under this one."""
+    node = get_object_or_404(Franchise, pk=franchise_id)
+    name = request.POST.get("name", "").strip()
+    if name:
+        child, _ = Franchise.objects.get_or_create(name=name, parent=node)
+        return redirect("ml_franchise", franchise_id=child.id)
+    messages.error(request, "Name the sub-franchise.")
+    return redirect("ml_franchise", franchise_id=node.id)
 
 
 @login_required

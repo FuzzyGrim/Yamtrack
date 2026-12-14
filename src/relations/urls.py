@@ -12,4 +12,14 @@ urlpatterns = [
     path("relations/<int:relation_id>/decide", views.decide, name="ml_decide"),
     path("franchises/", views.franchises, name="ml_franchises"),
     path("franchise/<int:franchise_id>/", views.franchise, name="ml_franchise"),
+    path(
+        "franchise/<int:franchise_id>/parent",
+        views.set_parent,
+        name="ml_franchise_parent",
+    ),
+    path(
+        "franchise/<int:franchise_id>/child",
+        views.add_child,
+        name="ml_franchise_child",
+    ),
 ]

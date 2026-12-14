@@ -68,12 +68,9 @@ class RelationViewTests(TestCase):
         self.assertEqual(FranchiseMembership.objects.count(), 2)
         Progress.objects.create(user=self.user, work=self.game, status="Completed")
         page = self.client.get(reverse("ml_franchise", args=[node.id]))
-        self.assertContains(page, "Game 1/1")
+        self.assertContains(page, "1 of 2 done")
         body = page.content.decode()
-        self.assertLess(
-            body.index("Cyberpunk 2077", body.index("Release order")),
-            body.index("Edgerunners", body.index("Release order")),
-        )
+        self.assertLess(body.index("Cyberpunk 2077"), body.index("Edgerunners"))
 
     def test_facets_and_browse(self):
         """Comic facets save and filter the browse page."""

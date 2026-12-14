@@ -1,0 +1,7 @@
+{% load ledger_tags %}
+<section class="{% if depth %}mt-5 ml-3 pl-4 border-l border-[#2c3136]{% endif %}">
+  <h2 class="{% if depth %}text-lg{% else %}text-xl{% endif %} font-semibold"><a class="hover:underline" href="{% url 'ml_franchise' t.node.id %}">{{ t.node.name }}</a>
+    <span class="text-xs font-normal text-gray-500">{{ t.done }} of {{ t.count }} done{% if t.children %} · {{ t.children|length }} inside{% endif %}</span></h2>
+  {% if t.own %}<div class="flex gap-3 overflow-x-auto pb-2 mt-2">{% for w in t.own %}{% include "relations/_poster.html" %}{% endfor %}</div>{% endif %}
+  {% for c in t.children %}{% include "relations/_node.html" with t=c depth=1 %}{% endfor %}
+</section>

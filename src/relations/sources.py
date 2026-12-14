@@ -19,6 +19,7 @@ WIKIDATA_API = "https://www.wikidata.org/w/api.php"
 # Wikidata property "part of the series"; P1434 "takes place in fictional universe"
 # is left out on purpose, it is too broad for a franchise page.
 PART_OF_SERIES = "P179"
+MEDIA_FRANCHISE = "P8345"  # the cross-media franchise node (MCU, One Piece)
 
 
 def link(from_work, to_work, type_, source="manual", status="accepted"):
@@ -77,7 +78,9 @@ def apply_tmdb_collection(collection):
             works.append(ext.work)
     if len(works) < 2:  # noqa: PLR2004
         return None
-    franchise, _ = Franchise.objects.get_or_create(name=collection["name"])
+    franchise, _ = Franchise.objects.get_or_create(
+        name=collection["name"], kind=Franchise.Kind.SERIES
+    )
     for work in works:
         FranchiseMembership.objects.get_or_create(
             franchise=franchise,
@@ -104,7 +107,11 @@ def fetch_wikidata_series(qid):
     )
     response.raise_for_status()
     claims = response.json().get("entities", {}).get(qid, {}).get("claims", {})
-    for claim in claims.get(PART_OF_SERIES, []):
+    pairs = [(MEDIA_FRANCHISE, "franchise"), (PART_OF_SERIES, "series")]
+    for prop, kind in pairs:
+        if not claims.get(prop):
+            continue
+        claim = claims[prop][0]
         value = claim.get("mainsnak", {}).get("datavalue", {}).get("value", {})
         series = value.get("id")
         if series:
@@ -128,7 +135,7 @@ def fetch_wikidata_series(qid):
                 .get("en", {})
                 .get("value", series)
             )
-            return {"qid": series, "label": name}
+            return {"qid": series, "label": name, "kind": kind}
     return None
 
 
@@ -138,7 +145,10 @@ def apply_wikidata_series(work, series):
         return None
     franchise, _ = Franchise.objects.get_or_create(
         wikidata_qid=series["qid"],
-        defaults={"name": series["label"]},
+        defaults={
+            "name": series["label"],
+            "kind": series.get("kind", Franchise.Kind.SERIES),
+        },
     )
     FranchiseMembership.objects.get_or_create(
         franchise=franchise,

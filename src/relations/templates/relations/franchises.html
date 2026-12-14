@@ -1,8 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Franchises{% endblock title %}
 {% block content %}
-  <h1 class="text-2xl font-semibold mb-4">Franchises</h1>
-  <ul class="space-y-1 text-sm">
-    {% for f in franchises %}<li><a class="hover:underline" href="{% url 'ml_franchise' f.id %}">{{ f.name }}</a> <span class="text-gray-500">{{ f.members.count }} works</span></li>{% empty %}<li class="text-gray-500">No franchises yet. Add a work to one from its page, or wait for the hourly harvest.</li>{% endfor %}
-  </ul>
+  <h1 class="text-2xl font-semibold mb-1">Franchises</h1>
+  <p class="text-sm text-gray-400 mb-4">A franchise spans media and holds series: Marvel Cinematic Universe holds the Ant-Man films, Spider-Man and Loki.</p>
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 mb-8">
+    {% for c in franchises %}{% include "relations/_card.html" %}{% empty %}<p class="text-gray-500 text-sm">No franchises yet. They come from Wikidata and appear as the hourly job reaches your works.</p>{% endfor %}
+  </div>
+  <h2 class="text-xl font-semibold mb-3">Series and sets</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+    {% for c in series %}{% include "relations/_card.html" %}{% empty %}<p class="text-gray-500 text-sm">None outside a franchise.</p>{% endfor %}
+  </div>
 {% endblock content %}

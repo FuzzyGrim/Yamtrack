@@ -1,0 +1,5 @@
+<a href="{% url 'ml_franchise' c.node.id %}" class="block rounded-lg bg-[#2a2f35] hover:bg-[#2f353b] p-3">
+  <div class="flex gap-1 mb-2 h-24 overflow-hidden">{% for img in c.posters %}<img class="h-24 aspect-[2/3] object-cover rounded" loading="lazy" src="{{ img }}" alt="">{% empty %}<div class="h-24 w-full rounded bg-[#3e454d]"></div>{% endfor %}</div>
+  <p class="font-medium truncate">{{ c.node.name }}</p>
+  <p class="text-xs text-gray-400">{{ c.total }} works{% if c.series %} · {{ c.series }} series{% endif %}</p>
+</a>

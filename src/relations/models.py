@@ -8,8 +8,22 @@ from django.db.models import F, Q
 class Franchise(models.Model):
     """An explicit franchise node, with a Wikidata id when one exists."""
 
+    class Kind(models.TextChoices):
+        """A franchise spans media; a series is one set of films, books or games."""
+
+        FRANCHISE = "franchise", "Franchise"
+        SERIES = "series", "Series"
+
     name = models.TextField()
     wikidata_qid = models.CharField(max_length=20, blank=True, default="")
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.FRANCHISE)
+    parent = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="children",
+    )
 
     def __str__(self):
         """Return the name."""
@@ -87,5 +101,24 @@ class FranchiseMembership(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["franchise", "work"], name="relations_membership_unique"
+            ),
+        ]
+
+
+class RelationCheck(models.Model):
+    """Remembers that a source was asked about a work, so the job moves on."""
+
+    work = models.ForeignKey(
+        "catalog.Work", on_delete=models.CASCADE, related_name="relation_checks"
+    )
+    source = models.CharField(max_length=40)
+    checked_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        """Model options."""
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["work", "source"], name="relations_check_unique"
             ),
         ]
