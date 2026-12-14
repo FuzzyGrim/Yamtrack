@@ -27,7 +27,7 @@ It supports
 - movies, TV shows, anime, manga, games, books, comics and board games, with status, score, progress, repeats, dates and notes
 - entries where every viewing, play or read is its own record, with half-star ratings and Markdown reviews that can hide spoilers
 - **game statuses beyond Planning**: Backlog (owned, not started) and Wishlist
-- **your own listening history**: a ListenBrainz-compatible endpoint for Navidrome, imports from ListenBrainz, Spotify and Last.fm, artist pages and a yearly Rewind
+- **your own listening history**: a ListenBrainz-compatible endpoint for Navidrome, imports from ListenBrainz, Spotify, Last.fm and Koito, artist pages and a yearly Rewind
 - **ownership kept apart from availability**: a game you bought on a store, a film on your Jellyfin server and a title in a subscription are three different things
 - Steam imports that record what you own without filling your Planning list with games you never started
 - links between works: prequels, sequels, TMDB collections and Wikidata franchises, with the source of each link kept

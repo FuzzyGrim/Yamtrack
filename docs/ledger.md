@@ -1,6 +1,6 @@
 # Your ledger
 
-The ledger has no page of its own in the sidebar: **Music** is there, and **Game library** and **Your data** live under Settings. They sit beside the classic lists and read from the same data.
+The ledger has no page of its own in the sidebar: **Music** sits in the same group as the media types (address `/<username>/music`, like `/<username>/game`), and **Game library** and **Your data** live under Settings. They sit beside the classic lists and read from the same data.
 
 ## Entries
 
@@ -89,7 +89,7 @@ and paste the token in Navidrome's ListenBrainz settings. Navidrome sends the tr
 
 ### Importing history
 
-**Music > Import history** (or `python manage.py import_listens USERNAME FILE` for large files) takes a ListenBrainz export, Spotify extended streaming history, or a Last.fm recent-tracks JSON, as a file or a zip. Spotify plays under 30 seconds are skipped, as Spotify and Last.fm do. The same listen seen twice, within 5 seconds across sources, is stored once with every source kept; importing again changes nothing.
+**Music > Import history** (or `python manage.py import_listens USERNAME FILE` for large files) takes a ListenBrainz export, Spotify extended streaming history, a Last.fm recent-tracks JSON, or a Koito database (`koito.db`). For Koito, `python manage.py import_listens USERNAME /path/to/koito.db` also reads Koito's write-ahead log, so the newest listens come along without stopping Koito, as a file or a zip. Spotify plays under 30 seconds are skipped, as Spotify and Last.fm do. The same listen seen twice, within 5 seconds across sources, is stored once with every source kept; importing again changes nothing.
 
 Set `LASTFM_API_KEY` and `LASTFM_USER` to pull new Last.fm scrobbles every hour.
 

@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- Import a Koito database (`koito.db`) from the Music import page or `manage.py import_listens USERNAME koito.db`; repeating it is safe.
+
 ### Changed
 
+- **Music** is in the same sidebar group as the other media types and lives at `/<username>/music` (the old `/ml/music/` redirects). The page has a period switcher, stat tiles, ranked lists with bars and a clearer import page.
 - The Scorecard workflow reads branch protection with its own token so the Branch-Protection check can score.
 - The project description is one sentence about the unified tracker; the governance, roadmap, architecture and security pages are on the docs site.
 
