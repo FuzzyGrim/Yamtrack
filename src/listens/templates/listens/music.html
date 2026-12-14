@@ -11,6 +11,17 @@
       Import history
     </a>
   </div>
+  <details class="rounded-lg bg-[#2c3136] p-4 mb-5 text-sm">
+    <summary class="cursor-pointer font-medium">Add a listen by hand</summary>
+    <form method="post" action="{% url 'ml_add_listen' user.username %}" class="grid md:grid-cols-5 gap-3 mt-3">{% csrf_token %}
+      <input name="artist" required placeholder="Artist" class="rounded bg-[#1f2327] px-3 py-2">
+      <input name="track" required placeholder="Track" class="rounded bg-[#1f2327] px-3 py-2">
+      <input name="release" placeholder="Album (optional)" class="rounded bg-[#1f2327] px-3 py-2">
+      <input name="listened_at" type="datetime-local" class="rounded bg-[#1f2327] px-3 py-2 scheme-dark" title="Leave empty for now">
+      <input name="minutes" placeholder="Minutes (optional)" class="rounded bg-[#1f2327] px-3 py-2">
+      <button class="md:col-span-5 justify-self-start rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2 font-medium text-white">Add listen</button>
+    </form>
+  </details>
   <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
     <div class="inline-flex rounded-lg bg-[#2c3136] p-1 text-sm">
       {% for p, label in periods %}

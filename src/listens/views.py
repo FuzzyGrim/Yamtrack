@@ -1,16 +1,20 @@
 """Music pages: overview, artist, rewind, import, and the Homepage summary."""
 
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_http_methods
+from django.utils.dateparse import parse_datetime
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from app.models import Game
 from listens import stats
 from listens.api import _user
 from listens.importers import import_file
+from listens.ingest import record
 from ownership.models import Entitlement
 
 
@@ -124,6 +128,48 @@ def import_music(request, username):
                 messages.success(request, f"Imported: {counts}")
         return redirect("ml_import_music", username=request.user.username)
     return render(request, "listens/import_music.html")
+
+
+@login_required
+@require_POST
+def add_listen(request, username):
+    """Add one listen by hand: artist and track, optional album, time and length."""
+    _own(request, username)
+    post = request.POST
+    artist, track = post.get("artist", "").strip(), post.get("track", "").strip()
+    when = parse_datetime(post.get("listened_at", "")) or timezone.now()
+    if timezone.is_naive(when):
+        when = timezone.make_aware(when)
+    if not artist or not track or when > timezone.now() + timedelta(days=1):
+        messages.error(
+            request, "Give an artist and a track, and a time that is not in the future."
+        )
+    else:
+        minutes = post.get("minutes", "").strip()
+        ms = (
+            int(float(minutes) * 60000)
+            if minutes.replace(".", "", 1).isdigit()
+            else None
+        )
+        _, created = record(
+            request.user,
+            "manual",
+            f"{when.timestamp():.0f}:{artist.lower()}:{track.lower()}"[:200],
+            when,
+            artist=artist[:500],
+            track=track[:500],
+            release=post.get("release", "").strip()[:500],
+            track_ms=ms,
+            client="manual",
+        )
+        messages.success(
+            request, "Listen added." if created else "Already in your history."
+        )
+    return (
+        redirect(request.POST.get("next") or "ml_music", username=request.user.username)
+        if False
+        else redirect("ml_music", username=request.user.username)
+    )
 
 
 @login_not_required

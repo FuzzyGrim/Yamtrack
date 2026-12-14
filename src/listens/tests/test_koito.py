@@ -148,3 +148,21 @@ class NavidromeTests(TestCase):
                 reverse(name), {"start-date": "all", "end-date": "all"}
             )
             self.assertContains(page, "Slowdive")
+
+    def test_manual_listen_is_added_once(self):
+        """The music page form adds a listen; repeating it adds nothing."""
+        user = get_user_model().objects.create_user("h", password="p")  # noqa: S106
+        self.client.login(username="h", password="p")  # noqa: S106
+        url = reverse("ml_add_listen", args=["h"])
+        form = {
+            "artist": "Aurthohin",
+            "track": "Chaite Paro",
+            "listened_at": "2026-12-01T10:00",
+            "minutes": "4.5",
+        }
+        self.client.post(url, form)
+        self.client.post(url, form)
+        row = Listen.objects.get(user=user)
+        self.assertEqual((row.track, row.track_ms), ("Chaite Paro", 270000))
+        self.client.post(url, {"artist": "", "track": "x"})
+        self.assertEqual(Listen.objects.count(), 1)
