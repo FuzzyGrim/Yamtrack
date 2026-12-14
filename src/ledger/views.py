@@ -17,6 +17,7 @@ from ledger.models import Experience, Opinion, Progress
 from ownership import reshelf, state
 from ownership.models import Entitlement, Possession
 from relations.models import FranchiseMembership, Relation
+from relations.views import soundtrack_plays
 
 
 @login_required
@@ -50,6 +51,8 @@ def work_detail(request, work_id):
         .select_related("work", "franchise"),
         "claims": work.claims.all(),
         "play": panel.panel(user, work),
+        "soundtracks": soundtrack_plays(user, work),
+        "relation_types": Relation.Type.choices,
         "ids": work.external_ids.all(),
     }
     return render(request, "ledger/work_detail.html", context)

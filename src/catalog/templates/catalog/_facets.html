@@ -1,0 +1,28 @@
+{% if work.kind == "comic" or work.kind == "book" %}
+<section class="rounded-lg bg-[#2c3136] p-4 text-sm" id="facets">
+  <h2 class="font-medium mb-2">{% if work.kind == "comic" %}Comic facets{% else %}Book details{% endif %}</h2>
+  <form method="post" action="{% url 'ml_facets' work.id %}" class="grid md:grid-cols-3 gap-2">{% csrf_token %}
+    {% if work.kind == "comic" %}
+      {% with c=work.comic %}
+      <select name="origin" class="bg-[#23272b] rounded px-2 py-1"><option value="">Origin</option><option value="manga" {% if c.origin == "manga" %}selected{% endif %}>Manga</option><option value="manhwa" {% if c.origin == "manhwa" %}selected{% endif %}>Manhwa</option><option value="manhua" {% if c.origin == "manhua" %}selected{% endif %}>Manhua</option><option value="western" {% if c.origin == "western" %}selected{% endif %}>Western</option><option value="bd" {% if c.origin == "bd" %}selected{% endif %}>Bande dessinee</option><option value="other" {% if c.origin == "other" %}selected{% endif %}>Other</option></select>
+      <select name="format" class="bg-[#23272b] rounded px-2 py-1"><option value="">Format</option><option value="series" {% if c.format == "series" %}selected{% endif %}>Series</option><option value="one_shot" {% if c.format == "one_shot" %}selected{% endif %}>One-shot</option><option value="webtoon" {% if c.format == "webtoon" %}selected{% endif %}>Webtoon</option><option value="graphic_novel" {% if c.format == "graphic_novel" %}selected{% endif %}>Graphic novel</option><option value="anthology" {% if c.format == "anthology" %}selected{% endif %}>Anthology</option><option value="four_koma" {% if c.format == "four_koma" %}selected{% endif %}>4-koma</option></select>
+      <select name="demographic" class="bg-[#23272b] rounded px-2 py-1"><option value="">Demographic</option><option value="shonen" {% if c.demographic == "shonen" %}selected{% endif %}>Shonen</option><option value="seinen" {% if c.demographic == "seinen" %}selected{% endif %}>Seinen</option><option value="shoujo" {% if c.demographic == "shoujo" %}selected{% endif %}>Shoujo</option><option value="josei" {% if c.demographic == "josei" %}selected{% endif %}>Josei</option><option value="kodomo" {% if c.demographic == "kodomo" %}selected{% endif %}>Kodomo</option></select>
+      <select name="publication_status" class="bg-[#23272b] rounded px-2 py-1"><option value="">Publication</option><option value="ongoing" {% if c.publication_status == "ongoing" %}selected{% endif %}>Ongoing</option><option value="completed" {% if c.publication_status == "completed" %}selected{% endif %}>Completed</option><option value="hiatus" {% if c.publication_status == "hiatus" %}selected{% endif %}>On hiatus</option><option value="cancelled" {% if c.publication_status == "cancelled" %}selected{% endif %}>Cancelled</option></select>
+      <select name="reading_direction" class="bg-[#23272b] rounded px-2 py-1"><option value="">Direction</option><option value="ltr" {% if c.reading_direction == "ltr" %}selected{% endif %}>Left to right</option><option value="rtl" {% if c.reading_direction == "rtl" %}selected{% endif %}>Right to left</option><option value="vertical" {% if c.reading_direction == "vertical" %}selected{% endif %}>Vertical scroll</option></select>
+      <select name="colour" class="bg-[#23272b] rounded px-2 py-1"><option value="">Colour</option><option value="yes" {% if c.colour == True %}selected{% endif %}>Colour</option><option value="no" {% if c.colour == False %}selected{% endif %}>Black and white</option></select>
+      <input name="authors" value="{{ c.authors }}" placeholder="Authors" class="bg-[#23272b] rounded px-2 py-1 md:col-span-2">
+      {% endwith %}
+    {% else %}
+      {% with b=work.book %}
+      <input name="authors" value="{{ b.authors }}" placeholder="Authors" class="bg-[#23272b] rounded px-2 py-1">
+      <input name="isbn" value="{{ b.isbn }}" placeholder="ISBN" class="bg-[#23272b] rounded px-2 py-1">
+      <input name="publisher" value="{{ b.publisher }}" placeholder="Publisher" class="bg-[#23272b] rounded px-2 py-1">
+      <input name="pages" value="{{ b.pages|default_if_none:'' }}" placeholder="Pages" class="bg-[#23272b] rounded px-2 py-1">
+      <input name="narrator" value="{{ b.narrator }}" placeholder="Narrator" class="bg-[#23272b] rounded px-2 py-1">
+      <label class="flex items-center gap-2"><input type="checkbox" name="audiobook" {% if b.audiobook %}checked{% endif %}> Audiobook</label>
+      {% endwith %}
+    {% endif %}
+    <button class="bg-indigo-600 rounded px-3 py-1 justify-self-start">Save</button>
+  </form>
+</section>
+{% endif %}

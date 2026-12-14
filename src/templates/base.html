@@ -119,6 +119,20 @@
                       <span>Music</span>
                     </a>
                   </li>
+                  <li>
+                    <a href="{% url 'ml_franchises' %}"
+                       class="flex items-center space-x-3 px-4 py-2 rounded-md transition-colors duration-200 text-sm {% if '/ml/franchise' in request.path %}text-white bg-[#2c3136]{% else %}text-gray-400 hover:text-white hover:bg-[#23272b]{% endif %}">
+                      <span class="w-5 h-5 inline-block"></span>
+                      <span>Franchises</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="{% url 'ml_browse' %}"
+                       class="flex items-center space-x-3 px-4 py-2 rounded-md transition-colors duration-200 text-sm {% if '/ml/browse' in request.path %}text-white bg-[#2c3136]{% else %}text-gray-400 hover:text-white hover:bg-[#23272b]{% endif %}">
+                      <span class="w-5 h-5 inline-block"></span>
+                      <span>Browse comics and books</span>
+                    </a>
+                  </li>
                 {% endif %}
               </ul>
             {% endblock sidebar_own_media %}

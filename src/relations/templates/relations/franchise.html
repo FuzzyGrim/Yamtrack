@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ franchise.name }}{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">{{ franchise.name }}</h1>
+  <div class="flex flex-wrap gap-2 text-sm mb-4">
+    <a href="?" class="rounded-full px-3 py-1 {% if not chosen %}bg-indigo-600{% else %}bg-[#2c3136]{% endif %}">All</a>
+    {% for s in summary %}<a href="?kind={{ s.kind }}" class="rounded-full px-3 py-1 {% if chosen == s.kind %}bg-indigo-600{% else %}bg-[#2c3136]{% endif %}">{{ s.kind }} {{ s.done }}/{{ s.total }}</a>{% endfor %}
+  </div>
+  {% for kind, rows in groups.items %}
+    <h2 class="font-medium mt-4 mb-1">{{ kind }}</h2>
+    <ul class="text-sm space-y-0.5">
+      {% for r in rows %}<li><a class="hover:underline" href="{% url 'ml_work' r.work.id %}">{{ r.work.title }}</a> <span class="text-gray-500">{{ r.work.first_release_date|date:"Y" }}</span> {% if r.status %}<span class="text-indigo-400">{{ r.status }}</span>{% endif %}</li>{% endfor %}
+    </ul>
+  {% endfor %}
+  <h2 class="font-medium mt-6 mb-1">Release order</h2>
+  <ol class="list-decimal ml-5 text-sm space-y-0.5">
+    {% for r in order %}<li><a class="hover:underline" href="{% url 'ml_work' r.work.id %}">{{ r.work.title }}</a> <span class="text-gray-500">{{ r.work.get_kind_display }}, {{ r.work.first_release_date|date:"Y"|default:"undated" }}</span>{% if r.status %} <span class="text-indigo-400">{{ r.status }}</span>{% endif %}</li>{% endfor %}
+  </ol>
+{% endblock content %}

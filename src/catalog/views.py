@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from catalog import merge
-from catalog.models import Work
+from catalog.models import BookDetail, ComicDetail, Kind, Work
 
 
 @login_required
@@ -33,3 +33,65 @@ def merge_works(request):
             merge.merge(target, work)
     messages.success(request, f"Merged into {target.title}.")
     return redirect("ml_duplicates")
+
+
+COMIC_FIELDS = (
+    "origin",
+    "format",
+    "demographic",
+    "publication_status",
+    "reading_direction",
+)
+
+
+@login_required
+@require_POST
+def edit_facets(request, work_id):
+    """Save the typed book or comic facts of a work."""
+    work = get_object_or_404(Work, pk=work_id)
+    post = request.POST
+    if work.kind == Kind.COMIC:
+        detail, _ = ComicDetail.objects.get_or_create(work=work)
+        for name in COMIC_FIELDS:
+            choices = dict(ComicDetail._meta.get_field(name).choices)
+            if post.get(name, "") in choices:
+                setattr(detail, name, post.get(name, ""))
+        detail.colour = {"yes": True, "no": False}.get(post.get("colour", ""))
+        detail.authors = post.get("authors", "")[:500]
+        detail.save()
+    elif work.kind == Kind.BOOK:
+        detail, _ = BookDetail.objects.get_or_create(work=work)
+        detail.authors = post.get("authors", "")[:500]
+        detail.isbn = post.get("isbn", "")[:20]
+        detail.publisher = post.get("publisher", "")[:200]
+        detail.narrator = post.get("narrator", "")[:200]
+        detail.pages = int(post["pages"]) if post.get("pages", "").isdigit() else None
+        detail.audiobook = bool(post.get("audiobook"))
+        detail.save()
+    return redirect("ml_work", work_id=work.id)
+
+
+@login_required
+def browse(request):
+    """Browse comics or books by their facets."""
+    kind = request.GET.get("kind", Kind.COMIC)
+    if kind == Kind.BOOK:
+        works = Work.objects.filter(kind=Kind.BOOK).select_related("book")
+        if request.GET.get("audiobook"):
+            works = works.filter(book__audiobook=True)
+        filters = []
+    else:
+        kind = Kind.COMIC
+        works = Work.objects.filter(kind=Kind.COMIC).select_related("comic")
+        filters = []
+        for name in COMIC_FIELDS:
+            field = ComicDetail._meta.get_field(name)
+            value = request.GET.get(name, "")
+            if value:
+                works = works.filter(**{f"comic__{name}": value})
+            filters.append((name, field.verbose_name.title(), field.choices, value))
+    return render(
+        request,
+        "catalog/browse.html",
+        {"kind": kind, "works": works[:300], "filters": filters},
+    )

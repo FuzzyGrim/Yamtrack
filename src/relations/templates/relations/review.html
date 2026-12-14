@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Relation review{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Relation review</h1>
+  <p class="text-sm text-gray-400 mb-3">Links found automatically or suggested. Accept to show them on both pages, reject to hide them for good.</p>
+  <ul class="space-y-2 text-sm">
+    {% for r in waiting %}
+      <li class="flex flex-wrap items-center justify-between gap-2 rounded bg-[#2c3136] p-3">
+        <span><a class="hover:underline" href="{% url 'ml_work' r.from_work.id %}">{{ r.from_work.title }}</a> <span class="text-gray-400">{{ r.get_type_display }}</span> <a class="hover:underline" href="{% url 'ml_work' r.to_work.id %}">{{ r.to_work.title }}</a> <span class="text-gray-500">{{ r.source }}, {{ r.confidence }}</span></span>
+        <form method="post" action="{% url 'ml_decide' r.id %}" class="flex gap-2">{% csrf_token %}
+          <button name="verdict" value="accepted" class="bg-indigo-600 rounded px-3 py-1">Accept</button>
+          <button name="verdict" value="rejected" class="bg-[#39404b] rounded px-3 py-1">Reject</button>
+        </form>
+      </li>
+    {% empty %}<li class="text-gray-500">Nothing is waiting.</li>{% endfor %}
+  </ul>
+{% endblock content %}

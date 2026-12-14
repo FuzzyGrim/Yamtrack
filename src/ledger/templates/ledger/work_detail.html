@@ -74,6 +74,9 @@
 
       {% if play %}{% include "gameplay/_panel.html" %}{% endif %}
 
+      {% include "relations/_work_links.html" %}
+      {% include "catalog/_facets.html" %}
+
       {% if relations or franchise_works %}
         <section class="rounded-lg bg-[#2c3136] p-4" id="relations">
           <h2 class="font-medium mb-2">Relations</h2>

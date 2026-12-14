@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Franchises{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Franchises</h1>
+  <ul class="space-y-1 text-sm">
+    {% for f in franchises %}<li><a class="hover:underline" href="{% url 'ml_franchise' f.id %}">{{ f.name }}</a> <span class="text-gray-500">{{ f.members.count }} works</span></li>{% empty %}<li class="text-gray-500">No franchises yet. Add a work to one from its page, or wait for the hourly harvest.</li>{% endfor %}
+  </ul>
+{% endblock content %}

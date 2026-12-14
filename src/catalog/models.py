@@ -147,3 +147,79 @@ class FieldClaim(models.Model):
                 name="catalog_fieldclaim_unique",
             ),
         ]
+
+
+class BookDetail(models.Model):
+    """Typed facts about a book work."""
+
+    work = models.OneToOneField(Work, on_delete=models.CASCADE, related_name="book")
+    authors = models.TextField(blank=True, default="")
+    isbn = models.CharField(max_length=20, blank=True, default="")
+    publisher = models.CharField(max_length=200, blank=True, default="")
+    pages = models.PositiveIntegerField(null=True, blank=True)
+    narrator = models.CharField(max_length=200, blank=True, default="")
+    audiobook = models.BooleanField(default=False)
+
+
+class ComicDetail(models.Model):
+    """Typed facets of a comic work: where it comes from and how it is read."""
+
+    class Origin(models.TextChoices):
+        """Country or tradition."""
+
+        MANGA = "manga", "Manga (Japan)"
+        MANHWA = "manhwa", "Manhwa (Korea)"
+        MANHUA = "manhua", "Manhua (China)"
+        WESTERN = "western", "Western comic"
+        BD = "bd", "Bande dessinee"
+        OTHER = "other", "Other"
+
+    class Format(models.TextChoices):
+        """Publication format."""
+
+        SERIES = "series", "Series"
+        ONE_SHOT = "one_shot", "One-shot"
+        WEBTOON = "webtoon", "Webtoon"
+        GRAPHIC_NOVEL = "graphic_novel", "Graphic novel"
+        ANTHOLOGY = "anthology", "Anthology"
+        FOUR_KOMA = "four_koma", "4-koma"
+
+    class Demographic(models.TextChoices):
+        """Target audience."""
+
+        SHONEN = "shonen", "Shonen"
+        SEINEN = "seinen", "Seinen"
+        SHOUJO = "shoujo", "Shoujo"
+        JOSEI = "josei", "Josei"
+        KODOMO = "kodomo", "Kodomo"
+        NONE = "", "None"
+
+    class Publication(models.TextChoices):
+        """Where the publication stands."""
+
+        ONGOING = "ongoing", "Ongoing"
+        COMPLETED = "completed", "Completed"
+        HIATUS = "hiatus", "On hiatus"
+        CANCELLED = "cancelled", "Cancelled"
+
+    class Direction(models.TextChoices):
+        """Reading direction."""
+
+        LTR = "ltr", "Left to right"
+        RTL = "rtl", "Right to left"
+        VERTICAL = "vertical", "Vertical scroll"
+
+    work = models.OneToOneField(Work, on_delete=models.CASCADE, related_name="comic")
+    origin = models.CharField(max_length=10, choices=Origin, blank=True, default="")
+    format = models.CharField(max_length=15, choices=Format, blank=True, default="")
+    demographic = models.CharField(
+        max_length=10, choices=Demographic, blank=True, default=""
+    )
+    publication_status = models.CharField(
+        max_length=10, choices=Publication, blank=True, default=""
+    )
+    reading_direction = models.CharField(
+        max_length=10, choices=Direction, blank=True, default=""
+    )
+    colour = models.BooleanField(null=True, blank=True)
+    authors = models.TextField(blank=True, default="")

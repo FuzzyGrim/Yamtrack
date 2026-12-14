@@ -11,6 +11,8 @@ urlpatterns = [
         ownership_views.add_possession,
         name="ml_add_possession",
     ),
+    path("work/<int:work_id>/facets", catalog_views.edit_facets, name="ml_facets"),
+    path("browse/", catalog_views.browse, name="ml_browse"),
     path("duplicates/", catalog_views.duplicates, name="ml_duplicates"),
     path("duplicates/merge", catalog_views.merge_works, name="ml_merge"),
     path("library/", views.library, name="ml_library"),

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Browse{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-3">Browse {% if kind == "book" %}books{% else %}comics{% endif %}</h1>
+  <div class="flex gap-2 text-sm mb-3">
+    <a href="?kind=comic" class="rounded-full px-3 py-1 {% if kind == 'comic' %}bg-indigo-600{% else %}bg-[#2c3136]{% endif %}">Comics</a>
+    <a href="?kind=book" class="rounded-full px-3 py-1 {% if kind == 'book' %}bg-indigo-600{% else %}bg-[#2c3136]{% endif %}">Books</a>
+  </div>
+  {% if filters %}
+    <form method="get" class="flex flex-wrap gap-2 text-sm mb-4">
+      <input type="hidden" name="kind" value="comic">
+      {% for name, label, choices, value in filters %}
+        <select name="{{ name }}" onchange="this.form.submit()" class="bg-[#23272b] rounded px-2 py-1"><option value="">{{ label }}</option>{% for v, l in choices %}{% if v %}<option value="{{ v }}" {% if v == value %}selected{% endif %}>{{ l }}</option>{% endif %}{% endfor %}</select>
+      {% endfor %}
+    </form>
+  {% endif %}
+  <ul class="grid md:grid-cols-2 xl:grid-cols-3 gap-2 text-sm">
+    {% for w in works %}<li class="rounded bg-[#2c3136] p-3"><a class="hover:underline" href="{% url 'ml_work' w.id %}">{{ w.title }}</a> <span class="text-gray-500">{% if kind == "comic" %}{{ w.comic.get_origin_display }} {{ w.comic.get_demographic_display }}{% else %}{{ w.book.authors }}{% endif %}</span></li>{% empty %}<li class="text-gray-500">Nothing matches.</li>{% endfor %}
+  </ul>
+{% endblock content %}

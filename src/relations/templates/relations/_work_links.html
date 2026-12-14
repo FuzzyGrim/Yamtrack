@@ -1,0 +1,20 @@
+<section class="rounded-lg bg-[#2c3136] p-4 text-sm" id="links">
+  <h2 class="font-medium mb-2">Links</h2>
+  <form method="post" action="{% url 'ml_relate' work.id %}" class="flex flex-wrap gap-2 mb-2">{% csrf_token %}
+    <select name="type" class="bg-[#23272b] rounded px-2 py-1">{% for value, label in relation_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+    <input name="to_title" required placeholder="Title of the other work" class="bg-[#23272b] rounded px-2 py-1 flex-1">
+    <button class="bg-indigo-600 rounded px-3 py-1">Link</button>
+  </form>
+  <form method="post" action="{% url 'ml_join_franchise' work.id %}" class="flex flex-wrap gap-2 mb-2">{% csrf_token %}
+    <input name="name" required placeholder="Franchise name (created if new)" class="bg-[#23272b] rounded px-2 py-1 flex-1">
+    <button class="bg-indigo-600 rounded px-3 py-1">Add to franchise</button>
+  </form>
+  {% if work.kind == "game" or work.kind == "movie" or work.kind == "show" %}
+    <form method="post" action="{% url 'ml_soundtrack' work.id %}" class="flex flex-wrap gap-2 mb-2">{% csrf_token %}
+      <input name="album" required placeholder="Soundtrack album title" class="bg-[#23272b] rounded px-2 py-1 flex-1">
+      <button class="bg-indigo-600 rounded px-3 py-1">Link soundtrack</button>
+    </form>
+  {% endif %}
+  {% for album, plays in soundtracks %}<p>Soundtrack: <a class="hover:underline" href="{% url 'ml_work' album.id %}">{{ album.title }}</a> <span class="text-gray-500">{{ plays }} listen{{ plays|pluralize }}</span></p>{% endfor %}
+  <p class="text-gray-500"><a class="hover:underline" href="{% url 'ml_franchises' %}">All franchises</a> · <a class="hover:underline" href="{% url 'ml_review' %}">Review queue</a></p>
+</section>
