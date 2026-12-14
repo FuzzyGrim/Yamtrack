@@ -1,5 +1,7 @@
 """Friends, shared plans and comments pages."""
 
+import json
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
@@ -173,15 +175,16 @@ def want_add(request, work_id):
     except ValueError:
         priority = 0
     wants.add_want(request.user, work, request.POST.get("note", ""), priority)
-    return redirect(_back(request, "ml_wants"))
+    return _answer(request, work, "Added to wants", "ml_wants")
 
 
 @login_required
 @require_POST
 def want_remove(request, work_id):
     """Take a work off my wants."""
-    wants.remove_want(request.user, get_object_or_404(Work, pk=work_id))
-    return redirect(_back(request, "ml_wants"))
+    work = get_object_or_404(Work, pk=work_id)
+    wants.remove_want(request.user, work)
+    return _answer(request, work, "Removed from wants", "ml_wants")
 
 
 @login_required
@@ -190,12 +193,29 @@ def want_start(request, work_id):
     """Start it: the want closes and the work is In progress."""
     work = get_object_or_404(Work, pk=work_id)
     wants.start(request.user, work)
-    return redirect("ml_work", work_id=work.id)
+    return _answer(request, work, "Started", "ml_work", work.id)
 
 
-def _back(request, fallback):
+def _answer(request, work, text, fallback, *args):
+    """Answer an action: a refreshed status line for htmx, else a redirect."""
+    if request.headers.get("HX-Request"):
+        response = render(
+            request,
+            "ledger/_where.html",
+            {
+                "work": work,
+                "where": standing.standing(request.user, work),
+                "next_path": request.POST.get("next", ""),
+            },
+        )
+        response["HX-Trigger"] = json.dumps({"ml:saved": text})
+        return response
+    return redirect(_back(request, fallback, *args))
+
+
+def _back(request, fallback, *args):
     """Return a local address to go back to, else the named page."""
     target = request.POST.get("next", "")
     if target and url_has_allowed_host_and_scheme(target, None):
         return target
-    return reverse(fallback)
+    return reverse(fallback, args=args)
