@@ -120,6 +120,9 @@ INSTALLED_APPS = [
     "catalog",
     "events",
     "ledger",
+    "social",
+    "sports",
+    "plugins",
     "listens",
     "ownership",
     "relations",
@@ -628,6 +631,9 @@ ML_JELLYFIN_LISTS = config("ML_JELLYFIN_LISTS", default=True, cast=bool)
 # Backups: set ML_BACKUP_DIR to enable the daily "Backup" job.
 ML_BACKUP_DIR = config("ML_BACKUP_DIR", default="")
 ML_BACKUP_KEEP = config("ML_BACKUP_KEEP", default=7, cast=int)
+# Scratch folder for sandboxed plugins (None means the system temp folder).
+PLUGIN_SCRATCH = config("ML_PLUGIN_SCRATCH", default=None) or None
+
 # Optional TOML policy with any number of backup jobs (see docs/ledger.md).
 ML_BACKUP_POLICY = config("ML_BACKUP_POLICY", default="")
 
