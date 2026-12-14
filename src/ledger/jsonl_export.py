@@ -30,13 +30,23 @@ def work_ids(user):
     return ids
 
 
+CHUNK = 5000  # SQLite allows few bound variables per query
+
+
+def _each(queryset, field, ids):
+    """Yield rows whose field is in ids, querying in chunks."""
+    ordered = sorted(ids)
+    for start in range(0, len(ordered), CHUNK):
+        yield from queryset.filter(**{field: ordered[start : start + CHUNK]})
+
+
 def _line(**record):
     return json.dumps(record, default=str)
 
 
 def catalog_lines(ids):
     """Works, external ids, editions and parts for the given work ids."""
-    for w in Work.objects.filter(id__in=ids).order_by("id"):
+    for w in _each(Work.objects.order_by("id"), "id__in", ids):
         yield _line(
             type="work",
             id=w.id,
@@ -47,11 +57,11 @@ def catalog_lines(ids):
             facets=w.facets,
             image=w.image,
         )
-    for e in ExternalId.objects.filter(work_id__in=ids).order_by("id"):
+    for e in _each(ExternalId.objects.order_by("id"), "work_id__in", ids):
         yield _line(
             type="external_id", work=e.work_id, namespace=e.namespace, value=e.value
         )
-    for e in Edition.objects.filter(work_id__in=ids).order_by("id"):
+    for e in _each(Edition.objects.order_by("id"), "work_id__in", ids):
         yield _line(
             type="edition",
             id=e.id,
@@ -60,7 +70,7 @@ def catalog_lines(ids):
             title=e.title,
             release_date=e.release_date,
         )
-    for p in Part.objects.filter(work_id__in=ids).order_by("id"):
+    for p in _each(Part.objects.order_by("id"), "work_id__in", ids):
         yield _line(
             type="part",
             id=p.id,
@@ -73,7 +83,9 @@ def catalog_lines(ids):
 
 def graph_lines(ids):
     """Relations and franchise memberships among the given works."""
-    for r in Relation.objects.filter(from_work_id__in=ids, to_work_id__in=ids):
+    for r in _each(Relation.objects.all(), "from_work_id__in", ids):
+        if r.to_work_id not in ids:
+            continue
         yield _line(
             type="relation",
             **{"from": r.from_work_id, "to": r.to_work_id},
@@ -83,8 +95,8 @@ def graph_lines(ids):
             status=r.status,
             canon=r.canon,
         )
-    members = FranchiseMembership.objects.filter(work_id__in=ids)
-    for m in members.select_related("franchise"):
+    members = FranchiseMembership.objects.select_related("franchise")
+    for m in _each(members, "work_id__in", ids):
         yield _line(
             type="membership",
             work=m.work_id,

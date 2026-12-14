@@ -1,8 +1,8 @@
 """Pages: item page, ownership library, data (export and import)."""
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, StreamingHttpResponse
+from django.contrib.auth.decorators import login_not_required, login_required
+from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.dateparse import parse_datetime
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -10,7 +10,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog.models import Work
 from gameplay import panel
-from ledger import backfill, markdown, policy, services, vault
+from ledger import backfill, markdown, policy, services, upgrade, vault
 from ledger.jsonl_export import export_jsonl
 from ledger.jsonl_import import import_jsonl
 from ledger.models import BackupRun, Experience, Opinion, Progress
@@ -232,3 +232,9 @@ def backups(request):
             + ", ".join(f"{r.job} {'ok' if r.ok else 'failed'}" for r in runs),
         )
     return redirect(_next(request))
+
+
+@login_not_required
+def status(_request):
+    """Public health summary for monitors: no names, no counts of your data."""
+    return JsonResponse(upgrade.status())

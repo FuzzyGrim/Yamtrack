@@ -15,6 +15,7 @@ from io import BytesIO
 from django.utils import timezone
 
 from catalog.models import Work
+from ledger.jsonl_export import _each
 from ledger.models import Opinion, Progress
 from relations.models import Relation
 
@@ -27,15 +28,18 @@ def _slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60] or "untitled"
 
 
+def _stamp(*rows):
+    times = [x.updated_at for x in rows if x is not None]
+    return int(max(times).timestamp() * 1_000_000) if times else 0
+
+
 def _state(user, work_id):
     """Return the progress row, the standing opinion and the version stamp."""
     progress = Progress.objects.filter(user=user, work_id=work_id).first()
     opinion = Opinion.objects.filter(
         user=user, work_id=work_id, experience__isnull=True
     ).first()
-    times = [x.updated_at for x in (progress, opinion) if x is not None]
-    stamp = int(max(times).timestamp() * 1_000_000) if times else 0
-    return progress, opinion, stamp
+    return progress, opinion, _stamp(progress, opinion)
 
 
 def tracked_work_ids(user):
@@ -50,16 +54,27 @@ def tracked_work_ids(user):
     return sorted(ids)
 
 
-def _links(work):
-    rows = Relation.objects.filter(from_work=work, status="accepted").select_related(
-        "to_work"
-    )
-    return [f"- {r.type}: [[{r.to_work.title}]]" for r in rows]
+def _preload(user, ids):
+    """Load progress, standing opinions and accepted links for many works at once."""
+    progress, opinions, links = {}, {}, {}
+    for row in _each(
+        Progress.objects.filter(user=user).order_by("id"), "work_id__in", ids
+    ):
+        progress.setdefault(row.work_id, row)
+    standing = Opinion.objects.filter(user=user, experience__isnull=True)
+    for row in _each(standing, "work_id__in", ids):
+        opinions.setdefault(row.work_id, row)
+    accepted = Relation.objects.filter(status="accepted").select_related("to_work")
+    for r in _each(accepted, "from_work_id__in", ids):
+        links.setdefault(r.from_work_id, []).append(
+            f"- {r.type}: [[{r.to_work.title}]]"
+        )
+    return progress, opinions, links
 
 
-def render(user, work):
+def render(work, progress, opinion, links):
     """Return (path, text) for one work."""
-    progress, opinion, stamp = _state(user, work.id)
+    stamp = _stamp(progress, opinion)
     ids = ", ".join(f"{e.namespace}:{e.value}" for e in work.external_ids.all())
     rating = opinion.rating if opinion and opinion.rating is not None else ""
     head = [
@@ -79,7 +94,6 @@ def render(user, work):
         "",
     ]
     body = (opinion.review_md if opinion else "") or ""
-    links = _links(work)
     text = "\n".join(head) + body + "\n"
     if links:
         text += LINKS + "\n\n" + "\n".join(links) + "\n"
@@ -90,10 +104,17 @@ def export_vault(user):
     """Return zip bytes holding the whole vault plus an index.md."""
     buffer = BytesIO()
     index = ["# MediaLedger vault", ""]
-    works = Work.objects.filter(id__in=tracked_work_ids(user)).order_by("kind", "title")
+    ids = tracked_work_ids(user)
+    progress, opinions, links = _preload(user, ids)
+    works = Work.objects.order_by("kind", "title").prefetch_related("external_ids")
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        for work in works.prefetch_related("external_ids"):
-            path, text = render(user, work)
+        for work in _each(works, "id__in", ids):
+            path, text = render(
+                work,
+                progress.get(work.id),
+                opinions.get(work.id),
+                links.get(work.id, []),
+            )
             archive.writestr(path, text)
             index.append(f"- [[{work.title}]] ({work.kind})")
         archive.writestr("index.md", "\n".join(index) + "\n")
