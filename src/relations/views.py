@@ -53,9 +53,9 @@ def decide(request, relation_id):
         relation.status = verdict
         relation.save(update_fields=["status"])
     target = request.POST.get("next", "")
-    if not url_has_allowed_host_and_scheme(target, None):
-        target = "ml_review"
-    return redirect(target)
+    if url_has_allowed_host_and_scheme(target, allowed_hosts=None):
+        return redirect(target)
+    return redirect("ml_review")
 
 
 @login_required
