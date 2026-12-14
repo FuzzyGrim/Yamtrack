@@ -6,7 +6,7 @@ import zipfile
 
 import requests
 
-from listens import parsers
+from listens import koito, parsers
 from listens.ingest import record
 
 MAX_MEMBER_BYTES = 200 * 1024 * 1024
@@ -69,8 +69,20 @@ def import_records(user, records):
     return counts
 
 
+def import_koito(user, records):
+    """Record the listens read from a Koito database. Returns counts."""
+    counts = {"read": 0, "new": 0, "merged": 0, "skipped": 0}
+    for row in records:
+        counts["read"] += 1
+        _, created = record(user, "koito", **row)
+        counts["new" if created else "merged"] += 1
+    return counts
+
+
 def import_file(user, filename, data):
-    """Import one upload: a .json, .jsonl or a .zip of them."""
+    """Import one upload: a Koito database, a .json, .jsonl or a .zip of them."""
+    if data.startswith(koito.SQLITE_MAGIC):
+        return import_koito(user, koito.read_bytes(data))
     parts = [(filename, data)]
     if filename.lower().endswith(".zip"):
         with zipfile.ZipFile(io.BytesIO(data)) as z:

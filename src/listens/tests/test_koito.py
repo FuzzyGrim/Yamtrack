@@ -1,0 +1,91 @@
+"""Koito database import."""
+
+import sqlite3
+from datetime import UTC, datetime
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+
+from listens import koito
+from listens.importers import import_file
+from listens.ingest import record
+from listens.models import Listen
+
+SCHEMA = """
+CREATE TABLE tracks (id INTEGER PRIMARY KEY, musicbrainz_id TEXT,
+  release_id INTEGER, duration INTEGER);
+CREATE TABLE track_aliases (track_id INTEGER, alias TEXT, source TEXT,
+  is_primary INTEGER);
+CREATE TABLE release_aliases (release_id INTEGER, alias TEXT, source TEXT,
+  is_primary INTEGER);
+CREATE TABLE artist_aliases (artist_id INTEGER, alias TEXT, source TEXT,
+  is_primary INTEGER);
+CREATE TABLE artist_tracks (artist_id INTEGER, track_id INTEGER, is_primary INTEGER);
+CREATE TABLE listens (track_id INTEGER, listened_at INTEGER, user_id INTEGER,
+  client TEXT);
+INSERT INTO tracks VALUES (1, 'abc', 10, 231), (2, NULL, 10, 0);
+INSERT INTO track_aliases VALUES (1, 'Tank!', 'x', 1), (1, 'Tank', 'x', 0),
+  (2, 'Blue', 'x', 1);
+INSERT INTO release_aliases VALUES (10, 'Cowboy Bebop', 'x', 1);
+INSERT INTO artist_aliases VALUES (7, 'Yoko Kanno', 'x', 1), (8, 'Seatbelts', 'x', 1);
+INSERT INTO artist_tracks VALUES (7, 1, 1), (8, 1, 0), (7, 2, 1);
+INSERT INTO listens VALUES (1, 1630669528, 1, 'navidrome'), (2, 1630669900, 1, ''),
+  (1, 0, 1, ''), (99, 1630670000, 1, '');
+"""
+
+
+def _db():
+    connection = sqlite3.connect(":memory:")
+    connection.executescript(SCHEMA)
+    data = connection.serialize()
+    connection.close()
+    return bytes(data)
+
+
+class KoitoImportTests(TestCase):
+    """A Koito database becomes listens, once."""
+
+    def setUp(self):
+        """Create a user."""
+        self.user = get_user_model().objects.create_user("k", password="k")  # noqa: S106
+
+    def test_reads_names_in_primary_order(self):
+        """Primary aliases win; artists are joined; bad rows are dropped."""
+        rows = koito.read_bytes(_db())
+        self.assertEqual(len(rows), 2)
+        first = rows[0]
+        self.assertEqual(first["track"], "Tank!")
+        self.assertEqual(first["artist"], "Yoko Kanno, Seatbelts")
+        self.assertEqual(first["release"], "Cowboy Bebop")
+        self.assertEqual(first["track_ms"], 231000)
+        self.assertEqual(first["mbid"], "abc")
+        self.assertEqual(first["client"], "navidrome")
+        self.assertIsNone(rows[1]["track_ms"])
+
+    def test_import_is_idempotent(self):
+        """Importing the same file twice adds nothing."""
+        one = import_file(self.user, "koito.db", _db())
+        two = import_file(self.user, "koito.db", _db())
+        self.assertEqual((one["new"], two["new"]), (2, 0))
+        self.assertEqual(Listen.objects.filter(user=self.user).count(), 2)
+
+    def test_merges_with_another_source(self):
+        """The same song within five seconds from another source is one listen."""
+        record(
+            self.user,
+            "listenbrainz",
+            "r1",
+            datetime.fromtimestamp(1630669530, UTC),
+            "Yoko Kanno, Seatbelts",
+            "Tank!",
+        )
+        counts = import_file(self.user, "koito.db", _db())
+        self.assertEqual(counts["merged"], 1)
+        self.assertEqual(Listen.objects.filter(user=self.user).count(), 2)
+
+    def test_garbage_is_a_value_error(self):
+        """A SQLite file that is not Koito stops with ValueError."""
+        connection = sqlite3.connect(":memory:")
+        connection.execute("CREATE TABLE x (a)")
+        with self.assertRaises(ValueError):
+            import_file(self.user, "x.db", bytes(connection.serialize()))
