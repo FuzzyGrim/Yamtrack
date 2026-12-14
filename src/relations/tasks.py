@@ -16,7 +16,10 @@ BUDGET = 240  # seconds per run; the next run carries on
 
 def _pending(namespace, source):
     done = RelationCheck.objects.filter(source=source).values("work")
-    in_franchise = FranchiseMembership.objects.values("work")
+    # Sitting in a series (a TMDB collection) must not stop the franchise lookup.
+    in_franchise = FranchiseMembership.objects.filter(
+        franchise__kind="franchise"
+    ).values("work")
     return (
         ExternalId.objects.filter(namespace=namespace)
         .exclude(work__in=in_franchise)
@@ -45,6 +48,18 @@ def _wikidata(ext):
     sources.apply_wikidata_series(work, sources.fetch_wikidata_series(ext.value))
 
 
+def _via_wikidata(prop):
+    """Find the work's Wikidata item from its TMDB id, then its franchise."""
+
+    def handler(ext):
+        qid = sources.fetch_wikidata_qid(prop, ext.value)
+        if qid:
+            work = Work.objects.get(pk=ext.work_id)
+            sources.apply_wikidata_series(work, sources.fetch_wikidata_series(qid))
+
+    return handler
+
+
 @shared_task(name="Refresh relations")
 def refresh_relations():
     """Drain every work not yet checked against TMDB collections and Wikidata.
@@ -58,6 +73,8 @@ def refresh_relations():
     for namespace, source, handler in (
         ("tmdb:movie", "tmdb_collection", _tmdb),
         ("wikidata:item", "wikidata_series", _wikidata),
+        ("tmdb:movie", "wikidata_tmdb_movie", _via_wikidata("P4947")),
+        ("tmdb:tv", "wikidata_tmdb_tv", _via_wikidata("P4983")),
     ):
         while time.monotonic() < deadline:
             batch = list(_pending(namespace, source)[:BATCH])

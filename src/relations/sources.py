@@ -93,6 +93,23 @@ def apply_tmdb_collection(collection):
     return franchise
 
 
+def fetch_wikidata_qid(prop, value):
+    """Return the Wikidata item whose external-id property equals value, or None."""
+    response = requests.get(
+        WIKIDATA_API,
+        params={
+            "action": "query",
+            "list": "search",
+            "srsearch": f"haswbstatement:{prop}={value}",
+            "format": "json",
+        },
+        timeout=settings.REQUEST_TIMEOUT,
+    )
+    response.raise_for_status()
+    hits = response.json().get("query", {}).get("search", [])
+    return hits[0]["title"] if hits else None
+
+
 def fetch_wikidata_series(qid):
     """Return {qid, label} for the series a Wikidata item is part of, or None."""
     response = requests.get(

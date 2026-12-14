@@ -39,12 +39,31 @@ class AutoTests(TestCase):
                 "relations.sources.fetch_tmdb_collection", return_value=None
             ) as get,
             mock.patch("relations.sources.apply_tmdb_collection"),
+            mock.patch("relations.sources.fetch_wikidata_qid", return_value=None),
         ):
             tasks.refresh_relations()
             self.assertEqual(get.call_count, 120)
             tasks.refresh_relations()
             self.assertEqual(get.call_count, 120)
-        self.assertEqual(RelationCheck.objects.count(), 120)
+        self.assertEqual(RelationCheck.objects.count(), 240)  # two sources each
+
+    def test_tmdb_work_finds_its_wikidata_franchise(self):
+        """A work already in a TMDB series is still asked for its franchise."""
+        w = Work.objects.create(kind=Kind.MOVIE, title="Ant-Man")
+        ExternalId.objects.create(work=w, namespace="tmdb:movie", value="9")
+        coll = Franchise.objects.create(name="Ant-Man", kind="series")
+        FranchiseMembership.objects.create(franchise=coll, work=w)
+        found = {"qid": "Q9", "label": "Marvel Cinematic Universe", "kind": "franchise"}
+        with (
+            mock.patch("relations.sources.fetch_tmdb_collection", return_value=None),
+            mock.patch("relations.sources.fetch_wikidata_qid", return_value="Q1"),
+            mock.patch("relations.sources.fetch_wikidata_series", return_value=found),
+        ):
+            tasks.refresh_relations()
+        mcu = Franchise.objects.get(wikidata_qid="Q9")
+        self.assertEqual(mcu.kind, "franchise")
+        coll.refresh_from_db()
+        self.assertEqual(coll.parent, mcu)
 
     def test_failed_lookup_is_retried(self):
         """A network error leaves the work unchecked."""
@@ -52,6 +71,7 @@ class AutoTests(TestCase):
         ExternalId.objects.create(work=w, namespace="tmdb:movie", value="1")
         with (
             mock.patch("relations.sources.fetch_tmdb_collection", side_effect=OSError),
+            mock.patch("relations.sources.fetch_wikidata_qid", side_effect=OSError),
             mock.patch("relations.tasks.BUDGET", 5),
         ):
             tasks.refresh_relations()
