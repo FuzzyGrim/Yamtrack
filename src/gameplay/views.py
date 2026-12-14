@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from catalog import art
 from catalog.models import Kind, Work
 from gameplay import achievements, analyzer, warframe
 from gameplay.models import GameIdentity, PlayMode, RankSnapshot, Run
@@ -168,4 +169,18 @@ def fetch_achievements(request, work_id):
         messages.error(request, f"Fetch stopped: {e}")
     else:
         messages.success(request, f"Fetched: {result}")
+    return _back(work)
+
+
+@login_required
+@require_POST
+def fetch_art(request, work_id):
+    """Fetch cover art from SteamGridDB; force replaces an existing image."""
+    work = _game(work_id)
+    try:
+        url = art.apply_art(work, force=bool(request.POST.get("force")))
+    except (ValueError, KeyError, OSError) as e:
+        messages.error(request, f"Art fetch stopped: {e}")
+    else:
+        messages.success(request, "Art updated." if url else "Nothing changed.")
     return _back(work)

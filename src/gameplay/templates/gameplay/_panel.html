@@ -47,6 +47,7 @@
   <ul class="text-sm space-y-0.5 mb-2">
     {% for a in play.achievements %}<li class="{% if not a.unlocked_at %}text-gray-500{% endif %}">{{ a.name }}{% if a.points %} · {{ a.points }} pts{% endif %}{% if a.rarity %} · {{ a.rarity }}%{% endif %}{% if a.unlocked_at %} · {{ a.unlocked_at|date:"j M Y" }}{% endif %}</li>{% endfor %}
   </ul>
+  <form method="post" action="{% url 'gp_art' work_id %}" class="flex gap-2 mb-2 text-sm">{% csrf_token %}<button class="bg-[#39404b] rounded px-3 py-1">Fetch art (SteamGridDB)</button><label class="flex items-center gap-1"><input type="checkbox" name="force"> replace current</label></form>
   <details class="text-sm">
     <summary class="cursor-pointer text-indigo-400">Import data</summary>
     <form method="post" action="{% url 'gp_import' work_id %}" enctype="multipart/form-data" class="flex flex-wrap gap-2 mt-2">{% csrf_token %}

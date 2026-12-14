@@ -776,3 +776,4 @@ REDIRECT_LOGIN_TO_SSO = config("REDIRECT_LOGIN_TO_SSO", default=False, cast=bool
 SESSION_COOKIE_AGE = config("SESSION_COOKIE_AGE", default=60 * 60 * 24 * 14, cast=int)
 ML_SAVE_ANALYZER_CMD = config("ML_SAVE_ANALYZER_CMD", default="")
 ML_LEGENDARY_CMD = config("ML_LEGENDARY_CMD", default="legendary")
+STEAMGRIDDB_API_KEY = config("STEAMGRIDDB_API_KEY", default="")
