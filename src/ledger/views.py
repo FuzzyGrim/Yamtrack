@@ -3,6 +3,7 @@
 import requests
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required, login_required
+from django.db.models import Count
 from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.dateparse import parse_datetime
@@ -114,11 +115,22 @@ def rate(request, work_id):
 @login_required
 def library(request):
     """List entitlements, filtered by store, never played or subscription only."""
-    rows = Entitlement.objects.filter(user=request.user).select_related("work")
+    rows = Entitlement.objects.filter(user=request.user).select_related(
+        "work", "work__item"
+    )
     store = request.GET.get("store", "")
     mode = request.GET.get("filter", "")
+    query = request.GET.get("q", "").strip()
+    counts = dict(
+        Entitlement.objects.filter(user=request.user)
+        .values_list("store")
+        .annotate(n=Count("id"))
+        .order_by("store")
+    )
     if store:
         rows = rows.filter(store=store)
+    if query:
+        rows = rows.filter(work__title__icontains=query)
     if mode == "subscription":
         rows = rows.filter(kind="subscription")
     played = Experience.objects.filter(user=request.user).values("work")
@@ -137,6 +149,9 @@ def library(request):
         {
             "rows": rows.order_by("work__title"),
             "stores": sorted(stores),
+            "chips": sorted(counts.items()),
+            "total": sum(counts.values()),
+            "q": query,
             "store": store,
             "mode": mode,
         },

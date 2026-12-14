@@ -1,30 +1,48 @@
 {% extends "base.html" %}
 {% block title %}Library{% endblock title %}
 {% block content %}
-  <h1 class="text-2xl font-semibold mb-4">Library</h1>
-  <p class="mb-3 text-sm"><a class="text-indigo-400 hover:underline" href="{% url 'ml_import_library' %}">Import a store library</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_duplicates' %}">Find duplicates</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_browse' %}">Browse comics and books</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_rip_queue' %}">Rip queue</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_catch_up' %}">Catch up</a></p>
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">Library</h1>
+      <p class="mt-1 text-sm text-gray-400">What you have now. {{ total }} entries. Not a list of what you play.</p>
+    </div>
+    <form method="get" class="flex gap-2 text-sm">
+      {% if store %}<input type="hidden" name="store" value="{{ store }}">{% endif %}
+      <input name="q" value="{{ q }}" placeholder="Search the library" class="bg-[#1d2125] border border-[#2c3136] rounded-md px-3 py-1.5 w-56">
+      <select name="filter" class="bg-[#1d2125] border border-[#2c3136] rounded-md px-2 py-1.5">
+        <option value="">Everything</option>
+        <option value="unplayed" {% if mode == "unplayed" %}selected{% endif %}>Never played</option>
+        <option value="subscription" {% if mode == "subscription" %}selected{% endif %}>Subscription only</option>
+      </select>
+      <button class="bg-[#2c3136] hover:bg-[#363c43] rounded-md px-3 py-1.5">Apply</button>
+    </form>
+  </div>
   {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
-  <form method="get" class="flex gap-2 mb-6 text-sm">
-    <select name="store" class="bg-[#2c3136] rounded px-2 py-1">
-      <option value="">All stores</option>
-      {% for s in stores %}<option value="{{ s }}" {% if s == store %}selected{% endif %}>{{ s }}</option>{% endfor %}
-    </select>
-    <select name="filter" class="bg-[#2c3136] rounded px-2 py-1">
-      <option value="">Everything</option>
-      <option value="unplayed" {% if mode == "unplayed" %}selected{% endif %}>Owned, never played</option>
-      <option value="subscription" {% if mode == "subscription" %}selected{% endif %}>Subscription only</option>
-    </select>
-    <button class="bg-indigo-600 rounded px-3 py-1">Filter</button>
-  </form>
-  <div class="ml-scroll"><table class="ml-table text-sm">
-    <thead><tr class="text-left text-gray-400"><th>Title</th><th>Store</th><th>Kind</th><th>Status</th><th>Acquired</th></tr></thead>
-    <tbody>
-      {% for e in rows %}
-        <tr class="border-t border-[#2c3136]">
-          <td class="py-2"><a class="hover:underline" href="{% url 'ml_work' e.work.id %}">{{ e.work.title }}</a></td>
-          <td>{{ e.store }}</td><td>{{ e.get_kind_display }}</td><td>{{ e.get_status_display }}</td><td>{{ e.acquired_on|default:"" }}</td>
-        </tr>
-      {% empty %}<tr><td class="py-4 text-gray-400" colspan="5">Nothing here.</td></tr>{% endfor %}
-    </tbody>
-  </table></div>
+  <div class="flex flex-wrap gap-2 mb-6 ml-card-meta">
+    <a href="?q={{ q|urlencode }}&filter={{ mode }}" class="px-3 py-1.5 rounded-md border {% if not store %}border-slate-300 text-white{% else %}border-[#2c3136] hover:border-slate-500{% endif %}">All {{ total }}</a>
+    {% for s, n in chips %}
+      <a href="?store={{ s }}&q={{ q|urlencode }}&filter={{ mode }}" class="px-3 py-1.5 rounded-md border {% if s == store %}border-slate-300 text-white{% else %}border-[#2c3136] hover:border-slate-500{% endif %}">{{ s }} {{ n }}</a>
+    {% endfor %}
+  </div>
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
+    {% for e in rows %}
+      <a href="{% url 'ml_work' e.work.id %}" class="group block bg-[#1d2125] border border-[#2c3136] hover:border-slate-500 rounded-md overflow-hidden">
+        {% if e.work.cover %}
+          <img loading="lazy" src="{{ e.work.cover }}" alt="{{ e.work.title }}" class="w-full aspect-[3/4] object-cover bg-[#2c3136]">
+        {% else %}
+          <div class="w-full aspect-[3/4] bg-[#2c3136] flex items-center justify-center text-xs text-gray-500 p-2 text-center">{{ e.work.title }}</div>
+        {% endif %}
+        <div class="p-2.5">
+          <div class="text-sm font-medium text-white line-clamp-1" title="{{ e.work.title }}">{{ e.work.title }}</div>
+          <div class="ml-card-meta mt-2 flex items-center justify-between gap-2">
+            <span class="uppercase">{{ e.store }}</span>
+            <span class="text-gray-400">{{ e.get_kind_display }}</span>
+          </div>
+        </div>
+      </a>
+    {% empty %}
+      <p class="col-span-full py-4 text-gray-400">Nothing here.</p>
+    {% endfor %}
+  </div>
+  <p class="mt-6 text-sm"><a class="text-indigo-400 hover:underline" href="{% url 'ml_import_library' %}">Import a store library</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_duplicates' %}">Find duplicates</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_rip_queue' %}">Rip queue</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_catch_up' %}">Catch up</a></p>
 {% endblock content %}

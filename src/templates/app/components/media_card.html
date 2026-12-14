@@ -10,45 +10,12 @@
            data-src="{{ item.image }}"
            src="{{ IMG_NONE }}">
     </a>
-    {% with user=target_user|default:user %}
-      {% if media.status %}
-        <div class="absolute top-2 left-2 bg-gray-900/90 text-white text-xs px-2 py-1 rounded-md flex items-center shadow-md">
-          {% if media.status|status_config %}
-            <div class="w-4 h-4 {{ media.status|status_color }} {% if media.start_date or media.end_date %}mr-1.5{% endif %}">
-              {% include media.status|status_icon %}
-            </div>
-          {% endif %}
-
-          {% if media.end_date is not None %}
-            <span class="text-sm text-white">{{ media.end_date|date_format:user }}</span>
-          {% elif media.start_date is not None %}
-            <span class="text-sm text-white">{{ media.start_date|date_format:user }}</span>
-          {% endif %}
-
-        </div>
-      {% endif %}
-
-      {% if media.score|show_media_score:user %}
-        <div class="absolute {% if from_grid %}sm:top-2 sm:right-2 sm:left-auto{% endif %} top-10 left-2 bg-gray-900/90 text-white text-xs px-2 py-1 rounded-md flex items-center shadow-md">
-          {% include "app/icons/star.svg" with classes="w-4 h-4 text-yellow-400 mr-1 fill-current" %}
-          <span class="text-sm text-white">{{ media.formatted_score }}</span>
-        </div>
-      {% endif %}
-    {% endwith %}
-
-    {% if media.progress and media_type != MediaTypes.MOVIE.value %}
+    {% if media.progress and media_type != MediaTypes.MOVIE.value and media.status != "Completed" %}
       <div class="absolute bottom-2 left-2 bg-gray-900/90 text-white text-xs px-2 py-1 rounded-md flex items-center shadow-md">
         <span class="text-sm text-white">
           {{ media.formatted_progress }}
           {% if media.max_progress %}/ {{ media.max_progress }}{% endif %}
         </span>
-      </div>
-    {% endif %}
-
-    {% if media.repeats > 1 %}
-      <div class="absolute sm:bottom-2 sm:right-2 sm:left-auto bottom-10 left-2 bg-gray-900/90 text-white text-xs px-2 py-1 rounded-md flex items-center shadow-md">
-        {% include "app/icons/repeat.svg" with classes="w-4 h-4 text-slate-200 mr-1" %}
-        <span class="text-sm text-white">{{ media.repeats }}</span>
       </div>
     {% endif %}
 
@@ -107,6 +74,34 @@
     {% if item.release_year %}
       <div class="text-xs text-gray-400 mt-1">{{ item.release_year }}</div>
     {% endif %}
+    {% with user=target_user|default:user %}
+      {% if media.status or media.repeats > 1 or media.score|show_media_score:user %}
+        <div class="ml-card-meta mt-2 flex items-center justify-between gap-4">
+          {% if media.status %}
+            <span class="flex items-center gap-2 min-w-0">
+              {% if media.status|status_config %}
+                <span class="w-4 h-4 shrink-0 {{ media.status|status_color }}">{% include media.status|status_icon %}</span>
+              {% endif %}
+              <span class="truncate">
+                {% if media.end_date is not None %}{{ media.end_date|date_format:user }}{% elif media.start_date is not None %}{{ media.start_date|date_format:user }}{% else %}{{ media.status }}{% endif %}
+              </span>
+            </span>
+          {% endif %}
+          {% if media.repeats > 1 %}
+            <span class="flex items-center gap-1.5 shrink-0">
+              {% include "app/icons/repeat.svg" with classes="w-3.5 h-3.5 text-slate-200" %}
+              {{ media.repeats }}
+            </span>
+          {% endif %}
+          {% if media.score|show_media_score:user %}
+            <span class="flex items-center gap-1.5 shrink-0">
+              {% include "app/icons/star.svg" with classes="w-3.5 h-3.5 text-yellow-400 fill-current" %}
+              {{ media.formatted_score }}
+            </span>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endwith %}
   </div>
 
   {% if item.media_type == MediaTypes.EPISODE.value %}
