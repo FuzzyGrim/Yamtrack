@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.8.0
+
+Phase 10: the interface is organised around what you write and watch, not around settings screens.
+
+### Added
+
+- **Grouped sidebar**: Diary and journal, Watch, Play, Read, Listen, Events, Video, Collection, Friends. Each opens to its sub-pages (events by type, game library, browse by facet, videos). Media groups stay open.
+- **Diary page**: reviews first (poster small, title, stars, your text, spoilers folded, comments), with a dated tab grouped by month. Review text renders bold, italic, links and quotes, escaped first.
+- **Videos page** (the add-video form left the game library page).
+- **Music in the Journal**: one card per listening day with the track count and top albums.
+- **Franchises as a tree** of any depth: Marvel, then the Marvel Cinematic Universe, then Spider-Man (Holland), then films; Spider-Man (Maguire) sits in Marvel outside the MCU. Poster rows, rolled-up progress, add a sub-franchise, move under another (cycles refused). TMDB collections and title series are *series*; only Wikidata media franchises are franchises, and a series nests into the franchise most of its works belong to.
+- Steam import on the game library import page. Unplayed Steam games land on the list as Owned, not planned.
+
+### Changed
+
+- Friends and plans, Events, the game library, duplicates and import pages use the main layout, not the Settings layout.
+- A saved list filter that matches nothing (for example Wishlist with no wishlisted games) falls back to All with a notice, so My Games is never blank.
+- The franchise job now drains the whole library in rounds and remembers each work it asked, instead of the same fifty titles every hour.
+
 ## 0.7.1
 
 ### Added
