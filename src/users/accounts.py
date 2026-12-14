@@ -1,0 +1,125 @@
+"""Appearance, profile photo and linked sub-accounts."""
+
+import io
+
+from django.contrib import messages
+from django.contrib.auth import get_user_model, login
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect
+from django.views.decorators.http import require_GET, require_POST
+from PIL import Image, UnidentifiedImageError
+
+from users.models import ThemeChoices
+
+BACKEND = "django.contrib.auth.backends.ModelBackend"
+MAX_UPLOAD = 5 * 1024 * 1024
+AVATAR_PX = 256
+MAIN_KEY = "main_account_id"
+
+
+def _same_or_related(user, other):
+    """Return True for yourself, your sub-accounts and your owners."""
+    return (
+        user.pk == other.pk or user.is_ancestor_of(other) or other.is_ancestor_of(user)
+    )
+
+
+@require_POST
+def set_theme(request):
+    """Save the colour theme."""
+    theme = request.POST.get("theme", "")
+    if theme in ThemeChoices.values:
+        request.user.theme = theme
+        request.user.save(update_fields=["theme"])
+    else:
+        messages.error(request, "Unknown theme.")
+    return redirect("account")
+
+
+@require_POST
+def upload_avatar(request):
+    """Store a profile photo, cropped square and shrunk to a small JPEG."""
+    upload = request.FILES.get("avatar")
+    if request.POST.get("remove"):
+        request.user.avatar = None
+    elif upload is None or upload.size > MAX_UPLOAD:
+        messages.error(request, "Choose an image under 5 MB.")
+        return redirect("account")
+    else:
+        try:
+            image = Image.open(upload)
+            image.load()
+            image = image.convert("RGB")
+        except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+            messages.error(request, "That file is not an image I can read.")
+            return redirect("account")
+        side = min(image.size)
+        left, top = (image.width - side) // 2, (image.height - side) // 2
+        image = image.crop((left, top, left + side, top + side)).resize(
+            (AVATAR_PX, AVATAR_PX)
+        )
+        out = io.BytesIO()
+        image.save(out, "JPEG", quality=85)
+        request.user.avatar = out.getvalue()
+    request.user.save(update_fields=["avatar"])
+    messages.success(request, "Profile photo updated.")
+    return redirect("account")
+
+
+@require_GET
+def avatar(request, username):
+    """Serve a profile photo to you, your sub-accounts and your owners."""
+    target = get_object_or_404(get_user_model(), username=username)
+    if not _same_or_related(request.user, target) or not target.avatar:
+        raise Http404
+    response = HttpResponse(bytes(target.avatar), content_type="image/jpeg")
+    response["Cache-Control"] = "private, max-age=300"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@require_POST
+def add_sub_account(request):
+    """Create an account below yours. It has its own library, and you can switch in."""
+    model = get_user_model()
+    name = request.POST.get("username", "").strip()
+    password = request.POST.get("password", "")
+    if request.user.is_demo:
+        messages.error(request, "Not available for the demo account.")
+    elif not name or model.objects.filter(username__iexact=name).exists():
+        messages.error(request, "Pick a username that is not taken.")
+    else:
+        try:
+            validate_password(password)
+        except ValidationError as e:
+            messages.error(request, " ".join(e.messages))
+        else:
+            model.objects.create_user(
+                username=name, password=password, parent=request.user
+            )
+            messages.success(request, f"Account {name} added.")
+    return redirect("account")
+
+
+@require_POST
+def switch_account(request, username):
+    """Become one of your sub-accounts."""
+    target = get_object_or_404(get_user_model(), username=username)
+    if not request.user.is_ancestor_of(target):
+        raise Http404
+    main_id = request.session.get(MAIN_KEY) or request.user.pk
+    login(request, target, backend=BACKEND)
+    request.session[MAIN_KEY] = main_id
+    return redirect("home")
+
+
+@require_POST
+def switch_back(request):
+    """Return to the account you switched from."""
+    main = get_user_model().objects.filter(pk=request.session.get(MAIN_KEY)).first()
+    if main is None or not main.is_ancestor_of(request.user):
+        raise Http404
+    login(request, main, backend=BACKEND)
+    return redirect("account")

@@ -1,0 +1,65 @@
+import io
+
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+from django.urls import reverse
+from PIL import Image
+
+
+class AccountTests(TestCase):
+    """Theme, profile photo and sub-accounts."""
+
+    def setUp(self):
+        """Log in a main account."""
+        self.model = get_user_model()
+        self.main = self.model.objects.create_user("main", password="pw-Strong-12")  # noqa: S106
+        self.client.login(username="main", password="pw-Strong-12")  # noqa: S106
+
+    def test_theme_is_saved_and_applied(self):
+        """A known theme is stored and shows on the page; an unknown one is not."""
+        self.client.post(reverse("set_theme"), {"theme": "nord"})
+        self.main.refresh_from_db()
+        self.assertEqual(self.main.theme, "nord")
+        self.assertContains(self.client.get(reverse("account")), 'data-theme="nord"')
+        self.client.post(reverse("set_theme"), {"theme": "x"})
+        self.main.refresh_from_db()
+        self.assertEqual(self.main.theme, "nord")
+
+    def test_avatar_upload_is_resized_and_private(self):
+        """A photo becomes a square JPEG; strangers cannot read it."""
+        buf = io.BytesIO()
+        Image.new("RGB", (600, 300), "red").save(buf, "PNG")
+        self.client.post(
+            reverse("upload_avatar"),
+            {"avatar": SimpleUploadedFile("a.png", buf.getvalue(), "image/png")},
+        )
+        got = self.client.get(reverse("avatar", args=["main"]))
+        self.assertEqual(Image.open(io.BytesIO(got.content)).size, (256, 256))
+        self.model.objects.create_user("other", password="pw-Strong-12")  # noqa: S106
+        self.client.login(username="other", password="pw-Strong-12")  # noqa: S106
+        self.assertEqual(
+            self.client.get(reverse("avatar", args=["main"])).status_code, 404
+        )
+        self.client.post(
+            reverse("upload_avatar"), {"avatar": SimpleUploadedFile("a.txt", b"nope")}
+        )
+        self.assertFalse(self.model.objects.get(username="other").avatar)
+
+    def test_sub_account_hierarchy_and_switching(self):
+        """The main account adds a child, switches in and back; a child stays down."""
+        self.client.post(
+            reverse("add_sub_account"), {"username": "kid", "password": "pw-Strong-12"}
+        )
+        kid = self.model.objects.get(username="kid")
+        self.assertEqual(kid.parent, self.main)
+        self.client.post(reverse("switch_account", args=["kid"]))
+        self.assertContains(self.client.get(reverse("account")), "Back to main account")
+        self.client.post(reverse("switch_back"))
+        self.assertContains(self.client.get(reverse("account")), "kid")
+        self.client.logout()
+        self.client.login(username="kid", password="pw-Strong-12")  # noqa: S106
+        self.assertEqual(
+            self.client.post(reverse("switch_account", args=["main"])).status_code, 404
+        )
+        self.assertEqual(self.client.post(reverse("switch_back")).status_code, 404)

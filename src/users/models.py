@@ -127,8 +127,43 @@ class WeekStartDayChoices(models.TextChoices):
     SUNDAY = "sunday", _("Sunday")
 
 
+class ThemeChoices(models.TextChoices):
+    """Colour themes, applied by static/css/themes.css."""
+
+    DARK = "dark", _("Dark")
+    AMOLED = "amoled", _("AMOLED black")
+    LETTERBOXD = "letterboxd", _("Letterboxd")
+    NORD = "nord", _("Nord")
+    MIDNIGHT = "midnight", _("Midnight")
+    MOCHA = "mocha", _("Mocha")
+
+
 class User(AbstractUser):
     """Custom user model."""
+
+    theme = models.CharField(
+        max_length=20, default=ThemeChoices.DARK, choices=ThemeChoices
+    )
+    parent = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="sub_accounts",
+        help_text=_("The account that owns this one; it can switch into it"),
+    )
+    avatar = models.BinaryField(null=True, blank=True, editable=False)
+
+    def is_ancestor_of(self, other):
+        """Return True when other sits below this account in the hierarchy."""
+        seen = set()
+        node = other.parent
+        while node is not None and node.pk not in seen:
+            if node.pk == self.pk:
+                return True
+            seen.add(node.pk)
+            node = node.parent
+        return False
 
     is_demo = models.BooleanField(default=False)
 

@@ -1,9 +1,19 @@
 from django.urls import path
 
-from users import views
+from users import accounts, views
 
 urlpatterns = [
     path("settings/account", views.account, name="account"),
+    path("settings/theme", accounts.set_theme, name="set_theme"),
+    path("settings/avatar", accounts.upload_avatar, name="upload_avatar"),
+    path("avatar/<str:username>", accounts.avatar, name="avatar"),
+    path("settings/accounts/add", accounts.add_sub_account, name="add_sub_account"),
+    path(
+        "settings/accounts/switch/<str:username>",
+        accounts.switch_account,
+        name="switch_account",
+    ),
+    path("settings/accounts/back", accounts.switch_back, name="switch_back"),
     path("settings/notifications", views.notifications, name="notifications"),
     path("notifications/search/", views.search_items, name="search_notification_items"),
     path(

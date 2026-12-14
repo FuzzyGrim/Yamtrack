@@ -10,6 +10,7 @@
 
 {% block settings_content %}
   <div class="space-y-6">
+    {% include "users/components/appearance.html" %}
     <div class="bg-[#2a2f35] rounded-lg p-6">
       <div class="flex items-center mb-5">
         {% include "app/icons/person.svg" with classes="w-6 h-6 text-indigo-400 mr-3" %}
@@ -70,6 +71,8 @@
         </div>
       </form>
     </div>
+
+    {% include "users/components/sub_accounts.html" %}
 
     <div class="bg-[#2a2f35] rounded-lg p-6">
       <div class="flex items-center mb-5">

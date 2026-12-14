@@ -1,0 +1,25 @@
+{% load i18n %}
+<div class="bg-[#2a2f35] rounded-lg p-6">
+  <h2 class="text-xl font-semibold mb-1">{% trans "Accounts" %}</h2>
+  <p class="text-gray-400 text-sm mb-4">{% trans "Add other accounts under this one. Each keeps its own library and ratings; you can switch into any account below yours." %}</p>
+  {% if user.parent %}<p class="text-sm text-gray-400 mb-3">{% blocktrans with name=user.parent.username %}This account belongs to {{ name }}.{% endblocktrans %}</p>{% endif %}
+  {% if switched %}
+    <form method="post" action="{% url 'switch_back' %}" class="mb-4">{% csrf_token %}<button class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm">{% trans "Back to main account" %}</button></form>
+  {% endif %}
+  <ul class="space-y-2 mb-4">
+    {% for sub in sub_accounts %}
+      <li class="flex items-center justify-between gap-3 bg-[#39404b] rounded-md p-3">
+        <span class="flex items-center gap-3">{% include "users/components/avatar.html" with who=sub %}{{ sub.username }}</span>
+        <form method="post" action="{% url 'switch_account' sub.username %}">{% csrf_token %}<button class="px-3 py-1 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm">{% trans "Switch" %}</button></form>
+      </li>
+    {% empty %}
+      <li class="text-sm text-gray-400">{% trans "No other accounts yet." %}</li>
+    {% endfor %}
+  </ul>
+  <form method="post" action="{% url 'add_sub_account' %}" class="flex flex-wrap gap-3 text-sm">
+    {% csrf_token %}
+    <input name="username" required placeholder="{% trans 'Username' %}" class="py-2 px-3 bg-[#39404b] rounded-md border border-gray-600">
+    <input name="password" type="password" required autocomplete="new-password" placeholder="{% trans 'Password' %}" class="py-2 px-3 bg-[#39404b] rounded-md border border-gray-600">
+    <button class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">{% trans "Add account" %}</button>
+  </form>
+</div>
