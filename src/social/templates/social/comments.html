@@ -1,0 +1,18 @@
+{% extends "users/base.html" %}
+{% block title %}Friends and plans{% endblock title %}
+{% block settings_content %}
+  <h1 class="text-2xl font-semibold mb-4">Comments on {{ work.title }}</h1>
+  {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
+  {% for c in comments %}
+    <div class="border-t border-[#2c3136] py-2 text-sm {% if c.parent_id %}ml-6{% endif %}">
+      <span class="text-gray-400">{{ c.author.username }}, {{ c.get_visibility_display }}{% if c.spoiler %}, spoiler{% endif %}</span>
+      {% if c.spoiler %}<details><summary>Show</summary>{{ c.body|linebreaks }}</details>{% else %}{{ c.body|linebreaks }}{% endif %}
+      <form method="post" class="mt-1">{% csrf_token %}<input type="hidden" name="parent" value="{{ c.id }}"><input name="body" placeholder="Reply" class="bg-[#2c3136] rounded px-2 py-1"><input type="hidden" name="visibility" value="{{ c.visibility }}"><button class="text-indigo-400">Reply</button></form>
+    </div>
+  {% empty %}<p class="text-gray-400">No comments.</p>{% endfor %}
+  <form method="post" class="mt-4 text-sm">{% csrf_token %}
+    <textarea name="body" rows="3" class="w-full bg-[#2c3136] rounded p-2"></textarea>
+    <select name="visibility" class="bg-[#2c3136] rounded px-2 py-1"><option value="private">Only me</option><option value="friends">Friends</option></select>
+    <label><input type="checkbox" name="spoiler"> Spoiler</label> <button class="bg-indigo-600 rounded px-3 py-1">Post</button>
+  </form>
+{% endblock settings_content %}

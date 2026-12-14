@@ -1,0 +1,22 @@
+{% extends "users/base.html" %}
+{% block title %}Friends and plans{% endblock title %}
+{% block settings_content %}
+  <h1 class="text-2xl font-semibold mb-4">{{ plan.title }}</h1>
+  {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
+  <p class="text-sm mb-3">Owner: {{ plan.owner.username }}. Members: {% for m in members %}{{ m.user.username }}{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}</p>
+  <ul class="text-sm mb-4">
+    {% for i in items %}
+      <li class="py-1"><a class="hover:underline" href="{% url 'ml_work' i.work.id %}">{{ i.work.title }}</a>
+        {% if i.note %}<span class="text-gray-400">{{ i.note }}</span>{% endif %} added by {{ i.added_by.username }}
+        {% if i.done %}(done){% else %}<form method="post" action="{% url 'ml_plan_item' plan.id %}" class="inline">{% csrf_token %}<input type="hidden" name="done" value="{{ i.id }}"><button class="text-indigo-400">Done</button></form>{% endif %}</li>
+    {% empty %}<li class="text-gray-400">Nothing yet.</li>{% endfor %}
+  </ul>
+  <form method="post" action="{% url 'ml_plan_item' plan.id %}" class="flex gap-2 text-sm mb-4">{% csrf_token %}
+    <input name="work" placeholder="Work id" class="bg-[#2c3136] rounded px-2 py-1"><input name="note" placeholder="Note" class="bg-[#2c3136] rounded px-2 py-1"><button class="bg-indigo-600 rounded px-3 py-1">Add</button>
+  </form>
+  {% if is_owner %}
+    <form method="post" action="{% url 'ml_plan_member' plan.id %}" class="flex gap-2 text-sm">{% csrf_token %}
+      <input name="username" placeholder="Friend's username" class="bg-[#2c3136] rounded px-2 py-1"><button class="bg-indigo-600 rounded px-3 py-1">Add person</button>
+    </form>
+  {% endif %}
+{% endblock settings_content %}
