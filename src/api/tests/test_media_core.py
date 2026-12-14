@@ -427,7 +427,7 @@ class MediaCoreTests(YamtrackApiTestCase):
         """Tracking a game should store the progress in minutes, like PATCH."""
         response = self._post_manual(
             MediaTypes.GAME.value,
-            {"title": "Manual Game", "progress": 90},
+            {"title": "Manual Game", "progress": 90, "status": "In progress"},
         )
 
         self.assertEqual(response.status_code, 201)
@@ -443,6 +443,7 @@ class MediaCoreTests(YamtrackApiTestCase):
             MediaTypes.MOVIE.value,
             {
                 "title": "Manual Movie",
+                "status": "Completed",
                 "start_date": "2024-02-01T00:00:00Z",
                 "end_date": "2024-01-01T00:00:00Z",
             },
