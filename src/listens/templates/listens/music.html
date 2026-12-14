@@ -1,22 +1,52 @@
 {% extends "base.html" %}
 {% block title %}Music{% endblock title %}
 {% block content %}
-  <h1 class="text-2xl font-semibold mb-2">Music</h1>
-  <p class="mb-4 text-sm space-x-3"><a class="text-indigo-400 hover:underline" href="{% url 'ml_music' %}">Overview</a><a class="text-indigo-400 hover:underline" href="{% url 'ml_import_music' %}">Import history</a></p>
-  <form method="get" class="flex gap-2 mb-4 text-sm items-center">
-    <select name="period" class="bg-[#2c3136] rounded px-2 py-1" onchange="this.form.submit()">
-      {% for p, label in periods %}<option value="{{ p }}" {% if p == period %}selected{% endif %}>{{ label }}</option>{% endfor %}
-    </select>
-    <span class="text-gray-400">{{ total }} listens, {{ hours }} hours</span>
-    {% for y in years %}<a class="text-indigo-400 hover:underline" href="{% url 'ml_rewind' y %}">Rewind {{ y }}</a>{% endfor %}
-  </form>
-  <div class="grid md:grid-cols-3 gap-4 mb-6 text-sm">
-    <section class="rounded-lg bg-[#2c3136] p-4"><h2 class="font-medium mb-2">Artists</h2><ol class="space-y-1">{% for a in artists %}<li><a class="hover:underline" href="{% url 'ml_artist' %}?name={{ a.artist|urlencode }}">{{ a.artist }}</a> <span class="text-gray-400">{{ a.n }}</span></li>{% empty %}<li class="text-gray-400">No listens yet.</li>{% endfor %}</ol></section>
-    <section class="rounded-lg bg-[#2c3136] p-4"><h2 class="font-medium mb-2">Tracks</h2><ol class="space-y-1">{% for t in tracks %}<li>{{ t.track }} <span class="text-gray-400">{{ t.artist }}, {{ t.n }}</span></li>{% endfor %}</ol></section>
-    <section class="rounded-lg bg-[#2c3136] p-4"><h2 class="font-medium mb-2">Albums</h2><ol class="space-y-1">{% for r in releases %}<li>{{ r.release }} <span class="text-gray-400">{{ r.artist }}, {{ r.n }}</span></li>{% endfor %}</ol></section>
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div class="flex items-center gap-3">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7 text-indigo-400"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <h1 class="text-2xl font-semibold">Music</h1>
+    </div>
+    <a href="{% url 'ml_import_music' user.username %}" class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 transition-colors px-4 py-2 text-sm font-medium text-white">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+      Import history
+    </a>
   </div>
-  <h2 class="font-medium mb-2">Recent</h2>
-  <table class="w-full text-sm"><tbody>
-    {% for l in recent %}<tr class="border-t border-[#2c3136]"><td class="py-1">{{ l.track }}</td><td><a class="hover:underline" href="{% url 'ml_artist' %}?name={{ l.artist|urlencode }}">{{ l.artist }}</a></td><td class="text-gray-400">{{ l.release }}</td><td class="text-gray-400">{{ l.listened_at|date:"Y-m-d H:i" }}</td></tr>{% endfor %}
-  </tbody></table>
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div class="inline-flex rounded-lg bg-[#2c3136] p-1 text-sm">
+      {% for p, label in periods %}
+        <a href="?period={{ p }}" class="rounded-md px-3 py-1.5 transition-colors {% if p == period %}bg-indigo-600 text-white{% else %}text-gray-400 hover:text-white{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+    {% if years %}
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <span class="text-gray-500">Rewind</span>
+        {% for y in years %}<a href="{% url 'ml_rewind' user.username y %}" class="rounded-full bg-[#2c3136] hover:bg-[#363c42] px-3 py-1 text-gray-300 transition-colors">{{ y }}</a>{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+    {% for value, label in tiles %}
+      <div class="rounded-lg bg-[#2c3136] p-4"><div class="text-2xl font-semibold">{{ value }}</div><div class="text-xs uppercase tracking-wide text-gray-400">{{ label }}</div></div>
+    {% endfor %}
+  </div>
+  <div class="grid lg:grid-cols-3 gap-4 mb-8 text-sm">
+    {% include "listens/_toplist.html" with title="Top artists" rows=artists kind="artist" %}
+    {% include "listens/_toplist.html" with title="Top tracks" rows=tracks kind="track" %}
+    {% include "listens/_toplist.html" with title="Top albums" rows=releases kind="album" %}
+  </div>
+  <h2 class="font-medium mb-3">Recent listens</h2>
+  <div class="rounded-lg bg-[#2c3136] overflow-hidden">
+    <table class="w-full text-sm">
+      <tbody>
+        {% for l in recent %}
+          <tr class="border-t border-[#23272b] first:border-0 hover:bg-[#363c42]">
+            <td class="px-4 py-2">{{ l.track }}</td>
+            <td class="px-2"><a class="hover:underline" href="{% url 'ml_artist' user.username %}?name={{ l.artist|urlencode }}">{{ l.artist }}</a></td>
+            <td class="px-2 text-gray-400 hidden md:table-cell">{{ l.release }}</td>
+            <td class="px-4 text-right text-gray-400 whitespace-nowrap">{{ l.listened_at|date:"Y-m-d H:i" }}</td>
+          </tr>
+        {% empty %}<tr><td class="px-4 py-3 text-gray-400">Nothing yet. Import your history or point a player at the endpoint.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% endblock content %}

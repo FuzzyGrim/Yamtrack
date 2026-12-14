@@ -270,19 +270,29 @@ class PageTests(TestCase):
 
     def test_pages_render(self):
         """Overview, artist, rewind and import pages show the data."""
-        page = self.client.get(reverse("ml_music") + "?period=all")
+        page = self.client.get(reverse("ml_music", args=["p"]) + "?period=all")
         self.assertContains(page, "Yoko Kanno")
-        artist = reverse("ml_artist")
+        artist = reverse("ml_artist", args=["p"])
         self.assertContains(self.client.get(artist + "?name=yoko kanno"), "Top tracks")
         self.assertEqual(self.client.get(artist + "?name=nobody").status_code, 404)
         year = datetime.now(UTC).year
         self.assertContains(
-            self.client.get(reverse("ml_rewind", args=[year])), "Rewind"
+            self.client.get(reverse("ml_rewind", args=["p", year])), "Rewind"
         )
         self.assertEqual(
-            self.client.get(reverse("ml_rewind", args=[1999])).status_code, 404
+            self.client.get(reverse("ml_rewind", args=["p", 1999])).status_code, 404
         )
-        self.assertEqual(self.client.get(reverse("ml_import_music")).status_code, 200)
+        self.assertEqual(
+            self.client.get(reverse("ml_import_music", args=["p"])).status_code, 200
+        )
+        self.assertContains(page, 'href="/p/music"')
+
+    def test_music_is_private_and_old_address_redirects(self):
+        """Another user cannot open your music page; /ml/music/ moves on."""
+        self.assertEqual(self.client.get("/someone-else/music").status_code, 404)
+        self.assertRedirects(
+            self.client.get("/ml/music/"), "/p/music", fetch_redirect_response=False
+        )
 
     def test_homepage_summary_needs_token(self):
         """The summary needs the token header and returns flat numbers."""

@@ -2,7 +2,7 @@
 {% block title %}{{ name }}{% endblock title %}
 {% block content %}
   <h1 class="text-2xl font-semibold mb-2">{{ name }}</h1>
-  <p class="mb-4 text-sm space-x-3"><a class="text-indigo-400 hover:underline" href="{% url 'ml_music' %}">Overview</a><a class="text-indigo-400 hover:underline" href="{% url 'ml_import_music' %}">Import history</a></p>
+  <p class="mb-4 text-sm"><a class="text-indigo-400 hover:underline" href="{% url 'ml_music' user.username %}">&larr; Music</a></p>
   <p class="text-sm text-gray-400 mb-4">{{ total }} listens, {{ hours }} hours. First {{ span.first|date:"Y-m-d" }}, latest {{ span.last|date:"Y-m-d" }}.</p>
   <div class="grid md:grid-cols-2 gap-4 text-sm">
     <section class="rounded-lg bg-[#2c3136] p-4"><h2 class="font-medium mb-2">Top tracks</h2><ol class="space-y-1">{% for t in tracks %}<li>{{ t.track }} <span class="text-gray-400">{{ t.n }}</span></li>{% endfor %}</ol></section>

@@ -29,7 +29,9 @@
     --color-yellow-500: oklch(79.5% 0.184 86.047);
     --color-yellow-600: oklch(68.1% 0.162 75.834);
     --color-lime-400: oklch(84.1% 0.238 128.85);
+    --color-green-300: oklch(87.1% 0.15 154.449);
     --color-green-400: oklch(79.2% 0.209 151.711);
+    --color-green-500: oklch(72.3% 0.219 149.579);
     --color-green-600: oklch(62.7% 0.194 149.214);
     --color-emerald-300: oklch(84.5% 0.143 164.978);
     --color-emerald-400: oklch(76.5% 0.177 163.223);
@@ -1224,6 +1226,12 @@
   .border-\[\#3a4046\] {
     border-color: #3a4046;
   }
+  .border-\[\#454c53\] {
+    border-color: #454c53;
+  }
+  .border-\[\#23272b\] {
+    border-color: #23272b;
+  }
   .border-gray-300 {
     border-color: var(--color-gray-300);
   }
@@ -1419,6 +1427,12 @@
       background-color: color-mix(in oklab, var(--color-green-400) 10%, transparent);
     }
   }
+  .bg-green-500\/10 {
+    background-color: color-mix(in srgb, oklch(72.3% 0.219 149.579) 10%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-green-500) 10%, transparent);
+    }
+  }
   .bg-green-600\/15 {
     background-color: color-mix(in srgb, oklch(62.7% 0.194 149.214) 15%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
@@ -1438,6 +1452,12 @@
     background-color: color-mix(in srgb, oklch(58.5% 0.233 277.117) 10%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-indigo-500) 10%, transparent);
+    }
+  }
+  .bg-indigo-500\/20 {
+    background-color: color-mix(in srgb, oklch(58.5% 0.233 277.117) 20%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-indigo-500) 20%, transparent);
     }
   }
   .bg-indigo-600 {
@@ -1484,6 +1504,12 @@
   }
   .bg-red-500 {
     background-color: var(--color-red-500);
+  }
+  .bg-red-500\/10 {
+    background-color: color-mix(in srgb, oklch(63.7% 0.237 25.331) 10%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-red-500) 10%, transparent);
+    }
   }
   .bg-red-600 {
     background-color: var(--color-red-600);
@@ -1674,6 +1700,9 @@
   .px-4 {
     padding-inline: calc(var(--spacing) * 4);
   }
+  .px-5 {
+    padding-inline: calc(var(--spacing) * 5);
+  }
   .px-6 {
     padding-inline: calc(var(--spacing) * 6);
   }
@@ -1700,6 +1729,9 @@
   }
   .py-4 {
     padding-block: calc(var(--spacing) * 4);
+  }
+  .py-8 {
+    padding-block: calc(var(--spacing) * 8);
   }
   .py-12 {
     padding-block: calc(var(--spacing) * 12);
@@ -1906,6 +1938,9 @@
   }
   .text-gray-600 {
     color: var(--color-gray-600);
+  }
+  .text-green-300 {
+    color: var(--color-green-300);
   }
   .text-green-400 {
     color: var(--color-green-400);
@@ -2215,6 +2250,10 @@
     content: var(--tw-content);
     border-color: var(--color-white);
   }
+  .first\:border-0:first-child {
+    border-style: var(--tw-border-style);
+    border-width: 0px;
+  }
   .first\:pt-0:first-child {
     padding-top: 0px;
   }
@@ -2229,6 +2268,9 @@
       --tw-scale-z: 110%;
       scale: var(--tw-scale-x) var(--tw-scale-y);
     }
+    .hover\:border-indigo-500:hover {
+      border-color: var(--color-indigo-500);
+    }
     .hover\:bg-\[\#2a2e33\]:hover {
       background-color: #2a2e33;
     }
@@ -2237,6 +2279,9 @@
     }
     .hover\:bg-\[\#343a40\]:hover {
       background-color: #343a40;
+    }
+    .hover\:bg-\[\#363c42\]:hover {
+      background-color: #363c42;
     }
     .hover\:bg-\[\#454d5a\]:hover {
       background-color: #454d5a;
@@ -2546,6 +2591,9 @@
     .md\:hidden {
       display: none;
     }
+    .md\:table-cell {
+      display: table-cell;
+    }
     .md\:h-40 {
       height: calc(var(--spacing) * 40);
     }
@@ -2576,6 +2624,9 @@
     }
     .md\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .md\:grid-cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
     .md\:flex-row {
       flex-direction: row;

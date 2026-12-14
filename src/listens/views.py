@@ -15,8 +15,28 @@ from ownership.models import Entitlement
 
 
 @login_required
-def music(request):
+def legacy_music(request):
+    """Send the old /ml/music/ address to the new one."""
+    return redirect("ml_music", username=request.user.username)
+
+
+def _bars(rows):
+    """Add pct, the share of the largest count, to each top-list row."""
+    rows = list(rows)
+    top = max((r["n"] for r in rows), default=1)
+    return [{**r, "pct": round(100 * r["n"] / top)} for r in rows]
+
+
+def _own(request, username):
+    """Music is private: only the signed-in user's own page exists."""
+    if username.lower() != request.user.username.lower():
+        raise Http404
+
+
+@login_required
+def music(request, username):
     """Recent listens and the top lists for a period."""
+    _own(request, username)
     period = request.GET.get("period", "month")
     qs = stats.listens(request.user, stats.since_period(period))
     context = {
@@ -27,11 +47,15 @@ def music(request):
             ("year", "Last 365 days"),
             ("all", "All time"),
         ],
-        "total": qs.count(),
-        "hours": stats.hours(qs),
-        "artists": stats.top_artists(qs),
-        "tracks": stats.top_tracks(qs),
-        "releases": stats.top_releases(qs),
+        "tiles": [
+            (qs.count(), "Listens"),
+            (stats.hours(qs), "Hours"),
+            (qs.values("artist").distinct().count(), "Artists"),
+            (qs.values("name_key").distinct().count(), "Tracks"),
+        ],
+        "artists": _bars(stats.top_artists(qs)),
+        "tracks": _bars(stats.top_tracks(qs)),
+        "releases": _bars(stats.top_releases(qs)),
         "recent": stats.listens(request.user)[:30],
         "years": sorted(
             {m["month"].year for m in stats.per_month(stats.listens(request.user))},
@@ -42,8 +66,9 @@ def music(request):
 
 
 @login_required
-def artist(request):
+def artist(request, username):
     """One artist: counts, top tracks and years."""
+    _own(request, username)
     name = request.GET.get("name", "")
     qs = stats.listens(request.user).filter(artist__iexact=name)
     if not name or not qs.exists():
@@ -61,8 +86,9 @@ def artist(request):
 
 
 @login_required
-def rewind(request, year):
+def rewind(request, username, year):
     """Show a year of listening."""
+    _own(request, username)
     start, end = stats.year_range(year)
     qs = stats.listens(request.user, start, end)
     if not qs.exists():
@@ -82,8 +108,9 @@ def rewind(request, year):
 
 @login_required
 @require_http_methods(["GET", "POST"])
-def import_music(request):
-    """Upload ListenBrainz, Spotify or Last.fm history."""
+def import_music(request, username):
+    """Upload ListenBrainz, Spotify, Last.fm or Koito history."""
+    _own(request, username)
     if request.method == "POST":
         upload = request.FILES.get("file")
         if not upload:
@@ -95,7 +122,7 @@ def import_music(request):
                 messages.error(request, f"Import stopped: {e}. Repeating it is safe.")
             else:
                 messages.success(request, f"Imported: {counts}")
-        return redirect("ml_import_music")
+        return redirect("ml_import_music", username=request.user.username)
     return render(request, "listens/import_music.html")
 
 

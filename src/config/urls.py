@@ -33,7 +33,7 @@ urlpatterns = [
         name="javascript-catalog",
     ),
     path("1/", include("listens.urls")),
-    path("ml/music/", include("listens.web_urls")),
+    path("", include("listens.web_urls")),
     path("api/v1/homepage/summary", listens_views.homepage_summary),
     path("ml/", include("ledger.urls")),
     path("", include("app.urls")),
