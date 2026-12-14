@@ -123,6 +123,7 @@ INSTALLED_APPS = [
     "listens",
     "ownership",
     "relations",
+    "gameplay",
     "integrations",
     "lists",
     "users",
@@ -754,3 +755,4 @@ if not REGISTRATION:
 REDIRECT_LOGIN_TO_SSO = config("REDIRECT_LOGIN_TO_SSO", default=False, cast=bool)
 
 SESSION_COOKIE_AGE = config("SESSION_COOKIE_AGE", default=60 * 60 * 24 * 14, cast=int)
+ML_SAVE_ANALYZER_CMD = config("ML_SAVE_ANALYZER_CMD", default="")

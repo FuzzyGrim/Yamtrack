@@ -9,6 +9,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog.models import Work
+from gameplay import panel
 from ledger import backfill, markdown, services
 from ledger.jsonl_export import export_jsonl
 from ledger.jsonl_import import import_jsonl
@@ -48,6 +49,7 @@ def work_detail(request, work_id):
         .exclude(work=work)
         .select_related("work", "franchise"),
         "claims": work.claims.all(),
+        "play": panel.panel(user, work),
         "ids": work.external_ids.all(),
     }
     return render(request, "ledger/work_detail.html", context)

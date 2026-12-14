@@ -72,6 +72,8 @@
         </form>
       </section>
 
+      {% if play %}{% include "gameplay/_panel.html" %}{% endif %}
+
       {% if relations or franchise_works %}
         <section class="rounded-lg bg-[#2c3136] p-4" id="relations">
           <h2 class="font-medium mb-2">Relations</h2>

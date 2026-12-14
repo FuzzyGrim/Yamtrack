@@ -1,0 +1,70 @@
+{% with work_id=work.id %}
+<section class="rounded-lg bg-[#2c3136] p-4" id="play">
+  <h2 class="font-medium mb-3">How you play it</h2>
+  <div class="grid md:grid-cols-3 gap-3 mb-4 text-sm">
+    {% for m in play.modes %}
+      <form method="post" action="{% url 'gp_mode' work_id %}" class="rounded bg-[#23272b] p-3 space-y-2">{% csrf_token %}
+        <input type="hidden" name="kind" value="{{ m.kind }}">
+        <div class="text-gray-400">{{ m.label }}</div>
+        <select name="status" class="w-full bg-[#1f2327] rounded px-2 py-1">
+          {% for s in m.statuses %}<option {% if m.current.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select>
+        <select name="completion" class="w-full bg-[#1f2327] rounded px-2 py-1">
+          {% for value, label in play.completions %}<option value="{{ value }}" {% if m.current.completion == value %}selected{% endif %}>{% if value %}{{ label }}{% else %}No completion flag{% endif %}</option>{% endfor %}
+        </select>
+        <button class="bg-indigo-600 rounded px-3 py-1">Save</button>
+      </form>
+    {% endfor %}
+  </div>
+
+  <h3 class="font-medium mb-1 text-sm">Runs</h3>
+  <ul class="text-sm space-y-1 mb-2">
+    {% for r in play.runs %}<li>{{ r.label|default:"Run" }}{% if r.started_on %} · {{ r.started_on }}{% endif %}{% if r.hours %} · {{ r.hours }} h{% endif %}{% if r.outcome %} · {{ r.outcome }}{% endif %}{% if r.summary %} <span class="text-gray-500">{% for k, v in r.summary.items %}{{ k }} {{ v }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</li>{% empty %}<li class="text-gray-500">No runs yet.</li>{% endfor %}
+  </ul>
+  <form method="post" action="{% url 'gp_run' work_id %}" class="flex flex-wrap gap-2 mb-4 text-sm">{% csrf_token %}
+    <input name="label" placeholder="Run (NG+, Hard...)" class="bg-[#23272b] rounded px-2 py-1">
+    <input name="started_on" type="date" class="bg-[#23272b] rounded px-2 py-1 scheme-dark">
+    <input name="ended_on" type="date" class="bg-[#23272b] rounded px-2 py-1 scheme-dark">
+    <input name="hours" placeholder="hours" class="bg-[#23272b] rounded px-2 py-1 w-20">
+    <input name="outcome" placeholder="outcome" class="bg-[#23272b] rounded px-2 py-1 w-28">
+    <button class="bg-indigo-600 rounded px-3 py-1">Add run</button>
+  </form>
+
+  <h3 class="font-medium mb-1 text-sm">Identities and ranks</h3>
+  <ul class="text-sm space-y-1 mb-2">
+    {% for i in play.identities %}<li>{{ i.identity.handle }} <span class="text-gray-500">{{ i.identity.platform }}</span>: {% for s in i.latest %}{{ s.label }} {{ s.rank|default_if_none:"" }} <span class="text-gray-500">({{ s.taken_on }})</span>{% if not forloop.last %}, {% endif %}{% endfor %}</li>{% empty %}<li class="text-gray-500">None yet.</li>{% endfor %}
+  </ul>
+  <form method="post" action="{% url 'gp_rank' work_id %}" class="flex flex-wrap gap-2 mb-4 text-sm">{% csrf_token %}
+    <input name="handle" required placeholder="Handle" class="bg-[#23272b] rounded px-2 py-1">
+    <input name="platform" placeholder="Platform" class="bg-[#23272b] rounded px-2 py-1 w-28">
+    <input name="label" placeholder="Rank name" class="bg-[#23272b] rounded px-2 py-1 w-32">
+    <input name="rank" placeholder="Rank" class="bg-[#23272b] rounded px-2 py-1 w-20">
+    <input name="season" placeholder="Season" class="bg-[#23272b] rounded px-2 py-1 w-24">
+    <button class="bg-indigo-600 rounded px-3 py-1">Save snapshot</button>
+  </form>
+
+  <h3 class="font-medium mb-1 text-sm">Achievements {% if play.achievement_total %}<span class="text-gray-500">{{ play.achievement_unlocked }} of {{ play.achievement_total }}</span>{% endif %}</h3>
+  <ul class="text-sm space-y-0.5 mb-2">
+    {% for a in play.achievements %}<li class="{% if not a.unlocked_at %}text-gray-500{% endif %}">{{ a.name }}{% if a.points %} · {{ a.points }} pts{% endif %}{% if a.rarity %} · {{ a.rarity }}%{% endif %}{% if a.unlocked_at %} · {{ a.unlocked_at|date:"j M Y" }}{% endif %}</li>{% endfor %}
+  </ul>
+  <details class="text-sm">
+    <summary class="cursor-pointer text-indigo-400">Import data</summary>
+    <form method="post" action="{% url 'gp_import' work_id %}" enctype="multipart/form-data" class="flex flex-wrap gap-2 mt-2">{% csrf_token %}
+      <input type="file" name="file" required>
+      <select name="what" class="bg-[#23272b] rounded px-2 py-1">
+        <option value="warframe">Warframe profile JSON</option>
+        <option value="achievements">Achievements JSON</option>
+        <option value="analyzer">Save analyzer summary JSON</option>
+      </select>
+      <button class="bg-indigo-600 rounded px-3 py-1">Import</button>
+    </form>
+    <form method="post" action="{% url 'gp_fetch' work_id %}" class="flex flex-wrap gap-2 mt-2">{% csrf_token %}
+      <select name="what" class="bg-[#23272b] rounded px-2 py-1"><option value="steam">Steam (server key)</option><option value="retro">RetroAchievements</option></select>
+      <input name="game_id" required placeholder="Steam app id or RA game id" class="bg-[#23272b] rounded px-2 py-1">
+      <input name="account" required placeholder="SteamID64 or RA username" class="bg-[#23272b] rounded px-2 py-1">
+      <input name="api_key" type="password" autocomplete="off" placeholder="RA web API key (RA only)" class="bg-[#23272b] rounded px-2 py-1">
+      <button class="bg-indigo-600 rounded px-3 py-1">Fetch</button>
+    </form>
+  </details>
+</section>
+{% endwith %}
