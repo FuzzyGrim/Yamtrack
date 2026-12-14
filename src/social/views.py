@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from catalog.models import Work
@@ -129,6 +130,9 @@ def work_comments(request, work_id):
                 visibility=request.POST.get("visibility", "private"),
                 spoiler=bool(request.POST.get("spoiler")),
             )
+        target = request.POST.get("next", "")
+        if url_has_allowed_host_and_scheme(target, allowed_hosts=None):
+            return redirect(target)
         return redirect("ml_comments", work_id)
     comments = access.visible_comments(request.user, work).select_related("author")
     return render(request, "social/comments.html", {"work": work, "comments": comments})

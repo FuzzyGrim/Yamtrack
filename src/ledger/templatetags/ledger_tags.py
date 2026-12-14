@@ -28,6 +28,21 @@ def sidebar_groups(user, path):
     return navigation.build(user, path, user.get_enabled_media_types())
 
 
+@register.inclusion_tag("social/_thread.html", takes_context=True)
+def thread(context, work):
+    """Show the comments on a work in place, with a form to add one."""
+    from social import access  # noqa: PLC0415
+
+    request = context["request"]
+    comments = access.visible_comments(request.user, work).select_related("author")
+    return {
+        "work": work,
+        "comments": list(comments[:30]),
+        "next": request.get_full_path(),
+        "csrf_token": context.get("csrf_token"),
+    }
+
+
 @register.filter
 def review(text):
     """Render a review with the small safe Markdown subset."""

@@ -1,0 +1,15 @@
+<div class="mt-3 border-l-2 border-[#2c3136] pl-3 space-y-2 text-sm">
+  {% for c in comments %}
+    <div class="{% if c.parent_id %}ml-5{% endif %}">
+      <span class="text-gray-500">{{ c.author.username }} <span class="text-xs">{{ c.created_at|date:"j M" }}{% if c.visibility == "friends" %}, friends{% endif %}</span></span>
+      {% if c.spoiler %}<details><summary class="cursor-pointer text-gray-500">Spoiler</summary>{{ c.body|linebreaksbr }}</details>{% else %}<div class="text-gray-200">{{ c.body|linebreaksbr }}</div>{% endif %}
+    </div>
+  {% endfor %}
+  <form method="post" action="{% url 'ml_comments' work.id %}" class="flex flex-wrap gap-2 items-center">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <input name="body" placeholder="Add a comment" class="bg-[#2c3136] rounded px-2 py-1 flex-1 min-w-40">
+    <select name="visibility" class="bg-[#2c3136] rounded px-2 py-1"><option value="private">Only me</option><option value="friends">Friends</option></select>
+    <label class="text-xs text-gray-400"><input type="checkbox" name="spoiler"> Spoiler</label>
+    <button class="bg-indigo-600 rounded px-3 py-1">Post</button>
+  </form>
+</div>
