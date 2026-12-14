@@ -1,12 +1,28 @@
 import logging
 from http import HTTPStatus as HTTP  # noqa: N814
 
+from django.conf import settings
 from django.http import JsonResponse
 from django.template.response import ContentNotRenderedError, TemplateResponse
 
 from api.exceptions import server_error_data
 
 logger = logging.getLogger(__name__)
+
+
+class ApiEnabledMiddleware:
+    """Return 404 for every API path when the API_ENABLED setting is off."""
+
+    def __init__(self, get_response):  # noqa: D107
+        self.get_response = get_response
+
+    def __call__(self, request):  # noqa: D102
+        if not settings.API_ENABLED and request.path.startswith("/api/"):
+            return JsonResponse(
+                {"detail": "The API is disabled."},
+                status=HTTP.NOT_FOUND,
+            )
+        return self.get_response(request)
 
 
 class ApiJsonErrorMiddleware:
