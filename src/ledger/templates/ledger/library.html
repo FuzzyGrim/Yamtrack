@@ -2,7 +2,7 @@
 {% block title %}Library{% endblock title %}
 {% block settings_content %}
   <h1 class="text-2xl font-semibold mb-4">Library</h1>
-  <p class="mb-3 text-sm"><a class="text-indigo-400 hover:underline" href="{% url 'ml_import_library' %}">Import a store library</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_duplicates' %}">Find duplicates</a></p>
+  <p class="mb-3 text-sm"><a class="text-indigo-400 hover:underline" href="{% url 'ml_import_library' %}">Import a store library</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_duplicates' %}">Find duplicates</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_browse' %}">Browse comics and books</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_rip_queue' %}">Rip queue</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_catch_up' %}">Catch up</a></p>
   {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
   <form method="post" action="{% url 'ml_add_video' %}" class="flex gap-2 mb-4 text-sm">{% csrf_token %}
     <input name="url" placeholder="YouTube link" class="bg-[#2c3136] rounded px-2 py-1 w-72"><button class="bg-indigo-600 rounded px-3 py-1">Add video</button>

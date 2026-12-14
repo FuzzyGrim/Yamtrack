@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Catch up{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Catch up</h1>
+  <p class="text-sm text-gray-400 mb-3">Released in the last 14 days or due in the next 30, in franchises you follow, not on your lists yet.</p>
+  <ul class="space-y-1 text-sm">
+    {% for w in works %}<li><a class="hover:underline" href="{% url 'ml_work' w.id %}">{{ w.title }}</a> <span class="text-gray-500">{{ w.get_kind_display }}, {{ w.first_release_date }}</span></li>{% empty %}<li class="text-gray-500">Nothing new.</li>{% endfor %}
+  </ul>
+{% endblock content %}

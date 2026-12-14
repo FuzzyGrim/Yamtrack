@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Rip queue{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Rip queue</h1>
+  <p class="text-sm text-gray-400 mb-3">Discs you own that are not on any media server yet.</p>
+  <ul class="space-y-1 text-sm">
+    {% for p in rows %}<li><a class="hover:underline" href="{% url 'ml_work' p.work.id %}">{{ p.work.title }}</a> <span class="text-gray-500">{{ p.form }}{% if p.location %}, {{ p.location }}{% endif %}</span></li>{% empty %}<li class="text-gray-500">Nothing to rip.</li>{% endfor %}
+  </ul>
+{% endblock content %}
