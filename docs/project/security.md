@@ -79,7 +79,7 @@ The maintainer reviewed this model against the code for release 0.3.0 on 14-12-2
 Image:
 
 ```sh
-cosign verify ghcr.io/darthdemono/medialedger:0.8.0 \
+cosign verify ghcr.io/darthdemono/medialedger:0.8.1 \
   --certificate-identity-regexp 'https://github.com/darthdemono/MediaLedger/.github/workflows/docker-image.yml@refs/tags/v.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

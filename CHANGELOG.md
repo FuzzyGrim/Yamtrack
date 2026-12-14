@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+
+### Changed
+
+- Franchises find their Wikidata franchise from the TMDB id of a movie or show, so works need no Wikidata id first. A work sitting in a TMDB series is still asked, and the series nests under the franchise it belongs to.
+
 ## 0.8.0
 
 Phase 10: the interface is organised around what you write and watch, not around settings screens.
