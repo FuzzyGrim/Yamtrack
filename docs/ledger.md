@@ -87,6 +87,26 @@ docker exec medialedger python manage.py ml undo --user me 12
 
 `edit` only stores a plan and shows every change. `apply` runs it in one transaction and refuses (exit 6) if any row changed since the plan was made; more than 100 changes need `--yes` (exit 8). `undo` puts the old values back under the same check. Selectors: `kind=`, `status=`, `title~`, `rating>=`, `rating<=`, `rating=`. You can set `status` and `rating`. Exit codes: 3 not found, 6 conflict, 8 needs `--yes`, 10 invalid. Batches are limited to 1000 rows.
 
+## Friends, plans and comments
+
+**Social** (`/ml/social/`) is for a household or a few friends on one server, not a network. Send a friend request by username; it becomes a friendship when the other person accepts (or when both of you ask). A **shared plan** has an owner, members the owner adds from their friends, and works any member can add and tick off. A **comment** on a work (the "Comments" page, `/ml/social/work/<id>/comments`) is private by default, or visible to friends, can be a spoiler and can be replied to. Access is decided in one place (`social/access.py`): a non-member gets no plan, and you cannot reply to a comment you cannot see. Cross-instance following stays out of the plan.
+
+## Events
+
+**Events** (`/ml/events/`) are matches, race sessions, concerts and plays. They are not works: each has a time, venue, competition, season, participants and result, and you set Planned, Attended or Watched, a half-star rating and a note. Add them by hand; an event with a source id is never added twice. No sports data feed is built in.
+
+## Online video
+
+The Library page has **Add video**. Paste a YouTube link (watch, youtu.be, shorts) and MediaLedger reads the title and channel from YouTube's public oEmbed, makes a Video work, links it from its channel (a channel is a work that "contains" its videos) and plans it. Adding the same link again changes nothing.
+
+## MCP server
+
+`python manage.py mcp_server --user me` speaks the Model Context Protocol over stdin and stdout, for one local user, with no network port. Start it from an MCP client as a local command, for example `docker exec -i medialedger python manage.py mcp_server --user me`. Tools: `library_search` and `work_get` (read only), `plan_create` (a preview, writes nothing), and `plan_apply` and `plan_undo`, which refuse unless the call carries `approve: true`. The client should only set that after you said yes. Plans use the same drift check as the `ml` command.
+
+## Plugins
+
+A plugin is a separate program with a `manifest.json` (id, version, entry file, declared credential fields, limits). `python manage.py plugin check|approve|revoke|run|audit FOLDER --user me` manages it. Every run happens inside **bubblewrap** with all namespaces unshared (so no network), the plugin folder read-only, a scratch folder, an empty environment, and CPU, memory, file size and time limits. A credential reaches a plugin only after `plugin approve --yes --field NAME` for that exact version, and goes in on stdin, never in the environment. Every approval, run and refusal is written to an audit log. Install `bubblewrap` on the host; without it plugins refuse to run, and in a default Docker container the kernel usually blocks it. A plugin that declares network domains is refused: filtering egress by domain needs a container backend that is not built. Plugins are not signed or distributed by MediaLedger.
+
 ## Backups
 
 Set `ML_BACKUP_DIR` (and optionally `ML_BACKUP_KEEP`, default 7) to write a backup zip every day. Each zip holds one JSONL export per user and, on SQLite, a copy of the database.

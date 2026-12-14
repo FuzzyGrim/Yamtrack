@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0
+
+Phase 9. The plan check is updated in [Plan traceability](docs/project/traceability.md).
+
+### Added
+
+- **Friends and shared plans**: friend requests, plans with members, threaded comments that are private or visible to friends. All access rules live in one tested module.
+- **Events**: matches, races, concerts and plays with participants, result and your attendance and rating.
+- **Online video**: add a YouTube link; the title and channel come from oEmbed, and a channel contains its videos.
+- **MCP server**: `manage.py mcp_server --user NAME` over stdio. Reads are free; applying or undoing a plan needs `approve: true`.
+- **Plugin host**: run a plugin as a separate sandboxed process (bubblewrap: no network, read-only plugin folder, empty environment, CPU, memory and time limits), with per-version credential approvals and an audit log.
+
 ## 0.6.0
 
 Phases 7 and 8. The plan check is updated in [Plan traceability](docs/project/traceability.md).

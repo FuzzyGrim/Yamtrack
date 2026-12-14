@@ -52,7 +52,7 @@ Status words: **done** (shipped and tested), **partial** (shipped with a named g
 | Identities, rank snapshots | done | |
 | Warframe profile import | done | |
 | save-file-analyzer adapter | done | Summary JSON upload, or a command (`ML_SAVE_ANALYZER_CMD`) |
-| Third-party game plugins | open | Superseded by the research until isolation exists (Phase 9) |
+| Third-party game plugins | partial | The isolated host exists (Phase 9); no game plugin is shipped or distributed |
 | RecompAchievements | open | The player read endpoints were not found in the research; it needs the maintainers |
 | Relation editing, review queue, franchise pages | done | |
 | Comic facets and book details, browse | done | |
@@ -82,6 +82,17 @@ Status words: **done** (shipped and tested), **partial** (shipped with a named g
 | Hardening | partial | Capabilities dropped, no-new-privileges, memory and CPU limits, tested. A read-only root filesystem fails because the entrypoint rewrites system files at start |
 | Multi-arch images | partial | The workflow builds amd64 and arm64; it has not run on real arm64 hardware |
 
-## Not in 0.6.0 by decision
+## Phase 9: expansion (0.7.0)
 
-Phase 9 (social and plans, sports, video, MCP, isolated plugins).
+| Item | State | Note |
+| --- | --- | --- |
+| Friends, shared plans, threaded comments | done | One query layer (`social/access.py`) with tests for strangers, replies and membership |
+| Public profiles, cross-instance following | open | Out of plan (cross-instance); public profiles not built |
+| Sports and other events | done | Event and attendance, by hand; no data feed (no source verified) |
+| Online video | partial | YouTube links with oEmbed titles and channel containers; other sites and playlists open |
+| MCP server | done | stdio, five tools, approval required for writes; no network transport |
+| Isolated plugins | partial | bubblewrap sandbox, approvals, audit log, limits; network-using plugins refused, no signing, no registry, not usable in a default Docker container |
+
+## Not in 0.7.0
+
+Nothing from the plan remains unstarted; the open rows above are decisions or need hardware, a data source or an image change.

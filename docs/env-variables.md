@@ -39,6 +39,7 @@ This page outlines the environment variables used in the MediaLedger project.
 | `ML_LEGENDARY_CMD` | Command for Epic's legendary on this server. Default `legendary`. |
 | `ML_BACKUP_DIR`, `ML_BACKUP_KEEP` | Folder for daily backups, and how many to keep (default 7). |
 | `ML_BACKUP_POLICY` | Path to a TOML file with any number of backup jobs (see Backups in the ledger guide). |
+| `ML_PLUGIN_SCRATCH` | Folder for plugin scratch directories. Default is the system temp folder. |
 | `ML_SAVE_ANALYZER_CMD` | Command that prints a save summary as JSON; the save path is appended. |
 
 ## Media Import
