@@ -1,5 +1,6 @@
 """Pages: item page, ownership library, data (export and import)."""
 
+import requests
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
@@ -10,7 +11,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog.models import Work
 from gameplay import panel
-from ledger import backfill, markdown, policy, services, upgrade, vault
+from ledger import backfill, markdown, policy, services, upgrade, vault, video
 from ledger.jsonl_export import export_jsonl
 from ledger.jsonl_import import import_jsonl
 from ledger.models import BackupRun, Experience, Opinion, Progress
@@ -78,6 +79,21 @@ def log(request, work_id):
     )
     messages.success(request, "Logged.")
     return redirect("ml_work", work_id=work.id)
+
+
+@login_required
+@require_POST
+def add_video(request):
+    """Add a YouTube video by link and plan it."""
+    try:
+        work = video.add_video(request.user, request.POST.get("url", ""))
+    except video.VideoError as e:
+        messages.error(request, str(e))
+        return redirect("ml_library")
+    except requests.RequestException:
+        messages.error(request, "Could not reach YouTube to read the title")
+        return redirect("ml_library")
+    return redirect("ml_work", work.id)
 
 
 @login_required

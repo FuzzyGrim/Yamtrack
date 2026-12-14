@@ -25,4 +25,5 @@ urlpatterns = [
     path("work/<int:work_id>/", views.work_detail, name="ml_work"),
     path("work/<int:work_id>/log", views.log, name="ml_log"),
     path("work/<int:work_id>/rate", views.rate, name="ml_rate"),
+    path("video/add", views.add_video, name="ml_add_video"),
 ]
