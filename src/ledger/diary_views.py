@@ -5,6 +5,8 @@ from django.shortcuts import render
 
 from ledger import diary
 
+STATUSES = ["Completed", "In progress", "Planning", "Paused", "Dropped"]
+
 
 @login_required
 def diary_page(request):
@@ -14,7 +16,10 @@ def diary_page(request):
     if tab == "diary":
         context["months"] = diary.diary(request.user)
     else:
-        context["reviews"] = diary.reviews(request.user)
+        status = request.GET.get("status", "")
+        context["reviews"] = diary.reviews(request.user, status)
+        context["status"] = status
+        context["statuses"] = STATUSES
     return render(request, "ledger/diary.html", context)
 
 

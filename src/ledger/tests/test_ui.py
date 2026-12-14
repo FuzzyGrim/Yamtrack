@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from catalog.models import Kind, Work
 from ledger import richtext
-from ledger.models import Experience, Opinion
+from ledger.models import Experience, Opinion, Progress
 from listens.models import Listen
 
 
@@ -23,6 +23,13 @@ class RichTextTests(TestCase):
         self.assertIn("<strong>b</strong>", out)
         self.assertIn("<em>i</em>", out)
         self.assertIn('href="https://e.com"', out)
+
+    def test_double_bars_hide_a_spoiler(self):
+        """Killed ||Vaas|| hides the name; unpaired bars stay plain."""
+        out = richtext.render("Killed ||Vaas||. Then ||open")
+        self.assertIn('class="ml-spoiler"', out)
+        self.assertIn(">Vaas</span>", out)
+        self.assertIn("||open", out)
 
     def test_javascript_links_are_not_links(self):
         """Only http and https links are turned into anchors."""
@@ -79,6 +86,62 @@ class PageTests(TestCase):
         self.assertIn("Contains spoilers", page)
         self.assertIn("<strong>Great</strong>", page)
         self.assertNotIn("<b>x</b>", page)
+
+    def test_comments_show_in_place_and_post_back(self):
+        """Diary shows the thread and form; posting returns to the diary."""
+        work = Work.objects.create(kind=Kind.MOVIE, title="Heat")
+        Opinion.objects.create(user=self.user, work=work, review_md="Good")
+        self.client.post(
+            reverse("ml_comments", args=[work.id]),
+            {"body": "second thoughts", "next": reverse("ml_diary")},
+        )
+        page = self.client.get(reverse("ml_diary")).content.decode()
+        self.assertIn("second thoughts", page)
+        reply = self.client.post(
+            reverse("ml_comments", args=[work.id]),
+            {"body": "x", "next": "https://evil.example/"},
+        )
+        self.assertEqual(reply["Location"], reverse("ml_comments", args=[work.id]))
+        detail = self.client.get(reverse("ml_work", args=[work.id])).content.decode()
+        self.assertIn("second thoughts", detail)
+
+    def test_reviews_show_status_and_filter(self):
+        """Each review carries the work's status; the chips filter by it."""
+        a = Work.objects.create(kind=Kind.GAME, title="Far Cry 3")
+        b = Work.objects.create(kind=Kind.GAME, title="Doom")
+        for work, status in ((a, "In progress"), (b, "Completed")):
+            Opinion.objects.create(user=self.user, work=work, review_md="x")
+            Progress.objects.create(user=self.user, work=work, status=status)
+        page = self.client.get(reverse("ml_diary")).content.decode()
+        self.assertIn(">In progress</span>", page)
+        only = self.client.get(
+            reverse("ml_diary") + "?status=Completed"
+        ).content.decode()
+        self.assertIn("Doom", only)
+        self.assertNotIn("Far Cry 3", only)
+
+    def test_diary_tab_skips_unfinished(self):
+        """A play with no end date is not a diary entry."""
+        work = Work.objects.create(kind=Kind.GAME, title="Far Cry 3")
+        Experience.objects.create(user=self.user, work=work)
+        page = self.client.get(reverse("ml_diary") + "?tab=diary").content.decode()
+        self.assertNotIn("Far Cry 3", page)
+
+    def test_cover_falls_back_to_the_tracker_image(self):
+        """A work with no image of its own shows its tracker row's picture."""
+        from app.models import Item  # noqa: PLC0415
+
+        item = Item.objects.create(
+            media_id="9",
+            source="comicvine",
+            media_type="comic",
+            title="Nana",
+            image="https://img.example/nana.jpg",
+        )
+        work = Work.objects.create(kind=Kind.COMIC, title="Nana", item=item)
+        page = self.client.get(reverse("ml_browse")).content.decode()
+        self.assertEqual(work.cover, "https://img.example/nana.jpg")
+        self.assertIn("https://img.example/nana.jpg", page)
 
     def test_diary_tab_groups_by_month(self):
         """The dated tab has a month header and the entry's stars."""
