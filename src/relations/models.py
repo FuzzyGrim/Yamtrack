@@ -48,6 +48,7 @@ class Relation(models.Model):
         CONTAINS = "contains", "Contains"
         SOUNDTRACK = "soundtrack", "Soundtrack"
         TIE_IN = "tie_in", "Tie-in"
+        ADDON = "addon", "Add-on (DLC, expansion, pack)"
 
     class Status(models.TextChoices):
         """Review state of an edge."""

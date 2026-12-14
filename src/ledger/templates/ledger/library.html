@@ -8,11 +8,16 @@
     </div>
     <form method="get" class="flex gap-2 text-sm">
       {% if store %}<input type="hidden" name="store" value="{{ store }}">{% endif %}
+      <select name="kind" class="bg-[#1d2125] border border-[#2c3136] rounded-md px-2 py-1.5">
+        <option value="">All kinds</option>
+        {% for k in kinds %}<option value="{{ k }}" {% if k == kind %}selected{% endif %}>{{ k }}</option>{% endfor %}
+      </select>
       <input name="q" value="{{ q }}" placeholder="Search the library" class="bg-[#1d2125] border border-[#2c3136] rounded-md px-3 py-1.5 w-56">
       <select name="filter" class="bg-[#1d2125] border border-[#2c3136] rounded-md px-2 py-1.5">
         <option value="">Everything</option>
         <option value="unplayed" {% if mode == "unplayed" %}selected{% endif %}>Never played</option>
         <option value="subscription" {% if mode == "subscription" %}selected{% endif %}>Subscription only</option>
+        <option value="addons" {% if mode == "addons" %}selected{% endif %}>Add-ons only ({{ n_addons }})</option>
       </select>
       <button class="bg-[#2c3136] hover:bg-[#363c43] rounded-md px-3 py-1.5">Apply</button>
     </form>

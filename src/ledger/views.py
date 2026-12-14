@@ -3,7 +3,7 @@
 import requests
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required, login_required
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.dateparse import parse_datetime
@@ -133,6 +133,23 @@ def library(request):
         rows = rows.filter(store=store)
     if query:
         rows = rows.filter(work__title__icontains=query)
+    kind = request.GET.get("kind", "")
+    addon_q = Q(work__relations_out__type="addon") & ~Q(
+        work__relations_out__status="rejected"
+    )
+    n_addons = (
+        Entitlement.objects.filter(user=request.user)
+        .filter(addon_q)
+        .values("work")
+        .distinct()
+        .count()
+    )
+    if mode == "addons":
+        rows = rows.filter(addon_q)
+    else:
+        rows = rows.exclude(work__in=Work.objects.filter(relations_out__type="addon"))
+    if kind:
+        rows = rows.filter(work__kind=kind)
     if mode == "subscription":
         rows = rows.filter(kind="subscription")
     played = Experience.objects.filter(user=request.user).values("work")
@@ -153,6 +170,13 @@ def library(request):
             "stores": sorted(stores),
             "chips": sorted(counts.items()),
             "total": sum(counts.values()),
+            "n_addons": n_addons,
+            "kind": kind,
+            "kinds": sorted(
+                Work.objects.filter(entitlements__user=request.user)
+                .values_list("kind", flat=True)
+                .distinct()
+            ),
             "q": query,
             "store": store,
             "mode": mode,
