@@ -24,6 +24,12 @@ INACTIVE_TRACKING_STATUSES = [
     Status.DROPPED.value,
     Status.BACKLOG.value,
     Status.WISHLIST.value,
+    Status.OWNED.value,
+    Status.AVAILABLE.value,
+    Status.ENDLESS.value,
+    Status.ACTIVE.value,
+    Status.LAPSED.value,
+    Status.RETIRED.value,
 ]
 
 

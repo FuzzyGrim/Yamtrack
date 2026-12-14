@@ -37,6 +37,8 @@ COLORS = {
     "blue": {
         "text": "text-blue-400",
         "background": "bg-blue-400",
+        "background_strong": "bg-blue-500",
+        "button": "bg-blue-600 hover:bg-blue-700",
         "hex": "#3b82f6",
     },
     "red": {
@@ -50,6 +52,7 @@ COLORS = {
         "text": "text-yellow-400",
         "background": "bg-yellow-400",
         "background_strong": "bg-yellow-500",
+        "button": "bg-yellow-600 hover:bg-yellow-700",
         "hex": "#eab308",
     },
     "fuchsia": {
@@ -62,11 +65,15 @@ COLORS = {
     "cyan": {
         "text": "text-cyan-400",
         "background": "bg-cyan-400",
+        "background_strong": "bg-cyan-500",
+        "button": "bg-cyan-600 hover:bg-cyan-700",
         "hex": "#06b6d4",
     },
     "lime": {
         "text": "text-lime-400",
         "background": "bg-lime-400",
+        "background_strong": "bg-lime-500",
+        "button": "bg-lime-600 hover:bg-lime-700",
         "hex": "#84cc16",
     },
     "sky": {
@@ -364,6 +371,54 @@ STATUS_CONFIG = {
         "background_color_strong": COLORS["fuchsia"]["background_strong"],
         "button_color": COLORS["fuchsia"]["button"],
         "icon": "app/icons/states/planning.svg",
+    },
+    Status.OWNED.value: {
+        "text_color": COLORS["cyan"]["text"],
+        "stats_color": COLORS["cyan"]["hex"],
+        "background_color": COLORS["cyan"]["background"],
+        "background_color_strong": COLORS["cyan"]["background_strong"],
+        "button_color": COLORS["cyan"]["button"],
+        "icon": "app/icons/states/planning.svg",
+    },
+    Status.AVAILABLE.value: {
+        "text_color": COLORS["lime"]["text"],
+        "stats_color": COLORS["lime"]["hex"],
+        "background_color": COLORS["lime"]["background"],
+        "background_color_strong": COLORS["lime"]["background_strong"],
+        "button_color": COLORS["lime"]["button"],
+        "icon": "app/icons/states/planning.svg",
+    },
+    Status.ENDLESS.value: {
+        "text_color": COLORS["blue"]["text"],
+        "stats_color": COLORS["blue"]["hex"],
+        "background_color": COLORS["blue"]["background"],
+        "background_color_strong": COLORS["blue"]["background_strong"],
+        "button_color": COLORS["blue"]["button"],
+        "icon": "app/icons/states/in-progress.svg",
+    },
+    Status.ACTIVE.value: {
+        "text_color": COLORS["yellow"]["text"],
+        "stats_color": COLORS["yellow"]["hex"],
+        "background_color": COLORS["yellow"]["background"],
+        "background_color_strong": COLORS["yellow"]["background_strong"],
+        "button_color": COLORS["yellow"]["button"],
+        "icon": "app/icons/states/in-progress.svg",
+    },
+    Status.LAPSED.value: {
+        "text_color": COLORS["orange"]["text"],
+        "stats_color": COLORS["orange"]["hex"],
+        "background_color": COLORS["orange"]["background"],
+        "background_color_strong": COLORS["orange"]["background_strong"],
+        "button_color": COLORS["orange"]["button"],
+        "icon": "app/icons/states/paused.svg",
+    },
+    Status.RETIRED.value: {
+        "text_color": COLORS["red"]["text"],
+        "stats_color": COLORS["red"]["hex"],
+        "background_color": COLORS["red"]["background"],
+        "background_color_strong": COLORS["red"]["background_strong"],
+        "button_color": COLORS["red"]["button"],
+        "icon": "app/icons/states/dropped.svg",
     },
 }
 

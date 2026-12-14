@@ -935,6 +935,12 @@ class Status(models.TextChoices):
     DROPPED = "Dropped", _("Dropped")
     BACKLOG = "Backlog", _("Backlog")
     WISHLIST = "Wishlist", _("Wishlist")
+    OWNED = "Owned", _("Owned, not planned")
+    AVAILABLE = "Available", _("Available, not planned")
+    ENDLESS = "Endless", _("Endless")
+    ACTIVE = "Active", _("Active")
+    LAPSED = "Lapsed", _("Lapsed")
+    RETIRED = "Retired", _("Retired")
 
 
 class UserMessageLevel(models.TextChoices):

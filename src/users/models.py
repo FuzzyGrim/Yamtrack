@@ -56,6 +56,12 @@ class MediaStatusChoices(models.TextChoices):
     DROPPED = Status.DROPPED.value, Status.DROPPED.label
     BACKLOG = Status.BACKLOG.value, Status.BACKLOG.label
     WISHLIST = Status.WISHLIST.value, Status.WISHLIST.label
+    OWNED = Status.OWNED.value, Status.OWNED.label
+    AVAILABLE = Status.AVAILABLE.value, Status.AVAILABLE.label
+    ENDLESS = Status.ENDLESS.value, Status.ENDLESS.label
+    ACTIVE = Status.ACTIVE.value, Status.ACTIVE.label
+    LAPSED = Status.LAPSED.value, Status.LAPSED.label
+    RETIRED = Status.RETIRED.value, Status.RETIRED.label
 
 
 class LayoutChoices(models.TextChoices):

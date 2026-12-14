@@ -108,3 +108,11 @@ class ImporterTests(TestCase):
             self.user, importers.parse_legendary(LEGENDARY), "import:legendary"
         )
         self.assertEqual(Game.objects.get(item=item).status, "Completed")
+
+    def test_owned_not_planned_import_choice(self):
+        """An import can put new games on the list as Owned, not planned."""
+        rows = [{"store": "gog", "title": "Tormentum"}]
+        importers.apply(self.user, rows, "t", "Owned")
+        self.assertEqual(Game.objects.get(user=self.user).status, "Owned")
+        with self.assertRaises(ValueError):
+            importers.apply(self.user, rows, "t", "Planning")

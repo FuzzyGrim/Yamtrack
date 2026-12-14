@@ -12,7 +12,7 @@ from ledger import backfill, markdown, services
 from ledger.jsonl_export import export_jsonl
 from ledger.jsonl_import import import_jsonl
 from ledger.models import Experience, Opinion, Progress
-from ownership import state
+from ownership import reshelf, state
 from ownership.models import Entitlement, Possession
 from relations.models import FranchiseMembership, Relation
 
@@ -133,11 +133,22 @@ def data(request):
         elif action == "import_jsonl" and upload:
             lines = upload.read().decode().splitlines()
             messages.success(request, f"Imported: {import_jsonl(request.user, lines)}")
+        elif action == "reshelf":
+            try:
+                moved = reshelf.reshelf(request.user, request.POST.get("target", ""))
+            except ValueError as e:
+                messages.error(request, str(e))
+            else:
+                messages.success(request, f"Moved {moved} games out of Planning.")
         elif action == "import_markdown" and upload:
             applied = markdown.import_markdown(request.user, upload.read())
             messages.success(request, f"Applied {applied} files.")
         return redirect("ml_data")
-    return render(request, "ledger/data.html")
+    return render(
+        request,
+        "ledger/data.html",
+        {"reshelf_count": reshelf.candidates(request.user).count()},
+    )
 
 
 @login_required

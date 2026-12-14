@@ -39,7 +39,7 @@ class SchemaTests(SimpleTestCase):
         for operation_id, parameter in filters:
             with self.subTest(operation=operation_id):
                 self.assertEqual(
-                    parameter["schema"]["enum"],
+                    sorted(parameter["schema"]["enum"]),
                     sorted(MEDIA_STATUS_MAP.values()),
                 )
 

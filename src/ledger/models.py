@@ -168,6 +168,12 @@ class Progress(models.Model):
         DROPPED = "Dropped", "Dropped"
         BACKLOG = "Backlog", "Backlog"
         WISHLIST = "Wishlist", "Wishlist"
+        OWNED = "Owned", "Owned, not planned"
+        AVAILABLE = "Available", "Available, not planned"
+        ENDLESS = "Endless", "Endless"
+        ACTIVE = "Active", "Active"
+        LAPSED = "Lapsed", "Lapsed"
+        RETIRED = "Retired", "Retired"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     work = models.ForeignKey(

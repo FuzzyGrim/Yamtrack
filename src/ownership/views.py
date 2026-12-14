@@ -26,7 +26,10 @@ def import_library(request):
             text = upload.read().decode("utf-8-sig")
             rows = parser(text)
             counts = importers.apply(
-                request.user, rows, f"import:{request.POST['format']}"
+                request.user,
+                rows,
+                f"import:{request.POST['format']}",
+                request.POST.get("status", "Backlog"),
             )
         except (ValueError, KeyError, TypeError, UnicodeDecodeError) as e:
             messages.error(request, f"Import failed, nothing was changed: {e}")

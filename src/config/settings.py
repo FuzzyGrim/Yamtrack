@@ -614,6 +614,8 @@ LASTFM_USER = config("LASTFM_USER", default="")
 JELLYFIN_URL = config("JELLYFIN_URL", default="")
 JELLYFIN_API_KEY = config("JELLYFIN_API_KEY", default="")
 ML_JELLYFIN_USER = config("ML_JELLYFIN_USER", default="")
+# Put server titles you do not track on the lists as "Available, not planned".
+ML_JELLYFIN_LISTS = config("ML_JELLYFIN_LISTS", default=True, cast=bool)
 
 # Backups: set ML_BACKUP_DIR to enable the daily "Backup" job.
 ML_BACKUP_DIR = config("ML_BACKUP_DIR", default="")

@@ -12,6 +12,11 @@
         <option value="csv">CSV: store, title, store_id, kind, acquired_on, price, currency</option>
         <option value="json">JSON list with the same fields</option>
       </select>
+      <select name="status" class="bg-[#23272b] rounded px-2 py-1">
+        <option value="Backlog">Put new games on the list as Backlog (owned, will play)</option>
+        <option value="Owned">Put new games on the list as Owned, not planned</option>
+        <option value="Wishlist">Put new games on the list as Wishlist</option>
+      </select>
       <input type="file" name="file" required>
       <button class="bg-indigo-600 rounded px-3 py-1">Import</button>
     </form>

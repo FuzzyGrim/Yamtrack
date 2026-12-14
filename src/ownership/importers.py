@@ -21,6 +21,8 @@ from ledger.models import Progress
 from ownership.models import Entitlement
 
 KINDS = {k for k, _ in Entitlement.Kind.choices}
+# Where an imported game lands. Never Planning: that is for what you intend to play.
+LIST_STATUSES = ("Backlog", "Owned", "Wishlist")
 
 
 def parse_legendary(text):
@@ -56,7 +58,7 @@ def parse_csv(text):
 PARSERS = {"legendary": parse_legendary, "json": parse_json, "csv": parse_csv}
 
 
-def _clean(row):
+def _clean(row, default_status="Backlog"):
     title = (row.get("title") or "").strip()
     store = (row.get("store") or "").strip().lower()
     if not title or not store:
@@ -77,9 +79,9 @@ def _clean(row):
         msg = f"Bad price {price!r}"
         raise ValueError(msg) from e
     acquired = row.get("acquired_on") or None
-    status = (row.get("status") or "Backlog").strip().capitalize()
-    if status not in ("Backlog", "Wishlist"):
-        msg = f"Status must be Backlog or Wishlist, not {status!r}"
+    status = (row.get("status") or default_status).strip().capitalize()
+    if status not in LIST_STATUSES:
+        msg = f"Status must be one of {', '.join(LIST_STATUSES)}, not {status!r}"
         raise ValueError(msg)
     return {
         "status": status,
@@ -148,11 +150,12 @@ def _track(user, work, status):
     return made
 
 
-def apply(user, rows, source):
+def apply(user, rows, source, default_status="Backlog"):
     """Record ownership and list entries for rows. All or nothing; safe to repeat.
 
-    Owned games land on the list as Backlog, wishlist rows as Wishlist; neither
-    is ever Planning. Returns counts: rows, new_entitlements, new_works, new_listed.
+    Owned games land on the list as default_status (Backlog, or Owned for "owned,
+    not planned"), wishlist rows as Wishlist; none is ever Planning.
+    Returns counts: rows, new_entitlements, new_works, new_listed.
     Raises ValueError on a bad row.
     """
     counts = {"rows": 0, "new_entitlements": 0, "new_works": 0, "new_listed": 0}
@@ -161,7 +164,7 @@ def apply(user, rows, source):
             normalize_title(w.title): w for w in Work.objects.filter(kind=Kind.GAME)
         }
         for raw in rows:
-            row = _clean(raw)
+            row = _clean(raw, default_status)
             work, created = _work_for(row, index)
             counts["rows"] += 1
             counts["new_works"] += created
