@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.1
+
+### Added
+
+- **Rip queue** and **Catch up** pages, linked from Library.
+- Backup jobs can run an `after` command (off-site copy) and an `on_failure` command (notification).
+- Sidebar links for Friends and plans and for Events.
+
+### Changed
+
+- Franchises has an icon in the sidebar. "Browse comics and books" moved from the sidebar to the Library page links.
+
 ## 0.7.0
 
 Phase 9. The plan check is updated in [Plan traceability](docs/project/traceability.md).

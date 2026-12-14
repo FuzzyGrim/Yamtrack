@@ -57,7 +57,7 @@ Status words: **done** (shipped and tested), **partial** (shipped with a named g
 | Relation editing, review queue, franchise pages | done | |
 | Comic facets and book details, browse | done | |
 | Soundtrack links with listen counts | done | |
-| Rip queue, order guides, catch-up digest | partial | Release-order guide per franchise; rip queue and digest are open |
+| Rip queue, order guides, catch-up | done | Rip queue (owned discs not on a server), release-order guide, Catch up page for followed franchises; no push notification of the catch-up list |
 
 ## Phase 7: portability and automation (0.6.0)
 
@@ -74,7 +74,7 @@ Status words: **done** (shipped and tested), **partial** (shipped with a named g
 |---|---|---|
 | Configurable backups | done | TOML jobs: parts, folder, keep, schedule, mount check, checksum |
 | Restore tests | done | Run after every backup and on demand |
-| Backup targets over rclone, restic or borg, encryption, bandwidth limits, notifications | open | Copy the folder with your own tool |
+| Backup targets over rclone, restic or borg, encryption, bandwidth limits, notifications | partial | A job can run an `after` command (your own rclone, restic or borg, if installed in the container) and an `on_failure` command; a failed `after` marks the run failed. No built-in targets, encryption or bandwidth limits |
 | Profiling against targets | done | `bench_library`; it found and fixed a failing JSONL export and a slow vault export at 20,000 works |
 | CI performance gate | open | Needs a workflow change, which must be its own change |
 | Health checks | done | `/health/` and `/ml/status` |

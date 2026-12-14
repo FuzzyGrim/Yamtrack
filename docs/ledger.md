@@ -133,6 +133,12 @@ docker exec medialedger python manage.py restore_ledger /medialedger/db/backups/
 
 A nightly job compares the classic lists with the ledger and logs any mismatch.
 
+A job can also hold `after = ["rclone", "copy", "{path}", "remote:medialedger"]`, run after the backup passes its restore test (`{path}` and `{name}` are filled in), and `on_failure = ["apprise", "-b", "{name} failed: {detail}", "ntfys://..."]` for a notification. A non-zero `after` marks the run failed, so `/ml/status` shows it. The tools must exist inside the container; MediaLedger does not ship them.
+
+## Rip queue and catch up
+
+The Library page links **Rip queue** (discs you own, not disposed of, that are on none of your servers) and **Catch up** (unseen works released in the last 14 days or due in the next 30, in franchises where you track something).
+
 ## Health, upgrades and speed
 
 - `/health/` is the container health check (database, cache, Redis). `/ml/status` is a public JSON summary for monitors: version, pending migrations, and the state of the newest backup (`none`, `ok`, `stale`, `failed`).
