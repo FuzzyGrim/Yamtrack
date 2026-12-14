@@ -5,9 +5,10 @@ from datetime import UTC, datetime
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 
 from listens import koito
-from listens.importers import import_file
+from listens.importers import import_file, import_koito
 from listens.ingest import record
 from listens.models import Listen
 
@@ -89,3 +90,61 @@ class KoitoImportTests(TestCase):
         connection.execute("CREATE TABLE x (a)")
         with self.assertRaises(ValueError):
             import_file(self.user, "x.db", bytes(connection.serialize()))
+
+
+class NavidromeTests(TestCase):
+    """Navidrome's own scrobbles table reads like a Koito file and merges."""
+
+    def _db(self):
+        db = sqlite3.connect(":memory:")
+        db.executescript(
+            """
+            CREATE TABLE media_file (id TEXT, mbz_recording_id TEXT, duration REAL,
+              title TEXT, album TEXT, artist TEXT);
+            CREATE TABLE scrobbles (id INTEGER PRIMARY KEY, media_file_id TEXT,
+              user_id TEXT, submission_time INTEGER);
+            INSERT INTO media_file VALUES
+              ('m1', '', 200.5, 'Rockstar', 'X', 'Smokepurpp');
+            INSERT INTO scrobbles (media_file_id, user_id, submission_time)
+              VALUES ('m1', 'u', 1796000000);
+            """
+        )
+        return db
+
+    def test_reads_scrobbles_and_merges_with_other_source(self):
+        """A play Koito already has merges; a new one is added."""
+        user = get_user_model().objects.create_user("n", password="p")  # noqa: S106
+        import_koito(
+            user,
+            [
+                {
+                    "listened_at": datetime.fromtimestamp(1796000002, UTC),
+                    "artist": "Smokepurpp",
+                    "track": "Rockstar",
+                    "source_ref": "k:1796000002",
+                }
+            ],
+        )
+        records = list(koito.rows(self._db()))
+        self.assertEqual(records[0]["source"], "navidrome")
+        counts = import_koito(user, records)
+        self.assertEqual(counts, {"read": 1, "new": 0, "merged": 1, "skipped": 0})
+        self.assertEqual(Listen.objects.count(), 1)
+
+    def test_statistics_and_journal_show_music(self):
+        """The Statistics and Journal pages carry a Music section."""
+        user = get_user_model().objects.create_user("m", password="p")  # noqa: S106
+        record(
+            user,
+            "t",
+            "1",
+            datetime(2026, 12, 1, tzinfo=UTC),
+            artist="Slowdive",
+            track="When the Sun Hits",
+        )
+        self.client.login(username="m", password="p")  # noqa: S106
+        for name in ("statistics", "journal"):
+            page = self.client.get(
+                reverse(name), {"start-date": "all", "end-date": "all"}
+            )
+            self.assertContains(page, "Slowdive")

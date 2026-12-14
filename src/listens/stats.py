@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 
 from django.db.models import Count, Max, Min, Sum
-from django.db.models.functions import Coalesce, TruncMonth
+from django.db.models.functions import Coalesce, TruncDate, TruncMonth
 from django.utils import timezone
 
 from listens.models import Listen
@@ -84,3 +84,32 @@ def year_range(year):
 def span(qs):
     """Return the first and last listen times."""
     return qs.aggregate(first=Min("listened_at"), last=Max("listened_at"))
+
+
+def summary(user, start=None, end=None, days=0):
+    """Return listening numbers for a range, shown in Statistics and the Journal.
+
+    start and end are datetimes or None (open). days > 0 adds the newest days
+    that have listens, each with a count and its top artists.
+    """
+    qs = listens(user, start, end)
+    out = {
+        "listens": qs.count(),
+        "hours": hours(qs),
+        "artists": qs.values("artist").distinct().count(),
+        "top_artists": top_artists(qs, 5),
+        "top_tracks": top_tracks(qs, 5),
+        "days": [],
+    }
+    if days and out["listens"]:
+        rows = (
+            qs.annotate(day=TruncDate("listened_at"))
+            .values("day")
+            .annotate(n=Count("id"))
+            .order_by("-day")[:days]
+        )
+        for row in rows:
+            day_qs = qs.annotate(day=TruncDate("listened_at")).filter(day=row["day"])
+            names = [a["artist"] for a in top_artists(day_qs, 3)]
+            out["days"].append({"day": row["day"], "n": row["n"], "artists": names})
+    return out

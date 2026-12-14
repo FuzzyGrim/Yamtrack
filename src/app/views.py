@@ -32,6 +32,7 @@ from app.models import (
 from app.providers import manual, services, tmdb
 from app.templatetags import app_tags
 from events.models import Event
+from listens import stats as listen_stats
 from users.models import (
     DateFormatChoices,
     HomeSortChoices,
@@ -852,6 +853,7 @@ def statistics(request):
         "consumption_stats": consumption_stats,
         "in_progress_count": in_progress_count,
         "rated_percent": rated_percent,
+        "music": listen_stats.summary(request.user, start_date, end_date),
         "date_format_values": DateFormatChoices.values,
     }
 
@@ -931,6 +933,7 @@ def journal(request):
                 start_date,
                 end_date,
             ),
+            "music": listen_stats.summary(request.user, start_date, end_date, days=7),
             "date_format_values": DateFormatChoices.values,
         },
     )

@@ -70,11 +70,11 @@ def import_records(user, records):
 
 
 def import_koito(user, records):
-    """Record the listens read from a Koito database. Returns counts."""
+    """Record listens read from a Koito or Navidrome database. Returns counts."""
     counts = {"read": 0, "new": 0, "merged": 0, "skipped": 0}
     for row in records:
         counts["read"] += 1
-        _, created = record(user, "koito", **row)
+        _, created = record(user, row.pop("source", "koito"), **row)
         counts["new" if created else "merged"] += 1
     return counts
 

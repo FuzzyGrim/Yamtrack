@@ -1,0 +1,29 @@
+{% if music.listens %}
+  <div class="bg-[#2a2f35] rounded-lg p-6 mb-8">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-semibold">Music</h2>
+      <a class="text-sm text-indigo-400 hover:underline" href="{% url 'ml_music' user.username %}?period=all">Open music</a>
+    </div>
+    <div class="grid grid-cols-3 gap-4 mb-4">
+      <div><p class="text-2xl font-bold">{{ music.listens }}</p><p class="text-sm text-gray-400">Listens</p></div>
+      <div><p class="text-2xl font-bold">{{ music.hours }}</p><p class="text-sm text-gray-400">Hours</p></div>
+      <div><p class="text-2xl font-bold">{{ music.artists }}</p><p class="text-sm text-gray-400">Artists</p></div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+      <div>
+        <p class="text-gray-400 mb-1">Top artists</p>
+        {% for a in music.top_artists %}<div class="flex justify-between"><span class="truncate">{{ a.artist }}</span><span class="text-gray-400">{{ a.n }}</span></div>{% endfor %}
+      </div>
+      <div>
+        <p class="text-gray-400 mb-1">Top tracks</p>
+        {% for t in music.top_tracks %}<div class="flex justify-between gap-2"><span class="truncate">{{ t.track }} <span class="text-gray-500">{{ t.artist }}</span></span><span class="text-gray-400">{{ t.n }}</span></div>{% endfor %}
+      </div>
+    </div>
+    {% if music.days %}
+      <p class="text-gray-400 mt-4 mb-1 text-sm">Newest listening days</p>
+      {% for d in music.days %}
+        <div class="flex justify-between gap-3 text-sm py-0.5"><span>{{ d.day|date:"j M Y" }}</span><span class="truncate text-gray-400">{{ d.artists|join:", " }}</span><span>{{ d.n }} listen{{ d.n|pluralize }}</span></div>
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endif %}

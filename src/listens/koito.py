@@ -1,4 +1,8 @@
-"""Read a Koito database (SQLite, v0.2 and later) as listen records.
+"""Read a Koito or Navidrome database (SQLite) as listen records.
+
+Navidrome keeps its own play history in a scrobbles table; reading it fills the gap
+when a ListenBrainz link to another server was down. Same song within seconds of a
+listen from another source merges, so importing a whole file is safe.
 
 Koito keeps one row per listen (track, unix second, client) and the names in
 alias tables. The reader is read-only and returns plain dicts for ingest.
@@ -29,6 +33,25 @@ FROM listens l JOIN tracks t ON t.id = l.track_id
 ORDER BY l.listened_at
 """
 
+NAVIDROME_QUERY = """
+SELECT s.submission_time, m.id, m.mbz_recording_id, m.duration, m.title,
+  m.album, m.artist
+FROM scrobbles s JOIN media_file m ON m.id = s.media_file_id
+ORDER BY s.submission_time
+"""
+
+
+def _navidrome_row(row):
+    """Turn one Navidrome scrobble row into ingest arguments, or None."""
+    stamp, media_id, mbid, seconds, track, release, artist = row
+    parsed = _row(
+        (stamp, "navidrome", media_id, mbid, int(seconds or 0), track, release, artist)
+    )
+    if parsed is not None:
+        parsed["source"] = "navidrome"
+        parsed["source_ref"] = f"{media_id}:{stamp}"
+    return parsed
+
 
 def _row(row):
     """Turn one query row into ingest arguments, or None when unusable."""
@@ -57,12 +80,15 @@ def rows(connection):
     """Yield one record per usable listen from an open Koito database."""
     connection.execute("PRAGMA query_only = ON")
     try:
-        cursor = connection.execute(QUERY)
+        navidrome = connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE name = 'scrobbles'"
+        ).fetchone()
+        cursor = connection.execute(NAVIDROME_QUERY if navidrome else QUERY)
     except sqlite3.DatabaseError as e:
-        msg = f"Not a Koito database: {e}"
+        msg = f"Not a Koito or Navidrome database: {e}"
         raise ValueError(msg) from e
     for row in cursor:
-        parsed = _row(row)
+        parsed = (_navidrome_row if navidrome else _row)(row)
         if parsed is not None:
             yield parsed
 
