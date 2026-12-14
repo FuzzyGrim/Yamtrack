@@ -616,6 +616,9 @@ LASTFM_USER = config("LASTFM_USER", default="")
 LISTENBRAINZ_URL = config("LISTENBRAINZ_URL", default="https://api.listenbrainz.org")
 LISTENBRAINZ_TOKEN = config("LISTENBRAINZ_TOKEN", default="")
 LISTENBRAINZ_USER = config("LISTENBRAINZ_USER", default="")
+# Navidrome: mirror its albums as "in your server" (Subsonic API key).
+NAVIDROME_URL = config("NAVIDROME_URL", default="")
+NAVIDROME_API_KEY = config("NAVIDROME_API_KEY", default="")
 JELLYFIN_URL = config("JELLYFIN_URL", default="")
 JELLYFIN_API_KEY = config("JELLYFIN_API_KEY", default="")
 ML_JELLYFIN_USER = config("ML_JELLYFIN_USER", default="")
@@ -690,6 +693,12 @@ if JELLYFIN_URL and JELLYFIN_API_KEY:
 
 if LASTFM_API_KEY and LASTFM_USER:
     JOBS_SCHEDULE["sync_lastfm"] = {"task": "Sync Last.fm", "schedule": 60 * 60}
+
+if NAVIDROME_URL and NAVIDROME_API_KEY:
+    JOBS_SCHEDULE["mirror_navidrome"] = {
+        "task": "Mirror Navidrome",
+        "schedule": 60 * 60 * 6,
+    }
 
 if LISTENBRAINZ_TOKEN and LISTENBRAINZ_USER:
     JOBS_SCHEDULE["sync_listenbrainz"] = {
