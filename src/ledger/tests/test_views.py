@@ -25,6 +25,27 @@ class ViewTests(TestCase):
         for name in ("ml_library", "ml_data"):
             self.assertEqual(self.client.get(reverse(name)).status_code, 302)
 
+    def test_ledger_sections_live_inside_settings(self):
+        """Export, import, sync and tidy-up are sections of the Settings pages."""
+        for name, text in (
+            ("import_data", "Ledger import"),
+            ("export_data", "Ledger export"),
+            ("advanced", "Tidy Planning"),
+        ):
+            page = self.client.get(reverse(name))
+            self.assertContains(page, text)
+            self.assertContains(page, "Account")  # the settings sidebar is there
+        library = self.client.get(reverse("ml_library"))
+        self.assertContains(library, "Preferences")  # the settings sidebar is there
+        self.assertRedirects(
+            self.client.get(reverse("ml_data")),
+            reverse("import_data"),
+            fetch_redirect_response=False,
+        )
+        self.client.post(
+            reverse("ml_data"), {"action": "sync", "next": "https://evil.example/"}
+        )
+
     def test_log_creates_experience_and_follows_rating(self):
         """Logging with a rating sets the standing rating; later logs follow it."""
         url = reverse("ml_log", args=[self.work.id])

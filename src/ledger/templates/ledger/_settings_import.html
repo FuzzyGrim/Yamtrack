@@ -1,0 +1,20 @@
+<div class="bg-[#2a2f35] rounded-lg p-6 mt-6">
+  <div class="flex items-center mb-4">
+    {% include "app/icons/import.svg" with classes="w-6 h-6 text-indigo-400 mr-3" %}
+    <h2 class="text-xl font-semibold">Ledger import</h2>
+  </div>
+  <p class="text-gray-400 mb-4 text-sm">Bring a MediaLedger export back (exact JSONL, or a Markdown zip). Safe to repeat.</p>
+  <form method="post" action="{% url 'ml_data' %}" enctype="multipart/form-data" class="space-y-3 text-sm">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'import_data' %}">
+    <input type="file" name="file" required>
+    <div class="flex flex-wrap gap-3">
+      <button name="action" value="import_jsonl" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">Import JSONL</button>
+      <button name="action" value="import_markdown" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">Import Markdown zip</button>
+    </div>
+  </form>
+  <div class="flex flex-wrap gap-3 mt-4 text-sm">
+    <a href="{% url 'ml_import_library' %}" class="text-indigo-400 hover:underline">Import a game store library</a>
+    <a href="{% url 'ml_import_music' user.username %}" class="text-indigo-400 hover:underline">Import listening history</a>
+  </div>
+</div>

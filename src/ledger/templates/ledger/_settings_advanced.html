@@ -1,0 +1,19 @@
+{% load ledger_tags %}
+<div class="bg-[#2a2f35] rounded-lg p-6 mt-6">
+  <h2 class="text-xl font-semibold mb-2">Ledger sync</h2>
+  <p class="text-gray-400 mb-4 text-sm">Copy what you track in the classic lists into the ledger (also runs hourly). Safe to repeat.</p>
+  <form method="post" action="{% url 'ml_data' %}">{% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'advanced' %}">
+    <button name="action" value="sync" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors text-sm">Sync now</button>
+  </form>
+</div>
+{% reshelf_count user as n %}
+<div class="bg-[#2a2f35] rounded-lg p-6 mt-6">
+  <h2 class="text-xl font-semibold mb-2">Tidy Planning</h2>
+  <p class="text-gray-400 mb-4 text-sm">{{ n }} game{{ n|pluralize }} in Planning that you own and have never started. Planning is for what you intend to play: move them to Backlog (will play) or Owned, not planned.</p>
+  <form method="post" action="{% url 'ml_data' %}" class="flex flex-wrap gap-3 text-sm">{% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'advanced' %}"><input type="hidden" name="action" value="reshelf">
+    <button name="target" value="Backlog" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">Move to Backlog</button>
+    <button name="target" value="Owned" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">Move to Owned, not planned</button>
+  </form>
+</div>

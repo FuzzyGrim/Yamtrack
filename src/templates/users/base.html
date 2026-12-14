@@ -63,16 +63,9 @@
 
             {% url 'ml_library' as lib_url %}
             <a href="{{ lib_url }}"
-               class="w-full flex items-center space-x-3 px-2 py-2 rounded-md transition-colors text-left border-l-2 cursor-pointer text-sm {% if request.path == lib_url %}bg-[#39404b] text-white border-indigo-500{% else %}text-gray-400 border-transparent hover:bg-[#313842] hover:text-white{% endif %}">
-              {% include "app/icons/shield-alert.svg" with classes="w-5 h-5" %}
+               class="w-full flex items-center space-x-3 px-2 py-2 rounded-md transition-colors text-left border-l-2 cursor-pointer text-sm {% if '/ml/library' in request.path or '/ml/duplicates' in request.path %}bg-[#39404b] text-white border-indigo-500{% else %}text-gray-400 border-transparent hover:bg-[#313842] hover:text-white{% endif %}">
+              {% include "app/icons/four-square.svg" with classes="w-5 h-5" %}
               <span>Game library</span>
-            </a>
-
-            {% url 'ml_data' as mldata_url %}
-            <a href="{{ mldata_url }}"
-               class="w-full flex items-center space-x-3 px-2 py-2 rounded-md transition-colors text-left border-l-2 cursor-pointer text-sm {% if request.path == mldata_url %}bg-[#39404b] text-white border-indigo-500{% else %}text-gray-400 border-transparent hover:bg-[#313842] hover:text-white{% endif %}">
-              {% include "app/icons/export.svg" with classes="w-5 h-5" %}
-              <span>Your data</span>
             </a>
 
             {% url 'about' as about_url %}

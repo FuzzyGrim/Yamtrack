@@ -1,6 +1,6 @@
-{% extends "base.html" %}
+{% extends "users/base.html" %}
 {% block title %}Import library{% endblock title %}
-{% block content %}
+{% block settings_content %}
   <h1 class="text-2xl font-semibold mb-4">Import a store library</h1>
   <div class="max-w-xl space-y-4">
     <p class="text-sm text-gray-400">Records what you own. Nothing is added to Planning. Safe to repeat: the same game is not counted twice.</p>
@@ -22,4 +22,4 @@
     </form>
     <p class="text-sm text-gray-400">Kinds: purchase, key, free_claim, free_to_play, subscription, family_share. Default is purchase.</p>
   </div>
-{% endblock content %}
+{% endblock settings_content %}

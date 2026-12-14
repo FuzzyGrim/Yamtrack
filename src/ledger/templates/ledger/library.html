@@ -1,6 +1,6 @@
-{% extends "base.html" %}
+{% extends "users/base.html" %}
 {% block title %}Library{% endblock title %}
-{% block content %}
+{% block settings_content %}
   <h1 class="text-2xl font-semibold mb-4">Library</h1>
   <p class="mb-3 text-sm"><a class="text-indigo-400 hover:underline" href="{% url 'ml_import_library' %}">Import a store library</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_duplicates' %}">Find duplicates</a></p>
   <form method="get" class="flex gap-2 mb-6 text-sm">
@@ -26,4 +26,4 @@
       {% empty %}<tr><td class="py-4 text-gray-400" colspan="5">Nothing here.</td></tr>{% endfor %}
     </tbody>
   </table>
-{% endblock content %}
+{% endblock settings_content %}

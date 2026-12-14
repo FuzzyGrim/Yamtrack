@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.dateparse import parse_datetime
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog.models import Work
@@ -121,6 +122,14 @@ def library(request):
     )
 
 
+def _next(request):
+    """Where to go back to: a local settings page, never an outside address."""
+    target = request.POST.get("next", "")
+    return (
+        target if url_has_allowed_host_and_scheme(target, None) else "/settings/import"
+    )
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def data(request):
@@ -143,12 +152,8 @@ def data(request):
         elif action == "import_markdown" and upload:
             applied = markdown.import_markdown(request.user, upload.read())
             messages.success(request, f"Applied {applied} files.")
-        return redirect("ml_data")
-    return render(
-        request,
-        "ledger/data.html",
-        {"reshelf_count": reshelf.candidates(request.user).count()},
-    )
+        return redirect(_next(request))
+    return redirect("import_data")
 
 
 @login_required

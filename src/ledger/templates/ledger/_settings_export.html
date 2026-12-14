@@ -1,0 +1,11 @@
+<div class="bg-[#2a2f35] rounded-lg p-6 mt-6">
+  <div class="flex items-center mb-4">
+    {% include "app/icons/export.svg" with classes="w-6 h-6 text-indigo-400 mr-3" %}
+    <h2 class="text-xl font-semibold">Ledger export</h2>
+  </div>
+  <p class="text-gray-400 mb-4 text-sm">Your whole ledger: entries, ratings, reviews, ownership and relations. JSONL is exact and can be imported back; Markdown is readable, one file per title.</p>
+  <div class="flex flex-wrap gap-3 text-sm">
+    <a href="{% url 'ml_export_jsonl' %}" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">Download JSONL</a>
+    <a href="{% url 'ml_export_markdown' %}" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">Download Markdown (zip)</a>
+  </div>
+</div>
