@@ -273,7 +273,10 @@ def media_list(request, username, media_type):
         "current_sort": sort_filter,
         "current_status": status_filter,
         "sort_choices": MediaSortChoices.choices,
-        "status_choices": MediaStatusChoices.choices,
+        "status_choices": [
+            (MediaStatusChoices.ALL.value, MediaStatusChoices.ALL.label),
+            *config.statuses_for(media_type),
+        ],
         "target_user": target_user,
         "fell_back_from": fell_back_from,
     }

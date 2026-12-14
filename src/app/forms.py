@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 
 from app import config
 from app.models import (
+    NO_END_STATUSES,
     TV,
     Anime,
     BoardGame,
@@ -22,6 +23,7 @@ from app.models import (
     Movie,
     Season,
     Sources,
+    Status,
 )
 
 
@@ -247,6 +249,19 @@ class MediaForm(forms.ModelForm):
     source = forms.CharField(widget=forms.HiddenInput(), required=True)
     media_id = forms.CharField(widget=forms.HiddenInput(), required=True)
 
+    def __init__(self, *args, **kwargs):
+        """Offer only the statuses that make sense for this media type."""
+        super().__init__(*args, **kwargs)
+        media_type = getattr(getattr(self.instance, "item", None), "media_type", None)
+        if media_type is None and self.data:
+            media_type = self.data.get("media_type")
+        if media_type and "status" in self.fields:
+            choices = config.statuses_for(media_type)
+            current = self.instance.status if self.instance.pk else None
+            if current and current not in {value for value, _label in choices}:
+                choices = [*choices, (current, dict(Status.choices)[current])]
+            self.fields["status"].choices = choices
+
     class Meta:
         """Define fields and input types."""
 
@@ -287,6 +302,10 @@ class MediaForm(forms.ModelForm):
         cleaned_data = super().clean()
         start_date = cleaned_data.get("start_date")
         end_date = cleaned_data.get("end_date")
+        if cleaned_data.get("status") in NO_END_STATUSES:
+            # Nothing has finished, so a leftover end date is dropped, not judged.
+            cleaned_data["end_date"] = None
+            return cleaned_data
         if start_date and end_date and start_date > end_date:
             self.add_error(
                 "end_date",

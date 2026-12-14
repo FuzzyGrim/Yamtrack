@@ -943,6 +943,21 @@ class Status(models.TextChoices):
     RETIRED = "Retired", _("Retired")
 
 
+# Statuses that never carry an end date: nothing has finished.
+NO_END_STATUSES = frozenset(
+    {
+        Status.PLANNING.value,
+        Status.BACKLOG.value,
+        Status.WISHLIST.value,
+        Status.OWNED.value,
+        Status.AVAILABLE.value,
+        Status.ENDLESS.value,
+        Status.ACTIVE.value,
+        Status.LAPSED.value,
+    }
+)
+
+
 class UserMessageLevel(models.TextChoices):
     """Choices for persistent user messages."""
 
@@ -1043,6 +1058,8 @@ class Media(models.Model):
 
         if self.tracker.has_changed("status"):
             self.process_status()
+            if self.status in NO_END_STATUSES:
+                self.end_date = None
 
         super().save(*args, **kwargs)
 

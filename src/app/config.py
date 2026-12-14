@@ -583,3 +583,30 @@ def get_journal_accent(accent):
             "icon": status["icon"],
         }
     return JOURNAL_ACCENT_EXTRA.get(accent, JOURNAL_ACCENT_EXTRA["default"])
+
+
+# Statuses a game can have on the list. Owning without playing is library, and
+# intending to play is a plan; neither is a status of the game list.
+GAME_STATUSES = (
+    Status.IN_PROGRESS.value,
+    Status.PAUSED.value,
+    Status.DROPPED.value,
+    Status.COMPLETED.value,
+    Status.ENDLESS.value,
+)
+BASIC_STATUSES = (
+    Status.IN_PROGRESS.value,
+    Status.COMPLETED.value,
+    Status.PLANNING.value,
+    Status.PAUSED.value,
+    Status.DROPPED.value,
+)
+
+
+def statuses_for(media_type):
+    """Return (value, label) pairs of the statuses offered for a media type."""
+    labels = dict(Status.choices)
+    if media_type == MediaTypes.GAME.value:
+        labels[Status.IN_PROGRESS.value] = pgettext_lazy("status", "Playing")
+        return [(s, labels[s]) for s in GAME_STATUSES]
+    return [(s, labels[s]) for s in BASIC_STATUSES]
