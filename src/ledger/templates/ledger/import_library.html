@@ -1,6 +1,6 @@
-{% extends "users/base.html" %}
+{% extends "base.html" %}
 {% block title %}Import library{% endblock title %}
-{% block settings_content %}
+{% block content %}
   <h1 class="text-2xl font-semibold mb-4">Import a store library</h1>
   <div class="max-w-xl space-y-4">
     <p class="text-sm text-gray-400">Records what you own. Nothing is added to Planning. Safe to repeat: the same game is not counted twice.</p>
@@ -22,6 +22,14 @@
       <input type="file" name="file">
       <button class="bg-indigo-600 rounded px-3 py-1">Import</button>
     </form>
+    <form method="post" action="{% url 'import_steam' %}" class="rounded-lg bg-[#2c3136] p-4 space-y-3">
+      {% csrf_token %}
+      <p class="font-medium">Steam</p>
+      <p class="text-sm text-gray-400">Reads your Steam library through the Steam API. Every game is recorded as owned; games you never played go on the list as Owned, played ones as Backlog, In progress or Completed by playtime. Profile must be public.</p>
+      <input type="hidden" name="frequency" value="once"><input type="hidden" name="mode" value="new"><input type="hidden" name="next" value="{% url 'ml_library' %}">
+      <input name="user" placeholder="Steam 64-bit ID" class="bg-[#23272b] rounded px-2 py-1 w-72">
+      <button class="bg-indigo-600 rounded px-3 py-1">Import from Steam</button>
+    </form>
     <p class="text-sm text-gray-400">Kinds: purchase, key, free_claim, free_to_play, subscription, family_share. Default is purchase.</p>
   </div>
-{% endblock settings_content %}
+{% endblock content %}

@@ -46,10 +46,11 @@ class SteamOwnershipTests(TestCase):
             return steam.importer("7656", self.user, "new")
 
     def test_owned_games_become_entitlements_not_planning(self):
-        """All 3 games are owned; only the 2 played ones get a Yamtrack row."""
+        """All 3 games are owned and listed; the unplayed one is Owned, not Planning."""
         self._run()
         self.assertEqual(Entitlement.objects.filter(user=self.user).count(), 3)
-        self.assertEqual(Game.objects.filter(user=self.user).count(), 2)
+        self.assertEqual(Game.objects.filter(user=self.user).count(), 3)
+        self.assertEqual(Game.objects.filter(status="Owned").count(), 1)
         self.assertFalse(Game.objects.filter(status="Planning").exists())
 
     def test_reimport_adds_nothing(self):
@@ -73,4 +74,4 @@ class SteamOwnershipTests(TestCase):
         ):
             steam.importer("7656", self.user, "new")
         self.assertEqual(Entitlement.objects.count(), 3)
-        self.assertEqual(Game.objects.count(), 2)
+        self.assertEqual(Game.objects.count(), 3)

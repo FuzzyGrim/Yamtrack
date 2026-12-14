@@ -211,10 +211,6 @@ class SteamImporter:
                 )
                 return
 
-            # Owned but never played is ownership, not a plan to play it
-            if never_played:
-                return
-
             if not helpers.should_process_media(
                 self.existing_media,
                 self.to_delete,
@@ -238,6 +234,8 @@ class SteamImporter:
 
             # Determine status based on playtime
             status = self._determine_game_status(playtime_forever, playtime_2weeks)
+            if never_played:  # owned, not planned: on the list, not in Planning
+                status = Status.OWNED.value
 
             # Create game object
             game = app.models.Game(

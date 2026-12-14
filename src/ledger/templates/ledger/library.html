@@ -1,12 +1,9 @@
-{% extends "users/base.html" %}
+{% extends "base.html" %}
 {% block title %}Library{% endblock title %}
-{% block settings_content %}
+{% block content %}
   <h1 class="text-2xl font-semibold mb-4">Library</h1>
   <p class="mb-3 text-sm"><a class="text-indigo-400 hover:underline" href="{% url 'ml_import_library' %}">Import a store library</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_duplicates' %}">Find duplicates</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_browse' %}">Browse comics and books</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_rip_queue' %}">Rip queue</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_catch_up' %}">Catch up</a></p>
   {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
-  <form method="post" action="{% url 'ml_add_video' %}" class="flex gap-2 mb-4 text-sm">{% csrf_token %}
-    <input name="url" placeholder="YouTube link" class="bg-[#2c3136] rounded px-2 py-1 w-72"><button class="bg-indigo-600 rounded px-3 py-1">Add video</button>
-  </form>
   <form method="get" class="flex gap-2 mb-6 text-sm">
     <select name="store" class="bg-[#2c3136] rounded px-2 py-1">
       <option value="">All stores</option>
@@ -19,7 +16,7 @@
     </select>
     <button class="bg-indigo-600 rounded px-3 py-1">Filter</button>
   </form>
-  <table class="w-full text-sm">
+  <div class="ml-scroll"><table class="ml-table text-sm">
     <thead><tr class="text-left text-gray-400"><th>Title</th><th>Store</th><th>Kind</th><th>Status</th><th>Acquired</th></tr></thead>
     <tbody>
       {% for e in rows %}
@@ -29,5 +26,5 @@
         </tr>
       {% empty %}<tr><td class="py-4 text-gray-400" colspan="5">Nothing here.</td></tr>{% endfor %}
     </tbody>
-  </table>
-{% endblock settings_content %}
+  </table></div>
+{% endblock content %}
