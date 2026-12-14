@@ -192,3 +192,22 @@ class Progress(models.Model):
                 fields=["user", "work", "mode"], name="ledger_progress_unique"
             ),
         ]
+
+
+class Plan(models.Model):
+    """A previewed bulk edit that can be applied once and undone once."""
+
+    class State(models.TextChoices):
+        """Where the plan is in its life."""
+
+        PLANNED = "planned", "Planned"
+        APPLIED = "applied", "Applied"
+        UNDONE = "undone", "Undone"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    selector = models.TextField(blank=True, default="")
+    assignments = models.JSONField(default=dict)
+    changes = models.JSONField(default=list)
+    state = models.CharField(max_length=8, choices=State.choices, default=State.PLANNED)
+    created_at = models.DateTimeField(auto_now_add=True)
+    changed_at = models.DateTimeField(auto_now=True)
