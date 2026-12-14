@@ -103,6 +103,17 @@ form.htmx-request button, button.htmx-request { opacity: 0.5; pointer-events: no
 }
 .ml-palette-box li a { display: block; padding: 0.5rem 1rem; }
 .ml-palette-box li a:hover { background: var(--ml-border); }
+/* Grid view: poster on the left, text on the right, like the journal. */
+.media-grid.ml-journal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--ml-gap);
+}
+.ml-journal-card { display: flex; }
+.ml-journal-poster { width: 6.5rem; flex-shrink: 0; }
+.ml-journal-poster img { height: 100%; }
+.ml-journal-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.ml-journal-text .ml-card-meta { margin-top: auto; }
 .ml-poster { aspect-ratio: 2 / 3; object-fit: cover; background: var(--ml-border); }
 .ml-meta-line {
   display: flex;
