@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.2
+
+### Fixed
+
+- The diary no longer fails with a server error when an entry has no work.
+- Upload photo opens the file picker and shows a popup when the file is over 5 MB.
+- Games imported from Steam no longer get an "Imported from Steam" note.
+- Browse comics and books shows cover art as a poster grid; a work with no image of its own uses its tracker row's picture (also on franchise pages and the diary).
+
+### Added
+
+- Comments show in place under each review and on the work page, with a form to add one, instead of behind a link.
+- `||text||` in a review hides a spoiler until you click it.
+- Reviews show the work's status (Completed, In progress, Dropped...) and can be filtered by it. The dated diary lists only finished entries.
+
 ## 0.8.1
 
 ### Changed
