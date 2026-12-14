@@ -130,6 +130,43 @@ class ConvertLegacy(TestCase):
         self.assertEqual(wants.wanted(user).count(), 1)
 
 
+class Bulk(TestCase):
+    """One action on many wants."""
+
+    def setUp(self):
+        """Log in and want three games."""
+        self.user = get_user_model().objects.create_user("u", password="p")  # noqa: S106
+        self.client.force_login(self.user)
+        self.works = [_work(title=f"G{i}", media_id=str(i)) for i in range(3)]
+        for w in self.works:
+            wants.add_want(self.user, w)
+
+    def test_priority_for_selected_only(self):
+        """Set priority on two of three."""
+        self.client.post(
+            reverse("ml_wants_bulk"),
+            {"work": [self.works[0].id, self.works[1].id], "action": "priority:3"},
+        )
+        got = {i.work_id: i.priority for i in wants.wanted(self.user)}
+        self.assertEqual(got[self.works[0].id], 3)
+        self.assertEqual(got[self.works[2].id], 0)
+
+    def test_bulk_remove(self):
+        """Remove the selected wants."""
+        self.client.post(
+            reverse("ml_wants_bulk"),
+            {"work": [w.id for w in self.works], "action": "remove"},
+        )
+        self.assertEqual(wants.wanted(self.user).count(), 0)
+
+    def test_unknown_action_changes_nothing(self):
+        """A bad action is refused."""
+        self.client.post(
+            reverse("ml_wants_bulk"), {"work": [self.works[0].id], "action": "zap"}
+        )
+        self.assertEqual(wants.wanted(self.user).count(), 3)
+
+
 class Pages(TestCase):
     """The wants page and the work page controls."""
 

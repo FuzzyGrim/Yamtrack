@@ -9,9 +9,25 @@
     <a href="{% url 'ml_wants' %}" class="px-3 py-1.5 rounded-md border {% if not kind %}border-slate-300 text-white{% else %}border-[#2c3136] hover:border-slate-500{% endif %}">All</a>
     {% for k in kinds %}<a href="?kind={{ k }}" class="px-3 py-1.5 rounded-md border {% if k == kind %}border-slate-300 text-white{% else %}border-[#2c3136] hover:border-slate-500{% endif %}">{{ k }}</a>{% endfor %}
   </div>
+  {% for m in messages %}<p class="mb-2 text-sm text-gray-300">{{ m }}</p>{% endfor %}
+  <form method="post" action="{% url 'ml_wants_bulk' %}" id="bulk">
+  {% csrf_token %}
+  <div class="flex flex-wrap items-center gap-3 mb-4 ml-card-meta">
+    <label><input type="checkbox" onclick="document.querySelectorAll('.bulk-pick').forEach(c => c.checked = this.checked)"> Select all</label>
+    <select name="action" class="bg-[#1d2125] border border-[#2c3136] rounded-md px-2 py-1.5">
+      <option value="remove">Remove</option>
+      <option value="start">Start</option>
+      <option value="priority:3">Priority high</option>
+      <option value="priority:2">Priority medium</option>
+      <option value="priority:1">Priority low</option>
+      <option value="priority:0">Priority none</option>
+    </select>
+    <button class="bg-[#2c3136] hover:bg-[#363c43] rounded-md px-3 py-1.5">Apply to selected</button>
+  </div>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
     {% for i in items %}
       <article class="flex gap-4 bg-[#1d2125] border border-[#2c3136] rounded-md p-3">
+        <input type="checkbox" class="bulk-pick self-start mt-1" name="work" value="{{ i.work.id }}" aria-label="Select {{ i.work.title }}">
         <a href="{% url 'ml_work' i.work.id %}" class="shrink-0">
           {% if i.work.cover %}<img loading="lazy" src="{{ i.work.cover }}" alt="{{ i.work.title }}" class="w-24 aspect-[2/3] object-cover rounded bg-[#2c3136]">{% else %}<div class="w-24 aspect-[2/3] rounded bg-[#2c3136]"></div>{% endif %}
         </a>
@@ -35,4 +51,5 @@
       <p class="col-span-full py-4 text-gray-400">Nothing wanted yet. Use Plan on a work page.</p>
     {% endfor %}
   </div>
+  </form>
 {% endblock content %}

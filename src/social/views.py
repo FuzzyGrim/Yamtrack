@@ -196,6 +196,31 @@ def want_start(request, work_id):
     return _answer(request, work, "Started", "ml_work", work.id)
 
 
+@login_required
+@require_POST
+def wants_bulk(request):
+    """Apply one action to many wants: remove, start, or set the priority."""
+    ids = [int(i) for i in request.POST.getlist("work") if i.isdigit()]
+    action = request.POST.get("action", "")
+    works = Work.objects.filter(pk__in=ids)
+    count = 0
+    for work in works:
+        if action == "remove":
+            wants.remove_want(request.user, work)
+        elif action == "start":
+            wants.start(request.user, work)
+        elif action.startswith("priority:") and action[9:].isdigit():
+            wants.wanted(request.user).filter(work=work).update(
+                priority=int(action[9:])
+            )
+        else:
+            messages.error(request, "Unknown action.")
+            return redirect("ml_wants")
+        count += 1
+    messages.success(request, f"{action.split(':')[0].title()}: {count} wants.")
+    return redirect("ml_wants")
+
+
 def _answer(request, work, text, fallback, *args):
     """Answer an action: a refreshed status line for htmx, else a redirect."""
     if request.headers.get("HX-Request"):

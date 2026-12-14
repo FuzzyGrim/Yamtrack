@@ -5,6 +5,7 @@ from social import views
 urlpatterns = [
     path("", views.home, name="ml_social"),
     path("wants/", views.wants_page, name="ml_wants"),
+    path("wants/bulk", views.wants_bulk, name="ml_wants_bulk"),
     path("wants/<int:work_id>/add", views.want_add, name="ml_want_add"),
     path("wants/<int:work_id>/remove", views.want_remove, name="ml_want_remove"),
     path("wants/<int:work_id>/start", views.want_start, name="ml_want_start"),
