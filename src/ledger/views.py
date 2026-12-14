@@ -10,7 +10,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog.models import Work
 from gameplay import panel
-from ledger import backfill, markdown, services
+from ledger import backfill, markdown, services, vault
 from ledger.jsonl_export import export_jsonl
 from ledger.jsonl_import import import_jsonl
 from ledger.models import Experience, Opinion, Progress
@@ -135,6 +135,21 @@ def _next(request):
     )
 
 
+def _vault_import(request, upload):
+    """Apply an edited vault zip and report what happened."""
+    try:
+        result = vault.import_vault(request.user, upload.read())
+    except ValueError as e:
+        messages.error(request, str(e))
+        return
+    messages.success(
+        request,
+        f"Vault: {result['applied']} applied, {result['unchanged']} unchanged, "
+        f"{len(result['conflicts'])} changed since export (skipped): "
+        f"{', '.join(result['conflicts'][:5])}",
+    )
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def data(request):
@@ -154,6 +169,8 @@ def data(request):
                 messages.error(request, str(e))
             else:
                 messages.success(request, f"Moved {moved} games out of Planning.")
+        elif action == "import_vault" and upload:
+            _vault_import(request, upload)
         elif action == "import_markdown" and upload:
             applied = markdown.import_markdown(request.user, upload.read())
             messages.success(request, f"Applied {applied} files.")
@@ -169,6 +186,16 @@ def export_jsonl_view(request):
         content_type="application/x-ndjson",
     )
     response["Content-Disposition"] = 'attachment; filename="medialedger.jsonl"'
+    return response
+
+
+@login_required
+def export_vault_view(request):
+    """Download the whole vault as a zip."""
+    response = HttpResponse(
+        vault.export_vault(request.user), content_type="application/zip"
+    )
+    response["Content-Disposition"] = 'attachment; filename="medialedger-vault.zip"'
     return response
 
 
