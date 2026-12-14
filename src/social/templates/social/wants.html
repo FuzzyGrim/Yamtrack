@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Wants{% endblock title %}
+{% block content %}
+  <div class="mb-5">
+    <h1 class="text-2xl font-semibold tracking-tight">Wants</h1>
+    <p class="mt-1 text-sm text-gray-400">What you mean to get to, owned or not, for any medium. Starting one moves it to your lists.</p>
+  </div>
+  <div class="flex flex-wrap gap-2 mb-6 ml-card-meta">
+    <a href="{% url 'ml_wants' %}" class="px-3 py-1.5 rounded-md border {% if not kind %}border-slate-300 text-white{% else %}border-[#2c3136] hover:border-slate-500{% endif %}">All</a>
+    {% for k in kinds %}<a href="?kind={{ k }}" class="px-3 py-1.5 rounded-md border {% if k == kind %}border-slate-300 text-white{% else %}border-[#2c3136] hover:border-slate-500{% endif %}">{{ k }}</a>{% endfor %}
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    {% for i in items %}
+      <article class="flex gap-4 bg-[#1d2125] border border-[#2c3136] rounded-md p-3">
+        <a href="{% url 'ml_work' i.work.id %}" class="shrink-0">
+          {% if i.work.cover %}<img loading="lazy" src="{{ i.work.cover }}" alt="{{ i.work.title }}" class="w-24 aspect-[2/3] object-cover rounded bg-[#2c3136]">{% else %}<div class="w-24 aspect-[2/3] rounded bg-[#2c3136]"></div>{% endif %}
+        </a>
+        <div class="min-w-0 flex-1 flex flex-col">
+          <a href="{% url 'ml_work' i.work.id %}" class="font-semibold text-white line-clamp-1">{{ i.work.title }}</a>
+          <div class="ml-card-meta mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>{{ i.work.kind }}</span>
+            {% if i.priority_label %}<span>{{ i.priority_label }} priority</span>{% endif %}
+            {% if i.planned_for %}<span>{{ i.planned_for }}</span>{% endif %}
+            {% if i.held %}<span class="text-emerald-400">held: {{ i.held|join:", " }}</span>{% else %}<span class="text-gray-500">not held</span>{% endif %}
+            {% if i.available %}<span class="text-sky-400">on {{ i.available|join:", " }}</span>{% endif %}
+          </div>
+          {% if i.note %}<p class="mt-2 text-sm text-gray-300">{{ i.note }}</p>{% endif %}
+          <div class="mt-auto pt-3 flex gap-3 text-sm">
+            <form method="post" action="{% url 'ml_want_start' i.work.id %}">{% csrf_token %}<button class="text-indigo-400 hover:underline">Start</button></form>
+            <form method="post" action="{% url 'ml_want_remove' i.work.id %}">{% csrf_token %}<button class="text-gray-400 hover:underline">Remove</button></form>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <p class="col-span-full py-4 text-gray-400">Nothing wanted yet. Use Plan on a work page.</p>
+    {% endfor %}
+  </div>
+{% endblock content %}

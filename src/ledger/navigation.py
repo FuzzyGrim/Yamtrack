@@ -78,6 +78,7 @@ def build(user, path, enabled_types):
         url = reverse("medialist", kwargs={"username": name, "media_type": media_type})
         groups[key].append(_item(media_type_readable_plural(media_type), url, path))
     groups["diary"] += [
+        _item("Wants", reverse("ml_wants"), path),
         _item("Diary", reverse("ml_diary"), path),
         _item("Journal", reverse("journal"), path),
     ]

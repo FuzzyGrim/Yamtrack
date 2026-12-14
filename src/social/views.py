@@ -4,11 +4,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from catalog.models import Work
-from social import access
+from ownership import standing
+from social import access, wants
 from social.models import Comment, Friendship, SharedPlan
 
 
@@ -136,3 +138,64 @@ def work_comments(request, work_id):
         return redirect("ml_comments", work_id)
     comments = access.visible_comments(request.user, work).select_related("author")
     return render(request, "social/comments.html", {"work": work, "comments": comments})
+
+
+@login_required
+def wants_page(request):
+    """My wants: what I mean to get to, with what I already hold marked."""
+    kind = request.GET.get("kind", "")
+    items = wants.wanted(request.user).order_by("-priority", "-created_at")
+    kinds = sorted({i.work.kind for i in items})
+    if kind:
+        items = items.filter(work__kind=kind)
+    items = list(items)
+    ids = [i.work_id for i in items]
+    held = standing.held_by_work(request.user, ids)
+    available = standing.available_by_work(request.user, ids)
+    for i in items:
+        i.held = held.get(i.work_id, [])
+        i.available = available.get(i.work_id, [])
+        i.priority_label = wants.PRIORITIES.get(i.priority, "")
+    return render(
+        request,
+        "social/wants.html",
+        {"items": items, "kinds": kinds, "kind": kind},
+    )
+
+
+@login_required
+@require_POST
+def want_add(request, work_id):
+    """Put a work on my wants."""
+    work = get_object_or_404(Work, pk=work_id)
+    try:
+        priority = int(request.POST.get("priority", 0))
+    except ValueError:
+        priority = 0
+    wants.add_want(request.user, work, request.POST.get("note", ""), priority)
+    return redirect(_back(request, "ml_wants"))
+
+
+@login_required
+@require_POST
+def want_remove(request, work_id):
+    """Take a work off my wants."""
+    wants.remove_want(request.user, get_object_or_404(Work, pk=work_id))
+    return redirect(_back(request, "ml_wants"))
+
+
+@login_required
+@require_POST
+def want_start(request, work_id):
+    """Start it: the want closes and the work is In progress."""
+    work = get_object_or_404(Work, pk=work_id)
+    wants.start(request.user, work)
+    return redirect("ml_work", work_id=work.id)
+
+
+def _back(request, fallback):
+    """Return a local address to go back to, else the named page."""
+    target = request.POST.get("next", "")
+    if target and url_has_allowed_host_and_scheme(target, None):
+        return target
+    return reverse(fallback)

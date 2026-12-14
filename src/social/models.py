@@ -43,6 +43,7 @@ class SharedPlan(models.Model):
 
     owner = models.ForeignKey(USER, on_delete=models.CASCADE, related_name="+")
     title = models.CharField(max_length=120)
+    personal = models.BooleanField(default=False)  # the owner's own wants
     created_at = models.DateTimeField(auto_now_add=True)
 
 
@@ -72,6 +73,8 @@ class PlanItem(models.Model):
     added_by = models.ForeignKey(USER, on_delete=models.CASCADE, related_name="+")
     note = models.CharField(max_length=200, blank=True, default="")
     done = models.BooleanField(default=False)
+    priority = models.PositiveSmallIntegerField(default=0)  # 0 none, 1 low to 3 high
+    planned_for = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
