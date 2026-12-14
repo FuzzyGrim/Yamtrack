@@ -45,6 +45,17 @@ class RelationViewTests(TestCase):
         harvested.refresh_from_db()
         self.assertEqual(harvested.status, "rejected")
 
+    def test_decide_never_redirects_off_site(self):
+        """A foreign next address falls back to the review queue."""
+        rel = Relation.objects.create(
+            from_work=self.show, to_work=self.game, type="prequel", status="harvested"
+        )
+        response = self.client.post(
+            reverse("ml_decide", args=[rel.id]),
+            {"verdict": "accepted", "next": "https://evil.example/x"},
+        )
+        self.assertEqual(response.url, reverse("ml_review"))
+
     def test_franchise_page_orders_and_rolls_up(self):
         """Members group by kind, list in release order, show your progress."""
         self.client.post(

@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from catalog.models import Kind, Work
@@ -51,7 +52,10 @@ def decide(request, relation_id):
     if verdict in ("accepted", "rejected"):
         relation.status = verdict
         relation.save(update_fields=["status"])
-    return redirect(request.POST.get("next") or "ml_review")
+    target = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(target, None):
+        target = "ml_review"
+    return redirect(target)
 
 
 @login_required
