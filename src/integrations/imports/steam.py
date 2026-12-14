@@ -233,9 +233,9 @@ class SteamImporter:
             )
 
             # Determine status based on playtime
+            if never_played:  # owned, not played: library only, never on the list
+                return
             status = self._determine_game_status(playtime_forever, playtime_2weeks)
-            if never_played:  # owned, not planned: on the list, not in Planning
-                status = Status.OWNED.value
 
             # Create game object
             game = app.models.Game(

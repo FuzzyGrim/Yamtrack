@@ -28,7 +28,14 @@ def parse_heroic(text):
         title = game.get("title") or game.get("app_title")
         store = RUNNERS.get(game.get("runner", ""), game.get("store", ""))
         if title and store and game.get("app_name"):
-            rows.append({"store": store, "store_id": game["app_name"], "title": title})
+            rows.append(
+                {
+                    "store": store,
+                    "store_id": game["app_name"],
+                    "title": title,
+                    "image": game.get("art_square") or game.get("art_cover") or "",
+                }
+            )
     return rows
 
 
