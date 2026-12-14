@@ -58,6 +58,11 @@ def parse_csv(text):
 PARSERS = {"legendary": parse_legendary, "json": parse_json, "csv": parse_csv}
 
 
+def register(name, parser):
+    """Add a parser from another module without a circular import."""
+    PARSERS[name] = parser
+
+
 def _clean(row, default_status="Backlog"):
     title = (row.get("title") or "").strip()
     store = (row.get("store") or "").strip().lower()

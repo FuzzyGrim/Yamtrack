@@ -1,5 +1,6 @@
 """Pages and forms for ownership: store imports and physical media."""
 
+import io
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
@@ -8,8 +9,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog.models import Work
-from ownership import importers
+from ownership import heroic, importers
 from ownership.models import Possession
+
+importers.register("heroic", heroic.parse_heroic)
 
 
 @login_required
@@ -19,6 +22,8 @@ def import_library(request):
     if request.method == "POST":
         upload = request.FILES.get("file")
         parser = importers.PARSERS.get(request.POST.get("format", ""))
+        if request.POST.get("format") == "legendary-live":
+            parser, upload = (lambda _text: heroic.run_legendary()), io.BytesIO(b"")
         if not upload or not parser:
             messages.error(request, "Choose a format and a file.")
             return redirect("ml_import_library")
@@ -37,7 +42,9 @@ def import_library(request):
             messages.success(request, f"Imported: {counts}")
         return redirect("ml_import_library")
     return render(
-        request, "ledger/import_library.html", {"formats": sorted(importers.PARSERS)}
+        request,
+        "ledger/import_library.html",
+        {"formats": [*sorted(importers.PARSERS), "legendary-live"]},
     )
 
 

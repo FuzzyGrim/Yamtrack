@@ -9,6 +9,8 @@
       {% csrf_token %}
       <select name="format" class="bg-[#23272b] rounded px-2 py-1">
         <option value="legendary">Epic Games: output of <code>legendary list --json</code></option>
+        <option value="heroic">Heroic Games Launcher library cache (Epic, GOG, Amazon): JSON file</option>
+        <option value="legendary-live">Epic Games: run legendary on this server (no file)</option>
         <option value="csv">CSV: store, title, store_id, kind, acquired_on, price, currency</option>
         <option value="json">JSON list with the same fields</option>
       </select>
@@ -17,7 +19,7 @@
         <option value="Owned">Put new games on the list as Owned, not planned</option>
         <option value="Wishlist">Put new games on the list as Wishlist</option>
       </select>
-      <input type="file" name="file" required>
+      <input type="file" name="file">
       <button class="bg-indigo-600 rounded px-3 py-1">Import</button>
     </form>
     <p class="text-sm text-gray-400">Kinds: purchase, key, free_claim, free_to_play, subscription, family_share. Default is purchase.</p>
