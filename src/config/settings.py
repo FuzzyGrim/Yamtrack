@@ -622,6 +622,11 @@ LISTENBRAINZ_USER = config("LISTENBRAINZ_USER", default="")
 # Navidrome: mirror its albums as "in your server" (Subsonic API key).
 NAVIDROME_URL = config("NAVIDROME_URL", default="")
 NAVIDROME_API_KEY = config("NAVIDROME_API_KEY", default="")
+# Read-only service account for cover art and now playing (Subsonic token login).
+NAVIDROME_USER = config("NAVIDROME_USER", default="")
+NAVIDROME_PASSWORD = config("NAVIDROME_PASSWORD", default="")
+# Jellyfin key used only to read what is playing and to proxy posters.
+JELLYFIN_NOW_KEY = config("JELLYFIN_NOW_KEY", default="")
 JELLYFIN_URL = config("JELLYFIN_URL", default="")
 JELLYFIN_API_KEY = config("JELLYFIN_API_KEY", default="")
 ML_JELLYFIN_USER = config("ML_JELLYFIN_USER", default="")

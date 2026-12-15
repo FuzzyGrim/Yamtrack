@@ -3,6 +3,9 @@
 Navidrome comes first, then the Cover Art Archive through MusicBrainz.
 """
 
+import hashlib
+import secrets
+
 import requests
 from django.conf import settings
 
@@ -12,17 +15,39 @@ MIN_SCORE = 90
 OK = 200
 
 
-def _subsonic(path, **params):
+def configured():
+    """Return True when a Navidrome address and some login are set."""
+    login = settings.NAVIDROME_API_KEY or (
+        settings.NAVIDROME_USER and settings.NAVIDROME_PASSWORD
+    )
+    return bool(settings.NAVIDROME_URL and login)
+
+
+def auth_params():
+    """Return the Subsonic login parameters: a salted token, else the API key."""
+    params = {"v": "1.16.1", "c": "MediaLedger", "f": "json"}
+    if settings.NAVIDROME_USER and settings.NAVIDROME_PASSWORD:
+        salt = secrets.token_hex(6)
+        token = hashlib.md5(  # noqa: S324 - the Subsonic token scheme requires MD5
+            (settings.NAVIDROME_PASSWORD + salt).encode()
+        ).hexdigest()
+        return params | {"u": settings.NAVIDROME_USER, "t": token, "s": salt}
+    return params | {"apiKey": settings.NAVIDROME_API_KEY}
+
+
+def subsonic(path, **params):
+    """Call a Subsonic endpoint on Navidrome with the configured login."""
     base = settings.NAVIDROME_URL.rstrip("/")
-    params |= {"apiKey": settings.NAVIDROME_API_KEY, "v": "1.16.1", "c": "MediaLedger"}
-    return requests.get(f"{base}/rest/{path}", params=params, timeout=TIMEOUT)
+    return requests.get(
+        f"{base}/rest/{path}", params=params | auth_params(), timeout=TIMEOUT
+    )
 
 
 def navidrome_id(release, get=None):
     """Find and store the Navidrome album id for a release, by title."""
-    if release.nav_id or not (settings.NAVIDROME_URL and settings.NAVIDROME_API_KEY):
+    if release.nav_id or not configured():
         return release.nav_id
-    reply = (get or _subsonic)("search3", query=release.title, albumCount=10, f="json")
+    reply = (get or subsonic)("search3", query=release.title, albumCount=10, f="json")
     reply.raise_for_status()
     found = (reply.json().get("subsonic-response") or {}).get("searchResult3") or {}
     names = {a.name.casefold() for a in release.artists.all()}
@@ -40,7 +65,7 @@ def navidrome_image(release, get=None):
     """Return (bytes, content_type) of the album cover from Navidrome, or None."""
     if not navidrome_id(release, get):
         return None
-    reply = (get or _subsonic)("getCoverArt", id=release.nav_id, size=500)
+    reply = (get or subsonic)("getCoverArt", id=release.nav_id, size=500)
     if reply.status_code != OK or "image" not in reply.headers.get("Content-Type", ""):
         return None
     return reply.content, reply.headers["Content-Type"]
