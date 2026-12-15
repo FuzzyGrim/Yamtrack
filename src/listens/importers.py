@@ -1,5 +1,6 @@
 """Import listening history from files and from Last.fm."""
 
+import csv
 import io
 import json
 import zipfile
@@ -40,7 +41,33 @@ def _records(data):
     return loaded
 
 
+# Adapters: (key, label, what to upload). The Connections page lists these.
+ADAPTERS = [
+    ("listenbrainz", "ListenBrainz", "Export from listenbrainz.org (.json or .zip)"),
+    ("lastfm", "Last.fm", "Sync with an API key, or a recenttracks JSON page"),
+    ("spotify", "Spotify", "Extended streaming history (.json or .zip)"),
+    ("ytmusic", "YouTube Music", "Google Takeout, YouTube Music history (.json)"),
+    ("koito", "Koito and Navidrome", "A koito.db or Navidrome database file"),
+    ("csv", "CSV", "Columns artist, track, album (optional), time (unix or ISO)"),
+]
+
+
+def _csv_records(data):
+    """Return one dict per CSV row, lower-cased headers, marked as CSV."""
+    rows = csv.DictReader(io.StringIO(data.decode("utf-8-sig")))
+    return [
+        {"_csv": True, **{(k or "").strip().lower(): v for k, v in row.items()}}
+        for row in rows
+    ]
+
+
 def _parser_for(rec):
+    if rec.get("header") == "YouTube Music":
+        return "ytmusic", parsers.ytmusic
+    if "_csv" in rec:
+        return "csv", lambda r: parsers.table(
+            {k: v for k, v in r.items() if k != "_csv"}
+        )
     if "track_metadata" in rec:
         return "listenbrainz", parsers.listenbrainz
     if "ts" in rec:
@@ -84,6 +111,8 @@ def import_file(user, filename, data):
     if data.startswith(koito.SQLITE_MAGIC):
         return import_koito(user, koito.read_bytes(data))
     parts = [(filename, data)]
+    if filename.lower().endswith(".csv"):
+        return import_records(user, _csv_records(data))
     if filename.lower().endswith(".zip"):
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             parts = [

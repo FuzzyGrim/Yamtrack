@@ -134,3 +134,64 @@ def lastfm(track):
         "mbid": _text(track.get("mbid"), 36),
         "source_ref": f"{int(when.timestamp())}:{name_key(artist, name)}"[:200],
     }
+
+
+@_guarded
+def ytmusic(item):
+    """Parse one YouTube Music record from a Google Takeout watch history."""
+    title = _text(item.get("title"))
+    if not title.startswith("Watched "):
+        return None
+    track = title.removeprefix("Watched ").strip()
+    people = item.get("subtitles") or []
+    artist = _text(people[0].get("name")) if people else ""
+    artist = artist.removesuffix(" - Topic").strip()
+    stamp = _text(item.get("time"))
+    if not track or not artist or not stamp:
+        return None
+    when = datetime.fromisoformat(stamp)
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=UTC)
+    link = _text(item.get("titleUrl"))
+    return {
+        "listened_at": when,
+        "artist": artist,
+        "track": track,
+        "client": "YouTube Music",
+        "source_ref": f"{link}:{stamp}"[:200],
+    }
+
+
+def _first(row, names):
+    """Return the first non-empty text among the named columns."""
+    for name in names:
+        value = _text(row.get(name)).strip()
+        if value:
+            return value
+    return ""
+
+
+@_guarded
+def table(row):
+    """Parse one CSV row with artist, track, optional album and a time column."""
+    artist = _first(row, ("artist", "artist_name", "artists"))
+    track = _first(row, ("track", "track_name", "title", "song"))
+    stamp = _first(row, ("time", "timestamp", "listened_at", "date", "played_at"))
+    if not artist or not track or not stamp:
+        return None
+    if stamp.replace(".", "", 1).isdigit():
+        when = _when(float(stamp))
+    else:
+        when = datetime.fromisoformat(stamp)
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=UTC)
+    if when is None:
+        return None
+    return {
+        "listened_at": when,
+        "artist": artist,
+        "track": track,
+        "release": _first(row, ("album", "release", "release_name", "album_name")),
+        "client": "csv",
+        "source_ref": f"{int(when.timestamp())}:{name_key(artist, track)}"[:200],
+    }

@@ -7,7 +7,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from listens import parsers, relay
+from listens import now, parsers, relay
 from listens.ingest import record
 from users.models import User
 
@@ -62,6 +62,7 @@ def submit_listens(request):  # noqa: PLR0911
     except (ValueError, KeyError, TypeError, RecursionError):
         return _error(400, "Invalid JSON: needs listen_type and payload.")
     if kind == "playing_now":
+        now.store(user, payload, request.headers.get("User-Agent", "")[:60])
         relay.forward(request.body)
         return JsonResponse({"status": "ok"})
     if len(payload) > MAX_LISTENS:
@@ -79,3 +80,35 @@ def submit_listens(request):  # noqa: PLR0911
         record(user, f"submit:{client}", **{**row, "client": client})
     relay.forward(request.body)
     return JsonResponse({"status": "ok"})
+
+
+@login_not_required
+@require_GET
+def playing_now(request, username):
+    """ListenBrainz-style GET of what a user is playing. Needs that user's token."""
+    user = _user(request)
+    if user is None or user.username.lower() != username.lower():
+        return _error(401, "Invalid authorization token.")
+    row = now.current(user)
+    listens = []
+    if row:
+        listens = [
+            {
+                "playing_now": True,
+                "track_metadata": {
+                    "artist_name": row.artist,
+                    "track_name": row.track,
+                    "release_name": row.release,
+                },
+            }
+        ]
+    return JsonResponse(
+        {
+            "payload": {
+                "count": len(listens),
+                "listens": listens,
+                "playing_now": True,
+                "user_id": user.username,
+            }
+        }
+    )
