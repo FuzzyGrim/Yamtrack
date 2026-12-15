@@ -11,6 +11,14 @@ UNKNOWN_LENGTH = timedelta(minutes=8)
 MAX_MS = 86_400_000
 
 
+def _label(info, client):
+    """Return the player name a submission came from."""
+    for value in (info.get("media_player"), info.get("submission_client"), client):
+        if isinstance(value, str) and value.strip():
+            return value.strip()[:80]
+    return "Scrobbler"
+
+
 def store(user, payload, client=""):
     """Remember the first playing_now item. Returns the row or None."""
     try:
@@ -31,29 +39,40 @@ def store(user, payload, client=""):
         ms = info["duration"] * 1000
     ms = int(ms) if isinstance(ms, int | float) and 0 < ms < MAX_MS else None
     release = meta.get("release_name")
+    source = _label(info, client)
     row, _ = NowPlaying.objects.update_or_create(
         user=user,
+        source=source,
         defaults={
             "artist": artist[:500],
             "track": track[:500],
             "release": release[:500] if isinstance(release, str) else "",
             "track_ms": ms,
-            "client": (info.get("submission_client") or client or "")[:80],
+            "client": source,
             "started_at": timezone.now(),
         },
     )
     return row
 
 
+def active(user):
+    """Return the NowPlaying rows still playing, newest first."""
+    now = timezone.now()
+    rows = NowPlaying.objects.filter(user=user).order_by("-started_at")
+    return [
+        row
+        for row in rows
+        if now
+        <= row.started_at
+        + (timedelta(milliseconds=row.track_ms) if row.track_ms else UNKNOWN_LENGTH)
+        + GRACE
+    ]
+
+
 def current(user):
-    """Return the live NowPlaying row for a user, or None once it is over."""
-    row = NowPlaying.objects.filter(user=user).first()
-    if row is None:
-        return None
-    length = timedelta(milliseconds=row.track_ms) if row.track_ms else UNKNOWN_LENGTH
-    if timezone.now() > row.started_at + length + GRACE:
-        return None
-    return row
+    """Return the newest live NowPlaying row for a user, or None."""
+    rows = active(user)
+    return rows[0] if rows else None
 
 
 def progress(row):

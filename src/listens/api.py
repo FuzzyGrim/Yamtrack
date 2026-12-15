@@ -89,19 +89,18 @@ def playing_now(request, username):
     user = _user(request)
     if user is None or user.username.lower() != username.lower():
         return _error(401, "Invalid authorization token.")
-    row = now.current(user)
-    listens = []
-    if row:
-        listens = [
-            {
-                "playing_now": True,
-                "track_metadata": {
-                    "artist_name": row.artist,
-                    "track_name": row.track,
-                    "release_name": row.release,
-                },
-            }
-        ]
+    listens = [
+        {
+            "playing_now": True,
+            "track_metadata": {
+                "artist_name": row.artist,
+                "track_name": row.track,
+                "release_name": row.release,
+                "additional_info": {"media_player": row.source},
+            },
+        }
+        for row in now.active(user)
+    ]
     return JsonResponse(
         {
             "payload": {

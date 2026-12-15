@@ -1,0 +1,113 @@
+"""Remote sources of what is playing: Navidrome's list and Jellyfin sessions."""
+
+import logging
+
+import requests
+from django.conf import settings
+
+from catalog.normalize import fold_text
+from listens import covers
+
+logger = logging.getLogger(__name__)
+
+TIMEOUT = 6
+STALE_MINUTES = 10
+HIDE_USERS = ("svc-",)
+KINDS = {"Episode": "tv", "Movie": "movie", "Audio": "music", "MusicVideo": "music"}
+
+
+def _join(*parts):
+    return " - ".join(p for p in parts if p)
+
+
+def navidrome_items(get=None):
+    """Return one item per Navidrome player (Feishin, Symfonium and so on)."""
+    if not covers.configured():
+        return []
+    try:
+        reply = (get or covers.subsonic)("getNowPlaying")
+        reply.raise_for_status()
+        body = reply.json().get("subsonic-response") or {}
+        entries = (body.get("nowPlaying") or {}).get("entry") or []
+    except (requests.RequestException, ValueError):
+        logger.warning("Navidrome now playing unavailable")
+        return []
+    items = []
+    for e in entries:
+        who = e.get("username") or ""
+        if who.startswith(HIDE_USERS) or (e.get("minutesAgo") or 0) > STALE_MINUTES:
+            continue
+        artist, title = e.get("artist") or "", e.get("title") or ""
+        art = f"/ml/now/art/nd/{e['coverArt']}" if e.get("coverArt") else ""
+        items.append(
+            {
+                "kind": "music",
+                "title": title,
+                "sub": _join(artist, e.get("album") or ""),
+                "source": e.get("playerName") or "Navidrome",
+                "via": "Navidrome",
+                "percent": None,
+                "art": art,
+                "track_id": None,
+                "key": fold_text(f"{artist} {title}"),
+            }
+        )
+    return items
+
+
+def _jellyfin_item(s):
+    """Turn one Jellyfin session into an item, or None when it plays nothing."""
+    item = s.get("NowPlayingItem")
+    if not isinstance(item, dict):
+        return None
+    play = s.get("PlayState") or {}
+    total = item.get("RunTimeTicks") or 0
+    percent = None
+    if total:
+        percent = min(100, round(100 * (play.get("PositionTicks") or 0) / total))
+    kind = KINDS.get(item.get("Type"), "video")
+    series = item.get("SeriesName")
+    if kind == "tv" and series:
+        number = f"S{item.get('ParentIndexNumber', '?')}E{item.get('IndexNumber', '?')}"
+        title, sub = series, f"{number} {item.get('Name', '')}".strip()
+    else:
+        title = item.get("Name") or ""
+        sub = ", ".join(item.get("Artists") or []) or str(
+            item.get("ProductionYear") or ""
+        )
+    art_id = item.get("SeriesId") or item.get("AlbumId") or item.get("Id")
+    return {
+        "kind": kind,
+        "title": title,
+        "sub": sub,
+        "source": s.get("DeviceName") or s.get("Client") or "Jellyfin",
+        "via": "Jellyfin" + (" (paused)" if play.get("IsPaused") else ""),
+        "percent": percent,
+        "art": f"/ml/now/art/jf/{art_id}" if art_id else "",
+        "track_id": None,
+        "key": fold_text(f"{sub} {title}"),
+    }
+
+
+def jellyfin_headers():
+    """Return the auth header for the Jellyfin key used for reading sessions."""
+    return {"Authorization": f'MediaBrowser Token="{settings.JELLYFIN_NOW_KEY}"'}
+
+
+def jellyfin_items(get=requests.get):
+    """Return what Jellyfin sessions are playing (episodes, films, music)."""
+    if not (settings.JELLYFIN_URL and settings.JELLYFIN_NOW_KEY):
+        return []
+    try:
+        reply = get(
+            f"{settings.JELLYFIN_URL.rstrip('/')}/Sessions",
+            headers=jellyfin_headers(),
+            timeout=TIMEOUT,
+        )
+        reply.raise_for_status()
+        sessions = reply.json()
+    except (requests.RequestException, ValueError):
+        logger.warning("Jellyfin sessions unavailable")
+        return []
+    found = [_jellyfin_item(s) for s in sessions if isinstance(s, dict)]
+    return [i for i in found if i]

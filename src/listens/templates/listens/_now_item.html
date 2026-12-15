@@ -1,0 +1,9 @@
+<div class="flex gap-3 items-center rounded-xl bg-[#2a2f35] p-3 border border-white/5" style="min-width: 18rem">
+  <div class="mm-cover small" style="width: 4rem; aspect-ratio: 2 / 3"><span>{{ item.title|slice:":1"|upper }}</span>{% if item.art %}<img src="{{ item.art }}" alt="" loading="lazy">{% endif %}</div>
+  <div class="mm-main">
+    <div class="text-xs uppercase tracking-wide text-indigo-300">{{ item.kind }} on {{ item.source }}{% if item.via %} via {{ item.via }}{% endif %}</div>
+    <div class="mm-title">{% if item.track_id %}<a class="hover:underline" href="{% url 'ml_track_page' user.username item.track_id %}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</div>
+    <div class="mm-sub-line">{{ item.sub }}</div>
+    {% if item.percent is not None %}<div class="mm-prog"><div style="width: {{ item.percent }}%"></div></div>{% endif %}
+  </div>
+</div>

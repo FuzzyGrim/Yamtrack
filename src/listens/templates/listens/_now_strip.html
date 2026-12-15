@@ -1,0 +1,6 @@
+{% if items %}
+  <section class="mb-8">
+    <h2 class="text-lg font-semibold mb-3">Playing now</h2>
+    <div class="flex flex-wrap gap-3">{% for item in items %}{% include "listens/_now_item.html" %}{% endfor %}</div>
+  </section>
+{% endif %}

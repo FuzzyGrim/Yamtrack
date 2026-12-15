@@ -143,7 +143,8 @@ class Track(models.Model):
 class NowPlaying(models.Model):
     """What a player reported playing right now (ListenBrainz playing_now)."""
 
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    source = models.CharField(max_length=80, blank=True, default="")
     artist = models.TextField()
     track = models.TextField()
     release = models.TextField(blank=True, default="")
@@ -151,6 +152,15 @@ class NowPlaying(models.Model):
     client = models.CharField(max_length=80, blank=True, default="")
     started_at = models.DateTimeField()
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        """One row per user and player, so a PC and a phone can both show."""
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "source"], name="nowplaying_source_unique"
+            )
+        ]
 
     def __str__(self):
         """Return artist and track."""

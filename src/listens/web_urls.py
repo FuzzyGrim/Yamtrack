@@ -49,4 +49,6 @@ urlpatterns = [
     path("<str:username>/music/connections", t.connections, name="ml_connections"),
     path("<str:username>/music/cover/<int:pk>", t.cover, name="ml_cover"),
     path("ml/music/", views.legacy_music),
+    path("ml/now/strip", t.now_strip, name="ml_now_strip"),
+    path("ml/now/art/<str:kind>/<str:ident>", t.now_art, name="ml_now_art"),
 ]
