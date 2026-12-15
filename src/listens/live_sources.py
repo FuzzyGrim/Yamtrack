@@ -52,7 +52,9 @@ def navidrome_items(get=None):
                 "percent": None,
                 "total": int(e.get("duration") or 0) or None,
                 "ago": int(e.get("minutesAgo") or 0) * 60,
-                "playing": True,
+                "elapsed": _seconds(e.get("positionMs")),
+                "rate": e.get("playbackRate") or 1,
+                "playing": e.get("state", "playing") == "playing",
                 "art": art,
                 "track_id": None,
                 "key": fold_text(f"{artist} {title}"),
@@ -60,6 +62,11 @@ def navidrome_items(get=None):
             }
         )
     return items
+
+
+def _seconds(millis):
+    """Return milliseconds as whole seconds, or None when the server sent none."""
+    return None if millis is None else int(millis) // 1000
 
 
 def _jellyfin_item(s):

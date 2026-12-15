@@ -92,11 +92,12 @@ def finish(item):
     """Add elapsed, percent, remaining and a m:ss label to an item copy."""
     item = dict(item)
     total = item.get("total")
-    if item["via"] == "Navidrome":
-        elapsed = _navidrome_elapsed(item)
-    elif item["via"].startswith("Jellyfin"):
+    if item["via"] == "Navidrome" and item.get("elapsed") is None:
+        elapsed = _navidrome_elapsed(item)  # an older server that sends no position
+    elif item["via"]:
+        # The position was read when the cache filled; a playing source moved on.
         drift = time.monotonic() - _cache["at"] if item.get("playing") else 0
-        elapsed = (item.get("elapsed") or 0) + drift
+        elapsed = (item.get("elapsed") or 0) + drift * item.get("rate", 1)
     else:
         elapsed = item.get("elapsed") or 0
     if total:

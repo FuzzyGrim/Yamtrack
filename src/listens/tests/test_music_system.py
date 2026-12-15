@@ -406,7 +406,9 @@ class NowPlayingTests(TestCase):
         self.assertEqual(len(seen), 1)
 
     def test_time_bar_for_every_source(self):
-        """Navidrome estimates from first sight, Jellyfin and pushes give position."""
+        """Navidrome and Jellyfin send a position; an old server is estimated."""
+        sent = {"via": "Navidrome", "total": 243, "elapsed": 72, "playing": False}
+        self.assertEqual(live.finish(sent)["label"], "1:12 / 4:03")
         nav = {
             "via": "Navidrome",
             "owner": "j",
