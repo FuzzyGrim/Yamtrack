@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Connections{% endblock title %}
+{% block content %}
+  {% include "listens/_nav.html" %}
+  <section class="mm-panel"><h2>Live sources</h2>
+    <p class="text-sm text-gray-300 mb-2">Point a player at this server as its ListenBrainz endpoint and it records history and shows what is playing. Use your API token from Settings.</p>
+    <p class="text-sm"><code class="mm-chip">{{ endpoint }}</code> (Navidrome: <code class="mm-chip">ND_LISTENBRAINZ_BASEURL</code>; Jellyfin: ListenBrainz plugin; scrobblers: custom ListenBrainz URL)</p>
+    <p class="text-sm mt-2">Playing now: {% if playing %}{{ playing.artist }} - {{ playing.track }}{% else %}nothing reported{% endif %}.
+      Navidrome library link: {{ navidrome|yesno:"on,off" }}. Last.fm sync: {{ lastfm|yesno:"on,off" }}. ListenBrainz sync: {{ listenbrainz|yesno:"on,off" }}.</p>
+    <p class="text-sm mt-2 text-gray-400">Other readers of now playing can GET <code class="mm-chip">/1/user/{{ user.username }}/playing-now</code> with the same token.</p>
+  </section>
+  <section class="mm-panel"><h2>What each source has sent</h2>
+    <table class="mm-tracks">
+      <tr class="text-gray-400"><td>Source</td><td class="text-right">Listens</td><td class="text-right">Last</td></tr>
+      {% for s in sources %}<tr><td>{{ s.source }}</td><td class="text-right">{{ s.n }}</td><td class="text-right text-gray-400">{{ s.last|date:"Y-m-d H:i" }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="text-gray-500">Nothing yet.</td></tr>{% endfor %}
+    </table>
+    <p class="text-xs text-gray-500 mt-2">The same listen seen by two sources is stored once and counted under both.</p>
+  </section>
+  <section class="mm-panel"><h2>History adapters</h2>
+    <table class="mm-tracks">{% for key, label, how in adapters %}<tr><td>{{ label }}</td><td class="text-gray-400">{{ how }}</td></tr>{% endfor %}</table>
+    <a class="mm-btn mt-3 inline-block" href="{% url 'ml_import_music' user.username %}">Import a file</a>
+  </section>
+{% endblock content %}

@@ -1,0 +1,18 @@
+<div id="mm-now" class="mm-panel mm-now" hx-get="{% url 'ml_now_card' user.username %}" hx-trigger="every 5s" hx-swap="outerHTML">
+  {% include "listens/_cover.html" with cover_id=cover_id label=row.track|default:last.track size="big" %}
+  <div class="mm-main">
+    {% if row %}
+      <p class="text-xs uppercase tracking-wide text-indigo-300">Playing now{% if row.client %} on {{ row.client }}{% endif %}</p>
+      <h2>{% if track %}<a class="hover:underline" href="{% url 'ml_track_page' user.username track.pk %}">{{ row.track }}</a>{% else %}{{ row.track }}{% endif %}</h2>
+      <p class="text-gray-300">{{ row.artist }}{% if row.release %} <span class="text-gray-500">on {{ row.release }}</span>{% endif %}</p>
+      {% if progress.2 is not None %}<div class="mm-prog"><div style="width: {{ progress.2 }}%"></div></div>{% endif %}
+      {% if track %}<div class="mt-3">{% include "listens/_react.html" with track_id=track.pk listen_id="" %}</div>{% endif %}
+    {% elif last %}
+      <p class="text-xs uppercase tracking-wide text-gray-500">Nothing playing. Last listen {{ last.listened_at|timesince }} ago</p>
+      <h2>{% if last.song_id %}<a class="hover:underline" href="{% url 'ml_track_page' user.username last.song_id %}">{{ last.track }}</a>{% else %}{{ last.track }}{% endif %}</h2>
+      <p class="text-gray-300">{{ last.artist }}</p>
+    {% else %}
+      <p class="text-gray-400">Nothing yet. Point Navidrome, Jellyfin or a scrobbler at this server (see Connections).</p>
+    {% endif %}
+  </div>
+</div>

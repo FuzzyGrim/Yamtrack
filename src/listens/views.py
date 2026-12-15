@@ -11,10 +11,13 @@ from django.utils.dateparse import parse_datetime
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from app.models import Game
+from catalog.normalize import fold_text
 from listens import stats
 from listens.api import _user
 from listens.importers import import_file
 from listens.ingest import record
+from listens.models import Artist, Track
+from listens.reactions import REACTIONS
 from ownership.models import Entitlement
 
 
@@ -61,6 +64,9 @@ def music(request, username):
         "tracks": _bars(stats.top_tracks(qs)),
         "releases": _bars(stats.top_releases(qs)),
         "recent": stats.listens(request.user)[:30],
+        "reactions": REACTIONS,
+        "section": "history",
+        "tab": "overview",
         "years": sorted(
             {m["month"].year for m in stats.per_month(stats.listens(request.user))},
             reverse=True,
@@ -71,22 +77,16 @@ def music(request, username):
 
 @login_required
 def artist(request, username):
-    """One artist: counts, top tracks and years."""
+    """Old artist address (?name=): send it to the artist's own page."""
     _own(request, username)
     name = request.GET.get("name", "")
-    qs = stats.listens(request.user).filter(artist__iexact=name)
-    if not name or not qs.exists():
+    found = Artist.objects.filter(user=request.user, key=fold_text(name)).first()
+    if found is None:
+        song = Track.objects.filter(user=request.user, artist_text__iexact=name).first()
+        found = song.artists.first() if song else None
+    if not name or found is None:
         raise Http404
-    context = {
-        "name": name,
-        "total": qs.count(),
-        "hours": stats.hours(qs),
-        "span": stats.span(qs),
-        "tracks": stats.top_tracks(qs, 15),
-        "releases": stats.top_releases(qs, 10),
-        "months": stats.per_month(qs),
-    }
-    return render(request, "listens/artist.html", context)
+    return redirect("ml_artist_page", username=request.user.username, pk=found.pk)
 
 
 @login_required

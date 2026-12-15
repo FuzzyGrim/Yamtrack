@@ -1,0 +1,14 @@
+<section class="mm-panel">
+  <h2>Notes</h2>
+  {% for n in notes %}
+    <div class="flex items-start justify-between gap-3 py-1 text-sm border-t border-[#23272b] first:border-0">
+      <div>
+        {% if n.reaction %}<span class="mm-chip mm-react">{{ n.reaction }}</span>{% endif %}
+        {% if n.track and kind != "song" %}<a class="text-indigo-300 hover:underline" href="{% url 'ml_track_page' user.username n.track_id %}">{{ n.track.title }}</a>{% endif %}
+        {{ n.text }}
+        <span class="text-xs text-gray-500">{{ n.created_at|date:"Y-m-d H:i" }}</span>
+      </div>
+      <form method="post" action="{% url 'ml_note_delete' user.username n.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="text-xs text-gray-500 hover:text-red-400">Delete</button></form>
+    </div>
+  {% empty %}<p class="text-sm text-gray-500">No notes yet.</p>{% endfor %}
+</section>

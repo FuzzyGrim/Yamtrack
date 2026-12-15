@@ -1,0 +1,16 @@
+{% load app_tags %}
+<section class="mm-panel">
+  <h2>Your take</h2>
+  <form method="post" action="{% url 'ml_take' user.username kind subject.pk %}" class="mm-form space-y-2">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div class="flex flex-wrap items-center gap-3 text-sm">
+      <label>Rating
+        <select name="rating"><option value="">None</option>{% for s in star_choices %}<option value="{{ s }}" {% if take.stars == s %}selected{% endif %}>{{ s }} stars</option>{% endfor %}</select>
+      </label>
+      <label><input type="checkbox" name="loved" {% if take.loved %}checked{% endif %}> Loved</label>
+      <label>Tags <input name="tags" value="{{ take.tags|join:', ' }}" placeholder="mood, place, era"></label>
+    </div>
+    <textarea name="text" placeholder="What do you think of it?">{{ take.text }}</textarea>
+    <div class="flex gap-2"><button class="mm-btn">Save</button>{% if take %}<button name="delete" value="1" class="mm-btn mm-ghost">Remove</button>{% endif %}</div>
+  </form>
+</section>

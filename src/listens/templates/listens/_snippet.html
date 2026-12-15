@@ -1,0 +1,8 @@
+{% load app_tags %}{% if take %}
+  <div class="mm-facts">
+    {% if take.rating is not None %}<span class="mm-stars">{{ take.rating|rating_display:user }}</span>{% endif %}
+    {% if take.loved %}<span>loved</span>{% endif %}
+    {% for tag in take.tags %}<span>#{{ tag }}</span>{% endfor %}
+  </div>
+  {% if take.text %}<p class="mm-snip">{{ take.text }}</p>{% endif %}
+{% endif %}

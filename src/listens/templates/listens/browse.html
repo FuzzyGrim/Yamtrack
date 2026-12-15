@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load app_tags %}
+{% block title %}{{ kind|capfirst }}s{% endblock title %}
+{% block content %}
+  {% include "listens/_nav.html" %}
+  <form method="get" class="mm-bar">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search {{ kind }}s">
+    <select name="period" onchange="this.form.submit()">{% for p, label in periods %}<option value="{{ p }}" {% if p == period %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select name="sort" onchange="this.form.submit()">
+      <option value="plays" {% if sort == "plays" %}selected{% endif %}>Most played</option>
+      <option value="recent" {% if sort == "recent" %}selected{% endif %}>Recently played</option>
+      <option value="name" {% if sort == "name" %}selected{% endif %}>Name</option>
+    </select>
+    <input type="hidden" name="layout" value="{{ layout }}">
+    <button class="mm-btn">Apply</button>
+    <span class="ml-auto inline-flex gap-1">
+      <a class="mm-chip {% if layout == 'grid' %}mm-react{% endif %}" href="?{{ keep }}&layout=grid">Grid</a>
+      <a class="mm-chip {% if layout == 'list' %}mm-react{% endif %}" href="?{{ keep }}&layout=list">List</a>
+    </span>
+  </form>
+  <p class="text-xs text-gray-500 mb-2">{{ page.paginator.count }} {{ kind }}{{ page.paginator.count|pluralize }}</p>
+  <div class="{% if layout == 'grid' %}mm-grid{% endif %}">
+    {% for r in page %}
+      {% with take=r.takes.all|first %}
+        {% if kind == "artist" %}
+          {% url 'ml_artist_page' user.username r.pk as link %}{% include "listens/_item.html" with title=r.name cover=r.cover_id sub="" %}
+        {% elif kind == "album" %}
+          {% url 'ml_album_page' user.username r.pk as link %}{% include "listens/_item.html" with title=r.title cover=r.pk sub=r.artists.all|join:", " %}
+        {% else %}
+          {% url 'ml_track_page' user.username r.pk as link %}{% include "listens/_item.html" with title=r.title cover=r.release_id sub=r.artist_text %}
+        {% endif %}
+      {% endwith %}
+    {% empty %}<p class="text-gray-400 text-sm">Nothing in this period.</p>{% endfor %}
+  </div>
+  <div class="flex gap-3 mt-4 text-sm">
+    {% if page.has_previous %}<a class="mm-chip" href="?{{ keep }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    <span class="text-gray-500">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="mm-chip" href="?{{ keep }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+  </div>
+{% endblock content %}

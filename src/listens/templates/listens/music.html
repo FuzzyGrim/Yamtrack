@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Music{% endblock title %}
 {% block content %}
+  {% include "listens/_nav.html" with tab="overview" section="history" %}
   <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
     <div class="flex items-center gap-3">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7 text-indigo-400"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -51,10 +52,11 @@
       <tbody>
         {% for l in recent %}
           <tr class="border-t border-[#23272b] first:border-0 hover:bg-[#363c42]">
-            <td class="px-4 py-2">{{ l.track }}</td>
+            <td class="px-4 py-2">{% if l.song_id %}<a class="hover:underline" href="{% url 'ml_track_page' user.username l.song_id %}">{{ l.track }}</a>{% else %}{{ l.track }}{% endif %}</td>
             <td class="px-2"><a class="hover:underline" href="{% url 'ml_artist' user.username %}?name={{ l.artist|urlencode }}">{{ l.artist }}</a></td>
             <td class="px-2 text-gray-400 hidden md:table-cell">{{ l.release }}</td>
             <td class="px-4 text-right text-gray-400 whitespace-nowrap">{{ l.listened_at|date:"Y-m-d H:i" }}</td>
+            <td class="px-2">{% if l.song_id %}{% include "listens/_react.html" with track_id=l.song_id listen_id=l.pk %}{% endif %}</td>
           </tr>
         {% empty %}<tr><td class="px-4 py-3 text-gray-400">Nothing yet. Import your history or point a player at the endpoint.</td></tr>{% endfor %}
       </tbody>

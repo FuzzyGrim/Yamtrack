@@ -1,0 +1,22 @@
+{% load app_tags %}{% if layout == "grid" %}
+  <div class="mm-card">
+    {% include "listens/_cover.html" with cover_id=cover label=title %}
+    <div class="mm-main">
+      <a class="mm-title" href="{{ link }}">{{ title }}</a>
+      {% if sub %}<div class="mm-sub-line">{{ sub }}</div>{% endif %}
+      <div class="mm-facts"><span>{{ r.plays }} play{{ r.plays|pluralize }}</span><span>{{ r.last|date:"Y-m-d" }}</span></div>
+      {% include "listens/_snippet.html" %}
+    </div>
+  </div>
+{% else %}
+  <div class="mm-row">
+    <span class="mm-rank">{{ forloop.counter0|add:page.start_index }}</span>
+    {% include "listens/_cover.html" with cover_id=cover label=title size="small" %}
+    <div class="mm-main">
+      <a class="mm-title" href="{{ link }}">{{ title }}</a>
+      {% if sub %}<div class="mm-sub-line">{{ sub }}</div>{% endif %}
+      {% include "listens/_snippet.html" %}
+    </div>
+    <div class="mm-big"><b>{{ r.plays }}</b><span>plays, last {{ r.last|date:"Y-m-d" }}</span></div>
+  </div>
+{% endif %}

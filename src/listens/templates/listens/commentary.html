@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load app_tags %}
+{% block title %}Commentary{% endblock title %}
+{% block content %}
+  {% include "listens/_nav.html" %}
+  <form method="get" class="mm-bar">
+    <select name="show" onchange="this.form.submit()">
+      <option value="all" {% if show == "all" %}selected{% endif %}>Everything</option>
+      <option value="rated" {% if show == "rated" %}selected{% endif %}>Rated</option>
+      <option value="loved" {% if show == "loved" %}selected{% endif %}>Loved</option>
+      <option value="notes" {% if show == "notes" %}selected{% endif %}>Notes only</option>
+    </select>
+    <select name="s" onchange="this.form.submit()">
+      <option value="">Songs, albums, artists</option>
+      <option value="song" {% if s == "song" %}selected{% endif %}>Songs</option>
+      <option value="album" {% if s == "album" %}selected{% endif %}>Albums</option>
+      <option value="artist" {% if s == "artist" %}selected{% endif %}>Artists</option>
+    </select>
+    <input type="search" name="q" value="{{ q }}" placeholder="Find something to comment on">
+    <button class="mm-btn">Find</button>
+  </form>
+  {% if q %}
+    <section class="mm-panel"><h2>Comment on</h2>
+      {% for a in found.0 %}<a class="mm-chip" href="{% url 'ml_artist_page' user.username a.pk %}">Artist: {{ a.name }}</a>{% endfor %}
+      {% for r in found.1 %}<a class="mm-chip" href="{% url 'ml_album_page' user.username r.pk %}">Album: {{ r.title }}</a>{% endfor %}
+      {% for t in found.2 %}<a class="mm-chip" href="{% url 'ml_track_page' user.username t.pk %}">Song: {{ t.title }} ({{ t.artist_text }})</a>{% endfor %}
+      {% if not found.0 and not found.1 and not found.2 %}<p class="text-sm text-gray-500">Nothing in your history matches.</p>{% endif %}
+    </section>
+  {% endif %}
+  {% for item in items %}
+    <div class="mm-row" style="align-items: flex-start">
+      {% if item.take %}
+        {% with t=item.take %}
+          <div class="mm-main">
+            <span class="mm-chip">{{ t.kind }}</span>
+            {% if t.artist %}<a class="mm-title" style="display:inline" href="{% url 'ml_artist_page' user.username t.artist_id %}">{{ t.artist.name }}</a>
+            {% elif t.release %}<a class="mm-title" style="display:inline" href="{% url 'ml_album_page' user.username t.release_id %}">{{ t.release.title }}</a>
+            {% else %}<a class="mm-title" style="display:inline" href="{% url 'ml_track_page' user.username t.track_id %}">{{ t.track.title }}</a> <span class="text-gray-400 text-sm">{{ t.track.artist_text }}</span>{% endif %}
+            <div class="mm-facts">
+              {% if t.rating is not None %}<span class="mm-stars">{{ t.rating|rating_display:user }}</span>{% endif %}
+              {% if t.loved %}<span>loved</span>{% endif %}
+              {% for tag in t.tags %}<span>#{{ tag }}</span>{% endfor %}
+              <span>{{ t.updated_at|date:"Y-m-d" }}</span>
+            </div>
+            {% if t.text %}<p class="text-sm mt-1" style="white-space: pre-wrap">{{ t.text }}</p>{% endif %}
+          </div>
+        {% endwith %}
+      {% else %}
+        {% with n=item.note %}
+          <div class="mm-main">
+            <span class="mm-chip mm-react">{% if n.reaction %}{{ n.reaction }}{% else %}note{% endif %}</span>
+            <a class="mm-title" style="display:inline" href="{% url 'ml_track_page' user.username n.track_id %}">{{ n.track.title }}</a> <span class="text-gray-400 text-sm">{{ n.track.artist_text }}</span>
+            {% if n.text %}<p class="text-sm mt-1">{{ n.text }}</p>{% endif %}
+            <div class="mm-facts"><span>{{ n.created_at|date:"Y-m-d H:i" }}</span></div>
+          </div>
+        {% endwith %}
+      {% endif %}
+    </div>
+  {% empty %}
+    <p class="text-sm text-gray-400">Nothing yet. Open any artist, album or song from History and write a take, or react to a recent listen.</p>
+  {% endfor %}
+{% endblock content %}

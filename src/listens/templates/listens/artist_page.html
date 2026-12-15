@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ subject.name }}{% endblock title %}
+{% block content %}
+  {% include "listens/_nav.html" %}
+  <div class="mm-head">
+    {% include "listens/_cover.html" with cover_id=cover_id label=subject.name size="big" %}
+    <div>
+      <h1 class="text-3xl font-bold">{{ subject.name }}</h1>
+      <p class="text-sm text-gray-400">{{ total }} listens, {{ hours }} hours. First {{ span.first|date:"Y-m-d" }}, latest {{ span.last|date:"Y-m-d" }}.</p>
+    </div>
+  </div>
+  {% include "listens/_take.html" %}
+  <div class="mm-two">
+    <section class="mm-panel"><h2>Top songs</h2>
+      <table class="mm-tracks">{% for t in tracks %}<tr><td><a class="hover:underline" href="{% url 'ml_track_page' user.username t.pk %}">{{ t.title }}</a></td><td class="text-right text-gray-400">{{ t.plays }}</td></tr>{% endfor %}</table>
+    </section>
+    <section class="mm-panel"><h2>Albums</h2>
+      <table class="mm-tracks">{% for a in albums %}<tr><td><a class="hover:underline" href="{% url 'ml_album_page' user.username a.pk %}">{{ a.title }}</a></td><td class="text-right text-gray-400">{{ a.plays }}</td></tr>{% endfor %}</table>
+    </section>
+  </div>
+  {% include "listens/_months.html" %}
+  {% include "listens/_notes.html" %}
+  {% include "listens/_links.html" %}
+  <section class="mm-panel"><h2>Recent listens</h2>
+    <table class="mm-tracks">{% for l in recent %}<tr><td>{{ l.track }}</td><td class="text-gray-400 text-right">{{ l.listened_at|date:"Y-m-d H:i" }}</td><td class="text-right">{% if l.song_id %}{% include "listens/_react.html" with track_id=l.song_id listen_id=l.pk %}{% endif %}</td></tr>{% endfor %}</table>
+  </section>
+  <section class="mm-panel"><h2>Wrong split?</h2>
+    <form method="post" action="{% url 'ml_artist_merge' user.username subject.pk %}" class="mm-form flex flex-wrap gap-2 text-sm">{% csrf_token %}
+      <input name="into" placeholder="Merge into artist name"><button class="mm-btn mm-ghost">Merge</button>
+    </form>
+  </section>
+{% endblock content %}

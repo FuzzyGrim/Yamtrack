@@ -1,0 +1,5 @@
+<section class="mm-panel">
+  <h2>Listening over time</h2>
+  <div class="mm-months">{% for m in months %}<i style="height: {{ m.pct }}%" title="{{ m.month|date:'Y-m' }}: {{ m.n }}"></i>{% endfor %}</div>
+  <p class="text-xs text-gray-500 mt-1">{% if months %}{% with end=months|last %}{{ months.0.month|date:"Y-m" }} to {{ end.month|date:"Y-m" }}{% endwith %}{% endif %}</p>
+</section>

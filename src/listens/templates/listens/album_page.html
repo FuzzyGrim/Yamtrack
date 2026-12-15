@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ subject.title }}{% endblock title %}
+{% block content %}
+  {% include "listens/_nav.html" %}
+  <div class="mm-head">
+    {% include "listens/_cover.html" with cover_id=cover_id label=subject.title size="big" %}
+    <div>
+      <h1 class="text-3xl font-bold">{{ subject.title }}</h1>
+      <p class="text-sm text-gray-300">{% for a in artists %}<a class="hover:underline" href="{% url 'ml_artist_page' user.username a.pk %}">{{ a.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+      <p class="text-sm text-gray-400">{{ total }} listens, {{ hours }} hours. First {{ span.first|date:"Y-m-d" }}, latest {{ span.last|date:"Y-m-d" }}.</p>
+      <form method="post" action="{% url 'ml_album_work' user.username subject.pk %}" class="mt-2">{% csrf_token %}<button class="mm-btn mm-ghost">Open work page (link to a game, film or show)</button></form>
+    </div>
+  </div>
+  {% include "listens/_take.html" %}
+  <section class="mm-panel"><h2>Songs</h2>
+    <table class="mm-tracks">{% for t in tracks %}<tr><td><a class="hover:underline" href="{% url 'ml_track_page' user.username t.pk %}">{{ t.title }}</a></td><td class="text-right text-gray-400">{{ t.plays }}</td></tr>{% endfor %}</table>
+  </section>
+  {% if related %}<section class="mm-panel"><h2>Connected media</h2>{% for r in related %}<div class="text-sm"><span class="text-gray-400">{{ r.type }}</span> <a class="text-indigo-300 hover:underline" href="{% url 'ml_work' r.work.id %}">{{ r.work.title }}</a></div>{% endfor %}</section>{% endif %}
+  {% if sessions %}<section class="mm-panel"><h2>Played through</h2>{% for s in sessions %}<span class="mm-chip">{{ s.day|date:"Y-m-d" }}: {{ s.songs }} songs</span>{% endfor %}</section>{% endif %}
+  {% include "listens/_months.html" %}
+  {% include "listens/_notes.html" %}
+  {% include "listens/_links.html" %}
+{% endblock content %}

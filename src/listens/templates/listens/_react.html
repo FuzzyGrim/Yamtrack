@@ -1,0 +1,10 @@
+<details class="inline-block text-xs">
+  <summary class="cursor-pointer text-gray-500 hover:text-gray-300">React</summary>
+  <form method="post" action="{% url 'ml_note_add' user.username track_id %}" class="mm-form flex flex-wrap gap-2 mt-1">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    {% if listen_id %}<input type="hidden" name="listen" value="{{ listen_id }}">{% endif %}
+    <select name="reaction"><option value="">No reaction</option>{% for key, label in reactions %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+    <input name="text" maxlength="500" placeholder="Note (optional)">
+    <button class="mm-btn">Add</button>
+  </form>
+</details>

@@ -1,0 +1,15 @@
+<nav class="mm-nav">
+  <a href="{% url 'ml_music' user.username %}" class="{% if section == 'history' %}on{% endif %}">History</a>
+  <a href="{% url 'ml_commentary' user.username %}" class="{% if section == 'commentary' %}on{% endif %}">Commentary</a>
+  <a href="{% url 'ml_now' user.username %}" class="{% if section == 'now' %}on{% endif %}">Now playing</a>
+  <a href="{% url 'ml_connections' user.username %}" class="{% if section == 'connections' %}on{% endif %}">Connections</a>
+  <a href="{% url 'ml_import_music' user.username %}" class="{% if section == 'import' %}on{% endif %}">Import</a>
+</nav>
+{% if section == "history" %}
+  <nav class="mm-nav mm-sub">
+    <a href="{% url 'ml_music' user.username %}" class="{% if tab == 'overview' %}on{% endif %}">Overview</a>
+    <a href="{% url 'ml_artists' user.username %}" class="{% if tab == 'artists' %}on{% endif %}">Artists</a>
+    <a href="{% url 'ml_albums' user.username %}" class="{% if tab == 'albums' %}on{% endif %}">Albums</a>
+    <a href="{% url 'ml_songs' user.username %}" class="{% if tab == 'songs' %}on{% endif %}">Songs</a>
+  </nav>
+{% endif %}

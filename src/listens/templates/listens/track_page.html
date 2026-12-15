@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ subject.title }}{% endblock title %}
+{% block content %}
+  {% include "listens/_nav.html" %}
+  <div class="mm-head">
+    {% include "listens/_cover.html" with cover_id=cover_id label=subject.title size="big" %}
+    <div>
+      <h1 class="text-3xl font-bold">{{ subject.title }}</h1>
+      <p class="text-sm text-gray-300">{% for a in artists %}<a class="hover:underline" href="{% url 'ml_artist_page' user.username a.pk %}">{{ a.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+        {% if release %} on <a class="hover:underline" href="{% url 'ml_album_page' user.username release.pk %}">{{ release.title }}</a>{% endif %}</p>
+      <p class="text-sm text-gray-400">{{ total }} listens, {{ hours }} hours. First {{ span.first|date:"Y-m-d" }}, latest {{ span.last|date:"Y-m-d" }}.</p>
+    </div>
+  </div>
+  {% include "listens/_take.html" %}
+  <section class="mm-panel"><h2>Add a note</h2>
+    {% include "listens/_react.html" with track_id=subject.pk listen_id="" %}
+  </section>
+  {% include "listens/_notes.html" %}
+  {% include "listens/_months.html" %}
+  {% include "listens/_links.html" %}
+  <section class="mm-panel"><h2>Recent listens</h2>
+    <table class="mm-tracks">{% for l in recent %}<tr><td>{{ l.listened_at|date:"Y-m-d H:i" }}</td><td class="text-gray-400">{{ l.client }}</td><td class="text-right">{% include "listens/_react.html" with track_id=subject.pk listen_id=l.pk %}</td></tr>{% endfor %}</table>
+  </section>
+{% endblock content %}

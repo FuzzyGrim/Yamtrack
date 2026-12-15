@@ -125,3 +125,51 @@ form.htmx-request button, button.htmx-request { opacity: 0.5; pointer-events: no
   font-size: 0.75rem;
   color: var(--ml-text-dim);
 }
+
+/* Music: History and Commentary (0.10.0) */
+.mm-nav { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.75rem; }
+.mm-nav a { padding: 0.4rem 0.9rem; border-radius: 0.5rem; font-size: 0.875rem; color: #9ca3af; }
+.mm-nav a:hover { color: #fff; background: #2c3136; }
+.mm-nav a.on { color: #fff; background: #4f46e5; }
+.mm-sub a { padding: 0.25rem 0.7rem; font-size: 0.8rem; }
+.mm-sub a.on { background: #363c42; }
+.mm-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.75rem 0 1rem; font-size: 0.875rem; }
+.mm-bar input, .mm-bar select, .mm-form input, .mm-form select, .mm-form textarea { background: #1f2327; border-radius: 0.375rem; padding: 0.4rem 0.6rem; color: #e5e7eb; border: 1px solid #2c3136; }
+.mm-form textarea { width: 100%; min-height: 5rem; }
+.mm-btn { background: #4f46e5; color: #fff; border-radius: 0.5rem; padding: 0.4rem 0.9rem; font-size: 0.875rem; border: 0; cursor: pointer; }
+.mm-btn:hover { background: #6366f1; }
+.mm-ghost { background: #2c3136; color: #d1d5db; }
+.mm-panel { background: #2a2f35; border-radius: 0.75rem; padding: 1rem; margin-bottom: 1rem; border: 1px solid rgba(255,255,255,0.05); }
+.mm-panel h2 { font-weight: 600; margin-bottom: 0.5rem; }
+.mm-cover { position: relative; flex-shrink: 0; overflow: hidden; border-radius: 0.5rem; background: #3e454d; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 1.5rem; aspect-ratio: 1 / 1; width: 5rem; }
+.mm-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mm-cover.big { width: 12rem; }
+.mm-cover.small { width: 3.25rem; font-size: 1rem; }
+.mm-row { position: relative; display: flex; gap: 0.9rem; align-items: center; padding: 0.7rem 0.9rem; margin-bottom: 0.4rem; border-radius: 0.75rem; background: #2a2f35; border: 1px solid rgba(255,255,255,0.05); }
+.mm-row:hover { background: #30363d; }
+.mm-rank { width: 1.8rem; text-align: center; font-family: var(--ml-font-mono); font-size: 0.75rem; color: #9ca3af; background: rgba(255,255,255,0.05); border-radius: 0.4rem; padding: 0.2rem 0; }
+.mm-main { min-width: 0; flex: 1; }
+.mm-title { font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.mm-sub-line { font-size: 0.8rem; color: #9ca3af; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm-big { text-align: right; min-width: 4.5rem; }
+.mm-big b { display: block; font-size: 1.5rem; line-height: 1.1; color: #33efd3; }
+.mm-big span { font-size: 0.7rem; color: #9ca3af; }
+.mm-snip { margin-top: 0.25rem; font-size: 0.85rem; color: #d1d5db; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.75rem; }
+.mm-card { display: flex; gap: 0.75rem; padding: 0.75rem; border-radius: 0.75rem; background: #2a2f35; border: 1px solid rgba(255,255,255,0.05); }
+.mm-card:hover { background: #30363d; }
+.mm-card .mm-cover { width: 6.5rem; }
+.mm-facts { display: flex; flex-wrap: wrap; gap: 0.6rem; font-size: 0.75rem; color: #9ca3af; font-family: var(--ml-font-mono); margin-top: 0.3rem; }
+.mm-stars { color: #facc15; }
+.mm-chip { display: inline-block; padding: 0.1rem 0.55rem; margin: 0 0.25rem 0.25rem 0; border-radius: 999px; font-size: 0.72rem; background: #363c42; color: #d1d5db; }
+.mm-react { background: #4f46e533; color: #c7d2fe; }
+.mm-months { display: flex; align-items: flex-end; gap: 2px; height: 5rem; }
+.mm-months i { flex: 1; min-width: 3px; background: #6366f1; border-radius: 2px 2px 0 0; }
+.mm-tracks { width: 100%; font-size: 0.875rem; }
+.mm-tracks td { padding: 0.3rem 0.5rem; border-top: 1px solid #23272b; }
+.mm-head { display: flex; gap: 1.25rem; align-items: flex-end; margin-bottom: 1rem; flex-wrap: wrap; }
+.mm-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
+.mm-prog { height: 4px; background: #3e454d; border-radius: 4px; overflow: hidden; margin-top: 0.75rem; }
+.mm-prog div { height: 100%; background: #6366f1; }
+.mm-now { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+.mm-now h2 { font-size: 1.75rem; font-weight: 700; }

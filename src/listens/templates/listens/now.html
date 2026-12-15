@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Now playing{% endblock title %}
+{% block content %}
+  {% include "listens/_nav.html" %}
+  {% include "listens/_now_card.html" %}
+  <p class="text-xs text-gray-500">This display refreshes every 5 seconds. Players report what they play through the ListenBrainz endpoint listed under Connections.</p>
+{% endblock content %}
