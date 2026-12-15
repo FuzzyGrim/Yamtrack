@@ -1,13 +1,11 @@
 """Music pages: overview, artist, rewind, import, and the Homepage summary."""
 
 from datetime import timedelta
-from urllib.parse import quote
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -91,9 +89,8 @@ def artist(request, username):
         found = Artist.objects.filter(
             user=request.user, key=fold_text(first[0]) if first else ""
         ).first()
-    if found is None:  # unknown name: search the artists list rather than an error
-        url = reverse("ml_artists", args=[request.user.username])
-        return redirect(f"{url}?q={quote(name)}")
+    if found is None:  # unknown name: show the artists list rather than an error
+        return redirect("ml_artists", username=request.user.username)
     return redirect("ml_artist_page", username=request.user.username, pk=found.pk)
 
 

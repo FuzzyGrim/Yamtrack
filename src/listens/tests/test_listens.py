@@ -278,7 +278,7 @@ class PageTests(TestCase):
         )
         unknown = self.client.get(artist + "?name=nobody")
         self.assertEqual(unknown.status_code, 302)
-        self.assertIn("/music/artists?q=nobody", unknown["Location"])
+        self.assertTrue(unknown["Location"].endswith("/music/artists"))
         self.assertEqual(self.client.get(unknown["Location"]).status_code, 200)
         year = datetime.now(UTC).year
         self.assertContains(
