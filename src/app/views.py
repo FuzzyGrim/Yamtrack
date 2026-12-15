@@ -309,6 +309,8 @@ def media_list(request, username, media_type):
 @require_GET
 def media_search(request):
     """Return the media search page."""
+    if "q" not in request.GET or "media_type" not in request.GET:
+        return redirect("home")
     media_type = request.user.update_preference(
         "last_search_type",
         request.GET["media_type"],
