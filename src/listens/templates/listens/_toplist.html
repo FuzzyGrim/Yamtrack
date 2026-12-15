@@ -1,4 +1,4 @@
-<section class="rounded-lg bg-[#2c3136] p-4">
+{% load listens_tags %}<section class="rounded-lg bg-[#2c3136] p-4">
   <h2 class="font-medium mb-3">{{ title }}</h2>
   <ol class="space-y-2">
     {% for r in rows %}
@@ -7,9 +7,9 @@
         <div class="relative flex items-center gap-2 px-2 py-1">
           <span class="w-5 text-gray-500">{{ forloop.counter }}</span>
           {% if kind == "artist" %}
-            <a class="flex-1 truncate hover:underline" href="{% url 'ml_artist' user.username %}?name={{ r.artist|urlencode }}">{{ r.artist }}</a>
+            <span class="flex-1 truncate">{% artist_links r.artist %}</span>
           {% else %}
-            <span class="flex-1 truncate">{% if kind == "track" %}{{ r.track }}{% else %}{{ r.release }}{% endif %} <span class="text-gray-500">{{ r.artist }}</span></span>
+            <span class="flex-1 truncate">{% if kind == "track" %}{{ r.track }}{% else %}{{ r.release }}{% endif %} <span class="text-gray-500">{% artist_links r.artist %}</span></span>
           {% endif %}
           <span class="text-gray-400">{{ r.n }}</span>
         </div>

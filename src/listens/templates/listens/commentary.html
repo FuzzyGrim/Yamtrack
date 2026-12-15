@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load app_tags %}
+{% load listens_tags %}{% load app_tags %}
 {% block title %}Commentary{% endblock title %}
 {% block content %}
   {% include "listens/_nav.html" %}
@@ -35,7 +35,7 @@
             <span class="mm-chip">{{ t.kind }}</span>
             {% if t.artist %}<a class="mm-title" style="display:inline" href="{% url 'ml_artist_page' user.username t.artist_id %}">{{ t.artist.name }}</a>
             {% elif t.release %}<a class="mm-title" style="display:inline" href="{% url 'ml_album_page' user.username t.release_id %}">{{ t.release.title }}</a>
-            {% else %}<a class="mm-title" style="display:inline" href="{% url 'ml_track_page' user.username t.track_id %}">{{ t.track.title }}</a> <span class="text-gray-400 text-sm">{{ t.track.artist_text }}</span>{% endif %}
+            {% else %}<a class="mm-title" style="display:inline" href="{% url 'ml_track_page' user.username t.track_id %}">{{ t.track.title }}</a> <span class="text-gray-400 text-sm">{% artist_links t.track.artist_text %}</span>{% endif %}
             <div class="mm-facts">
               {% if t.rating is not None %}<span class="mm-stars">{{ t.rating|rating_display:user }}</span>{% endif %}
               {% if t.loved %}<span>loved</span>{% endif %}
@@ -49,7 +49,7 @@
         {% with n=item.note %}
           <div class="mm-main">
             <span class="mm-chip mm-react">{% if n.reaction %}{{ n.reaction }}{% else %}note{% endif %}</span>
-            <a class="mm-title" style="display:inline" href="{% url 'ml_track_page' user.username n.track_id %}">{{ n.track.title }}</a> <span class="text-gray-400 text-sm">{{ n.track.artist_text }}</span>
+            <a class="mm-title" style="display:inline" href="{% url 'ml_track_page' user.username n.track_id %}">{{ n.track.title }}</a> <span class="text-gray-400 text-sm">{% artist_links n.track.artist_text %}</span>
             {% if n.text %}<p class="text-sm mt-1">{{ n.text }}</p>{% endif %}
             <div class="mm-facts"><span>{{ n.created_at|date:"Y-m-d H:i" }}</span></div>
           </div>

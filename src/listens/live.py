@@ -36,6 +36,8 @@ def _pushed(user):
                 "kind": "music",
                 "title": row.track,
                 "sub": " - ".join(x for x in (row.artist, row.release) if x),
+                "artist": row.artist,
+                "album": row.release,
                 "source": row.source or "Scrobbler",
                 "via": "",
                 "elapsed": now.progress(row)[0],

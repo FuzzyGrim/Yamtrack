@@ -45,6 +45,8 @@ def navidrome_items(get=None):
                 "kind": "music",
                 "title": title,
                 "sub": _join(artist, e.get("album") or ""),
+                "artist": artist,
+                "album": e.get("album") or "",
                 "source": e.get("playerName") or "Navidrome",
                 "via": "Navidrome",
                 "percent": None,
@@ -73,11 +75,13 @@ def _jellyfin_item(s):
     secs = TICKS_PER_SECOND
     kind = KINDS.get(item.get("Type"), "video")
     series = item.get("SeriesName")
+    artist = ""
     if kind == "tv" and series:
         number = f"S{item.get('ParentIndexNumber', '?')}E{item.get('IndexNumber', '?')}"
         title, sub = series, f"{number} {item.get('Name', '')}".strip()
     else:
         title = item.get("Name") or ""
+        artist = " • ".join(item.get("Artists") or []) if kind == "music" else ""
         sub = ", ".join(item.get("Artists") or []) or str(
             item.get("ProductionYear") or ""
         )
@@ -86,6 +90,8 @@ def _jellyfin_item(s):
         "kind": kind,
         "title": title,
         "sub": sub,
+        "artist": artist,
+        "album": item.get("Album") or "" if artist else "",
         "source": s.get("DeviceName") or s.get("Client") or "Jellyfin",
         "via": "Jellyfin" + (" (paused)" if play.get("IsPaused") else ""),
         "percent": percent,

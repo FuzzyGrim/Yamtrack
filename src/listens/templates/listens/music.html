@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Music{% endblock title %}
+{% load listens_tags %}{% block title %}Music{% endblock title %}
 {% block content %}
   {% include "listens/_nav.html" with tab="overview" section="history" %}
   <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -49,7 +49,7 @@
         {% for l in recent %}
           <tr class="border-t border-[#23272b] first:border-0 hover:bg-[#363c42]">
             <td class="px-4 py-2">{% if l.song_id %}<a class="hover:underline" href="{% url 'ml_track_page' user.username l.song_id %}">{{ l.track }}</a>{% else %}{{ l.track }}{% endif %}</td>
-            <td class="px-2"><a class="hover:underline" href="{% url 'ml_artist' user.username %}?name={{ l.artist|urlencode }}">{{ l.artist }}</a></td>
+            <td class="px-2">{% artist_links l.artist %}</td>
             <td class="px-2 text-gray-400 hidden md:table-cell">{{ l.release }}</td>
             <td class="px-4 text-right text-gray-400 whitespace-nowrap">{{ l.listened_at|date:"Y-m-d H:i" }}</td>
             <td class="px-2">{% if l.song_id %}{% include "listens/_react.html" with track_id=l.song_id listen_id=l.pk %}{% endif %}</td>

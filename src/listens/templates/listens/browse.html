@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load app_tags %}
+{% load listens_tags %}{% load app_tags %}
 {% block title %}{{ kind|capfirst }}s{% endblock title %}
 {% block content %}
   {% include "listens/_nav.html" %}
@@ -25,9 +25,9 @@
         {% if kind == "artist" %}
           {% url 'ml_artist_page' user.username r.pk as link %}{% include "listens/_item.html" with title=r.name cover=r.cover_id sub="" %}
         {% elif kind == "album" %}
-          {% url 'ml_album_page' user.username r.pk as link %}{% include "listens/_item.html" with title=r.title cover=r.pk sub=r.artists.all|join:", " %}
+          {% url 'ml_album_page' user.username r.pk as link %}{% artist_links r.artists.all as albumartists %}{% include "listens/_item.html" with title=r.title cover=r.pk sub=albumartists %}
         {% else %}
-          {% url 'ml_track_page' user.username r.pk as link %}{% include "listens/_item.html" with title=r.title cover=r.release_id sub=r.artist_text %}
+          {% url 'ml_track_page' user.username r.pk as link %}{% artist_links r.artist_text as trackartists %}{% include "listens/_item.html" with title=r.title cover=r.release_id sub=trackartists %}
         {% endif %}
       {% endwith %}
     {% empty %}<p class="text-gray-400 text-sm">Nothing in this period.</p>{% endfor %}

@@ -1,11 +1,11 @@
-<div id="mm-now" hx-get="{% url 'ml_now_card' user.username %}" hx-trigger="every 5s" hx-swap="outerHTML">
+{% load listens_tags %}<div id="mm-now" hx-get="{% url 'ml_now_card' user.username %}" hx-trigger="every 5s" hx-swap="outerHTML">
   {% if items %}
     <div class="flex flex-wrap gap-3 mb-4">{% for item in items %}{% include "listens/_now_item.html" %}{% endfor %}</div>
     {% for item in items %}{% if item.track_id %}<div class="mb-2 text-sm">React to {{ item.title }}: {% include "listens/_react.html" with track_id=item.track_id listen_id="" %}</div>{% endif %}{% endfor %}
   {% elif last %}
     <div class="mm-panel"><p class="text-xs uppercase tracking-wide text-gray-500">Nothing playing. Last listen {{ last.listened_at|timesince }} ago</p>
       <h2 class="text-2xl font-bold">{% if last.song_id %}<a class="hover:underline" href="{% url 'ml_track_page' user.username last.song_id %}">{{ last.track }}</a>{% else %}{{ last.track }}{% endif %}</h2>
-      <p class="text-gray-300">{{ last.artist }}</p></div>
+      <p class="text-gray-300">{% artist_links last.artist %}</p></div>
   {% else %}
     <p class="text-gray-400">Nothing yet. Point Navidrome, Jellyfin or a scrobbler at this server (see Connections).</p>
   {% endif %}
