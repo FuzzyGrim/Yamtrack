@@ -41,6 +41,12 @@ Status words: **done** (shipped and tested), **partial** (shipped with a named g
 | Dedupe across sources | done | 5 second window |
 | Artist, Rewind, Statistics and Journal | done | Music is in both Statistics and the Journal |
 | Manual listen entry | done | |
+| History: artists, albums, songs, each with a page | done | Grid and List, plays over time |
+| Commentary: takes, notes, love, tags, feed | done | Private; a visibility column is stored for later |
+| Artist split and merge | done | Bullet, semicolon, slash and feat. split; merge form |
+| Now playing display and playing-now endpoint | done | Needs a player pointed at /1/ |
+| Connections page and YouTube Music and CSV adapters | done | |
+| Cover art | done | Navidrome through this server, then `fetch_covers` |
 | Cutover with rollback | partial | The steps are in the docs; switching Navidrome is your call |
 
 ## Games and relations (phases 5 and 6)

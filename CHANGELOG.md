@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.10.0
+
+Music is now a full system with two halves, History and Commentary.
+
+### Added
+
+- **History**: Overview, Artists, Albums and Songs, each as Grid or List with search, period and sort. Every artist, album and song has its own page with plays, listening over time, recent listens, albums, a played-through list and outbound links.
+- **Commentary**: a take on any artist, album or song (stars in your chosen scale, words, love, tags), one-tap reaction notes on a song or a single listen, and a Commentary feed with filters and search. Takes show under the title in the History lists.
+- Artists, albums and songs are real entries. "A • B", "A; B", "A / B" and "A feat. B" become separate artists; Earth, Wind & Fire stays one. A merge form fixes a wrong split. `backfill_music` creates the entries for existing listens.
+- **Now playing** display that refreshes itself, fed by ListenBrainz playing_now from Navidrome, Jellyfin or any scrobbler, plus `GET /1/user/NAME/playing-now`.
+- **Connections** page: your endpoint, what each source has sent, and the history adapters.
+- New history adapters: YouTube Music (Google Takeout) and CSV, beside ListenBrainz, Last.fm, Spotify and Koito/Navidrome.
+- Cover art through this server from Navidrome (the key never reaches the browser), then the Cover Art Archive with `fetch_covers`.
+- Albums have a work page so a game, film or show can be linked as their soundtrack or source.
+
+### Changed
+
+- The old `/music/artist?name=` address redirects to the artist page.
+
 ## 0.9.0
 
 ### Changed
