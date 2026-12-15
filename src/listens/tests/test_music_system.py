@@ -9,7 +9,7 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
-from listens import covers, entities, importers, links, now, parsers
+from listens import covers, entities, importers, links, live, live_sources, now, parsers
 from listens.ingest import record
 from listens.models import Artist, Listen, Note, NowPlaying, Release, Take, Track
 
@@ -264,21 +264,24 @@ class PageTests(TestCase):
         self.assertContains(page, "playing-now")
         self.assertEqual(self.get("ml_import_music").status_code, 200)
 
-    def test_cover_404_without_navidrome(self):
-        """No server and no stored URL means no cover."""
-        self.assertEqual(self.get("ml_cover", self.release.pk).status_code, 404)
+    def test_cover_placeholder_without_navidrome(self):
+        """No server and no stored URL gives a lettered placeholder, not an error."""
+        page = self.get("ml_cover", self.release.pk)
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page["Content-Type"], "image/svg+xml")
         self.release.cover_url = "https://coverartarchive.org/x.jpg"
         self.release.save()
         self.assertEqual(self.get("ml_cover", self.release.pk).status_code, 302)
 
 
 class NowPlayingTests(TestCase):
-    """playing_now is stored, shown and served."""
+    """playing_now is stored per player, shown on Home and music, and served."""
 
     def setUp(self):
         """Create a user with a token."""
         self.user = get_user_model().objects.create_user("n", password="n")  # noqa: S106
         self.auth = {"HTTP_AUTHORIZATION": f"Token {self.user.token}"}
+        live._cache["at"] = 0.0
 
     def submit(self, payload):
         """POST a playing_now submission."""
@@ -289,32 +292,43 @@ class NowPlayingTests(TestCase):
             **self.auth,
         )
 
-    @mock.patch("listens.relay.forward")
-    def test_store_serve_and_display(self, _forward):
-        """The track shows on the API, the card and the display; it expires."""
-        item = {
+    @staticmethod
+    def item(artist="Yoko Kanno", track="Tank!", player="Lumae"):
+        """Build a playing_now item from a named player."""
+        return {
             "track_metadata": {
-                "artist_name": "Yoko Kanno",
-                "track_name": "Tank!",
+                "artist_name": artist,
+                "track_name": track,
                 "release_name": "Bebop",
-                "additional_info": {"duration_ms": 200000},
+                "additional_info": {"duration_ms": 200000, "media_player": player},
             }
         }
-        self.assertEqual(self.submit([item]).status_code, 200)
-        self.assertEqual(NowPlaying.objects.count(), 1)
+
+    @mock.patch("listens.relay.forward")
+    def test_two_players_show_separately_and_expire(self, _forward):
+        """A PC and a phone each get a row, listed by the API, Home and display."""
+        self.submit([self.item(player="Feishin")])
+        self.submit([self.item(track="Cowboy Funk", player="Lumae")])
+        self.assertEqual(NowPlaying.objects.count(), 2)
+        self.submit([self.item(track="Rain", player="Lumae")])
+        self.assertEqual(NowPlaying.objects.count(), 2)
         got = self.client.get("/1/user/n/playing-now", **self.auth).json()
-        self.assertEqual(got["payload"]["count"], 1)
-        self.assertEqual(
-            self.client.get("/1/user/other/playing-now", **self.auth).status_code, 401
-        )
+        self.assertEqual(got["payload"]["count"], 2)
+        other = self.client.get("/1/user/other/playing-now", **self.auth)
+        self.assertEqual(other.status_code, 401)
         self.client.login(username="n", password="n")  # noqa: S106
-        self.assertContains(self.client.get(reverse("ml_now", args=["n"])), "Tank!")
-        self.assertContains(
-            self.client.get(reverse("ml_now_card", args=["n"])), "Playing now"
-        )
+        page = self.client.get(reverse("ml_now", args=["n"]))
+        self.assertContains(page, "Tank!")
+        self.assertContains(page, "Feishin")
+        self.assertContains(page, "Lumae")
+        strip = self.client.get(reverse("ml_now_strip"))
+        self.assertContains(strip, "Playing now")
+        self.assertContains(strip, "Rain")
         NowPlaying.objects.update(started_at=datetime.now(UTC) - timedelta(hours=1))
-        self.assertIsNone(now.current(self.user))
+        live._cache["at"] = 0.0
+        self.assertEqual(now.active(self.user), [])
         self.assertContains(self.client.get(reverse("ml_now", args=["n"])), "Nothing")
+        self.assertNotContains(self.client.get(reverse("ml_now_strip")), "Playing now")
 
     @mock.patch("listens.relay.forward")
     def test_junk_is_ignored(self, _forward):
@@ -322,6 +336,85 @@ class NowPlayingTests(TestCase):
         self.assertEqual(self.submit([{"track_metadata": {}}]).status_code, 200)
         self.assertEqual(self.submit([]).status_code, 200)
         self.assertEqual(NowPlaying.objects.count(), 0)
+
+    def test_navidrome_and_jellyfin_items(self):
+        """Navidrome players and Jellyfin sessions become items; svc users hide."""
+        nd = mock.Mock()
+        nd.json.return_value = {
+            "subsonic-response": {
+                "nowPlaying": {
+                    "entry": [
+                        {
+                            "username": "joy",
+                            "title": "Tank!",
+                            "artist": "Yoko Kanno",
+                            "album": "Bebop",
+                            "playerName": "Feishin",
+                            "coverArt": "al-1",
+                            "minutesAgo": 0,
+                        },
+                        {
+                            "username": "svc-audiomuse",
+                            "title": "Hidden",
+                            "artist": "x",
+                            "playerName": "plugin",
+                        },
+                        {
+                            "username": "joy",
+                            "title": "Old",
+                            "artist": "x",
+                            "playerName": "p",
+                            "minutesAgo": 99,
+                        },
+                    ]
+                }
+            }
+        }
+        with self.settings(
+            NAVIDROME_URL="http://nd",
+            NAVIDROME_USER="u",
+            NAVIDROME_PASSWORD="p",  # noqa: S106
+        ):
+            got = live_sources.navidrome_items(get=lambda *_a, **_k: nd)
+        self.assertEqual(
+            [(i["title"], i["source"]) for i in got], [("Tank!", "Feishin")]
+        )
+        jf = mock.Mock()
+        jf.json.return_value = [
+            {
+                "DeviceName": "TV",
+                "NowPlayingItem": {
+                    "Type": "Episode",
+                    "SeriesName": "Bebop",
+                    "ParentIndexNumber": 1,
+                    "IndexNumber": 2,
+                    "Name": "Stray Dog Strut",
+                    "RunTimeTicks": 1000,
+                    "SeriesId": "abc",
+                },
+                "PlayState": {"PositionTicks": 500},
+            },
+            {"DeviceName": "idle"},
+        ]
+        with self.settings(JELLYFIN_URL="http://jf", JELLYFIN_NOW_KEY="k"):
+            seen = live_sources.jellyfin_items(get=lambda *_a, **_k: jf)
+        self.assertEqual(
+            (seen[0]["kind"], seen[0]["sub"], seen[0]["percent"]),
+            ("tv", "S1E2 Stray Dog Strut", 50),
+        )
+        self.assertEqual(len(seen), 1)
+
+    def test_art_proxy_rejects_bad_ids(self):
+        """Only plain ids pass; unknown kinds and unset servers give nothing."""
+        self.assertIsNone(live.art("jf", "../x"))
+        self.assertIsNone(live.art("nd", "al-1"))
+        self.client.login(username="n", password="n")  # noqa: S106
+        self.assertEqual(self.client.get("/ml/now/art/nd/al-1").status_code, 404)
+
+    def test_home_has_the_strip_loader(self):
+        """Home loads the strip for every medium."""
+        self.client.login(username="n", password="n")  # noqa: S106
+        self.assertContains(self.client.get(reverse("home")), "/ml/now/strip")
 
 
 class LinkAndCoverTests(TestCase):
