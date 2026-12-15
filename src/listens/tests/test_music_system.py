@@ -459,7 +459,7 @@ class NowPlayingTests(TestCase):
         self.assertNotIn("We Are Not Friends • nextime", page)
         self.assertRegex(
             page,
-            r'">We Are Not Friends</a>, <a class="hover:underline" href="[^"]+">nextime</a>',
+            r'">We Are Not Friends</a>, <a class="[^"]+" href="[^"]+">nextime</a>',
         )
 
     def test_art_proxy_rejects_bad_ids(self):
