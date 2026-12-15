@@ -6,6 +6,7 @@ from django.db import transaction
 from django.db.models import Q
 
 from catalog.normalize import fold_text
+from listens import entities
 from listens.models import Listen, ListenSource
 
 WINDOW_SECONDS = 5
@@ -54,6 +55,8 @@ def record(user, source, source_ref, listened_at, artist, track, **extra):
             name_key=key,
         )
     _merge(match, extra)
+    if match.song_id is None:
+        entities.attach(match)
     match.save()
     ListenSource.objects.create(listen=match, source=source, source_ref=source_ref)
     return match, created
