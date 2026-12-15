@@ -1,18 +1,20 @@
 """Music pages: overview, artist, rewind, import, and the Homepage summary."""
 
 from datetime import timedelta
+from urllib.parse import quote
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from app.models import Game
 from catalog.normalize import fold_text
-from listens import stats
+from listens import entities, stats
 from listens.api import _user
 from listens.importers import ADAPTERS, import_file
 from listens.ingest import record
@@ -84,8 +86,14 @@ def artist(request, username):
     if found is None:
         song = Track.objects.filter(user=request.user, artist_text__iexact=name).first()
         found = song.artists.first() if song else None
-    if not name or found is None:
-        raise Http404
+    if found is None:  # a joined credit such as "A; B": use its first artist
+        first = entities.split_artists(name)[:1]
+        found = Artist.objects.filter(
+            user=request.user, key=fold_text(first[0]) if first else ""
+        ).first()
+    if found is None:  # unknown name: search the artists list rather than an error
+        url = reverse("ml_artists", args=[request.user.username])
+        return redirect(f"{url}?q={quote(name)}")
     return redirect("ml_artist_page", username=request.user.username, pk=found.pk)
 
 

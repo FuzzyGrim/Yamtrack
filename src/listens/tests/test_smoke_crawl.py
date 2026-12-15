@@ -8,8 +8,8 @@ from urllib.parse import urldefrag, urlparse
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
-from listens import entities
-from listens.models import Listen, Release
+from listens.ingest import record
+from listens.models import Release
 
 LINK = re.compile(r'<a\b[^>]*?href="([^"#][^"]*)"')
 IMAGE = re.compile(r'<img\b[^>]*?src="([^"]+)"')
@@ -25,14 +25,15 @@ class CrawlTests(TestCase):
         """Create a user with listens, entities and one stored cover."""
         self.user = get_user_model().objects.create_user("c", password="c")  # noqa: S106
         for n in range(6):
-            Listen.objects.create(
-                user=self.user,
-                artist=f"Artist {n % 3}",
-                track=f"Song {n}",
+            record(
+                self.user,
+                "test",
+                f"ref{n}",
+                datetime(2026, 1, 1 + n, tzinfo=UTC),
+                "Artist A; Artist B" if n == 0 else f"Artist {n % 3}",
+                f"Song {n}",
                 release=f"Album {n % 2}",
-                listened_at=datetime(2026, 1, 1 + n, tzinfo=UTC),
             )
-        entities.backfill(self.user)
         Release.objects.filter(title="Album 0").update(
             cover_url="https://img.test/a.jpg"
         )
