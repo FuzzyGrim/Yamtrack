@@ -14,7 +14,7 @@ from app.models import Game
 from catalog.normalize import fold_text
 from listens import stats
 from listens.api import _user
-from listens.importers import import_file
+from listens.importers import ADAPTERS, import_file
 from listens.ingest import record
 from listens.models import Artist, Track
 from listens.reactions import REACTIONS
@@ -127,7 +127,11 @@ def import_music(request, username):
             else:
                 messages.success(request, f"Imported: {counts}")
         return redirect("ml_import_music", username=request.user.username)
-    return render(request, "listens/import_music.html")
+    return render(
+        request,
+        "listens/import_music.html",
+        {"adapters": ADAPTERS, "section": "import"},
+    )
 
 
 @login_required

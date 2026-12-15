@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Import listening history{% endblock title %}
 {% block content %}
-  <p class="mb-3 text-sm"><a class="text-indigo-400 hover:underline" href="{% url 'ml_music' user.username %}">&larr; Music</a></p>
+  {% include "listens/_nav.html" %}
   <h1 class="text-2xl font-semibold mb-5">Import listening history</h1>
   <div class="max-w-2xl space-y-5 text-sm">
     {% for m in messages %}<p class="rounded-lg px-4 py-3 {% if m.tags == 'error' %}bg-red-500/10 text-red-300{% else %}bg-green-500/10 text-green-300{% endif %}">{{ m }}</p>{% endfor %}
@@ -9,16 +9,14 @@
       {% csrf_token %}
       <label class="block rounded-lg border-2 border-dashed border-[#454c53] hover:border-indigo-500 transition-colors px-4 py-8 text-center cursor-pointer text-gray-400">
         <span class="block text-gray-200 mb-1">Choose a file</span>
-        <span>ListenBrainz export, Spotify history, Last.fm JSON or a Koito <code>koito.db</code></span>
+        <span>any file listed below, or a .zip of them</span>
         <input type="file" name="file" required class="mt-3 block mx-auto text-xs">
       </label>
       <button class="rounded-lg bg-indigo-600 hover:bg-indigo-500 transition-colors px-5 py-2 font-medium text-white">Import</button>
     </form>
     <div class="grid sm:grid-cols-2 gap-3 text-gray-400">
-      <div class="rounded-lg bg-[#2c3136] p-4"><div class="text-gray-200 font-medium mb-1">ListenBrainz and Last.fm</div>An export .zip or JSON file. Last.fm can also sync hourly with <code>LASTFM_API_KEY</code> and <code>LASTFM_USER</code>.</div>
-      <div class="rounded-lg bg-[#2c3136] p-4"><div class="text-gray-200 font-medium mb-1">Spotify</div>Extended streaming history (.zip or .json). Plays under 30 seconds are skipped.</div>
-      <div class="rounded-lg bg-[#2c3136] p-4"><div class="text-gray-200 font-medium mb-1">Koito</div>Upload <code>koito.db</code>, or run <code>manage.py import_listens USERNAME koito.db</code> to include its newest listens.</div>
-      <div class="rounded-lg bg-[#2c3136] p-4"><div class="text-gray-200 font-medium mb-1">Live scrobbling</div>Point Navidrome at <code>ND_LISTENBRAINZ_BASEURL=http://medialedger:8000/1/</code> with your API token from Settings, Account.</div>
+      {% for key, label, how in adapters %}<div class="rounded-lg bg-[#2c3136] p-4"><div class="text-gray-200 font-medium mb-1">{{ label }}</div>{{ how }}</div>{% endfor %}
+      <div class="rounded-lg bg-[#2c3136] p-4"><div class="text-gray-200 font-medium mb-1">Live scrobbling</div>Navidrome: <code>ND_LISTENBRAINZ_BASEURL=http://medialedger:8000/1/</code> with your API token. See Connections.</div>
     </div>
     <p class="text-gray-500">The same listen seen twice is stored once, so repeating an import or mixing sources is safe.</p>
   </div>

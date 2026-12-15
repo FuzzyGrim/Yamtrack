@@ -17,8 +17,8 @@
     </table>
     <p class="text-xs text-gray-500 mt-2">The same listen seen by two sources is stored once and counted under both.</p>
   </section>
-  <section class="mm-panel"><h2>History adapters</h2>
-    <table class="mm-tracks">{% for key, label, how in adapters %}<tr><td>{{ label }}</td><td class="text-gray-400">{{ how }}</td></tr>{% endfor %}</table>
-    <a class="mm-btn mt-3 inline-block" href="{% url 'ml_import_music' user.username %}">Import a file</a>
+  <section class="mm-panel"><h2>Playing now sources</h2>
+    <p class="text-sm text-gray-300">Navidrome (Feishin on the PC, Symfonium or any Subsonic app on the phone): {{ navidrome|yesno:"connected,not connected" }}. Jellyfin sessions (episodes, films, music): {{ jellyfin|yesno:"connected,not connected" }}. Players that send ListenBrainz playing_now (Lumae and scrobblers) appear on their own. Each player shows separately, with its name.</p>
+    <p class="text-sm mt-2">History file imports are on the <a class="text-indigo-300 hover:underline" href="{% url 'ml_import_music' user.username %}">Import</a> page.</p>
   </section>
 {% endblock content %}
