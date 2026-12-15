@@ -3,6 +3,7 @@
 import requests
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
 from django.db.models import Count, Max
 from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
@@ -14,6 +15,7 @@ from listens.models import Listen, ListenSource, Release
 from listens.reactions import REACTIONS
 from listens.views import _own
 
+MISS_SECONDS = 3600
 CACHE = "private, max-age=86400"
 
 
@@ -106,10 +108,15 @@ def cover(request, username, pk):
     release = get_object_or_404(Release, pk=pk, user=request.user)
     if release.cover_url:
         return HttpResponseRedirect(release.cover_url)
-    try:
-        found = covers.navidrome_image(release)
-    except (requests.RequestException, ValueError):
-        found = None
+    miss = f"ml-cover-miss-{release.pk}"
+    found = None
+    if not cache.get(miss):
+        try:
+            found = covers.navidrome_image(release)
+        except (requests.RequestException, ValueError):
+            found = None
+        if found is None:
+            cache.set(miss, 1, MISS_SECONDS)  # do not ask Navidrome again for an hour
     if found:
         response = HttpResponse(found[0], content_type=found[1])
         response["Cache-Control"] = CACHE
