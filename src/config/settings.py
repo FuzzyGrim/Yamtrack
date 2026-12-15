@@ -627,6 +627,10 @@ NAVIDROME_USER = config("NAVIDROME_USER", default="")
 NAVIDROME_PASSWORD = config("NAVIDROME_PASSWORD", default="")
 # Jellyfin key used only to read what is playing and to proxy posters.
 JELLYFIN_NOW_KEY = config("JELLYFIN_NOW_KEY", default="")
+# Who is who: "navidrome_name:medialedger_name,..." for each server. A player that
+# is not listed here is not shown to anyone, unless MediaLedger has one account.
+ML_NAVIDROME_USERS = config("ML_NAVIDROME_USERS", default="")
+ML_JELLYFIN_USERS = config("ML_JELLYFIN_USERS", default="")
 JELLYFIN_URL = config("JELLYFIN_URL", default="")
 JELLYFIN_API_KEY = config("JELLYFIN_API_KEY", default="")
 ML_JELLYFIN_USER = config("ML_JELLYFIN_USER", default="")

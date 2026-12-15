@@ -4,6 +4,7 @@ import json
 from datetime import UTC, datetime, timedelta
 from unittest import mock
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
@@ -403,6 +404,20 @@ class NowPlayingTests(TestCase):
             ("tv", "S1E2 Stray Dog Strut", 50),
         )
         self.assertEqual(len(seen), 1)
+
+    def test_players_are_tied_to_their_own_user(self):
+        """Mapped server users reach only their account; unmapped reach nobody."""
+        other = get_user_model().objects.create_user("o", password="o")  # noqa: S106
+        item = {"owner": "joy-nd"}
+        with self.settings(ML_NAVIDROME_USERS="joy-nd:n, sis-nd:o"):
+            mapping = live.parse_map(settings.ML_NAVIDROME_USERS)
+            self.assertTrue(live.mine(self.user, "Joy-ND", mapping))
+            self.assertFalse(live.mine(other, item["owner"], mapping))
+            self.assertTrue(live.mine(other, "sis-nd", mapping))
+            self.assertFalse(live.mine(self.user, "stranger", mapping))
+        self.assertFalse(live.mine(self.user, "joy-nd", {}))  # two accounts, no map
+        other.delete()
+        self.assertTrue(live.mine(self.user, "anyone", {}))  # one account owns all
 
     def test_art_proxy_rejects_bad_ids(self):
         """Only plain ids pass; unknown kinds and unset servers give nothing."""

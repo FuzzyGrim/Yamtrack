@@ -10,6 +10,7 @@ import time
 
 import requests
 from django.conf import settings
+from django.contrib.auth import get_user_model
 
 from catalog.normalize import fold_text
 from listens import covers, live_sources, now
@@ -45,13 +46,39 @@ def _pushed(user):
     return items
 
 
+def parse_map(text):
+    """Turn "server_name:ml_name,..." into {folded server name: folded ml name}."""
+    pairs = (p.split(":", 1) for p in (text or "").split(",") if ":" in p)
+    return {fold_text(a): fold_text(b) for a, b in pairs if a.strip() and b.strip()}
+
+
+def mine(user, owner, mapping):
+    """Return True when a server user (owner) is this MediaLedger user.
+
+    With no mapping, a lone MediaLedger account owns everything; with several
+    accounts an unmapped player belongs to nobody, so nobody sees another's music.
+    """
+    if mapping:
+        return mapping.get(fold_text(owner)) == fold_text(user.username)
+    return get_user_model().objects.count() == 1
+
+
 def items(user):
-    """Return everything playing now. Remote lookups are cached for TTL seconds."""
+    """Return everything playing now for this user. Remote lookups are cached."""
     if time.monotonic() - _cache["at"] > TTL:
         _cache["nav"] = live_sources.navidrome_items()
         _cache["jf"] = live_sources.jellyfin_items()
         _cache["at"] = time.monotonic()
-    nav, jf = _cache["nav"], _cache["jf"]
+    nav = [
+        i
+        for i in _cache["nav"]
+        if mine(user, i["owner"], parse_map(settings.ML_NAVIDROME_USERS))
+    ]
+    jf = [
+        i
+        for i in _cache["jf"]
+        if mine(user, i["owner"], parse_map(settings.ML_JELLYFIN_USERS))
+    ]
     seen = {i["key"] for i in nav}  # one song on one player counts once
     pushed = [i for i in _pushed(user) if i["key"] not in seen]
     return [*nav, *pushed, *jf]

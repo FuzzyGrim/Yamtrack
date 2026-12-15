@@ -50,6 +50,7 @@ def navidrome_items(get=None):
                 "art": art,
                 "track_id": None,
                 "key": fold_text(f"{artist} {title}"),
+                "owner": who,
             }
         )
     return items
@@ -86,6 +87,7 @@ def _jellyfin_item(s):
         "art": f"/ml/now/art/jf/{art_id}" if art_id else "",
         "track_id": None,
         "key": fold_text(f"{sub} {title}"),
+        "owner": s.get("UserName") or "",
     }
 
 
