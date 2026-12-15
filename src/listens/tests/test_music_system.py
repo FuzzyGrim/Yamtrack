@@ -258,11 +258,11 @@ class PageTests(TestCase):
         self.assertEqual(self.release.work.kind, "album")
 
     def test_connections_and_import_pages(self):
-        """Connections lists sources and adapters."""
+        """Connections lists sources; the import page lists adapters once."""
         page = self.get("ml_connections")
-        self.assertContains(page, "YouTube Music")
+        self.assertContains(page, "Playing now sources")
         self.assertContains(page, "playing-now")
-        self.assertEqual(self.get("ml_import_music").status_code, 200)
+        self.assertContains(self.get("ml_import_music"), "YouTube Music")
 
     def test_cover_placeholder_without_navidrome(self):
         """No server and no stored URL gives a lettered placeholder, not an error."""

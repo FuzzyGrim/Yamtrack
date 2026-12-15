@@ -3,9 +3,6 @@
 Navidrome comes first, then the Cover Art Archive through MusicBrainz.
 """
 
-import hashlib
-import secrets
-
 import requests
 from django.conf import settings
 
@@ -24,14 +21,13 @@ def configured():
 
 
 def auth_params():
-    """Return the Subsonic login parameters: a salted token, else the API key."""
+    """Return the Subsonic login parameters: user and password, else the API key."""
     params = {"v": "1.16.1", "c": "MediaLedger", "f": "json"}
     if settings.NAVIDROME_USER and settings.NAVIDROME_PASSWORD:
-        salt = secrets.token_hex(6)
-        token = hashlib.md5(  # noqa: S324 - the Subsonic token scheme requires MD5
-            (settings.NAVIDROME_PASSWORD + salt).encode()
-        ).hexdigest()
-        return params | {"u": settings.NAVIDROME_USER, "t": token, "s": salt}
+        # Subsonic's hex-encoded password form: this is an internal docker hop,
+        # and it avoids the MD5 token scheme.
+        password = "enc:" + settings.NAVIDROME_PASSWORD.encode().hex()
+        return params | {"u": settings.NAVIDROME_USER, "p": password}
     return params | {"apiKey": settings.NAVIDROME_API_KEY}
 
 
