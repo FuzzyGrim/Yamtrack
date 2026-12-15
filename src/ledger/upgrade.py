@@ -30,6 +30,22 @@ def backup_state(max_age_hours=36):
     return "ok" if fresh else "stale"
 
 
+def integrations():
+    """Return which outside services are configured (names only, no values)."""
+    return {
+        "navidrome": bool(
+            settings.NAVIDROME_URL
+            and (
+                settings.NAVIDROME_API_KEY
+                or (settings.NAVIDROME_USER and settings.NAVIDROME_PASSWORD)
+            )
+        ),
+        "jellyfin": bool(settings.JELLYFIN_URL and settings.JELLYFIN_NOW_KEY),
+        "lastfm": bool(settings.LASTFM_API_KEY and settings.LASTFM_USER),
+        "listenbrainz": bool(settings.LISTENBRAINZ_TOKEN),
+    }
+
+
 def status():
     """Return the public status: version, pending migrations, backup state."""
     pending = pending_migrations()
@@ -37,4 +53,5 @@ def status():
         "version": settings.VERSION,
         "migrations_pending": len(pending),
         "backup": backup_state(),
+        "integrations": integrations(),
     }

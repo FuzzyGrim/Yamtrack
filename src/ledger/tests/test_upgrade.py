@@ -22,6 +22,11 @@ class UpgradeTests(TestCase):
         """No login needed; no backup yet reads none, then a good one reads ok."""
         body = self.client.get(reverse("ml_status")).json()
         self.assertEqual((body["backup"], body["migrations_pending"]), ("none", 0))
+        self.assertEqual(
+            set(body["integrations"]),
+            {"navidrome", "jellyfin", "lastfm", "listenbrainz"},
+        )
+        self.assertFalse(any(body["integrations"].values()))
         BackupRun.objects.create(job="a", ok=True)
         self.assertEqual(upgrade.backup_state(), "ok")
         BackupRun.objects.create(job="a", ok=False)
