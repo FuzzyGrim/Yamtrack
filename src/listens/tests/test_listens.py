@@ -273,7 +273,9 @@ class PageTests(TestCase):
         page = self.client.get(reverse("ml_music", args=["p"]) + "?period=all")
         self.assertContains(page, "Yoko Kanno")
         artist = reverse("ml_artist", args=["p"])
-        self.assertContains(self.client.get(artist + "?name=yoko kanno"), "Top tracks")
+        self.assertContains(
+            self.client.get(artist + "?name=yoko kanno", follow=True), "Top songs"
+        )
         self.assertEqual(self.client.get(artist + "?name=nobody").status_code, 404)
         year = datetime.now(UTC).year
         self.assertContains(
