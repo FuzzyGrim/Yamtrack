@@ -1,5 +1,5 @@
 <div id="mm-now" class="mm-panel mm-now" hx-get="{% url 'ml_now_card' user.username %}" hx-trigger="every 5s" hx-swap="outerHTML">
-  {% include "listens/_cover.html" with cover_id=cover_id label=row.track|default:last.track size="big" %}
+  {% include "listens/_cover.html" with cover_id=cover_id label=title size="big" %}
   <div class="mm-main">
     {% if row %}
       <p class="text-xs uppercase tracking-wide text-indigo-300">Playing now{% if row.client %} on {{ row.client }}{% endif %}</p>

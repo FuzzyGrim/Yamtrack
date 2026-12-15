@@ -83,10 +83,12 @@ def backfill(user=None):
     if user is not None:
         todo = todo.filter(user=user)
     songs = 0
-    pairs = todo.values_list("user_id", "name_key").distinct()
+    pairs = todo.order_by().values_list("user_id", "name_key").distinct()
     for user_id, key in list(pairs):
         sample = todo.filter(user_id=user_id, name_key=key).exclude(release="").first()
         sample = sample or todo.filter(user_id=user_id, name_key=key).first()
+        if sample is None:
+            continue
         track = attach(sample)
         Listen.objects.filter(user_id=user_id, name_key=key, song=None).update(
             song=track

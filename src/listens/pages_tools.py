@@ -26,7 +26,7 @@ def _card(request):
         track = Track.objects.filter(
             user=request.user, key=name_key(row.artist, row.track)
         ).first()
-        ctx |= {"track": track, "progress": now.progress(row)}
+        ctx |= {"track": track, "progress": now.progress(row), "title": row.track}
         ctx["cover_id"] = track.release_id if track else None
     else:
         last = (
@@ -36,6 +36,7 @@ def _card(request):
         )
         ctx |= {
             "last": last,
+            "title": last.track if last else "",
             "cover_id": last.song.release_id if last and last.song else None,
         }
     return ctx
