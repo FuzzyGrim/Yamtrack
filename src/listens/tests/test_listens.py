@@ -276,7 +276,10 @@ class PageTests(TestCase):
         self.assertContains(
             self.client.get(artist + "?name=yoko kanno", follow=True), "Top songs"
         )
-        self.assertEqual(self.client.get(artist + "?name=nobody").status_code, 404)
+        unknown = self.client.get(artist + "?name=nobody")
+        self.assertEqual(unknown.status_code, 302)
+        self.assertIn("/music/artists?q=nobody", unknown["Location"])
+        self.assertEqual(self.client.get(unknown["Location"]).status_code, 200)
         year = datetime.now(UTC).year
         self.assertContains(
             self.client.get(reverse("ml_rewind", args=["p", year])), "Rewind"
