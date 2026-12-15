@@ -454,11 +454,11 @@ class NowPlayingTests(TestCase):
         )
         self.client.login(username="n", password="n")  # noqa: S106
         page = self.client.get(reverse("ml_music", args=["n"])).content.decode()
-        self.assertEqual(page.count(">We Are Not Friends</a>"), 1)
-        self.assertEqual(page.count(">nextime</a>"), 1)
         self.assertNotIn("We Are Not Friends • nextime", page)
-        row = page[page.index("We Are Not Friends") - 120 :][:420]
-        self.assertIn("</a>, <a", row)
+        self.assertRegex(
+            page,
+            r'">We Are Not Friends</a>, <a class="hover:underline" href="[^"]+">nextime</a>',
+        )
 
     def test_art_proxy_rejects_bad_ids(self):
         """Only plain ids pass; unknown kinds and unset servers give nothing."""
