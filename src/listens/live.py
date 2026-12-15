@@ -20,6 +20,7 @@ from listens.models import Track
 TTL = 8
 ID = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
 _cache = {"at": 0.0, "nav": [], "jf": []}
+_first_seen = {}  # (server user, player, song) -> monotonic time first seen
 
 
 def _pushed(user):
@@ -37,7 +38,10 @@ def _pushed(user):
                 "sub": " - ".join(x for x in (row.artist, row.release) if x),
                 "source": row.source or "Scrobbler",
                 "via": "",
-                "percent": now.progress(row)[2],
+                "elapsed": now.progress(row)[0],
+                "total": now.progress(row)[1],
+                "playing": True,
+                "owner": "",
                 "art": f"/ml/now/art/cover/{cover}" if cover else "",
                 "track_id": track.pk if track else None,
                 "key": fold_text(f"{row.artist} {row.track}"),
@@ -63,12 +67,55 @@ def mine(user, owner, mapping):
     return get_user_model().objects.count() == 1
 
 
+def clock(seconds):
+    """Return seconds as m:ss, or h:mm:ss for long items."""
+    minutes, sec = divmod(max(0, int(seconds)), 60)
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours}:{minutes:02d}:{sec:02d}" if hours else f"{minutes}:{sec:02d}"
+
+
+def _navidrome_elapsed(item):
+    """Estimate how far into a Navidrome track a player is.
+
+    Navidrome only says when the play started in whole minutes, so remember when
+    this player was first seen on this song and take the larger of the two.
+    """
+    now_s = time.monotonic()
+    ident = (item["owner"], item["source"], item["key"])
+    first = _first_seen.setdefault(ident, now_s - item.get("ago", 0))
+    return max(now_s - first, item.get("ago", 0))
+
+
+def finish(item):
+    """Add elapsed, percent, remaining and a m:ss label to an item copy."""
+    item = dict(item)
+    total = item.get("total")
+    if item["via"] == "Navidrome":
+        elapsed = _navidrome_elapsed(item)
+    elif item["via"].startswith("Jellyfin"):
+        drift = time.monotonic() - _cache["at"] if item.get("playing") else 0
+        elapsed = (item.get("elapsed") or 0) + drift
+    else:
+        elapsed = item.get("elapsed") or 0
+    if total:
+        elapsed = min(elapsed, total)
+        item["percent"] = round(100 * elapsed / total, 1)
+        item["left"] = round(total - elapsed)
+        item["label"] = f"{clock(elapsed)} / {clock(total)}"
+    elif elapsed:
+        item["label"] = clock(elapsed)
+    return item
+
+
 def items(user):
     """Return everything playing now for this user. Remote lookups are cached."""
     if time.monotonic() - _cache["at"] > TTL:
         _cache["nav"] = live_sources.navidrome_items()
         _cache["jf"] = live_sources.jellyfin_items()
         _cache["at"] = time.monotonic()
+        live_now = {(i["owner"], i["source"], i["key"]) for i in _cache["nav"]}
+        for gone in set(_first_seen) - live_now:
+            del _first_seen[gone]
     nav = [
         i
         for i in _cache["nav"]
@@ -81,7 +128,7 @@ def items(user):
     ]
     seen = {i["key"] for i in nav}  # one song on one player counts once
     pushed = [i for i in _pushed(user) if i["key"] not in seen]
-    return [*nav, *pushed, *jf]
+    return [finish(i) for i in [*nav, *pushed, *jf]]
 
 
 def art(kind, ident):

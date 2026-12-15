@@ -171,5 +171,8 @@ form.htmx-request button, button.htmx-request { opacity: 0.5; pointer-events: no
 .mm-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
 .mm-prog { height: 4px; background: #3e454d; border-radius: 4px; overflow: hidden; margin-top: 0.75rem; }
 .mm-prog div { height: 100%; background: #6366f1; }
+.mm-prog div.mm-run { animation: mm-fill var(--left) linear forwards; }
+@keyframes mm-fill { from { width: var(--from); } to { width: 100%; } }
+.mm-clock { margin-top: 0.25rem; font-size: 0.75rem; color: #9ca3af; font-variant-numeric: tabular-nums; }
 .mm-now { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
 .mm-now h2 { font-size: 1.75rem; font-weight: 700; }

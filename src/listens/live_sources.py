@@ -11,6 +11,7 @@ from listens import covers
 logger = logging.getLogger(__name__)
 
 TIMEOUT = 6
+TICKS_PER_SECOND = 10_000_000
 STALE_MINUTES = 10
 HIDE_USERS = ("svc-",)
 KINDS = {"Episode": "tv", "Movie": "movie", "Audio": "music", "MusicVideo": "music"}
@@ -47,6 +48,9 @@ def navidrome_items(get=None):
                 "source": e.get("playerName") or "Navidrome",
                 "via": "Navidrome",
                 "percent": None,
+                "total": int(e.get("duration") or 0) or None,
+                "ago": int(e.get("minutesAgo") or 0) * 60,
+                "playing": True,
                 "art": art,
                 "track_id": None,
                 "key": fold_text(f"{artist} {title}"),
@@ -66,6 +70,7 @@ def _jellyfin_item(s):
     percent = None
     if total:
         percent = min(100, round(100 * (play.get("PositionTicks") or 0) / total))
+    secs = TICKS_PER_SECOND
     kind = KINDS.get(item.get("Type"), "video")
     series = item.get("SeriesName")
     if kind == "tv" and series:
@@ -84,6 +89,9 @@ def _jellyfin_item(s):
         "source": s.get("DeviceName") or s.get("Client") or "Jellyfin",
         "via": "Jellyfin" + (" (paused)" if play.get("IsPaused") else ""),
         "percent": percent,
+        "total": round(total / secs) or None,
+        "elapsed": round((play.get("PositionTicks") or 0) / secs),
+        "playing": not play.get("IsPaused"),
         "art": f"/ml/now/art/jf/{art_id}" if art_id else "",
         "track_id": None,
         "key": fold_text(f"{sub} {title}"),

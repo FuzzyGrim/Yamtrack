@@ -405,6 +405,29 @@ class NowPlayingTests(TestCase):
         )
         self.assertEqual(len(seen), 1)
 
+    def test_time_bar_for_every_source(self):
+        """Navidrome estimates from first sight, Jellyfin and pushes give position."""
+        nav = {
+            "via": "Navidrome",
+            "owner": "j",
+            "source": "F",
+            "key": "k",
+            "total": 200,
+            "ago": 60,
+        }
+        got = live.finish(nav)
+        self.assertGreaterEqual(got["percent"], 30)
+        self.assertEqual(got["label"], "1:00 / 3:20")
+        jelly = {"via": "Jellyfin", "elapsed": 50, "total": 100, "playing": False}
+        got = live.finish(jelly)
+        self.assertEqual(
+            (got["percent"], got["left"], got["label"]), (50, 50, "0:50 / 1:40")
+        )
+        self.assertEqual(live.finish({"via": "", "elapsed": 5})["label"], "0:05")
+        self.assertEqual(live.clock(3725), "1:02:05")
+        page = self.client.get(reverse("ml_now_strip"))  # login-gated: redirects
+        self.assertEqual(page.status_code, 302)
+
     def test_players_are_tied_to_their_own_user(self):
         """Mapped server users reach only their account; unmapped reach nobody."""
         other = get_user_model().objects.create_user("o", password="o")  # noqa: S106

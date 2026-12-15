@@ -4,6 +4,9 @@
     <div class="text-xs uppercase tracking-wide text-indigo-300">{{ item.kind }} on {{ item.source }}{% if item.via %} via {{ item.via }}{% endif %}</div>
     <div class="mm-title">{% if item.track_id %}<a class="hover:underline" href="{% url 'ml_track_page' user.username item.track_id %}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</div>
     <div class="mm-sub-line">{{ item.sub }}</div>
-    {% if item.percent is not None %}<div class="mm-prog"><div style="width: {{ item.percent }}%"></div></div>{% endif %}
+    {% if item.percent is not None %}
+      <div class="mm-prog"><div class="{% if item.playing and item.left %}mm-run{% endif %}" style="--from: {{ item.percent|stringformat:'.1f' }}%; --left: {{ item.left|default:0 }}s; width: {{ item.percent|stringformat:'.1f' }}%"></div></div>
+      <div class="mm-clock">{{ item.label }}{% if not item.playing %} (paused){% endif %}</div>
+    {% elif item.label %}<div class="mm-clock">{{ item.label }}</div>{% endif %}
   </div>
 </div>
