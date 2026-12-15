@@ -14,7 +14,7 @@ from listens.models import Artist, Listen, Release, Track
 # "QARAN • Badshah", "A; B", "A / B", "A feat. B". A bare "&" or comma is a real
 # name often ("Earth, Wind & Fire"), so it is never split by rule; use the merge tool.
 SPLIT = re.compile(
-    r"\s*[•·]\s*|\s*;\s*|\s+/\s+|\s+(?:feat\.?|ft\.?|featuring)\s+", re.IGNORECASE
+    r"[•·;]|(?<=\s)/(?=\s)|(?<=\s)(?:feat\.?|ft\.?|featuring)(?=\s)", re.IGNORECASE
 )
 
 

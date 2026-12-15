@@ -21,7 +21,7 @@ CACHE = "private, max-age=86400"
 def _card(request):
     """Context for the now playing card: live track, else the last listen."""
     row = now.current(request.user)
-    ctx = {"row": row, "reactions": REACTIONS}
+    ctx = {"row": row, "last": None, "reactions": REACTIONS}
     if row:
         track = Track.objects.filter(
             user=request.user, key=name_key(row.artist, row.track)
