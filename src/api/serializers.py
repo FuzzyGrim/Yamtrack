@@ -2,9 +2,6 @@ import contextlib
 from datetime import UTC
 
 from django.conf import settings
-from django.contrib.auth import get_user_model
-from django.contrib.auth.password_validation import validate_password
-from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import models
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
@@ -33,15 +30,22 @@ from app.models import (
     Sources,
     Status,
 )
+from app.providers import tmdb
 from events.models import Event
 from lists.models import CustomList, CustomListItem
-from users.models import WATCH_PROVIDER_REGION_UNSET
+from users.models import (
+    WATCH_PROVIDER_REGION_UNSET,
+    MediaStatusChoices,
+    User,
+    WeekStartDayChoices,
+)
 
 from .changes_history_processor import (
     get_changes_from_diff,
     get_changes_from_new_record,
 )
 from .helpers import (
+    LIST_SORTS,
     MEDIA_STATUS_CHOICES,
     MEDIA_TYPE_COMPLETE_VALID_LIST,
     MEDIA_TYPE_VALID_LIST,
@@ -495,6 +499,201 @@ class UserSerializer(serializers.Serializer):
 
     id = serializers.IntegerField()
     username = serializers.CharField()
+
+
+class PublicProfileSerializer(serializers.Serializer):
+    """Serializer for the public information of a user."""
+
+    username = serializers.CharField()
+    enabled_media_types = serializers.ListField(
+        child=MediaTypeCompleteChoiceField(),
+        source="get_enabled_media_types",
+    )
+
+
+# Media types with their own preferences
+PREFERENCE_MEDIA_TYPES = [
+    media_type
+    for media_type in MediaTypes.values
+    if media_type != MediaTypes.EPISODE.value
+]
+
+# Preferences that also change what the API returns
+GENERAL_PREFERENCE_FIELDS = (
+    *(f"{media_type}_enabled" for media_type in PREFERENCE_MEDIA_TYPES),
+    "language",
+    "show_adult_titles",
+    "week_start_day",
+    "watch_provider_region",
+)
+
+# Preferences that only change the web UI
+WEBUI_PREFERENCE_FIELDS = (
+    "home_sort",
+    "home_hide_unreleased",
+    *(
+        f"{media_type}_{suffix}"
+        for media_type in PREFERENCE_MEDIA_TYPES
+        for suffix in ("layout", "sort", "status")
+    ),
+    "clickable_media_cards",
+    "obfuscate_unseen_episodes",
+    "quick_watch_date",
+    "date_format",
+    "time_format",
+    "progress_bar",
+    "hide_completed_recommendations",
+    "hide_zero_rating",
+    "calendar_layout",
+    "lists_sort",
+    "list_detail_sort",
+    "list_detail_status",
+)
+
+
+class PreferenceStatusField(MediaStatusChoiceField):
+    """Status filter preference: an API status, or null for all the statuses."""
+
+    def __init__(self, **kwargs):
+        """Accept null for all the statuses."""
+        kwargs.setdefault("help_text", "Status filter, null to show all the statuses.")
+        super().__init__(**kwargs)
+
+    def to_internal_value(self, data):
+        """Convert null to the model value for all the statuses."""
+        if data is None:
+            return MediaStatusChoices.ALL
+        return super().to_internal_value(data)
+
+    def to_representation(self, value):
+        """Return null for all the statuses."""
+        if value == MediaStatusChoices.ALL:
+            return None
+        return super().to_representation(value)
+
+    def validate_empty_values(self, data):
+        """Pass null to `to_internal_value` instead of keeping it."""
+        if data is None:
+            return (False, data)
+        return super().validate_empty_values(data)
+
+
+class ListsSortField(serializers.ChoiceField):
+    """Sort of the lists page, with the names of the lists endpoint sorts."""
+
+    def __init__(self, **kwargs):
+        """Initialize with the API sort names."""
+        kwargs["choices"] = list(LIST_SORTS)
+        super().__init__(**kwargs)
+
+    def to_internal_value(self, data):
+        """Convert the API sort name to the model value."""
+        return LIST_SORTS[super().to_internal_value(data)]
+
+    def to_representation(self, value):
+        """Convert the model value to the API sort name."""
+        return next(name for name, sort in LIST_SORTS.items() if sort == value)
+
+
+class PreferencesSerializer(serializers.ModelSerializer):
+    """Serializer for the preferences that also change what the API returns."""
+
+    language = serializers.ChoiceField(
+        choices=settings.LANGUAGES,
+        help_text="Language of the web UI, the notifications and the import results.",
+    )
+    show_adult_titles = serializers.BooleanField(
+        help_text="Show adult titles in the search results.",
+    )
+    week_start_day = serializers.ChoiceField(
+        choices=WeekStartDayChoices.choices,
+        help_text="First day of the week of the calendar and the activity statistics.",
+    )
+    watch_provider_region = serializers.CharField(
+        max_length=5,
+        allow_blank=True,
+        help_text=(
+            "TMDB region of the watch providers, an empty string to disable them, "
+            f"or `{WATCH_PROVIDER_REGION_UNSET}` if it was never set."
+        ),
+    )
+
+    class Meta:  # noqa: D106
+        model = User
+        fields = GENERAL_PREFERENCE_FIELDS
+
+    def validate_watch_provider_region(self, value):
+        """Check that the region is one of the TMDB watch provider regions."""
+        if value == WATCH_PROVIDER_REGION_UNSET:
+            return value
+        if value not in {region for region, _name in tmdb.watch_provider_regions()}:
+            msg = "Invalid watch provider region."
+            raise serializers.ValidationError(msg)
+        return value
+
+
+class WebUIPreferencesSerializer(serializers.ModelSerializer):
+    """Serializer for the preferences that only affect the web UI."""
+
+    lists_sort = ListsSortField(help_text="Sort of the lists page.")
+    list_detail_status = PreferenceStatusField()
+
+    class Meta:  # noqa: D106
+        model = User
+        fields = WEBUI_PREFERENCE_FIELDS
+
+    def get_fields(self):
+        """Use the API status values for the status filters of the media lists."""
+        fields = super().get_fields()
+        for media_type in PREFERENCE_MEDIA_TYPES:
+            fields[f"{media_type}_status"] = PreferenceStatusField()
+        return fields
+
+
+class AccountSerializer(serializers.ModelSerializer):
+    """Serializer for the account of the authenticated user."""
+
+    class Meta:  # noqa: D106
+        model = User
+        fields = ("id", "username", "profile_private", "is_demo")
+        read_only_fields = fields
+        extra_kwargs = {
+            "profile_private": {
+                "help_text": "Whether the media lists are hidden from other users.",
+            },
+            "is_demo": {
+                "help_text": "Demo accounts can't change their account or settings.",
+            },
+        }
+
+
+class AccountUpdateSerializer(serializers.Serializer):
+    """Serializer for updating the account fields."""
+
+    username = serializers.CharField(required=False)
+    profile_private = serializers.BooleanField(
+        required=False,
+        help_text="Whether the media lists are hidden from other users.",
+    )
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    """Serializer for a password change."""
+
+    old_password = serializers.CharField(write_only=True, trim_whitespace=False)
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+
+class TokenSerializer(serializers.Serializer):
+    """Serializer for the API token of the authenticated user."""
+
+    token = serializers.CharField()
+
+
+class SearchCacheSerializer(serializers.Serializer):
+    """Serializer for the result of clearing the search cache."""
+
+    deleted = serializers.IntegerField(help_text="Number of cached searches deleted.")
 
 
 class UntrackedMedia:
@@ -1187,6 +1386,31 @@ UPDATE_MEDIA_SERIALIZERS = {
 }
 
 
+class CreateMediaConsumptionSerializer(BaseUpdateMediaSerializer):
+    """Serializer for adding a consumption to a tracked media.
+
+    The status defaults to completed. The fields are validated by the app form
+    of the media type.
+    """
+
+    status = MediaStatusChoiceField()
+
+
+class CreateEpisodeConsumptionSerializer(UpdateEpisodeSerializer):
+    """Serializer for adding a watch to an episode of a tracked season."""
+
+
+class CreateSeasonConsumptionSerializer(CreateEpisodeConsumptionSerializer):
+    """Serializer for adding a watch to the episodes of a tracked season."""
+
+    episode_numbers = serializers.ListField(
+        child=serializers.IntegerField(min_value=0),
+        required=False,
+        allow_empty=False,
+        help_text="Only watch these episodes. Defaults to every episode.",
+    )
+
+
 @extend_schema_field(OpenApiTypes.INT)
 class UserManualParentField(serializers.PrimaryKeyRelatedField):
     """Primary key of a manual media of the request user, used as parent."""
@@ -1521,185 +1745,3 @@ class WatchProvidersResponseSerializer(serializers.Serializer):
     link = serializers.URLField(allow_null=True)
     no_charge = WatchProviderSerializer(many=True)
     paid = WatchProviderSerializer(many=True)
-
-
-User = get_user_model()
-
-MEDIA_TYPE_PREFERENCES = (
-    "tv",
-    "season",
-    "movie",
-    "anime",
-    "manga",
-    "game",
-    "book",
-    "comic",
-    "boardgame",
-)
-
-# Preferences that apply to the whole application.
-GENERAL_PREFERENCE_FIELDS = (
-    *(f"{media_type}_enabled" for media_type in MEDIA_TYPE_PREFERENCES),
-    "week_start_day",
-    "watch_provider_region",
-)
-
-# Preferences that only change how the web UI looks or behaves.
-WEBUI_PREFERENCE_FIELDS = (
-    "home_sort",
-    "home_hide_unreleased",
-    *(
-        f"{media_type}_{suffix}"
-        for media_type in MEDIA_TYPE_PREFERENCES
-        for suffix in ("layout", "sort", "status")
-    ),
-    "clickable_media_cards",
-    "obfuscate_unseen_episodes",
-    "quick_watch_date",
-    "date_format",
-    "time_format",
-    "progress_bar",
-    "hide_completed_recommendations",
-    "hide_zero_rating",
-    "calendar_layout",
-    "lists_sort",
-    "list_detail_sort",
-    "list_detail_status",
-)
-
-
-class PreferencesSerializer(serializers.ModelSerializer):
-    """Serializer for the preferences that apply to the whole application."""
-
-    watch_provider_region = serializers.CharField(
-        max_length=5,
-        allow_blank=True,
-        help_text=(
-            "TMDB watch provider region code, an empty string to disable them or "
-            f"`{WATCH_PROVIDER_REGION_UNSET}` if it was never set."
-        ),
-    )
-
-    class Meta:  # noqa: D106
-        model = User
-        fields = GENERAL_PREFERENCE_FIELDS
-
-    def validate_watch_provider_region(self, value):
-        """Check the region is one of the TMDB watch provider regions."""
-        if value == WATCH_PROVIDER_REGION_UNSET:
-            return value
-
-        regions = self.context.get("watch_provider_regions") or []
-        if value not in {region[0] for region in regions}:
-            msg = "Invalid watch provider region."
-            raise serializers.ValidationError(msg)
-        return value
-
-
-class WebUIPreferencesSerializer(serializers.ModelSerializer):
-    """Serializer for the preferences that only affect the web UI."""
-
-    class Meta:  # noqa: D106
-        model = User
-        fields = WEBUI_PREFERENCE_FIELDS
-
-
-class UserProfileSerializer(serializers.ModelSerializer):
-    """Serializer for the authenticated user."""
-
-    enabled_media_types = serializers.SerializerMethodField()
-    preferences = PreferencesSerializer(source="*", read_only=True)
-
-    class Meta:  # noqa: D106
-        model = User
-        fields = (
-            "id",
-            "username",
-            "is_demo",
-            "profile_private",
-            "enabled_media_types",
-            "preferences",
-        )
-        read_only_fields = fields
-
-    def get_enabled_media_types(self, obj) -> list[str]:
-        """Return media types the user has enabled."""
-        return obj.get_enabled_media_types()
-
-
-class UserUpdateSerializer(serializers.ModelSerializer):
-    """Serializer to update username and profile visibility."""
-
-    class Meta:  # noqa: D106
-        model = User
-        fields = ("username", "profile_private")
-
-
-class PasswordChangeSerializer(serializers.Serializer):
-    """Serializer to change the password of the authenticated user."""
-
-    old_password = serializers.CharField(write_only=True, trim_whitespace=False)
-    new_password = serializers.CharField(write_only=True, trim_whitespace=False)
-
-    def validate_old_password(self, value):
-        """Check the current password."""
-        if not self.context["request"].user.check_password(value):
-            msg = "The old password is incorrect."
-            raise serializers.ValidationError(msg)
-        return value
-
-    def validate_new_password(self, value):
-        """Run the configured password validators."""
-        try:
-            validate_password(value, self.context["request"].user)
-        except DjangoValidationError as e:
-            raise serializers.ValidationError(list(e.messages)) from e
-        return value
-
-
-class TokenResponseSerializer(serializers.Serializer):
-    """Serializer for the regenerated API token."""
-
-    token = serializers.CharField()
-
-
-class SearchCacheResponseSerializer(serializers.Serializer):
-    """Serializer for the result of clearing the search cache."""
-
-    deleted = serializers.IntegerField(help_text="Number of cache entries deleted.")
-
-
-class PublicProfileSerializer(serializers.Serializer):
-    """Serializer for the public information of a user."""
-
-    username = serializers.CharField()
-    enabled_media_types = serializers.ListField(child=MediaTypeCompleteChoiceField())
-
-
-class WatchMediaSerializer(serializers.Serializer):
-    """Serializer for adding a watch entry to a media item."""
-
-    score = serializers.FloatField(required=False, allow_null=True)
-    status = MediaStatusChoiceField(required=False)
-    progress = serializers.IntegerField(required=False, allow_null=True)
-    start_date = UTCDateTimeField(required=False, allow_null=True)
-    end_date = UTCDateTimeField(required=False, allow_null=True)
-    notes = serializers.CharField(required=False, allow_null=True, allow_blank=True)
-
-
-class WatchEpisodeSerializer(serializers.Serializer):
-    """Serializer for adding a watch entry to an episode."""
-
-    end_date = UTCDateTimeField(required=False, allow_null=True)
-    notes = serializers.CharField(required=False, allow_null=True, allow_blank=True)
-
-
-class WatchSeasonSerializer(WatchEpisodeSerializer):
-    """Serializer for adding a watch entry to every episode of a season."""
-
-    episode_numbers = serializers.ListField(
-        child=serializers.IntegerField(min_value=0),
-        required=False,
-        allow_empty=False,
-        help_text="Only record these episodes. Defaults to the whole season.",
-    )

@@ -1,3 +1,9 @@
+from .account import (
+    AccountView,
+    PasswordView,
+    SearchCacheView,
+    TokenView,
+)
 from .calendar import (
     CalendarUpdateView,
     CalendarView,
@@ -50,6 +56,10 @@ from .people import (
     PersonImagesView,
     PersonKnownForView,
 )
+from .preferences import (
+    PreferencesView,
+    WebUIPreferencesView,
+)
 from .profiles import (
     UserMediaTypeListView,
     UserProfileView,
@@ -78,16 +88,9 @@ from .system import (
     HealthView,
     InfoView,
 )
-from .users import (
-    MePasswordView,
-    MePreferencesView,
-    MeSearchCacheView,
-    MeTokenView,
-    MeView,
-    MeWebUIPreferencesView,
-)
 
 __all__ = [
+    "AccountView",
     "CalendarUpdateView",
     "CalendarView",
     "HealthView",
@@ -96,12 +99,6 @@ __all__ = [
     "ListItemView",
     "ListItemsView",
     "ListsView",
-    "MePasswordView",
-    "MePreferencesView",
-    "MeSearchCacheView",
-    "MeTokenView",
-    "MeView",
-    "MeWebUIPreferencesView",
     "MediaCastView",
     "MediaChangesHistoryView",
     "MediaCharactersView",
@@ -140,12 +137,17 @@ __all__ = [
     "MediaTypeChangesHistoryDetailView",
     "MediaTypeListView",
     "MediaWatchProvidersView",
+    "PasswordView",
     "PeopleSearchView",
     "PersonDetailView",
     "PersonImagesView",
     "PersonKnownForView",
+    "PreferencesView",
+    "SearchCacheView",
     "SearchProviderView",
     "StatisticsView",
+    "TokenView",
     "UserMediaTypeListView",
     "UserProfileView",
+    "WebUIPreferencesView",
 ]

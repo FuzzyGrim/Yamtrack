@@ -1,7 +1,5 @@
 from http import HTTPStatus as HTTP  # noqa: N814
 
-from django.db import transaction
-from django.utils import timezone
 from drf_spectacular.utils import (
     OpenApiResponse,
     extend_schema,
@@ -11,7 +9,6 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from api.examples import (
-    CONSUMPTION_EXAMPLE,
     METADATA_SYNCED_EXAMPLE,
     SEASON_DETAILS_EXAMPLE,
     SEASON_EPISODES_EXAMPLE,
@@ -22,7 +19,6 @@ from api.helpers import (
     get_form_errors,
     get_item_lists,
     get_lists_by_number,
-    get_user_season,
     paginate_data,
     parse_limit_offset,
     require_update_fields,
@@ -48,11 +44,9 @@ from api.serializers import (
     ApiMessageResponseSerializer,
     CompleteMediaSerializer,
     EpisodeSerializer,
-    HistorySerializer,
     MediaSerializer,
     PaginatedEpisodesSerializer,
     UpdateSeasonSerializer,
-    WatchSeasonSerializer,
 )
 from app import details, tracking
 from app.forms import get_form_class
@@ -431,85 +425,6 @@ class MediaSeasonEpisodesView(drf_views.APIView):
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/history/
 class MediaSeasonConsumptionHistoryView(ConsumptionHistoryView, scope=SEASON):
     """Season consumption history view."""
-
-    @staticmethod
-    def _resolve_episode_numbers(media_metadata, requested):
-        """Return the sorted episode numbers of a season watch.
-
-        Raise a 404 ApiError if the season or a requested episode doesn't exist.
-        """
-        available = [
-            ep["episode_number"] for ep in (media_metadata or {}).get("episodes") or []
-        ]
-        if not available:
-            msg = "Season not found."
-            raise ApiError(msg, HTTP.NOT_FOUND)
-
-        episode_numbers = requested or available
-        unknown = sorted(set(episode_numbers) - set(available))
-        if unknown:
-            msg = f"Episodes not found: {unknown}."
-            raise ApiError(msg, HTTP.NOT_FOUND)
-        return sorted(set(episode_numbers))
-
-    @extend_schema(
-        operation_id="season_consumption_history_post",
-        summary="Add season consumption history entries",
-        description=(
-            "Records a new watch entry for every episode of the season (or only "
-            "for `episode_numbers` when given). Calling it again adds another "
-            "entry per episode (re-watch). The season must already be tracked, "
-            "otherwise 404."
-        ),
-        parameters=SEASON_PATH_PARAMS,
-        request=WatchSeasonSerializer,
-        responses={
-            201: OpenApiResponse(
-                HistorySerializer(many=True),
-                description="Consumptions added successfully",
-                examples=[CONSUMPTION_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def post(self, request, media_type, source, media_id, season_number):
-        """Add a new watch entry for each episode of a season."""
-        validate_media_path(
-            media_type,
-            source,
-            child_type=MediaTypes.SEASON.value,
-        )
-
-        serializer = WatchSeasonSerializer(data=request.data or {})
-        serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
-
-        season = get_user_season(request.user, media_id, source, season_number)
-
-        media_metadata = services.get_media_metadata(
-            MediaTypes.SEASON.value,
-            media_id,
-            source,
-            [season_number],
-        )
-        episode_numbers = self._resolve_episode_numbers(
-            media_metadata,
-            data.get("episode_numbers"),
-        )
-
-        end_date = data.get("end_date", timezone.now())
-        notes = data.get("notes") or ""
-        # If a watch fails, everything is rolled back
-        with transaction.atomic():
-            episodes = [
-                season.watch(number, end_date, notes) for number in episode_numbers
-            ]
-
-        return Response(
-            HistorySerializer(episodes, many=True).data,
-            status=HTTP.CREATED,
-        )
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/history/[consumption_id]/  # noqa: E501, W505

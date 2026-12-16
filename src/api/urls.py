@@ -163,24 +163,28 @@ urlpatterns = [
         views.MediaEpisodeSyncView.as_view(),
         name="api_media_episode_sync",
     ),
-    re_path(r"^me/?$", views.MeView.as_view(), name="api_me"),
-    re_path(r"^me/password/?$", views.MePasswordView.as_view(), name="api_me_password"),
+    re_path(r"^me/?$", views.AccountView.as_view(), name="api_me"),
+    re_path(
+        r"^me/password/?$",
+        views.PasswordView.as_view(),
+        name="api_me_password",
+    ),
     re_path(
         r"^me/preferences/?$",
-        views.MePreferencesView.as_view(),
+        views.PreferencesView.as_view(),
         name="api_me_preferences",
     ),
     re_path(
         r"^me/preferences/webui/?$",
-        views.MeWebUIPreferencesView.as_view(),
+        views.WebUIPreferencesView.as_view(),
         name="api_me_preferences_webui",
     ),
     re_path(
         r"^me/search-cache/?$",
-        views.MeSearchCacheView.as_view(),
+        views.SearchCacheView.as_view(),
         name="api_me_search_cache",
     ),
-    re_path(r"^me/token/?$", views.MeTokenView.as_view(), name="api_me_token"),
+    re_path(r"^me/token/?$", views.TokenView.as_view(), name="api_me_token"),
     re_path(
         r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/cast/?$",
         views.MediaCastView.as_view(),
@@ -257,6 +261,12 @@ urlpatterns = [
         name="api_person_known_for",
     ),
     re_path(
+        r"^search/(?P<media_type>[^/]+)/?$",
+        views.SearchProviderView.as_view(),
+        name="api_search_provider",
+    ),
+    re_path(r"^statistics/?$", views.StatisticsView.as_view(), name="api_statistics"),
+    re_path(
         r"^users/(?P<username>[^/]+)/?$",
         views.UserProfileView.as_view(),
         name="api_user_profile",
@@ -266,12 +276,6 @@ urlpatterns = [
         views.UserMediaTypeListView.as_view(),
         name="api_user_media_type_list",
     ),
-    re_path(
-        r"^search/(?P<media_type>[^/]+)/?$",
-        views.SearchProviderView.as_view(),
-        name="api_search_provider",
-    ),
-    re_path(r"^statistics/?$", views.StatisticsView.as_view(), name="api_statistics"),
 ]
 
 if settings.SPECTACULAR_ENABLE_SERVE:

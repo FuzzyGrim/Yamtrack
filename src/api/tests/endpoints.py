@@ -236,6 +236,23 @@ def get_endpoint_cases() -> list[EndpointCase]:
             args=("tv", "tmdb", 1, 1, 1, 1),
         ),
         EndpointCase("post", "api_media_episode_sync", args=("tv", "tmdb", 1, 1, 1)),
+        EndpointCase("get", "api_me"),
+        EndpointCase("patch", "api_me", payload={"profile_private": False}),
+        EndpointCase(
+            "post",
+            "api_me_password",
+            payload={"old_password": "old", "new_password": "new"},
+        ),
+        EndpointCase("get", "api_me_preferences"),
+        EndpointCase("patch", "api_me_preferences", payload={"tv_enabled": True}),
+        EndpointCase("get", "api_me_preferences_webui"),
+        EndpointCase(
+            "patch",
+            "api_me_preferences_webui",
+            payload={"tv_layout": "grid"},
+        ),
+        EndpointCase("delete", "api_me_search_cache"),
+        EndpointCase("post", "api_me_token"),
         EndpointCase("get", "api_search_provider", args=("movie",)),
         EndpointCase("get", "api_statistics"),
         EndpointCase("get", "api_media_cast", args=("movie", "tmdb", 1)),
@@ -314,7 +331,10 @@ def get_endpoint_cases() -> list[EndpointCase]:
         ),
         EndpointCase("delete", "api_me_search_cache"),
         EndpointCase(
-            "get", "api_user_profile", args=("api-test-user2",), is_public=True
+            "get",
+            "api_user_profile",
+            args=("api-test-user2",),
+            is_public=True,
         ),
         EndpointCase(
             "get",

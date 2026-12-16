@@ -2,7 +2,6 @@ from http import HTTPStatus as HTTP  # noqa: N814
 
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
-from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
     OpenApiParameter,
@@ -20,7 +19,6 @@ from api.changes_history_processor import (
 )
 from api.examples import (
     CHANGES_HISTORY_RECORD_EXAMPLE,
-    CONSUMPTION_EXAMPLE,
     MEDIA_DETAILS_EXAMPLE,
     MEDIA_LIST_EXAMPLE,
     METADATA_SYNCED_EXAMPLE,
@@ -69,13 +67,11 @@ from api.serializers import (
     ApiMessageResponseSerializer,
     ChangesHistoryEntrySerializer,
     CompleteMediaSerializer,
-    HistorySerializer,
     MediaSerializer,
     MixedMediaSerializer,
     PaginatedMediaSerializer,
     RelatedResponseSerializer,
     TrackMediaSerializer,
-    WatchMediaSerializer,
 )
 from app import details, tracking
 from app.forms import EpisodeForm
@@ -91,6 +87,50 @@ from .scoped import (
     ItemListDetailView,
     ItemListsView,
 )
+
+
+def get_media_type_page(request, user, media_type, *, with_lists=True):
+    """Return a page of the media of a type tracked by `user`."""
+    status = request.GET.get("status", "")
+    search = request.GET.get("search", "")
+    sort_filter = request.GET.get("sort", "")
+    limit, offset = parse_limit_offset(request)
+
+    status = parse_status_param(status)
+    if status is None:
+        msg = "Invalid status"
+        raise ApiError(msg, HTTP.BAD_REQUEST)
+
+    sort, sort_order = parse_sort_filter(sort_filter)
+
+    validate_media_path(media_type, complete=True)
+
+    try:
+        results = fetch_results_for_type(
+            user,
+            media_type,
+            status,
+            sort,
+            sort_order,
+            search,
+        )
+    except InvalidSortError:
+        msg = "Invalid sorting"
+        raise ApiError(msg, HTTP.BAD_REQUEST) from None
+
+    paginated_data = paginate_data(request, results, limit, offset)
+    lists_by_item_id = (
+        build_lists_by_item_id(user, paginated_data["results"]) if with_lists else {}
+    )
+    paginated_data["results"] = MixedMediaSerializer(
+        paginated_data["results"],
+        context={
+            "request": request,
+            "lists_by_item_id": lists_by_item_id,
+        },
+        many=True,
+    ).data
+    return paginated_data
 
 
 # /api/v1/media/
@@ -216,46 +256,10 @@ class MediaTypeListView(drf_views.APIView):
     )
     def get(self, request, media_type):
         """Retrieve the list of media of a specific media type."""
-        user = request.user
-        status = request.GET.get("status", "")
-        search = request.GET.get("search", "")
-        sort_filter = request.GET.get("sort", "")
-        limit, offset = parse_limit_offset(request)
-
-        status = parse_status_param(status)
-        if status is None:
-            msg = "Invalid status"
-            raise ApiError(msg, HTTP.BAD_REQUEST)
-
-        sort, sort_order = parse_sort_filter(sort_filter)
-
-        validate_media_path(media_type, complete=True)
-
-        try:
-            results = fetch_results_for_type(
-                user,
-                media_type,
-                status,
-                sort,
-                sort_order,
-                search,
-            )
-        except InvalidSortError:
-            msg = "Invalid sorting"
-            raise ApiError(msg, HTTP.BAD_REQUEST) from None
-
-        paginated_data = paginate_data(request, results, limit, offset)
-        lists_by_item_id = build_lists_by_item_id(user, paginated_data["results"])
-        serialized_data = MixedMediaSerializer(
-            paginated_data["results"],
-            context={
-                "request": request,
-                "lists_by_item_id": lists_by_item_id,
-            },
-            many=True,
-        ).data
-        paginated_data["results"] = serialized_data
-        return Response(paginated_data, status=HTTP.OK)
+        return Response(
+            get_media_type_page(request, request.user, media_type),
+            status=HTTP.OK,
+        )
 
     @extend_schema(
         operation_id="media_type_list_post",
@@ -635,62 +639,6 @@ class MediaTypeChangesHistoryDetailView(drf_views.APIView):
 # /api/v1/media/[media_type]/[source]/[media_id]/history/
 class MediaConsumptionHistoryView(ConsumptionHistoryView, scope=MEDIA):
     """Media consumption history view."""
-
-    @extend_schema(
-        operation_id="media_consumption_history_post",
-        summary="Add a media consumption history entry",
-        description=(
-            "Records a new, distinct consumption (e.g. a re-watch, re-read or "
-            "re-play) instead of updating the existing one. Defaults to status "
-            "Completed with `end_date` set to now. The media must already be "
-            "tracked (track it first with the media type list POST), otherwise "
-            "404. Not available for `tv` (record seasons or episodes)."
-        ),
-        parameters=MEDIA_PATH_PARAMS,
-        request=WatchMediaSerializer,
-        responses={
-            201: OpenApiResponse(
-                HistorySerializer,
-                description="Consumption added successfully",
-                examples=[CONSUMPTION_EXAMPLE],
-            ),
-            400: BadRequestResponse,
-            404: NotFoundResponse,
-        },
-    )
-    def post(self, request, media_type, source, media_id):
-        """Add a new consumption entry for a media item."""
-        validate_media_path(media_type, source)
-
-        if media_type in (MediaTypes.TV.value, MediaTypes.SEASON.value):
-            msg = "Consumptions of a tv show are recorded per season or episode."
-            raise ApiError(msg, HTTP.BAD_REQUEST)
-
-        serializer = WatchMediaSerializer(data=request.data or {})
-        serializer.is_valid(raise_exception=True)
-        data = dict(serializer.validated_data)
-        data["status"] = data.get("status") or MediaStatusChoices.COMPLETED
-        if data["status"] == MediaStatusChoices.COMPLETED:
-            data.setdefault("end_date", timezone.now())
-
-        tracked = BasicMedia.objects.filter_media(
-            request.user,
-            media_id,
-            media_type,
-            source,
-        ).first()
-        if tracked is None:
-            msg = "Media not found or not tracked."
-            raise ApiError(msg, HTTP.NOT_FOUND)
-
-        try:
-            media = tracking.add_consumption(request.user, tracked.item, data)
-        except tracking.InvalidFormError as error:
-            raise ValidationError(get_form_errors(error.form)) from None
-        except tracking.AlreadyTrackedError as error:
-            msg = f"Conflict. {error.item.title} is already tracked."
-            raise ApiError(msg, HTTP.CONFLICT) from None
-        return Response(HistorySerializer(media).data, status=HTTP.CREATED)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/history/[consumption_id]/

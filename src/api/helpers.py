@@ -9,12 +9,11 @@ from urllib.parse import urlencode
 from dateutil.relativedelta import relativedelta
 from django.apps import apps
 from django.conf import settings
-from django.contrib.sessions.models import Session
 from django.core.exceptions import NON_FIELD_ERRORS
 from django.db.models import F, OrderBy
 from django.utils.dateparse import parse_date
-from django.utils.timezone import localdate, now
-from rest_framework.exceptions import ParseError, PermissionDenied, ValidationError
+from django.utils.timezone import localdate
+from rest_framework.exceptions import ParseError, ValidationError
 
 from api.exceptions import ApiError
 from app import sync
@@ -25,7 +24,6 @@ from app.models import (
     Episode,
     Item,
     MediaTypes,
-    Season,
     Sources,
     Status,
 )
@@ -216,6 +214,13 @@ def validate_media_path(
         action = "sync" if sync else "query"
         msg = f"Cannot {action} `{source}` for `{media_type}` media type"
         raise ApiError(msg, HTTP.BAD_REQUEST)
+
+
+def forbid_demo_user(user):
+    """Return 403 to demo accounts, whose settings are view-only."""
+    if user.is_demo:
+        msg = "This section is view-only for demo accounts."
+        raise ApiError(msg, HTTP.FORBIDDEN)
 
 
 def require_update_fields(validated_data):
@@ -954,21 +959,6 @@ def get_sorted_lists(user, sort_filter, search=""):
     )
 
 
-def get_user_season(user, media_id, source, season_number):
-    """Return the user's tracked season, raise a 404 ApiError if it isn't."""
-    season = Season.objects.filter(
-        user=user,
-        item__media_id=media_id,
-        item__source=source,
-        item__season_number=season_number,
-        item__episode_number=None,
-    ).first()
-    if season is None:
-        msg = "Season not found or not tracked."
-        raise ApiError(msg, HTTP.NOT_FOUND)
-    return season
-
-
 def group_watch_providers(all_providers, region):
     """Group a region's watch providers into no charge and paid tiers."""
     region_providers = (all_providers or {}).get(region, {})
@@ -1392,18 +1382,3 @@ def parse_watch_provider_region(request):
         raise ApiError(msg, HTTP.BAD_REQUEST)
 
     return region.upper()
-
-
-def forbid_demo_user(user):
-    """Raise PermissionDenied if the user is a demo account (view-only settings)."""
-    if user.is_demo:
-        msg = "This section is view-only for demo accounts."
-        raise PermissionDenied(msg)
-
-
-def revoke_user_sessions(user):
-    """Sign the user out of every web login session."""
-    user_id = str(user.pk)
-    for session in Session.objects.filter(expire_date__gt=now()):
-        if session.get_decoded().get("_auth_user_id") == user_id:
-            session.delete()
