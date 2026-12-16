@@ -15,7 +15,6 @@ from .helpers import (
     MEDIA_TYPE_COMPLETE_VALID_LIST,
     MEDIA_TYPE_VALID_LIST,
     SOURCES_COMPLETE_VALID_LIST,
-    SOURCES_VALID_LIST,
     get_sorts,
 )
 from .serializers import ApiErrorResponseSerializer
@@ -380,14 +379,6 @@ class ApiAutoSchema(AutoSchema):
                 )
         return dict(sorted(responses.items()))
 
-
-UsernameParam = _path_param("username", "Username of the user.")
-
-SourceParam = _path_param(
-    "source",
-    "Source of the media item data.",
-    enum=SOURCES_VALID_LIST,
-)
 
 WatchProviderRegionParam = OpenApiParameter(
     name="region",
