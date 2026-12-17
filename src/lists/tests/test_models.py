@@ -4,6 +4,7 @@ from django.test import TestCase
 
 from app.models import Item, MediaTypes, Sources
 from lists.models import CustomList, CustomListItem
+from users.models import ListSortChoices
 
 
 class CustomListModelTest(TestCase):
@@ -54,17 +55,60 @@ class CustomListModelTest(TestCase):
         """Test the string representation of a CustomList."""
         self.assertEqual(str(self.custom_list), "Test List")
 
+    def test_add_item_numbers_the_items(self):
+        """Added items should get the next number of the list."""
+        other_item = Item.objects.create(
+            title="Other Item",
+            media_id="456",
+            media_type=MediaTypes.TV.value,
+            source=Sources.TMDB.value,
+        )
+
+        first = self.custom_list.add_item(self.item)
+        second = self.custom_list.add_item(other_item)
+
+        self.assertEqual(first.list_item_id, 0)
+        self.assertEqual(second.list_item_id, 1)
+
+    def test_add_item_already_in_the_list(self):
+        """Adding an item twice should return None and keep one list item."""
+        self.custom_list.add_item(self.item)
+
+        self.assertIsNone(self.custom_list.add_item(self.item))
+        self.assertEqual(self.custom_list.customlistitem_set.count(), 1)
+
+    def test_remove_item(self):
+        """Removing should say whether the list had the item, and renumber."""
+        other_item = Item.objects.create(
+            title="Other Item",
+            media_id="456",
+            media_type=MediaTypes.TV.value,
+            source=Sources.TMDB.value,
+        )
+        self.custom_list.add_item(self.item)
+        self.custom_list.add_item(other_item)
+
+        self.assertTrue(self.custom_list.remove_item(self.item))
+        self.assertFalse(self.custom_list.remove_item(self.item))
+        remaining = self.custom_list.customlistitem_set.get()
+        self.assertEqual(remaining.item, other_item)
+        self.assertEqual(remaining.list_item_id, 0)
+
     def test_owner_permissions(self):
         """Test owner permissions on custom list."""
         self.assertTrue(self.custom_list.user_can_view(self.user))
         self.assertTrue(self.custom_list.user_can_edit(self.user))
         self.assertTrue(self.custom_list.user_can_delete(self.user))
+        self.assertTrue(self.custom_list.user_can_manage_collaborators(self.user))
 
     def test_collaborator_permissions(self):
         """Test collaborator permissions on custom list."""
         self.assertTrue(self.custom_list.user_can_view(self.collaborator))
         self.assertTrue(self.custom_list.user_can_edit(self.collaborator))
         self.assertFalse(self.custom_list.user_can_delete(self.collaborator))
+        self.assertFalse(
+            self.custom_list.user_can_manage_collaborators(self.collaborator),
+        )
 
     def test_non_member_permissions(self):
         """Test non-member permissions on custom list."""
@@ -199,3 +243,79 @@ class CustomListManagerTest(TestCase):
 
         self.assertEqual(user_lists.count(), 1)
         self.assertIn(self.list1, user_lists)
+
+
+class SortedUserListsTest(TestCase):
+    """Test the sorting of the lists page and of the api lists."""
+
+    def setUp(self):
+        """Create lists with one, two and no items, added in that order."""
+        self.user = get_user_model().objects.create_user(username="test")
+        items = [
+            Item.objects.create(
+                title=f"Item {number}",
+                media_id=str(number),
+                media_type=MediaTypes.MOVIE.value,
+                source=Sources.TMDB.value,
+            )
+            for number in range(3)
+        ]
+        self.one = CustomList.objects.create(name="B one", owner=self.user)
+        self.two = CustomList.objects.create(name="C two", owner=self.user)
+        self.empty = CustomList.objects.create(name="A empty", owner=self.user)
+        self.one.add_item(items[0])
+        self.two.add_item(items[1])
+        self.two.add_item(items[2])
+
+    def _names(self, sort, **kwargs):
+        """Return the names of the user lists in the order of a sort."""
+        return [
+            custom_list.name
+            for custom_list in CustomList.objects.get_sorted_user_lists(
+                self.user,
+                sort,
+                **kwargs,
+            )
+        ]
+
+    def test_default_directions(self):
+        """Names should go from A to Z and the other sorts from the largest."""
+        self.assertEqual(
+            self._names(ListSortChoices.NAME),
+            ["A empty", "B one", "C two"],
+        )
+        self.assertEqual(
+            self._names(ListSortChoices.ITEMS_COUNT),
+            ["C two", "B one", "A empty"],
+        )
+        self.assertEqual(
+            self._names(ListSortChoices.NEWEST_FIRST),
+            ["A empty", "C two", "B one"],
+        )
+
+    def test_lists_without_items_come_last_by_last_added_item(self):
+        """Lists without items should come last in both directions."""
+        self.assertEqual(
+            self._names(ListSortChoices.LAST_ITEM_ADDED),
+            ["C two", "B one", "A empty"],
+        )
+        self.assertEqual(
+            self._names(ListSortChoices.LAST_ITEM_ADDED, descending=False),
+            ["B one", "C two", "A empty"],
+        )
+
+    def test_same_values_are_sorted_by_name(self):
+        """Lists with the same number of items should be sorted by name."""
+        self.two.remove_item(self.two.items.first())
+
+        self.assertEqual(
+            self._names(ListSortChoices.ITEMS_COUNT),
+            ["B one", "C two", "A empty"],
+        )
+
+    def test_search(self):
+        """Only the lists matching the search should be sorted."""
+        self.assertEqual(
+            self._names(ListSortChoices.NAME, search="two"),
+            ["C two"],
+        )

@@ -166,6 +166,7 @@ MIDDLEWARE = [
     "simple_history.middleware.HistoryRequestMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "app.middleware.ProviderAPIErrorMiddleware",
+    "api.middleware.ApiEnabledMiddleware",
     # Convert HTML 404s for API requests into JSON responses
     "api.middleware.ApiJsonErrorMiddleware",
 ]
@@ -388,6 +389,8 @@ VERSION = config("VERSION", default="dev")
 
 ADMIN_ENABLED = config("ADMIN_ENABLED", default=False, cast=bool)
 
+API_ENABLED = config("API_ENABLED", default=False, cast=bool)
+
 TRACK_TIME = config("TRACK_TIME", default=True, cast=bool)
 
 SPECTACULAR_ENABLE_SERVE = config(
@@ -404,7 +407,7 @@ SPECTACULAR_LOCAL_SERVER = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "Yamtrack API",
     "DESCRIPTION": "OpenAPI schema for Yamtrack's API",
-    "VERSION": "0.1.2",
+    "VERSION": "0.1.7",
     "LICENSE": {
         "name": "GNU AFFERO GENERAL PUBLIC LICENSE v3.0",
         "url": "https://github.com/FuzzyGrim/Yamtrack/blob/dev/LICENSE",
@@ -428,6 +431,8 @@ SPECTACULAR_SETTINGS = {
         "SourceCompleteEnum": "api.helpers.SOURCES_COMPLETE_VALID_LIST",
         "MediaTypeEnum": "api.helpers.MEDIA_TYPE_VALID_LIST",
         "MediaTypeCompleteEnum": "api.helpers.MEDIA_TYPE_COMPLETE_VALID_LIST",
+        "PreferenceLayoutEnum": "users.models.LayoutChoices",
+        "PreferenceSortEnum": "users.models.MediaSortChoices",
     },
 }
 
@@ -455,6 +460,9 @@ TVDB_API = config(
         "91b5c503-23f1-4181-be23-64ad8b8e8bc1",
     ),
 )
+
+# Optional, enables extra artwork from Fanart.tv when set
+FANART_API = config("FANART_API", default=secret("FANART_API_FILE", ""))
 
 MAL_API = config(
     "MAL_API",

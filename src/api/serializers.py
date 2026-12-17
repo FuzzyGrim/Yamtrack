@@ -1,3 +1,4 @@
+import contextlib
 from datetime import UTC
 
 from django.conf import settings
@@ -11,6 +12,7 @@ from drf_spectacular.utils import (
 )
 from rest_framework import serializers
 
+from app.helpers import apply_custom_image
 from app.models import (
     TV,
     Anime,
@@ -28,14 +30,22 @@ from app.models import (
     Sources,
     Status,
 )
+from app.providers import tmdb
 from events.models import Event
 from lists.models import CustomList, CustomListItem
+from users.models import (
+    WATCH_PROVIDER_REGION_UNSET,
+    MediaStatusChoices,
+    User,
+    WeekStartDayChoices,
+)
 
 from .changes_history_processor import (
     get_changes_from_diff,
     get_changes_from_new_record,
 )
 from .helpers import (
+    LIST_SORTS,
     MEDIA_STATUS_CHOICES,
     MEDIA_TYPE_COMPLETE_VALID_LIST,
     MEDIA_TYPE_VALID_LIST,
@@ -178,7 +188,8 @@ class ItemSerializer(serializers.ModelSerializer):
 
     class Meta:  # noqa: D106
         model = Item
-        exclude = ("id",)
+        # The custom cover is already the item image
+        exclude = ("id", "custom_image")
 
 
 class ChangesHistoryChangeSerializer(serializers.Serializer):
@@ -490,6 +501,201 @@ class UserSerializer(serializers.Serializer):
     username = serializers.CharField()
 
 
+class PublicProfileSerializer(serializers.Serializer):
+    """Serializer for the public information of a user."""
+
+    username = serializers.CharField()
+    enabled_media_types = serializers.ListField(
+        child=MediaTypeCompleteChoiceField(),
+        source="get_enabled_media_types",
+    )
+
+
+# Media types with their own preferences
+PREFERENCE_MEDIA_TYPES = [
+    media_type
+    for media_type in MediaTypes.values
+    if media_type != MediaTypes.EPISODE.value
+]
+
+# Preferences that also change what the API returns
+GENERAL_PREFERENCE_FIELDS = (
+    *(f"{media_type}_enabled" for media_type in PREFERENCE_MEDIA_TYPES),
+    "language",
+    "show_adult_titles",
+    "week_start_day",
+    "watch_provider_region",
+)
+
+# Preferences that only change the web UI
+WEBUI_PREFERENCE_FIELDS = (
+    "home_sort",
+    "home_hide_unreleased",
+    *(
+        f"{media_type}_{suffix}"
+        for media_type in PREFERENCE_MEDIA_TYPES
+        for suffix in ("layout", "sort", "status")
+    ),
+    "clickable_media_cards",
+    "obfuscate_unseen_episodes",
+    "quick_watch_date",
+    "date_format",
+    "time_format",
+    "progress_bar",
+    "hide_completed_recommendations",
+    "hide_zero_rating",
+    "calendar_layout",
+    "lists_sort",
+    "list_detail_sort",
+    "list_detail_status",
+)
+
+
+class PreferenceStatusField(MediaStatusChoiceField):
+    """Status filter preference: an API status, or null for all the statuses."""
+
+    def __init__(self, **kwargs):
+        """Accept null for all the statuses."""
+        kwargs.setdefault("help_text", "Status filter, null to show all the statuses.")
+        super().__init__(**kwargs)
+
+    def to_internal_value(self, data):
+        """Convert null to the model value for all the statuses."""
+        if data is None:
+            return MediaStatusChoices.ALL
+        return super().to_internal_value(data)
+
+    def to_representation(self, value):
+        """Return null for all the statuses."""
+        if value == MediaStatusChoices.ALL:
+            return None
+        return super().to_representation(value)
+
+    def validate_empty_values(self, data):
+        """Pass null to `to_internal_value` instead of keeping it."""
+        if data is None:
+            return (False, data)
+        return super().validate_empty_values(data)
+
+
+class ListsSortField(serializers.ChoiceField):
+    """Sort of the lists page, with the names of the lists endpoint sorts."""
+
+    def __init__(self, **kwargs):
+        """Initialize with the API sort names."""
+        kwargs["choices"] = list(LIST_SORTS)
+        super().__init__(**kwargs)
+
+    def to_internal_value(self, data):
+        """Convert the API sort name to the model value."""
+        return LIST_SORTS[super().to_internal_value(data)]
+
+    def to_representation(self, value):
+        """Convert the model value to the API sort name."""
+        return next(name for name, sort in LIST_SORTS.items() if sort == value)
+
+
+class PreferencesSerializer(serializers.ModelSerializer):
+    """Serializer for the preferences that also change what the API returns."""
+
+    language = serializers.ChoiceField(
+        choices=settings.LANGUAGES,
+        help_text="Language of the web UI, the notifications and the import results.",
+    )
+    show_adult_titles = serializers.BooleanField(
+        help_text="Show adult titles in the search results.",
+    )
+    week_start_day = serializers.ChoiceField(
+        choices=WeekStartDayChoices.choices,
+        help_text="First day of the week of the calendar and the activity statistics.",
+    )
+    watch_provider_region = serializers.CharField(
+        max_length=5,
+        allow_blank=True,
+        help_text=(
+            "TMDB region of the watch providers, an empty string to disable them, "
+            f"or `{WATCH_PROVIDER_REGION_UNSET}` if it was never set."
+        ),
+    )
+
+    class Meta:  # noqa: D106
+        model = User
+        fields = GENERAL_PREFERENCE_FIELDS
+
+    def validate_watch_provider_region(self, value):
+        """Check that the region is one of the TMDB watch provider regions."""
+        if value == WATCH_PROVIDER_REGION_UNSET:
+            return value
+        if value not in {region for region, _name in tmdb.watch_provider_regions()}:
+            msg = "Invalid watch provider region."
+            raise serializers.ValidationError(msg)
+        return value
+
+
+class WebUIPreferencesSerializer(serializers.ModelSerializer):
+    """Serializer for the preferences that only affect the web UI."""
+
+    lists_sort = ListsSortField(help_text="Sort of the lists page.")
+    list_detail_status = PreferenceStatusField()
+
+    class Meta:  # noqa: D106
+        model = User
+        fields = WEBUI_PREFERENCE_FIELDS
+
+    def get_fields(self):
+        """Use the API status values for the status filters of the media lists."""
+        fields = super().get_fields()
+        for media_type in PREFERENCE_MEDIA_TYPES:
+            fields[f"{media_type}_status"] = PreferenceStatusField()
+        return fields
+
+
+class AccountSerializer(serializers.ModelSerializer):
+    """Serializer for the account of the authenticated user."""
+
+    class Meta:  # noqa: D106
+        model = User
+        fields = ("id", "username", "profile_private", "is_demo")
+        read_only_fields = fields
+        extra_kwargs = {
+            "profile_private": {
+                "help_text": "Whether the media lists are hidden from other users.",
+            },
+            "is_demo": {
+                "help_text": "Demo accounts can't change their account or settings.",
+            },
+        }
+
+
+class AccountUpdateSerializer(serializers.Serializer):
+    """Serializer for updating the account fields."""
+
+    username = serializers.CharField(required=False)
+    profile_private = serializers.BooleanField(
+        required=False,
+        help_text="Whether the media lists are hidden from other users.",
+    )
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    """Serializer for a password change."""
+
+    old_password = serializers.CharField(write_only=True, trim_whitespace=False)
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+
+class TokenSerializer(serializers.Serializer):
+    """Serializer for the API token of the authenticated user."""
+
+    token = serializers.CharField()
+
+
+class SearchCacheSerializer(serializers.Serializer):
+    """Serializer for the result of clearing the search cache."""
+
+    deleted = serializers.IntegerField(help_text="Number of cached searches deleted.")
+
+
 class UntrackedMedia:
     """Media-like wrapper of an Item that the user doesn't track."""
 
@@ -570,10 +776,14 @@ class EpisodeSerializer(MediaSerializer):
     def to_representation(self, instance):
         """Serialize an Episode or an episode of the provider metadata."""
         if isinstance(instance, Episode):
-            media = EpisodeMedia(instance.item, instance)
-        else:
-            media = self._provider_episode_media(instance)
-        return super().to_representation(media)
+            return super().to_representation(EpisodeMedia(instance.item, instance))
+
+        data = super().to_representation(self._provider_episode_media(instance))
+        # Tracked episodes are saved with the show title, use the episode name
+        # like untracked episodes and the episode detail endpoint
+        if data.get("item") is not None and instance.get("name"):
+            data["item"]["title"] = instance["name"]
+        return data
 
     def _provider_episode_media(self, metadata):
         """Return the media of an episode from the provider metadata."""
@@ -713,6 +923,14 @@ class CompleteEpisodeSerializer(serializers.Serializer):
         )
 
 
+class TimeToBeatSerializer(serializers.Serializer):
+    """Serializer for the time to beat a game, in seconds."""
+
+    hastily = serializers.IntegerField(required=False, allow_null=True)
+    normally = serializers.IntegerField(required=False, allow_null=True)
+    completely = serializers.IntegerField(required=False, allow_null=True)
+
+
 class CompleteMediaSerializer(serializers.Serializer):
     """Serializer that builds a CompleteMedia response."""
 
@@ -728,7 +946,13 @@ class CompleteMediaSerializer(serializers.Serializer):
     source_url = serializers.URLField(allow_null=True)
     media_type = MediaTypeCompleteChoiceField()
     title = serializers.CharField()
-    max_progress = serializers.IntegerField()
+    max_progress = serializers.IntegerField(
+        allow_null=True,
+        help_text=(
+            "Total episodes, chapters, pages, issues... null when the provider "
+            "doesn't know it. Movies are always 1."
+        ),
+    )
     image = serializers.URLField(allow_null=True)
     synopsis = serializers.CharField(allow_null=True)
     genres = serializers.ListField(
@@ -740,6 +964,17 @@ class CompleteMediaSerializer(serializers.Serializer):
     score_count = serializers.IntegerField(allow_null=True)
     details = serializers.SerializerMethodField()
     related = serializers.SerializerMethodField()
+    external_links = serializers.DictField(
+        child=serializers.URLField(),
+        help_text=(
+            "Links to other sites (e.g. IMDb, TVDB, Wikidata, Letterboxd), "
+            "only for movies, tv series and seasons."
+        ),
+    )
+    time_to_beat = TimeToBeatSerializer(
+        allow_null=True,
+        help_text="Time to beat the game in seconds, only for games.",
+    )
     item_id = ItemIdField()
     parent_id = ParentIdField()
     tracked = serializers.BooleanField()
@@ -821,6 +1056,22 @@ class CompleteMediaSerializer(serializers.Serializer):
 
         media_metadata["related"]["episodes"] = processed_episodes
 
+    def _apply_custom_cover(self, media_metadata):
+        """Replace the image with the custom cover chosen for the media, if any."""
+        # Episodes have no cover to customize
+        if (
+            media_metadata.get("media_id") is None
+            or media_metadata.get("media_type") == MediaTypes.EPISODE.value
+        ):
+            return media_metadata
+        return apply_custom_image(
+            media_metadata,
+            media_metadata["media_type"],
+            str(media_metadata["media_id"]),
+            media_metadata.get("source"),
+            season_number=media_metadata.get("season_number"),
+        )
+
     @staticmethod
     def _build_details(media_metadata):
         """Build the details dict, moving and normalizing provider-specific fields."""
@@ -834,17 +1085,22 @@ class CompleteMediaSerializer(serializers.Serializer):
             if key in media_metadata:
                 details[key] = media_metadata.pop(key)
 
+        # Providers return these details as formatted strings (e.g. "2-4 players"),
+        # but some return lists or nulls: only non-empty strings are converted,
+        # and the ones in an unexpected format are returned as they are
         converters = {
             "year": int,
-            "players": lambda v: v.strip(" players").split("-"),
-            "playtime": lambda v: int(v.strip(" min")),
-            "min_age": lambda v: int(v.strip("+")),
+            "players": lambda v: v.removesuffix(" players").split("-"),
+            "playtime": lambda v: int(v.removesuffix(" min")),
+            "min_age": lambda v: int(v.removesuffix("+")),
             "designers": lambda v: v.split(", "),
             "publishers": lambda v: v.split(", "),
         }
         for key, convert in converters.items():
-            if key in details:
-                details[key] = convert(details[key])
+            value = details.get(key)
+            if isinstance(value, str) and value:
+                with contextlib.suppress(ValueError):
+                    details[key] = convert(value)
         return details
 
     def to_representation(self, instance):
@@ -858,10 +1114,15 @@ class CompleteMediaSerializer(serializers.Serializer):
         elif media_type == MediaTypes.SEASON.value:
             self._process_episodes(media_metadata, instance.get("episodes"))
 
+        media_metadata = self._apply_custom_cover(media_metadata)
         temp_media = type("TempMedia", (), media_metadata)()
 
         details = self._build_details(media_metadata)
         max_progress = media_metadata.get("max_progress")
+        # A movie is one watch; anything else unknown stays null, so clients
+        # can tell "unknown" from a real total of 1 (a one-shot, a special).
+        if max_progress is None and media_type == MediaTypes.MOVIE.value:
+            max_progress = 1
 
         return super().to_representation(
             {
@@ -872,7 +1133,7 @@ class CompleteMediaSerializer(serializers.Serializer):
                 "media_type": media_type,
                 "title": media_metadata.pop("season_title", None)
                 or media_metadata.get("title"),
-                "max_progress": 1 if max_progress is None else max_progress,
+                "max_progress": max_progress,
                 "image": media_metadata.get("image"),
                 "synopsis": media_metadata.get("synopsis"),
                 "genres": media_metadata.get("genres"),
@@ -880,6 +1141,8 @@ class CompleteMediaSerializer(serializers.Serializer):
                 "score_count": media_metadata.get("score_count"),
                 "details": details,
                 "related": media_metadata.get("related", {}),
+                "external_links": media_metadata.get("external_links") or {},
+                "time_to_beat": media_metadata.get("time_to_beat"),
                 "item_id": temp_media,
                 "parent_id": temp_media,
                 "tracked": bool(user_medias),
@@ -890,7 +1153,7 @@ class CompleteMediaSerializer(serializers.Serializer):
         )
 
 
-class PaginatedMediaResponseSerializer(serializers.Serializer):
+class PaginatedMediaSerializer(serializers.Serializer):
     """Paginated response serializer for media items."""
 
     pagination = PaginationSerializer()
@@ -925,7 +1188,7 @@ class ListSerializer(serializers.Serializer):
             latest_update = CustomListItem.objects.get_last_added_date(obj)
         return UTCDateTimeField().to_representation(latest_update)
 
-    @extend_schema_field(PaginatedMediaResponseSerializer)
+    @extend_schema_field(PaginatedMediaSerializer)
     def get_items(self, _obj):
         """Return the paginated items supplied in the serializer context."""
         items = self.context.get("paginated_items")
@@ -997,13 +1260,6 @@ class MixedMediaSerializer(serializers.Serializer):
         return serializer.data
 
 
-class PaginatedMediaSerializer(serializers.Serializer):
-    """Paginated response serializer for media items."""
-
-    pagination = PaginationSerializer()
-    results = MediaSerializer(many=True)
-
-
 class RelatedResponseSerializer(serializers.Serializer):
     """Serializer for related media endpoint."""
 
@@ -1050,7 +1306,10 @@ class StatisticsResponseSerializer(serializers.Serializer):
 
 
 class BaseUpdateMediaSerializer(serializers.Serializer):
-    """Base serializer for updating media items with common fields."""
+    """Base serializer for updating media items with common fields.
+
+    It only parses the request: the updates are validated by the app forms.
+    """
 
     score = serializers.FloatField(required=False, allow_null=True)
     status = MediaStatusChoiceField()
@@ -1058,29 +1317,6 @@ class BaseUpdateMediaSerializer(serializers.Serializer):
     start_date = UTCDateTimeField(required=False, allow_null=True)
     end_date = UTCDateTimeField(required=False, allow_null=True)
     notes = serializers.CharField(required=False, allow_null=True, allow_blank=True)
-
-    def validate_score(self, value):
-        """Validate that the score is between 0 and 10 if provided."""
-        if value is not None and not (0 <= value <= 10):  # noqa: PLR2004
-            msg = "Score must be between 0 and 10."
-            raise serializers.ValidationError(msg)
-        return value
-
-    def validate_progress(self, value):
-        """Validate that the progress is not negative."""
-        if value is not None and value < 0:
-            msg = "Progress cannot be negative."
-            raise serializers.ValidationError(msg)
-        return value
-
-    def validate(self, data):  # noqa: D102
-        start_date = data.get("start_date", getattr(self.instance, "start_date", None))
-        end_date = data.get("end_date", getattr(self.instance, "end_date", None))
-        if start_date and end_date and start_date > end_date:
-            raise serializers.ValidationError(
-                {"end_date": "End date cannot be before start date."}
-            )
-        return data
 
 
 class UpdateAnimeSerializer(BaseUpdateMediaSerializer):
@@ -1150,6 +1386,31 @@ UPDATE_MEDIA_SERIALIZERS = {
 }
 
 
+class CreateMediaConsumptionSerializer(BaseUpdateMediaSerializer):
+    """Serializer for adding a consumption to a tracked media.
+
+    The status defaults to completed. The fields are validated by the app form
+    of the media type.
+    """
+
+    status = MediaStatusChoiceField()
+
+
+class CreateEpisodeConsumptionSerializer(UpdateEpisodeSerializer):
+    """Serializer for adding a watch to an episode of a tracked season."""
+
+
+class CreateSeasonConsumptionSerializer(CreateEpisodeConsumptionSerializer):
+    """Serializer for adding a watch to the episodes of a tracked season."""
+
+    episode_numbers = serializers.ListField(
+        child=serializers.IntegerField(min_value=0),
+        required=False,
+        allow_empty=False,
+        help_text="Only watch these episodes. Defaults to every episode.",
+    )
+
+
 @extend_schema_field(OpenApiTypes.INT)
 class UserManualParentField(serializers.PrimaryKeyRelatedField):
     """Primary key of a manual media of the request user, used as parent."""
@@ -1210,6 +1471,10 @@ class TrackMediaSerializer(serializers.Serializer):
     Unified payload for creating media items. Use `source: manual` for manual items
     (omit `media_id`) or set a provider `source` and `media_id` to create from a
     provider. When using a media provider, all media data will be overwritten.
+
+    Seasons from a provider also need the `season_number`. Tracking an episode
+    from a provider adds a watch of it, with its `end_date` and `notes`, and
+    tracks its season as in progress if it isn't tracked.
     """
 
     source = MediaSourceCompleteChoiceField()
@@ -1222,8 +1487,16 @@ class TrackMediaSerializer(serializers.Serializer):
     start_date = UTCDateTimeField(required=False, allow_null=True)
     end_date = UTCDateTimeField(required=False, allow_null=True)
     notes = serializers.CharField(required=False, allow_null=True)
-    season_number = serializers.IntegerField(required=False, allow_null=True)
-    episode_number = serializers.IntegerField(required=False, allow_null=True)
+    season_number = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        help_text="Required for seasons and episodes from a provider.",
+    )
+    episode_number = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        help_text="Required for episodes from a provider.",
+    )
     parent_tv = UserManualParentField(
         TV,
         MediaTypes.TV.value,
@@ -1262,3 +1535,213 @@ serializer_map = {
     Season: MediaSerializer,
     TV: MediaSerializer,
 }
+
+
+class CastMemberSerializer(serializers.Serializer):
+    """Serializer for a single cast member."""
+
+    person_id = serializers.IntegerField()
+    name = serializers.CharField()
+    character = serializers.CharField(allow_null=True)
+    image = serializers.URLField(allow_null=True)
+    order = serializers.IntegerField(allow_null=True)
+    episode_count = serializers.IntegerField(allow_null=True)
+
+
+class PaginatedCastSerializer(serializers.Serializer):
+    """Paginated response serializer for cast members."""
+
+    pagination = PaginationSerializer()
+    results = CastMemberSerializer(many=True)
+
+
+class CrewMemberSerializer(serializers.Serializer):
+    """Serializer for a single crew member."""
+
+    person_id = serializers.IntegerField()
+    name = serializers.CharField()
+    department = serializers.CharField(allow_null=True)
+    jobs = serializers.ListField(child=serializers.CharField())
+    image = serializers.URLField(allow_null=True)
+    episode_count = serializers.IntegerField(allow_null=True)
+
+
+class PaginatedCrewSerializer(serializers.Serializer):
+    """Paginated response serializer for crew members."""
+
+    pagination = PaginationSerializer()
+    results = CrewMemberSerializer(many=True)
+
+
+class CreditSerializer(serializers.Serializer):
+    """Serializer for a creator or character of a media."""
+
+    id = serializers.CharField(allow_null=True)
+    name = serializers.CharField()
+    roles = serializers.ListField(child=serializers.CharField())
+    image = serializers.URLField(allow_null=True)
+    issue_count = serializers.IntegerField(allow_null=True)
+    source_url = serializers.URLField(allow_null=True)
+
+
+class PaginatedCreditsSerializer(serializers.Serializer):
+    """Paginated response serializer for creators or characters."""
+
+    pagination = PaginationSerializer()
+    results = CreditSerializer(many=True)
+
+
+class CompanySerializer(serializers.Serializer):
+    """Serializer for a company involved in a media."""
+
+    company_id = serializers.IntegerField()
+    name = serializers.CharField()
+    logo = serializers.URLField(allow_null=True)
+    roles = serializers.ListField(child=serializers.CharField())
+
+
+class PaginatedCompaniesSerializer(serializers.Serializer):
+    """Paginated response serializer for companies."""
+
+    pagination = PaginationSerializer()
+    results = CompanySerializer(many=True)
+
+
+class PersonImageSerializer(serializers.Serializer):
+    """Serializer for a single person image."""
+
+    image = serializers.URLField()
+    original = serializers.URLField()
+    width = serializers.IntegerField(allow_null=True)
+    height = serializers.IntegerField(allow_null=True)
+    aspect_ratio = serializers.FloatField(allow_null=True)
+    vote_average = serializers.FloatField(allow_null=True)
+    vote_count = serializers.IntegerField(allow_null=True)
+
+
+class PaginatedPersonImagesSerializer(serializers.Serializer):
+    """Paginated response serializer for person images."""
+
+    pagination = PaginationSerializer()
+    results = PersonImageSerializer(many=True)
+
+
+class MediaImageSerializer(PersonImageSerializer):
+    """Serializer for a single media image."""
+
+    language = serializers.CharField(allow_null=True)
+    source = serializers.CharField(
+        help_text=(
+            "Where the image comes from: the media source, or an extra artwork "
+            "source (fanart, anilist, mangadex)."
+        ),
+    )
+
+
+class MediaImagesResponseSerializer(serializers.Serializer):
+    """Serializer for media images endpoint."""
+
+    posters = MediaImageSerializer(many=True)
+    backdrops = MediaImageSerializer(many=True)
+    screenshots = MediaImageSerializer(many=True)
+    logos = MediaImageSerializer(many=True)
+
+
+class CoverSerializer(serializers.Serializer):
+    """Serializer for the cover of a media."""
+
+    image = serializers.URLField(
+        allow_null=True,
+        help_text="Cover shown for the media, the custom one if set.",
+    )
+    custom_image = serializers.URLField(
+        allow_null=True,
+        help_text="Custom cover chosen for the media, null if none.",
+    )
+
+
+class CoverUpdateSerializer(serializers.Serializer):
+    """Serializer for setting a custom cover."""
+
+    image = serializers.URLField(
+        help_text=(
+            "URL of one of the images returned by the media images endpoint, "
+            "either its `image` or `original` URL."
+        ),
+    )
+
+
+class SearchPersonSerializer(serializers.Serializer):
+    """Serializer for individual people in search results."""
+
+    person_id = serializers.IntegerField()
+    source = MediaSourceChoiceField()
+    name = serializers.CharField()
+    image = serializers.URLField(allow_null=True)
+    known_for_department = serializers.CharField(allow_null=True)
+    known_for = RelatedResponseSerializer(many=True)
+
+
+class SearchPeopleResponseSerializer(serializers.Serializer):
+    """Serializer for people search endpoint results."""
+
+    pagination = PaginationSerializer()
+    results = SearchPersonSerializer(many=True)
+
+
+class PersonSerializer(serializers.Serializer):
+    """Serializer for person details."""
+
+    person_id = serializers.IntegerField()
+    source = MediaSourceChoiceField()
+    source_url = serializers.URLField()
+    name = serializers.CharField()
+    image = serializers.URLField(allow_null=True)
+    biography = serializers.CharField(allow_null=True)
+    birthday = serializers.DateField(allow_null=True)
+    deathday = serializers.DateField(allow_null=True)
+    place_of_birth = serializers.CharField(allow_null=True)
+    known_for_department = serializers.CharField(allow_null=True)
+    also_known_as = serializers.ListField(child=serializers.CharField())
+    homepage = serializers.URLField(allow_null=True)
+    external_links = serializers.DictField(child=serializers.URLField())
+
+
+class KnownForSerializer(serializers.Serializer):
+    """Serializer for a media a person is known for."""
+
+    source = MediaSourceChoiceField()
+    media_type = MediaTypeChoiceField()
+    media_id = serializers.CharField()
+    title = serializers.CharField()
+    image = serializers.URLField(allow_null=True)
+    character = serializers.CharField(allow_null=True)
+    departments = serializers.ListField(child=serializers.CharField())
+    jobs = serializers.ListField(child=serializers.CharField())
+    release_date = serializers.DateField(allow_null=True)
+    episode_count = serializers.IntegerField(allow_null=True)
+
+
+class PaginatedKnownForSerializer(serializers.Serializer):
+    """Paginated response serializer for known for media."""
+
+    pagination = PaginationSerializer()
+    results = KnownForSerializer(many=True)
+
+
+class WatchProviderSerializer(serializers.Serializer):
+    """Serializer for a single watch provider."""
+
+    provider_id = serializers.IntegerField()
+    provider_name = serializers.CharField()
+    image = serializers.URLField(allow_null=True)
+    display_priority = serializers.IntegerField(allow_null=True)
+
+
+class WatchProvidersResponseSerializer(serializers.Serializer):
+    """Serializer for watch providers endpoint."""
+
+    region = serializers.CharField()
+    link = serializers.URLField(allow_null=True)
+    no_charge = WatchProviderSerializer(many=True)
+    paid = WatchProviderSerializer(many=True)

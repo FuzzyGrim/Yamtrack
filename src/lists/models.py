@@ -3,6 +3,7 @@ from django.db import models, transaction
 from django.db.models import Count, F, Max, OuterRef, Prefetch, Q, Subquery
 
 from app.models import Item
+from users.models import ListSortChoices
 
 
 class CustomListManager(models.Manager):
@@ -44,6 +45,32 @@ class CustomListManager(models.Manager):
                 .order_by("-date_added")
                 .values("date_added")[:1],
             ),
+        )
+
+    def get_sorted_user_lists(self, user, sort, *, descending=None, search=""):
+        """Return the user lists with their stats, sorted by a ListSortChoices value.
+
+        Used by the lists page and by the REST API. Without a direction, names go
+        from A to Z and the other sorts from the largest value. Lists without
+        items come last when sorted by their last added item, and lists with the
+        same value are sorted by name.
+        """
+        field = {
+            ListSortChoices.LAST_ITEM_ADDED: "latest_update",
+            ListSortChoices.NAME: "name",
+            ListSortChoices.ITEMS_COUNT: "items_count",
+            ListSortChoices.NEWEST_FIRST: "id",
+        }[sort]
+        if descending is None:
+            descending = sort != ListSortChoices.NAME
+        ordering = (
+            F(field).desc(nulls_last=True)
+            if descending
+            else F(field).asc(nulls_last=True)
+        )
+        return self.get_user_lists_with_stats(user, search=search).order_by(
+            ordering,
+            "name",
         )
 
     def get_user_lists_with_item(self, user, item):
@@ -104,6 +131,29 @@ class CustomList(models.Model):
     def user_can_delete(self, user):
         """Check if the user can delete the list."""
         return self.owner == user
+
+    def user_can_manage_collaborators(self, user):
+        """Check if the user can change the collaborators of the list."""
+        return self.owner == user
+
+    def add_item(self, item):
+        """Add an item at the end of the list, and return its list item.
+
+        Return None if the list already has the item. Items are added here
+        instead of with items.add(), which skips the list number that
+        CustomListItem.save() assigns.
+        """
+        if self.customlistitem_set.filter(item=item).exists():
+            return None
+        return CustomListItem.objects.create(custom_list=self, item=item)
+
+    def remove_item(self, item):
+        """Remove an item from the list, and return whether the list had it."""
+        list_item = self.customlistitem_set.filter(item=item).first()
+        if list_item is None:
+            return False
+        list_item.delete()
+        return True
 
     def get_list_item(self, list_item_id, *, include_item=False):
         """Return a list item by list-scoped id for this custom list."""

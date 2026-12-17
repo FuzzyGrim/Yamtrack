@@ -13,16 +13,15 @@ from api.examples import (
     EVENTS_EXAMPLE,
     TASK_QUEUED_EXAMPLE,
 )
+from api.exceptions import ApiError
 from api.helpers import (
-    error_response,
     paginate_data,
     parse_limit_offset,
     resolve_calendar_date_range,
 )
 from api.schemas import (
+    PAGINATION_PARAMS,
     BadRequestResponse,
-    PaginationLimitParam,
-    PaginationOffsetParam,
 )
 from api.serializers import (
     ApiMessageResponseSerializer,
@@ -77,8 +76,7 @@ class CalendarView(drf_views.APIView):
                     "if start_date is not set. Default is current year."
                 ),
             ),
-            PaginationLimitParam,
-            PaginationOffsetParam,
+            *PAGINATION_PARAMS,
         ],
         responses={
             200: OpenApiResponse(
@@ -96,9 +94,7 @@ class CalendarView(drf_views.APIView):
         month_q = request.GET.get("month")
         year_q = request.GET.get("year")
 
-        limit, offset, err = parse_limit_offset(request)
-        if err:
-            return err
+        limit, offset = parse_limit_offset(request)
 
         try:
             first_day, last_day = resolve_calendar_date_range(
@@ -108,17 +104,10 @@ class CalendarView(drf_views.APIView):
                 year_q,
             )
         except (TypeError, ValueError):
-            return Response(
-                {"detail": "Invalid date format."},
-                status=HTTP.BAD_REQUEST,
-            )
+            msg = "Invalid date format."
+            raise ApiError(msg, HTTP.BAD_REQUEST) from None
 
-        try:
-            releases = Event.objects.get_user_events(request.user, first_day, last_day)
-        except Exception as e:  # noqa: BLE001
-            return error_response(
-                "Error occurred while fetching events.", HTTP.INTERNAL_SERVER_ERROR, e
-            )
+        releases = Event.objects.get_user_events(request.user, first_day, last_day)
 
         paginated_data = paginate_data(request, releases, limit, offset)
         paginated_data["results"] = EventSerializer(

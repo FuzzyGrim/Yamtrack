@@ -2,7 +2,7 @@ import logging
 
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Count, F, OuterRef, Q, Subquery
+from django.db.models import F, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
@@ -12,7 +12,7 @@ from app import helpers
 from app.models import Item, MediaManager, MediaTypes
 from app.providers import services
 from lists.forms import CustomListForm
-from lists.models import CustomList, CustomListItem
+from lists.models import CustomList
 from users.models import ListDetailSortChoices, ListSortChoices, MediaStatusChoices
 
 logger = logging.getLogger(__name__)
@@ -26,32 +26,11 @@ def lists(request):
     page = request.GET.get("page", 1)
     sort_by = request.user.update_preference("lists_sort", request.GET.get("sort"))
 
-    custom_lists = CustomList.objects.get_user_lists(request.user)
-
-    if search_query:
-        custom_lists = custom_lists.filter(
-            Q(name__icontains=search_query) | Q(description__icontains=search_query),
-        )
-
-    if sort_by == "name":
-        custom_lists = custom_lists.order_by("name")
-    elif sort_by == "items_count":
-        custom_lists = custom_lists.annotate(
-            items_count=Count("items", distinct=True),
-        ).order_by("-items_count")
-    elif sort_by == "newest_first":
-        custom_lists = custom_lists.order_by("-id")
-    else:  # last_item_added is the default
-        # Get the latest update date for each list
-        custom_lists = custom_lists.annotate(
-            latest_update=Subquery(
-                CustomListItem.objects.filter(
-                    custom_list=OuterRef("pk"),
-                )
-                .order_by("-date_added")
-                .values("date_added")[:1],
-            ),
-        ).order_by("-latest_update", "name")
+    custom_lists = CustomList.objects.get_sorted_user_lists(
+        request.user,
+        sort_by,
+        search=search_query,
+    )
 
     items_per_page = 20
     paginator = Paginator(custom_lists, items_per_page)
@@ -63,6 +42,9 @@ def lists(request):
         custom_list.form = CustomListForm(
             instance=custom_list,
             auto_id=f"id_{i}_%s",
+            can_manage_collaborators=custom_list.user_can_manage_collaborators(
+                request.user,
+            ),
         )
 
     if request.headers.get("HX-Request"):
@@ -192,7 +174,12 @@ def list_detail(request, list_id):
     ):
         context.update(
             {
-                "form": CustomListForm(instance=custom_list),
+                "form": CustomListForm(
+                    instance=custom_list,
+                    can_manage_collaborators=custom_list.user_can_manage_collaborators(
+                        request.user,
+                    ),
+                ),
                 "media_types": MediaTypes.values,
                 "items_count": paginator.count,
                 "collaborators_count": custom_list.collaborators.count() + 1,
@@ -207,15 +194,12 @@ def list_detail(request, list_id):
 @require_POST
 def create(request):
     """Create a new custom list."""
-    form = CustomListForm(request.POST)
+    form = CustomListForm(request.POST, owner=request.user)
     if form.is_valid():
-        custom_list = form.save(commit=False)
-        custom_list.owner = request.user
-        custom_list.save()
-        form.save_m2m()
+        custom_list = form.save()
         logger.info("%s list created successfully.", custom_list)
     else:
-        logger.error(form.errors.as_json())
+        logger.warning(form.errors.as_json())
         helpers.form_error_messages(form, request)
     return helpers.redirect_back(request)
 
@@ -226,10 +210,19 @@ def edit(request):
     list_id = request.POST.get("list_id")
     custom_list = get_object_or_404(CustomList, id=list_id)
     if custom_list.user_can_edit(request.user):
-        form = CustomListForm(request.POST, instance=custom_list)
+        form = CustomListForm(
+            request.POST,
+            instance=custom_list,
+            can_manage_collaborators=custom_list.user_can_manage_collaborators(
+                request.user,
+            ),
+        )
         if form.is_valid():
             form.save()
             logger.info("%s list edited successfully.", custom_list)
+        else:
+            logger.warning(form.errors.as_json())
+            helpers.form_error_messages(form, request)
     else:
         messages.error(request, _("You do not have permission to edit this list."))
     return helpers.redirect_back(request)
@@ -308,17 +301,11 @@ def list_item_toggle(request):
         ).distinct(),  # To prevent duplicates, when user is owner and collaborator
     )
 
-    custom_list_item = CustomListItem.objects.filter(
-        custom_list=custom_list,
-        item=item,
-    ).first()
-
-    if custom_list_item is not None:
-        custom_list_item.delete()
+    if custom_list.remove_item(item):
         logger.info("%s removed from %s.", item, custom_list)
         has_item = False
     else:
-        CustomListItem.objects.create(custom_list=custom_list, item=item)
+        custom_list.add_item(item)
         logger.info("%s added to %s.", item, custom_list)
         has_item = True
 

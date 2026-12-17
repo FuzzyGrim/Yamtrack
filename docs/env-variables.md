@@ -18,6 +18,7 @@ This page outlines the environment variables used in the YamTrack project.
 | `IGDB_NSFW`     | Default to `False`. Set to `True` to include adult content in game searches.                                                                                                                                                                          |
 | `HARDCOVER_API` | Hardcover API key for books. A default key is provided, but it's recommended to get your own as it has a low rate limit. Custom values must include the `Bearer ` prefix.                                                                              |
 | `COMICVINE_API` | ComicVine API key for comics. A default key is provided, but it's recommended to get your own as it has a low rate limit.                                                                                                                             |
+| `FANART_API`    | Fanart.tv API key for extra movie and TV artwork (posters, backgrounds and logos). Optional, no default key is provided: get one with a free [Fanart.tv](https://fanart.tv/get-an-api-key/) account.                                                  |
 
 !!! warning "AniList"
 
@@ -41,6 +42,7 @@ See [media-imports](media-imports.md).
 | `REGISTRATION`     | Default to `True`. Set to `False` to disable user registration.                                                                                                                                      |
 | `DEBUG`            | Default to `False`. Set to `True` for debugging.                                                                                                                                                     |
 | `ADMIN_ENABLED`    | Default to `False`. Set to `True` to enable the Django admin interface.                                                                                                                              |
+| `API_ENABLED`      | Default to `False`. Set to `True` to enable the [API](api/api.md), which is still in development.                                                                                                    |
 | `TRACK_TIME`       | Default to `True`. Set to `False` to disable time tracking in Yamtrack.                                                                                                                              |
 
 ## User and System Configuration
