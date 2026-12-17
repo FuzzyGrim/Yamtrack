@@ -4,13 +4,16 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.utils import timezone
 
 from app.models import (
     TV,
     Episode,
+    Item,
     MediaTypes,
     Movie,
     Season,
+    Sources,
     Status,
 )
 from integrations.imports import tvtime
@@ -42,11 +45,6 @@ TRACKING_V2 = (
     "watch-episode-2,111,1002,1,k2,1,2021-01-02 10:00:00,1002,Test Show,2\n"
     # duplicate (rewatch) of episode 1 with a later date, should be deduped
     "watch-episode-3,111,1001,1,k3,1,2021-03-01 10:00:00,1001,Test Show,1\n"
-)
-
-EPISODE_RATINGS = (
-    "series_name,season_number,episode_number,user_id,vote_key,episode_id\n"
-    "Test Show,1,1,1,1001-1-3,1001\n"
 )
 
 
@@ -94,7 +92,6 @@ class ImportTVTime(TestCase):
             {
                 "user_tv_show_data.csv": SHOW_DATA,
                 "tracking-prod-records-v2.csv": TRACKING_V2,
-                "ratings-3-prod-episode_votes.csv": EPISODE_RATINGS,
             },
         )
 
@@ -357,7 +354,15 @@ class ImportTVTime(TestCase):
         def search_side_effect(_, query, __):
             match = catalog.get(query)
             results = (
-                [{"source": "tmdb", "media_type": "movie", **match}] if match else []
+                [
+                    {
+                        "source": Sources.TMDB.value,
+                        "media_type": MediaTypes.MOVIE.value,
+                        **match,
+                    },
+                ]
+                if match
+                else []
             )
             return {"results": results}
 
@@ -408,9 +413,8 @@ class ImportTVTime(TestCase):
         )
         zip_file = build_zip({"lists-prod-lists.csv": collection})
 
-        imported_counts, warnings = tvtime.importer(zip_file, self.user, "new")
+        _, warnings = tvtime.importer(zip_file, self.user, "new")
 
-        self.assertEqual(imported_counts.get("list"), 1)
         custom_list = CustomList.objects.get(owner=self.user, name="My Faves")
         self.assertEqual(custom_list.description, "my faves")
         self.assertEqual(
@@ -437,8 +441,8 @@ class ImportTVTime(TestCase):
         mock_search.return_value = {
             "results": [
                 {
-                    "source": "tmdb",
-                    "media_type": "movie",
+                    "source": Sources.TMDB.value,
+                    "media_type": MediaTypes.MOVIE.value,
                     "media_id": 809,
                     "title": "Zootopia",
                     "image": "z",
@@ -469,61 +473,10 @@ class ImportTVTime(TestCase):
         imported_counts, _ = tvtime.importer(zip_file, self.user, "new")
 
         self.assertEqual(imported_counts.get(MediaTypes.MOVIE.value), 1)
-        self.assertEqual(imported_counts.get("list"), 1)
         custom_list = CustomList.objects.get(owner=self.user, name="My Films")
         item = CustomListItem.objects.get(custom_list=custom_list).item
         self.assertEqual(item.media_id, "809")
         self.assertEqual(item.media_type, MediaTypes.MOVIE.value)
-
-    @patch("integrations.imports.tvtime.TVTimeImporter._map_series")
-    @patch("integrations.imports.tvtime.TVTimeImporter._get_metadata")
-    def test_password_ignored_on_plain_zip(self, mock_get_metadata, mock_map_series):
-        """Test a password is harmless when the archive is not encrypted."""
-        mock_get_metadata.side_effect = tv_metadata_side_effect
-        mock_map_series.side_effect = lambda series_id, _: (
-            "500" if series_id == "111" else None
-        )
-
-        zip_file = build_zip(
-            {
-                "user_tv_show_data.csv": SHOW_DATA,
-                "tracking-prod-records-v2.csv": TRACKING_V2,
-            },
-        )
-
-        imported_counts, _ = tvtime.importer(
-            zip_file,
-            self.user,
-            "new",
-            password="unused",  # noqa: S106
-        )
-        self.assertEqual(imported_counts[MediaTypes.EPISODE.value], 2)
-
-    def test_encrypted_zip_without_password(self):
-        """Test a clear error is raised when the archive needs a password."""
-        importer_instance = TVTimeImporter(io.BytesIO(), self.user, "new")
-
-        class FakeArchive:
-            def read(self, _):
-                msg = "File is encrypted, password required for extraction"
-                raise RuntimeError(msg)
-
-        with self.assertRaises(MediaImportError) as ctx:
-            importer_instance._read_member(FakeArchive(), "x.csv")
-        self.assertIn("password-protected", str(ctx.exception))
-
-    def test_encrypted_zip_wrong_password(self):
-        """Test a clear error is raised when the password is incorrect."""
-        importer_instance = TVTimeImporter(io.BytesIO(), self.user, "new", "wrong")
-
-        class FakeArchive:
-            def read(self, _):
-                msg = "Bad password for file"
-                raise RuntimeError(msg)
-
-        with self.assertRaises(MediaImportError) as ctx:
-            importer_instance._read_member(FakeArchive(), "x.csv")
-        self.assertIn("Incorrect password", str(ctx.exception))
 
     @patch("integrations.imports.tvtime.services.search")
     def test_movie_non_english_title_normalized(self, mock_search):
@@ -536,8 +489,8 @@ class ImportTVTime(TestCase):
                 return {
                     "results": [
                         {
-                            "source": "tmdb",
-                            "media_type": "movie",
+                            "source": Sources.TMDB.value,
+                            "media_type": MediaTypes.MOVIE.value,
                             "media_id": 424840,
                             "title": "One Piece: Heart of Gold",
                             "image": "x",
@@ -597,12 +550,6 @@ class ImportTVTime(TestCase):
             "ratings3prodepisodevotescsv",
         )
 
-    def test_vote_to_score_unmapped(self):
-        """Test that unmapped TV Time votes are skipped."""
-        importer_instance = TVTimeImporter(io.BytesIO(), self.user, "new")
-        self.assertIsNone(importer_instance._vote_to_score("1001-1-3"))
-        self.assertIsNone(importer_instance._vote_to_score(""))
-
     @patch("integrations.imports.tvtime.tmdb.find")
     def test_map_series(self, mock_find):
         """Test mapping a TVDB series id to a TMDB id."""
@@ -638,4 +585,172 @@ class ImportTVTime(TestCase):
         self.assertIsNone(importer_instance._map_series("999", "Unknown Show"))
         self.assertTrue(
             any("Unknown Show" in warning for warning in importer_instance.warnings),
+        )
+
+    @patch("integrations.imports.tvtime.TVTimeImporter._map_series")
+    @patch("integrations.imports.tvtime.TVTimeImporter._get_metadata")
+    def test_new_mode_adds_missing_episodes_to_existing_show(
+        self,
+        mock_get_metadata,
+        mock_map_series,
+    ):
+        """A show the user already tracks only gets the episodes it is missing."""
+        mock_get_metadata.side_effect = tv_metadata_side_effect
+        mock_map_series.side_effect = lambda series_id, _: (
+            "500" if series_id == "111" else None
+        )
+        tv_item = Item.objects.create(
+            media_id="500",
+            source=Sources.TMDB.value,
+            media_type=MediaTypes.TV.value,
+            title="Test Show",
+            image="tv.jpg",
+        )
+        season_item = Item.objects.create(
+            media_id="500",
+            source=Sources.TMDB.value,
+            media_type=MediaTypes.SEASON.value,
+            season_number=1,
+            title="Test Show",
+            image="season.jpg",
+        )
+        episode_item = Item.objects.create(
+            media_id="500",
+            source=Sources.TMDB.value,
+            media_type=MediaTypes.EPISODE.value,
+            season_number=1,
+            episode_number=1,
+            title="Test Show",
+            image="1.jpg",
+        )
+        # bulk_create skips the model saves, which create seasons from TMDB
+        tv = TV(item=tv_item, user=self.user, status=Status.IN_PROGRESS.value)
+        TV.objects.bulk_create([tv])
+        season = Season(
+            item=season_item,
+            user=self.user,
+            related_tv=tv,
+            status=Status.IN_PROGRESS.value,
+        )
+        Season.objects.bulk_create([season])
+        Episode.objects.bulk_create(
+            [
+                Episode(
+                    item=episode_item,
+                    related_season=season,
+                    end_date=timezone.now(),
+                ),
+            ],
+        )
+
+        zip_file = build_zip(
+            {
+                "user_tv_show_data.csv": SHOW_DATA,
+                "tracking-prod-records-v2.csv": TRACKING_V2,
+            },
+        )
+        imported_counts, _ = tvtime.importer(zip_file, self.user, "new")
+
+        # Only the missing episode 2 is added, to the existing show and season
+        self.assertNotIn(MediaTypes.TV.value, imported_counts)
+        self.assertNotIn(MediaTypes.SEASON.value, imported_counts)
+        self.assertEqual(imported_counts[MediaTypes.EPISODE.value], 1)
+        self.assertEqual(TV.objects.filter(user=self.user).count(), 1)
+        self.assertEqual(
+            sorted(
+                Episode.objects.filter(related_season=season).values_list(
+                    "item__episode_number",
+                    flat=True,
+                ),
+            ),
+            [1, 2],
+        )
+        # Episode 2 is the finale, so the existing season and show are completed
+        season.refresh_from_db()
+        self.assertEqual(season.status, Status.COMPLETED.value)
+        tv.refresh_from_db()
+        self.assertEqual(tv.status, Status.COMPLETED.value)
+
+    @patch("integrations.imports.tvtime.services.search")
+    def test_new_mode_completes_existing_planned_movie(self, mock_search):
+        """A watched movie the user planned is completed instead of duplicated."""
+        mock_search.return_value = {
+            "results": [
+                {
+                    "source": Sources.TMDB.value,
+                    "media_type": MediaTypes.MOVIE.value,
+                    "media_id": 414906,
+                    "title": "The Batman",
+                    "image": "b",
+                },
+            ],
+        }
+        item = Item.objects.create(
+            media_id="414906",
+            source=Sources.TMDB.value,
+            media_type=MediaTypes.MOVIE.value,
+            title="The Batman",
+            image="b",
+        )
+        movie = Movie.objects.create(
+            item=item,
+            user=self.user,
+            status=Status.PLANNING.value,
+        )
+
+        v1_movies = (
+            "type,entity_type,movie_name,release_date,watch_date,created_at\n"
+            "watch,movie,The Batman,2022-03-04 00:00:00,2022-04-01 00:00:00,"
+            "2022-04-01 00:00:00\n"
+        )
+        zip_file = build_zip({"tracking-prod-records.csv": v1_movies})
+        imported_counts, _ = tvtime.importer(zip_file, self.user, "new")
+
+        self.assertNotIn(MediaTypes.MOVIE.value, imported_counts)
+        self.assertEqual(Movie.objects.filter(user=self.user).count(), 1)
+        movie.refresh_from_db()
+        self.assertEqual(movie.status, Status.COMPLETED.value)
+        self.assertEqual(movie.progress, 1)
+        self.assertEqual(movie.end_date.date().isoformat(), "2022-04-01")
+
+    def test_password_protected_zip(self):
+        """A password-protected export asks for a zip without a password."""
+        zip_bytes = bytearray(
+            build_zip({"tracking-prod-records-v2.csv": TRACKING_V2}).getvalue(),
+        )
+        # zipfile can't write encrypted members, so set the encrypted flag (bit 0)
+        # in the central directory, which is where the reader gets it from
+        header = zip_bytes.index(b"PK\x01\x02")
+        zip_bytes[header + 8] |= 0x1
+        buffer = io.BytesIO(bytes(zip_bytes))
+
+        with self.assertRaises(MediaImportError) as ctx:
+            tvtime.importer(buffer, self.user, "new")
+        self.assertIn("password-protected", str(ctx.exception))
+
+    @patch("integrations.imports.tvtime.MAX_EXPORT_UNCOMPRESSED_BYTES", 10)
+    def test_export_too_large(self):
+        """An export whose CSV files are too large isn't read."""
+        zip_file = build_zip({"tracking-prod-records-v2.csv": TRACKING_V2})
+
+        with self.assertRaises(MediaImportError) as ctx:
+            tvtime.importer(zip_file, self.user, "new")
+        self.assertIn("too large", str(ctx.exception))
+
+    def test_parse_list_metadata(self):
+        """Each list keeps its own fields when another one misses some."""
+        importer_instance = TVTimeImporter(io.BytesIO(), self.user, "new")
+        blob = (
+            "[map[created_at:1.6e+09 fanart:[u] is_public:true name:No Description "
+            "order:<nil> posters:[p q] s_key:first type:list] "
+            "map[created_at:1.6e+09 description:second one fanart:[] "
+            "name:Top list: 2020 order:2 posters:[] s_key:second type:list]]"
+        )
+
+        self.assertEqual(
+            importer_instance._parse_list_metadata(blob),
+            {
+                "first": {"name": "No Description", "description": ""},
+                "second": {"name": "Top list: 2020", "description": "second one"},
+            },
         )

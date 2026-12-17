@@ -18,6 +18,8 @@ import requests
 from django.conf import settings
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 import app
 from app.models import MediaTypes, Sources, Status
@@ -33,6 +35,9 @@ logger = logging.getLogger(__name__)
 # (list items never contain nested arrays).
 _GO_MAP_BLOCK = re.compile(r"map\[([^\[\]]*)\]")
 
+# A key of a Go map, at the start of the map body or after a space.
+_GO_MAP_KEY = re.compile(r"(?:^|(?<= ))([a-z_]+):")
+
 # TV Time delivers a GDPR export as a zip with one CSV per database table. The
 # file names are inconsistent (hyphens, underscores, service prefixes), so we
 # match them by a normalized key (lowercase, alphanumeric only) instead of an
@@ -42,7 +47,6 @@ FILE_WATCHED_V1 = "trackingprodrecordscsv"
 FILE_WATCHED_SIMPLE = "watchedonepisodecsv"
 FILE_SHOW_DATA = "usertvshowdatacsv"
 FILE_FOLLOWED = "followedtvshowcsv"
-FILE_EPISODE_RATINGS = "ratings3prodepisodevotescsv"
 FILE_LISTS = "listsprodlistscsv"
 
 KNOWN_FILES = {
@@ -51,16 +55,12 @@ KNOWN_FILES = {
     FILE_WATCHED_SIMPLE,
     FILE_SHOW_DATA,
     FILE_FOLLOWED,
-    FILE_EPISODE_RATINGS,
     FILE_LISTS,
 }
 
-# TV Time stores ratings as an opaque "vote" value that is not publicly
-# documented as a 1-10 score (leading importers such as TVmaze could not map
-# it either). Map the values that can be translated confidently here; unknown
-# values are skipped rather than guessed. Extend this table if the mapping
-# becomes known.
-VOTE_SCORE_MAP = {}
+# The archive is expanded in the worker, so cap how much the CSV files it reads
+# may hold uncompressed.
+MAX_EXPORT_UNCOMPRESSED_BYTES = 100 * 1024 * 1024
 
 
 def _normalize_name(name):
@@ -69,31 +69,97 @@ def _normalize_name(name):
     return "".join(char for char in basename.lower() if char.isalnum())
 
 
-def importer(file, user, mode, password=None):
+def _go_top_level_maps(blob):
+    """Return the bodies of the outermost ``map[...]`` blocks of a Go dump."""
+    bodies = []
+    start = blob.find("map[")
+    while start != -1:
+        body_start = start + len("map[")
+        depth = 1
+        for index in range(body_start, len(blob)):
+            if blob[index] == "[":
+                depth += 1
+            elif blob[index] == "]":
+                depth -= 1
+                if depth == 0:
+                    bodies.append(blob[body_start:index])
+                    break
+        else:
+            # Unterminated block
+            break
+        start = blob.find("map[", index + 1)
+    return bodies
+
+
+def _go_map_fields(body):
+    """Return the ``key: value`` fields of a Go map body, e.g. ``a:1 b:[x y] c:z``.
+
+    Go prints map keys in sorted order, so a ``word:`` only starts the next field
+    when it is outside brackets and sorts after the current key. Otherwise it is
+    part of the value, like the colon in a list named ``Top list: 2020``.
+    """
+    depths = []
+    depth = 0
+    for char in body:
+        depths.append(depth)
+        if char == "[":
+            depth += 1
+        elif char == "]":
+            depth -= 1
+
+    starts = []
+    for match in _GO_MAP_KEY.finditer(body):
+        key = match.group(1)
+        if depths[match.start()] == 0 and (not starts or key > starts[-1][0]):
+            starts.append((key, match.start(), match.end()))
+
+    fields = {}
+    for index, (key, _start, value_start) in enumerate(starts):
+        value_end = starts[index + 1][1] if index + 1 < len(starts) else len(body)
+        fields[key] = body[value_start:value_end].strip()
+    return fields
+
+
+def _go_value(value):
+    """Return a Go map value as text, with ``<nil>`` as an empty string."""
+    if not value or value == "<nil>":
+        return ""
+    return value
+
+
+def importer(file, user, mode):
     """Import media from a TV Time GDPR export zip file."""
-    return TVTimeImporter(file, user, mode, password).import_data()
+    return TVTimeImporter(file, user, mode).import_data()
 
 
 class TVTimeImporter:
     """Class to handle importing user data from a TV Time export zip."""
 
-    def __init__(self, file, user, mode, password=None):
+    def __init__(self, file, user, mode):
         """Initialize the importer with the uploaded zip, user, and mode.
 
         Args:
             file: Uploaded TV Time export zip file
             user: Django user object to import data for
             mode (str): Import mode ("new" or "overwrite")
-            password (str, optional): Password for an encrypted export archive
         """
         self.file = file
         self.user = user
         self.mode = mode
-        self.password = password or None
         self.warnings = []
 
         # Track existing media for "new" mode
         self.existing_media = helpers.get_existing_media(user)
+
+        # Track existing seasons and watches to only add what is missing in "new" mode
+        self.existing_seasons = {}
+        self.existing_watches = {}
+        if mode == "new":
+            self.existing_seasons = helpers.get_existing_seasons(user)
+            self.existing_watches = helpers.get_existing_watches(user)
+
+        # Track existing media changed in "new" mode, by primary key
+        self.to_update = defaultdict(dict)
 
         # Track media IDs to delete in overwrite mode
         self.to_delete = defaultdict(lambda: defaultdict(set))
@@ -108,10 +174,8 @@ class TVTimeImporter:
         self.tv_instances = {}  # tvdb_series_id -> TV instance
         self.season_instances = {}  # (tvdb_series_id, tmdb_season) -> Season instance
         self.created_episodes = set()  # (tvdb_series_id, tmdb_season, tmdb_episode)
-        self.series_scores = defaultdict(list)  # tvdb_series_id -> [score, ...]
         self.movie_tmdb_ids = set()  # tmdb ids already added as movies
         self.movie_item_by_uuid = {}  # TV Time movie uuid -> matched TMDB Item
-        self.lists_created = 0
         self.has_comments = False
 
         logger.info(
@@ -125,14 +189,13 @@ class TVTimeImporter:
         files = self._read_zip()
 
         if not any(key in files for key in KNOWN_FILES):
-            msg = (
+            msg = _(
                 "No supported TV Time data found in the zip. Upload the full "
                 "GDPR export archive from TV Time."
             )
             raise MediaImportError(msg)
 
         self._load_show_data(files)
-        self._load_episode_ratings(files)
 
         watched = self._collect_watched(files)
         self._process_watched(watched)
@@ -141,22 +204,28 @@ class TVTimeImporter:
 
         helpers.cleanup_existing_media(self.to_delete, self.user)
         helpers.bulk_create_media(self.bulk_media, self.user)
+        helpers.bulk_update_media(
+            self.to_update,
+            helpers.EXISTING_MEDIA_UPDATE_FIELDS,
+            self.user,
+        )
 
         # Lists reference Items directly, so build them after media is created.
         self._process_lists(files)
 
         if self.has_comments:
             self.warnings.append(
-                "Comments were not imported: TV Time exports them without an "
-                "identifier that can be matched to The Movie Database.",
+                _(
+                    "Comments were not imported: TV Time exports them without an "
+                    "identifier that can be matched to %(source)s."
+                )
+                % {"source": Sources.TMDB.label},
             )
 
         imported_counts = {
             media_type: len(media_list)
             for media_type, media_list in self.bulk_media.items()
         }
-        if self.lists_created:
-            imported_counts["list"] = self.lists_created
 
         deduplicated_messages = "\n".join(dict.fromkeys(self.warnings))
         return imported_counts, deduplicated_messages
@@ -172,19 +241,18 @@ class TVTimeImporter:
         try:
             archive = zipfile.ZipFile(self.file)
         except zipfile.BadZipFile as error:
-            msg = "Invalid file. Please upload the TV Time export zip file."
+            msg = _("Invalid file. Please upload the TV Time export zip file.")
             raise MediaImportError(msg) from error
-
-        if self.password:
-            archive.setpassword(self.password.encode())
 
         files = {}
         with archive:
-            for name in archive.namelist():
-                if not name.lower().endswith(".csv"):
+            members = []
+            uncompressed_size = 0
+            for info in archive.infolist():
+                if info.is_dir() or not info.filename.lower().endswith(".csv"):
                     continue
 
-                normalized = _normalize_name(name)
+                normalized = _normalize_name(info.filename)
 
                 if "comments" in normalized:
                     self.has_comments = True
@@ -192,37 +260,50 @@ class TVTimeImporter:
                 if normalized not in KNOWN_FILES:
                     continue
 
+                # file_size is what the archive declares, so this is a guard
+                # against oversized exports rather than crafted archives
+                uncompressed_size += info.file_size
+                if uncompressed_size > MAX_EXPORT_UNCOMPRESSED_BYTES:
+                    msg = _(
+                        "The uncompressed TV Time export archive is too large to "
+                        "import."
+                    )
+                    raise MediaImportError(msg)
+
+                members.append((normalized, info))
+
+            for normalized, info in members:
                 files[normalized] = list(
-                    csv.DictReader(io.StringIO(self._read_member(archive, name))),
+                    csv.DictReader(io.StringIO(self._read_member(archive, info))),
                 )
 
         return files
 
-    def _read_member(self, archive, name):
-        """Read a single zip member as text, handling encrypted archives."""
+    def _read_member(self, archive, info):
+        """Read a single zip member as text."""
+        # Bit 0 of the flags marks an encrypted member
+        if info.flag_bits & 0x1:
+            msg = _(
+                "This TV Time export is password-protected. Extract it and upload "
+                "its files as a zip without a password."
+            )
+            raise MediaImportError(msg)
+
         try:
-            raw = archive.read(name)
-        except RuntimeError as error:
-            # zipfile raises RuntimeError for a missing/incorrect password.
-            if self.password:
-                msg = "Incorrect password for the TV Time export archive."
-            else:
-                msg = (
-                    "This TV Time export is password-protected. Enter the export "
-                    "password and try again."
-                )
-            raise MediaImportError(msg) from error
+            raw = archive.read(info)
         except NotImplementedError as error:
-            msg = (
-                "This archive uses an unsupported encryption method. Extract it "
-                "and re-upload the files as an unencrypted zip."
+            msg = _(
+                "This archive uses an unsupported compression method. Extract it "
+                "and upload its files as a new zip."
             )
             raise MediaImportError(msg) from error
 
         try:
             return raw.decode("utf-8-sig")
         except UnicodeDecodeError as error:
-            msg = f"Could not read {name} from the TV Time export."
+            msg = _("Could not read %(file)s from the TV Time export.") % {
+                "file": info.filename,
+            }
             raise MediaImportError(msg) from error
 
     def _load_show_data(self, files):
@@ -256,26 +337,6 @@ class TVTimeImporter:
                 entry["is_followed"] = True
             if name and name not in self.name_to_series:
                 self.name_to_series[name] = series_id
-
-    def _load_episode_ratings(self, files):
-        """Load episode ratings keyed by TVDB series id."""
-        for row in files.get(FILE_EPISODE_RATINGS, []):
-            series_name = (row.get("series_name") or "").strip()
-            series_id = self.name_to_series.get(series_name)
-            if not series_id:
-                continue
-
-            score = self._vote_to_score(row.get("vote_key"))
-            if score is not None:
-                self.series_scores[series_id].append(score)
-
-    def _vote_to_score(self, vote_key):
-        """Translate a TV Time vote_key into a 0-10 score if it is mappable."""
-        if not vote_key:
-            return None
-
-        vote = vote_key.rsplit("-", 1)[-1].strip()
-        return VOTE_SCORE_MAP.get(vote)
 
     def _collect_watched(self, files):
         """Return deduplicated watched episodes grouped by TVDB series id.
@@ -316,6 +377,7 @@ class TVTimeImporter:
     def _add_watched_entry(
         self,
         watched,
+        *,
         series_id,
         series_name,
         season,
@@ -327,7 +389,8 @@ class TVTimeImporter:
         if not series_id:
             if series_name:
                 self.warnings.append(
-                    f"{series_name}: could not determine its TV Time series id.",
+                    _("%(title)s: could not determine its TV Time series id.")
+                    % {"title": series_name},
                 )
             return
 
@@ -367,6 +430,45 @@ class TVTimeImporter:
             parsed = timezone.make_aware(parsed, timezone.get_current_timezone())
         return parsed
 
+    def _get_existing(self, media_type, tmdb_id, season_number=None):
+        """Get the media already in Yamtrack, only tracked in "new" mode."""
+        if self.mode != "new":
+            return None
+
+        if media_type == MediaTypes.SEASON.value:
+            return self.existing_seasons.get(
+                (Sources.TMDB.value, tmdb_id, season_number),
+            )
+
+        return self.existing_media[media_type][Sources.TMDB.value].get(tmdb_id)
+
+    def _has_watch(self, tmdb_id, season_number, episode_number):
+        """Return whether the user already has a watch of an episode.
+
+        TV Time exports a single watch per episode, so any watch the user has,
+        whatever its date, is the same one and isn't added again.
+        """
+        watch_key = helpers.get_watch_key(
+            MediaTypes.EPISODE.value,
+            Sources.TMDB.value,
+            tmdb_id,
+            season_number,
+            episode_number,
+        )
+        return bool(self.existing_watches.get(watch_key))
+
+    def _set_status(self, media_type, media, status):
+        """Set the status, only moving existing media forward."""
+        if media.pk is None:
+            media.status = status
+        elif helpers.advance_status(media, status):
+            self.to_update[media_type][media.pk] = media
+
+    def _reopen_status(self, media_type, media):
+        """Move completed existing media back to in progress."""
+        if helpers.reopen_status(media):
+            self.to_update[media_type][media.pk] = media
+
     def _process_watched(self, watched):
         """Create TV, season and episode records for watched episodes."""
         for series_id, episodes in watched.items():
@@ -376,7 +478,9 @@ class TVTimeImporter:
             except (MediaImportError, MediaImportUnexpectedError):
                 raise
             except Exception as error:
-                msg = f"Error processing TV Time series: {series_name}"
+                msg = _("Error processing TV Time series: %(title)s") % {
+                    "title": series_name,
+                }
                 raise MediaImportUnexpectedError(msg) from error
 
     def _process_series(self, series_id, series_name, episodes):
@@ -385,7 +489,11 @@ class TVTimeImporter:
         if not tmdb_id:
             return
 
-        if not helpers.should_process_media(
+        # Existing shows only get the episodes they are missing
+        if not self._get_existing(
+            MediaTypes.TV.value,
+            tmdb_id,
+        ) and not helpers.should_process_media(
             self.existing_media,
             self.to_delete,
             MediaTypes.TV.value,
@@ -415,10 +523,6 @@ class TVTimeImporter:
                 tv_metadata,
                 series_name,
             )
-
-        scores = self.series_scores.get(series_id)
-        if scores:
-            tv_instance.score = round(sum(scores) / len(scores), 1)
 
     def _process_season(
         self,
@@ -490,11 +594,10 @@ class TVTimeImporter:
                 tmdb_id,
                 season_number,
                 episode_number,
-                entry["watched_at"],
-                season_metadata,
-                tv_metadata,
-                tv_instance,
-                season_instance,
+                watched_at=entry["watched_at"],
+                season_metadata=season_metadata,
+                tv_metadata=tv_metadata,
+                season_instance=season_instance,
             )
 
     def _add_episode(
@@ -502,26 +605,39 @@ class TVTimeImporter:
         tmdb_id,
         season_number,
         episode_number,
+        *,
         watched_at,
         season_metadata,
         tv_metadata,
-        tv_instance,
         season_instance,
     ):
         """Create an episode (deduplicated) and update completion status."""
+        tv_instance = self.tv_instances[tmdb_id]
         episode_key = (tmdb_id, season_number, episode_number)
         if episode_key in self.created_episodes:
             return
         self.created_episodes.add(episode_key)
 
+        if self._has_watch(tmdb_id, season_number, episode_number):
+            return
+
+        # An episode watched for the first time reopens its completed show
+        for media_type, media in (
+            (MediaTypes.TV.value, tv_instance),
+            (MediaTypes.SEASON.value, season_instance),
+        ):
+            if media.pk is not None:
+                self._reopen_status(media_type, media)
+                self._set_status(media_type, media, Status.IN_PROGRESS.value)
+
         self._create_episode(
             tmdb_id,
             season_number,
             episode_number,
-            watched_at,
-            season_metadata,
-            tv_metadata,
-            season_instance,
+            watched_at=watched_at,
+            season_metadata=season_metadata,
+            tv_metadata=tv_metadata,
+            season_instance=season_instance,
         )
 
         self._update_completion_status(
@@ -548,10 +664,7 @@ class TVTimeImporter:
         # Only handle episodes that resolve to the same TMDB show; anything else
         # (or an unresolvable id) is reported so the user can add it manually.
         if not resolved or resolved["tmdb_show_id"] != tmdb_id:
-            self.warnings.append(
-                f"{series_name} S{tv_time_season}E{entry['episode']}: "
-                f"not found in {Sources.TMDB.label}.",
-            )
+            self._warn_episode_not_found(series_name, tv_time_season, entry)
             return
 
         season_number = resolved["season"]
@@ -570,10 +683,7 @@ class TVTimeImporter:
             ep["episode_number"] for ep in season_metadata["episodes"]
         }
         if episode_number not in valid_episode_numbers:
-            self.warnings.append(
-                f"{series_name} S{tv_time_season}E{entry['episode']}: "
-                f"not found in {Sources.TMDB.label}.",
-            )
+            self._warn_episode_not_found(series_name, tv_time_season, entry)
             return
 
         season_instance = self._get_or_create_season(
@@ -586,11 +696,27 @@ class TVTimeImporter:
             tmdb_id,
             season_number,
             episode_number,
-            entry["watched_at"],
-            season_metadata,
-            tv_metadata,
-            tv_instance,
-            season_instance,
+            watched_at=entry["watched_at"],
+            season_metadata=season_metadata,
+            tv_metadata=tv_metadata,
+            season_instance=season_instance,
+        )
+
+    def _warn_episode_not_found(self, series_name, season_number, entry):
+        """Warn that an episode of the export isn't on TMDB."""
+        self.warnings.append(
+            _("%(item_identifier)s: not found in %(source)s.")
+            % {
+                "item_identifier": f"{series_name} S{season_number}E{entry['episode']}",
+                "source": Sources.TMDB.label,
+            },
+        )
+
+    def _warn_not_matched(self, title):
+        """Warn that a show or movie of the export couldn't be matched to TMDB."""
+        self.warnings.append(
+            _("%(title)s: could not be matched in %(source)s.")
+            % {"title": title, "source": Sources.TMDB.label},
         )
 
     def _find_episode(self, episode_tvdb_id):
@@ -637,9 +763,7 @@ class TVTimeImporter:
         tmdb_id = str(results[0]["id"]) if results else self._search_tv(series_name)
 
         if not tmdb_id:
-            self.warnings.append(
-                f"{series_name}: could not be matched in {Sources.TMDB.label}.",
-            )
+            self._warn_not_matched(series_name)
 
         self.tmdb_id_cache[series_id] = tmdb_id
         return tmdb_id
@@ -689,8 +813,12 @@ class TVTimeImporter:
                     if media_type == MediaTypes.SEASON.value:
                         title = f"{title} S{season_number}"
                     self.warnings.append(
-                        f"{title}: not found in {Sources.TMDB.label} "
-                        f"with ID {tmdb_id}.",
+                        _("%(title)s: not found in %(source)s with ID %(tmdb_id)s.")
+                        % {
+                            "title": title,
+                            "source": Sources.TMDB.label,
+                            "tmdb_id": tmdb_id,
+                        },
                     )
                 return None
             raise
@@ -732,6 +860,11 @@ class TVTimeImporter:
         if tmdb_id in self.tv_instances:
             return self.tv_instances[tmdb_id]
 
+        existing_tv = self._get_existing(MediaTypes.TV.value, tmdb_id)
+        if existing_tv:
+            self.tv_instances[tmdb_id] = existing_tv
+            return existing_tv
+
         item = self._get_or_create_item(MediaTypes.TV.value, tmdb_id, tv_metadata)
         tv_instance = app.models.TV(
             item=item,
@@ -755,6 +888,15 @@ class TVTimeImporter:
         if key in self.season_instances:
             return self.season_instances[key]
 
+        existing_season = self._get_existing(
+            MediaTypes.SEASON.value,
+            tmdb_id,
+            season_number,
+        )
+        if existing_season:
+            self.season_instances[key] = existing_season
+            return existing_season
+
         item = self._get_or_create_item(
             MediaTypes.SEASON.value,
             tmdb_id,
@@ -777,6 +919,7 @@ class TVTimeImporter:
         tmdb_id,
         season_number,
         episode_number,
+        *,
         watched_at,
         season_metadata,
         tv_metadata,
@@ -820,11 +963,19 @@ class TVTimeImporter:
     ):
         """Mark the season and show completed when the finale is watched."""
         if episode_number == season_metadata["max_progress"]:
-            season_instance.status = Status.COMPLETED.value
+            self._set_status(
+                MediaTypes.SEASON.value,
+                season_instance,
+                Status.COMPLETED.value,
+            )
 
             last_season = tv_metadata.get("last_episode_season")
             if last_season and last_season == season_number:
-                tv_instance.status = Status.COMPLETED.value
+                self._set_status(
+                    MediaTypes.TV.value,
+                    tv_instance,
+                    Status.COMPLETED.value,
+                )
 
     def _process_watchlist(self):
         """Create planning entries for followed shows without watched episodes."""
@@ -834,6 +985,10 @@ class TVTimeImporter:
 
             tmdb_id = self._map_series(series_id, meta.get("name", series_id))
             if not tmdb_id or tmdb_id in self.tv_instances:
+                continue
+
+            # A show the user already tracks has nothing to add from the watchlist
+            if self._get_existing(MediaTypes.TV.value, tmdb_id):
                 continue
 
             if not helpers.should_process_media(
@@ -942,9 +1097,7 @@ class TVTimeImporter:
         """Match a movie to TMDB by title and create a Movie instance."""
         match = self._search_movie(title)
         if not match:
-            self.warnings.append(
-                f"{title}: could not be matched in {Sources.TMDB.label}.",
-            )
+            self._warn_not_matched(title)
             return
 
         tmdb_id, matched_title, image = match
@@ -962,6 +1115,12 @@ class TVTimeImporter:
 
         if tmdb_id in self.movie_tmdb_ids:
             return
+        self.movie_tmdb_ids.add(tmdb_id)
+
+        existing_movie = self._get_existing(MediaTypes.MOVIE.value, tmdb_id)
+        if existing_movie:
+            self._update_existing_movie(existing_movie, status, watched_at)
+            return
 
         if not helpers.should_process_media(
             self.existing_media,
@@ -971,10 +1130,7 @@ class TVTimeImporter:
             tmdb_id,
             self.mode,
         ):
-            self.movie_tmdb_ids.add(tmdb_id)
             return
-
-        self.movie_tmdb_ids.add(tmdb_id)
 
         movie_instance = app.models.Movie(
             item=item,
@@ -986,6 +1142,24 @@ class TVTimeImporter:
         )
         movie_instance._history_date = watched_at or timezone.now()
         self.bulk_media[MediaTypes.MOVIE.value].append(movie_instance)
+
+    def _update_existing_movie(self, movie, status, watched_at):
+        """Add a watch to a movie the user already has, in "new" mode.
+
+        A planned or in progress movie is completed with the watch date. Watched
+        movies are left as they are, as TV Time exports a single watch.
+        """
+        if status != Status.COMPLETED.value:
+            return
+
+        if movie.end_date is None and helpers.advance_status(
+            movie,
+            Status.COMPLETED.value,
+        ):
+            movie.end_date = watched_at
+            movie.progress = 1
+            movie.progressed_at = timezone.now()
+            self.to_update[MediaTypes.MOVIE.value][movie.pk] = movie
 
     def _search_movie(self, title):
         """Return (tmdb_id, title, image) for the best TMDB match, or None.
@@ -1052,7 +1226,7 @@ class TVTimeImporter:
                 self._create_list(row, metadata)
             except Exception as error:
                 s_key = (row.get("s_key") or "").strip()
-                msg = f"Error processing TV Time list: {s_key}"
+                msg = _("Error processing TV Time list: %(list)s") % {"list": s_key}
                 raise MediaImportUnexpectedError(msg) from error
 
     def _create_list(self, row, metadata):
@@ -1079,20 +1253,28 @@ class TVTimeImporter:
 
         if unmatched_movies:
             self.warnings.append(
-                f"{name}: skipped {unmatched_movies} list movie(s) that could "
-                "not be matched to The Movie Database.",
+                ngettext(
+                    "%(list)s: skipped %(count)d list movie that could not be "
+                    "matched to %(source)s.",
+                    "%(list)s: skipped %(count)d list movies that could not be "
+                    "matched to %(source)s.",
+                    unmatched_movies,
+                )
+                % {
+                    "list": name,
+                    "count": unmatched_movies,
+                    "source": Sources.TMDB.label,
+                },
             )
 
         if not resolved:
             return
 
-        custom_list, created = CustomList.objects.get_or_create(
+        custom_list, _created = CustomList.objects.get_or_create(
             owner=self.user,
             name=name,
             defaults={"description": meta.get("description", "")},
         )
-        if created:
-            self.lists_created += 1
 
         for item in resolved:
             CustomListItem.objects.get_or_create(custom_list=custom_list, item=item)
@@ -1113,24 +1295,20 @@ class TVTimeImporter:
     def _parse_list_metadata(self, blob):
         """Parse the ``collection`` row into ``{s_key: {name, description}}``.
 
-        The value is a Go map dump where each list's keys are printed in sorted
-        order (``description`` before ``name`` before ``s_key``), so each field
-        can be pulled out positionally and zipped back together by list.
+        The value is a Go dump of one map per list, whose values can hold nested
+        arrays such as ``fanart:[u]``. Each map is read on its own, so a list
+        with a missing field doesn't shift the fields of the others.
         """
-        blob = blob or ""
-        names = re.findall(r"name:(.*?) order:", blob)
-        descriptions = re.findall(r"description:(.*?) fanart:", blob)
-        s_keys = re.findall(r"s_key:(\S+)", blob)
-
         metadata = {}
-        for index, s_key in enumerate(s_keys):
-            raw_description = descriptions[index] if index < len(descriptions) else ""
-            description = raw_description.strip()
-            if description == "<nil>":
-                description = ""
+        for body in _go_top_level_maps(blob or ""):
+            fields = _go_map_fields(body)
+            s_key = fields.get("s_key")
+            if not s_key:
+                continue
+
             metadata[s_key] = {
-                "name": names[index].strip() if index < len(names) else "",
-                "description": description,
+                "name": _go_value(fields.get("name")),
+                "description": _go_value(fields.get("description")),
             }
         return metadata
 

@@ -95,8 +95,8 @@ GDPR data export.
    whole `.zip` archive — you do not need to extract it. YamTrack automatically
    picks out the relevant files from the export.
 
-Most exports are unencrypted. If yours is password-protected, enter the password in
-the **Export password** field before selecting the file.
+Most exports are unencrypted. If yours is password-protected, extract it and upload
+its files as a new zip without a password.
 
 ### What gets imported
 
