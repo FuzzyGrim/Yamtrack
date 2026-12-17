@@ -6,25 +6,23 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
-from django.core.cache import cache
 from django.core.paginator import Paginator
-from django.db import IntegrityError
 from django.db.models import Prefetch, prefetch_related_objects
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from app import config, helpers, history_processor
+from app import config, details, helpers, history_processor, sync, tracking
 from app import home as home_helpers
 from app import statistics as stats
-from app.forms import EpisodeForm, ManualItemForm, get_form_class
+from app.forms import EpisodeForm, get_form_class
 from app.models import (
     TV,
     BasicMedia,
     Episode,
-    Item,
     MediaTypes,
     Season,
     Sources,
@@ -97,6 +95,7 @@ def home(request):
     context = {
         "home_sections": home_sections,
         "current_sort": sort_by,
+        "current_sort_label": dict(HomeSortChoices.choices).get(sort_by, sort_by),
         "sort_choices": HomeSortChoices.choices,
         "hide_unreleased": hide_unreleased,
         "items_limit": items_limit,
@@ -290,7 +289,13 @@ def media_search(request):
         config.get_default_source_name(media_type).value,
     )
 
-    data = services.search(media_type, query, page, source)
+    data = services.search(
+        media_type,
+        query,
+        page,
+        source,
+        show_adult_titles=request.user.show_adult_titles,
+    )
 
     # Enrich search results with user tracking data
     if data.get("results"):
@@ -312,18 +317,14 @@ def media_search(request):
 def media_details(request, source, media_type, media_id, title):  # noqa: ARG001 title for URL
     """Return the details page for a media item."""
     media_metadata = services.get_media_metadata(media_type, media_id, source)
-    user_medias = BasicMedia.objects.filter_media_prefetch(
+    user_medias = details.get_user_medias(
         request.user,
-        media_id,
+        media_metadata,
         media_type,
+        media_id,
         source,
     )
     current_instance = user_medias[0] if user_medias else None
-
-    if current_instance is not None:
-        helpers.refresh_item_image_if_missing(
-            current_instance.item, media_metadata.get("image")
-        )
 
     # Enrich related items with user tracking data
     if media_metadata.get("related"):
@@ -364,31 +365,31 @@ def season_details(request, source, media_id, title, season_number):  # noqa: AR
     )
     season_metadata = tv_with_seasons_metadata[f"season/{season_number}"]
 
-    user_medias = BasicMedia.objects.filter_media_prefetch(
+    user_medias = details.get_user_medias(
         request.user,
-        media_id,
+        season_metadata,
         MediaTypes.SEASON.value,
+        media_id,
         source,
         season_number=season_number,
     )
-
     current_instance = user_medias[0] if user_medias else None
-    episodes_in_db = current_instance.episodes.all() if current_instance else []
 
-    if current_instance is not None:
-        helpers.refresh_item_image_if_missing(
-            current_instance.item, season_metadata.get("image")
-        )
-
+    tracked_episodes = details.get_tracked_episodes(
+        request.user,
+        media_id,
+        source,
+        season_number,
+    )
     if source == Sources.MANUAL.value:
         season_metadata["episodes"] = manual.process_episodes(
             season_metadata,
-            episodes_in_db,
+            tracked_episodes,
         )
     else:
         season_metadata["episodes"] = tmdb.process_episodes(
             season_metadata,
-            episodes_in_db,
+            tracked_episodes,
         )
 
     # Enrich related items with user tracking data
@@ -442,100 +443,27 @@ def update_media_score(request, media_type, instance_id):
 @require_POST
 def sync_metadata(request, source, media_type, media_id, season_number=None):
     """Refresh the metadata for a media item."""
-    if source == Sources.MANUAL.value:
-        msg = "Manual items cannot be synced."
+    try:
+        item = sync.sync_metadata(media_type, media_id, source, season_number)
+    except sync.ManualSyncError:
+        msg = _("Manual items cannot be synced.")
         messages.error(request, msg)
         return HttpResponse(
             msg,
             status=400,
             headers={"HX-Redirect": request.POST.get("next", "/")},
         )
-
-    cache_key = f"{source}_{media_type}_{media_id}"
-    if media_type == MediaTypes.SEASON.value:
-        cache_key += f"_{season_number}"
-
-    ttl = cache.ttl(cache_key)
-    logger.debug("%s - Cache TTL for: %s", cache_key, ttl)
-
-    if ttl is not None and ttl > (settings.CACHE_TIMEOUT - 3):
-        msg = "The data was recently synced, please wait a few seconds."
+    except sync.RecentlySyncedError:
+        msg = _("The data was recently synced, please wait a few seconds.")
         messages.error(request, msg)
-        logger.error(msg)
+        logger.warning(msg)
     else:
-        deleted = cache.delete(cache_key)
-        logger.debug("%s - Old cache deleted: %s", cache_key, deleted)
-
-        metadata = services.get_media_metadata(
-            media_type,
-            media_id,
-            source,
-            [season_number],
-        )
-        item, _ = Item.objects.update_or_create(
-            media_id=media_id,
-            source=source,
-            media_type=media_type,
-            season_number=season_number,
-            defaults={
-                "title": metadata["title"],
-                "image": metadata["image"],
-            },
-        )
-        title = metadata["title"]
+        title = item.title
         if season_number:
             title += f" - Season {season_number}"
-
-        if media_type == MediaTypes.SEASON.value:
-            metadata["episodes"] = tmdb.process_episodes(
-                metadata,
-                [],
-            )
-
-            # Create a dictionary of existing episodes keyed by episode number
-            existing_episodes = {
-                ep.episode_number: ep
-                for ep in Item.objects.filter(
-                    source=source,
-                    media_type=MediaTypes.EPISODE.value,
-                    media_id=media_id,
-                    season_number=season_number,
-                )
-            }
-
-            episodes_to_update = []
-            episode_count = 0
-
-            for episode_data in metadata["episodes"]:
-                episode_number = episode_data["episode_number"]
-                if episode_number in existing_episodes:
-                    episode_item = existing_episodes[episode_number]
-                    episode_item.title = metadata["title"]
-                    episode_item.image = episode_data["image"]
-                    episodes_to_update.append(episode_item)
-                    episode_count += 1
-
-            logger.info(
-                "Found %s existing episodes to update for %s",
-                episode_count,
-                title,
-            )
-
-            if episodes_to_update:
-                updated_count = Item.objects.bulk_update(
-                    episodes_to_update,
-                    ["title", "image"],
-                    batch_size=100,
-                )
-                logger.info(
-                    "Successfully updated %s episodes for %s",
-                    updated_count,
-                    title,
-                )
-
-        item.fetch_releases(delay=False)
-
-        msg = f"{title} was synced to {Sources(source).label} successfully."
+        msg = _("%(title)s was synced to %(source)s successfully.") % (
+            {"title": title, "source": Sources(source).label}
+        )
         messages.success(request, msg)
 
     if request.headers.get("HX-Request"):
@@ -624,42 +552,34 @@ def media_save(request):
     season_number = request.POST.get("season_number")
     instance_id = request.POST.get("instance_id")
 
-    if instance_id:
-        instance = helpers.get_owned_media_or_404(request, media_type, instance_id)
-    else:
-        metadata = services.get_media_metadata(
-            media_type,
-            media_id,
-            source,
-            [season_number],
-        )
-        item, _ = Item.objects.get_or_create(
-            media_id=media_id,
-            source=source,
-            media_type=media_type,
-            season_number=season_number,
-            defaults={
-                "title": metadata["title"],
-                "image": metadata["image"],
-            },
-        )
-        model = apps.get_model(app_label="app", model_name=media_type)
-        instance = model(item=item, user=request.user)
+    if not instance_id:
+        try:
+            tracking.track_media(
+                request.user,
+                media_type,
+                media_id,
+                source,
+                request.POST,
+                season_number,
+            )
+        except tracking.InvalidFormError as error:
+            logger.warning(error.form.errors.as_json())
+            helpers.form_error_messages(error.form, request)
+        except tracking.AlreadyTrackedError as error:
+            messages.error(
+                request,
+                _("%(item)s is already tracked.") % {"item": error.item},
+            )
+        return helpers.redirect_back(request)
 
-    # Validate the form and save the instance if it's valid
-    form_class = get_form_class(media_type)
-    form = form_class(request.POST, instance=instance)
+    instance = helpers.get_owned_media_or_404(request, media_type, instance_id)
+    form = get_form_class(media_type)(request.POST, instance=instance)
     if form.is_valid():
         form.save()
         logger.info("%s saved successfully.", form.instance)
     else:
         logger.error(form.errors.as_json())
-        for field, errors in form.errors.items():
-            for error in errors:
-                messages.error(
-                    request,
-                    f"{field.replace('_', ' ').title()}: {error}",
-                )
+        helpers.form_error_messages(form, request)
 
     return helpers.redirect_back(request)
 
@@ -706,46 +626,17 @@ def episode_save(request):
     form = EpisodeForm(request.POST)
     if not form.is_valid():
         logger.error("Form validation failed: %s", form.errors)
-        return HttpResponseBadRequest("Invalid form data")
+        return HttpResponseBadRequest(_("Invalid form data"))
 
-    try:
-        related_season = Season.objects.get(
-            item__media_id=media_id,
-            item__source=source,
-            item__season_number=season_number,
-            item__episode_number=None,
-            user=request.user,
-        )
-    except Season.DoesNotExist:
-        tv_with_seasons_metadata = services.get_media_metadata(
-            "tv_with_seasons",
-            media_id,
-            source,
-            [season_number],
-        )
-        season_metadata = tv_with_seasons_metadata[f"season/{season_number}"]
-
-        item, _ = Item.objects.get_or_create(
-            media_id=media_id,
-            source=Sources.TMDB.value,
-            media_type=MediaTypes.SEASON.value,
-            season_number=season_number,
-            defaults={
-                "title": tv_with_seasons_metadata["title"],
-                "image": season_metadata["image"],
-            },
-        )
-        related_season = Season.objects.create(
-            item=item,
-            user=request.user,
-            score=None,
-            status=Status.IN_PROGRESS.value,
-            notes="",
-        )
-
-        logger.info("%s did not exist, it was created successfully.", related_season)
-
-    related_season.watch(episode_number, form.cleaned_data["end_date"])
+    tracking.watch_episode(
+        request.user,
+        media_id,
+        source,
+        season_number,
+        episode_number,
+        end_date=form.cleaned_data["end_date"],
+        notes=form.cleaned_data["notes"],
+    )
 
     return helpers.redirect_back(request)
 
@@ -757,60 +648,31 @@ def create_entry(request):
         media_types = MediaTypes.values
         return render(request, "app/create_entry.html", {"media_types": media_types})
 
-    # Process the form submission
-    form = ManualItemForm(request.POST, user=request.user)
-    if not form.is_valid():
-        # Handle form validation errors
-        logger.error(form.errors.as_json())
-        helpers.form_error_messages(form, request)
-        return redirect("create_entry")
-
-    # Try to save the item
     try:
-        item = form.save()
-    except IntegrityError:
-        # Handle duplicate item
-        media_name = form.cleaned_data["title"]
-        if form.cleaned_data.get("season_number"):
-            media_name += f" - Season {form.cleaned_data['season_number']}"
-        if form.cleaned_data.get("episode_number"):
-            media_name += f" - Episode {form.cleaned_data['episode_number']}"
-
-        logger.exception("%s already exists in the database.", media_name)
-        messages.error(request, f"{media_name} already exists in the database.")
-        return redirect("create_entry")
-
-    # Prepare and validate the media form
-    updated_request = request.POST.copy()
-    updated_request.update({"source": item.source, "media_id": item.media_id})
-    media_form = get_form_class(item.media_type)(updated_request)
-
-    if not media_form.is_valid():
-        # Handle media form validation errors
-        logger.error(media_form.errors.as_json())
-        helpers.form_error_messages(media_form, request)
-
-        # Delete the item since the media creation failed
-        item.delete()
-        logger.info("%s was deleted due to media form validation failure", item)
-        return redirect("create_entry")
-
-    # Save the media instance
-    media_form.instance.user = request.user
-    media_form.instance.item = item
-
-    # Handle relationships based on media type
-    if item.media_type == MediaTypes.SEASON.value:
-        media_form.instance.related_tv = form.cleaned_data["parent_tv"]
-    elif item.media_type == MediaTypes.EPISODE.value:
-        media_form.instance.related_season = form.cleaned_data["parent_season"]
-
-    media_form.save()
-
-    # Success message
-    msg = f"{item} added successfully."
-    messages.success(request, msg)
-    logger.info(msg)
+        media = tracking.track_manual_media(request.user, request.POST)
+    except tracking.InvalidFormError as error:
+        logger.warning(error.form.errors.as_json())
+        helpers.form_error_messages(error.form, request)
+    except tracking.DuplicateItemError as error:
+        media_name = error.item.title
+        if error.item.season_number:
+            media_name += " - " + _("Season %(season_number)s") % {
+                "season_number": error.item.season_number
+            }
+        if error.item.episode_number:
+            media_name += " - " + _("Episode %(episode_number)s") % {
+                "episode_number": error.item.episode_number
+            }
+        logger.warning("%s already exists in the database.", media_name)
+        messages.error(
+            request,
+            _("%(media_name)s already exists in the database.")
+            % {"media_name": media_name},
+        )
+    else:
+        msg = _("%(item)s added successfully.") % {"item": media.item}
+        messages.success(request, msg)
+        logger.info(msg)
 
     return redirect("create_entry")
 
@@ -943,7 +805,7 @@ def delete_history_record(request, media_type, history_id):
             str(history_id),
             str(request.user),
         )
-        return HttpResponse("Record not found", status=404)
+        return HttpResponse(_("Record not found"), status=404)
 
 
 @require_GET

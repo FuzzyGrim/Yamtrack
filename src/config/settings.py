@@ -36,15 +36,15 @@ def secret(key, default=undefined, **kwargs):
     If only the filename is given, try to read from /run/secrets/<key>.
     If an absolute path is specified, try to read from this path.
     """
-    if isinstance(default, Undefined):
-        default = None
+    has_default = not isinstance(default, Undefined)
+    file_default = default if has_default else None
 
-    file = config(key, default, **kwargs)
+    file = config(key, file_default, **kwargs)
 
     if file is None:
-        return undefined
-    if file == default:
-        return default
+        return default if has_default else undefined
+    if file == file_default:
+        return file_default
 
     path = Path(file)
     try:
@@ -115,6 +115,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "api",
     "app",
     "events",
     "integrations",
@@ -131,21 +132,42 @@ INSTALLED_APPS = [
     "allauth.account",
     "allauth.socialaccount",
     "django.contrib.humanize",
+    "rest_framework",
+    "drf_spectacular",
 ]
+
+REST_FRAMEWORK = {
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "api.authentication.BearerAuthentication",
+        "api.authentication.APIKeyAuthentication",
+    ],
+    "DEFAULT_SCHEMA_CLASS": "api.schemas.ApiAutoSchema",
+    "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",),
+    "EXCEPTION_HANDLER": "api.exceptions.api_exception_handler",
+}
+
+APPEND_SLASH = True
 
 MIDDLEWARE = [
     "debug_toolbar.middleware.DebugToolbarMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "app.middleware.UserLanguageMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "simple_history.middleware.HistoryRequestMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "app.middleware.ProviderAPIErrorMiddleware",
+    # Convert HTML 404s for API requests into JSON responses
+    "api.middleware.ApiJsonErrorMiddleware",
 ]
 
 YAMTRACK_AUTO_LOGIN_USERNAME = config("YAMTRACK_AUTO_LOGIN_USERNAME", default=None)
@@ -165,13 +187,13 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.debug",
                 "django.template.context_processors.request",
+                "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "django.template.context_processors.media",
                 "app.context_processors.export_vars",
                 "app.context_processors.media_enums",
                 "app.context_processors.persistent_messages",
-                "django.template.context_processors.request",
             ],
         },
     },
@@ -191,16 +213,25 @@ WSGI_APPLICATION = "config.wsgi.application"
 Path(BASE_DIR / "db").mkdir(parents=True, exist_ok=True)
 
 if config("DB_HOST", default=None):
+    DB_POOL_MIN_SIZE = config("DB_POOL_MIN_SIZE", default=1, cast=int)
+    DB_POOL_MAX_SIZE = config("DB_POOL_MAX_SIZE", default=4, cast=int)
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
             "HOST": config("DB_HOST"),
             "NAME": config("DB_NAME", default=secret("DB_NAME_FILE")),
-            "USER": config("DB_USER", default=secret("DB_USER_FILE")),
-            "PASSWORD": config("DB_PASSWORD", default=secret("DB_PASSWORD_FILE")),
-            "PORT": config("DB_PORT"),
+            "USER": config("DB_USER", default=secret("DB_USER_FILE", default=None)),
+            "PASSWORD": config(
+                "DB_PASSWORD",
+                default=secret("DB_PASSWORD_FILE", default=None),
+            ),
+            "PORT": config("DB_PORT", default=""),
             "OPTIONS": {
-                "pool": True,
+                "pool": {
+                    "min_size": DB_POOL_MIN_SIZE,
+                    "max_size": DB_POOL_MAX_SIZE,
+                },
             },
         },
     }
@@ -242,7 +273,7 @@ CACHES = {
         "BACKEND": "django_redis.cache.RedisCache",
         "LOCATION": REDIS_URL,
         "TIMEOUT": CACHE_TIMEOUT,
-        "VERSION": 17,
+        "VERSION": 20,
         "KEY_PREFIX": KEY_PREFIX,
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
@@ -307,7 +338,16 @@ LOGGING = {
 # Internationalization
 # https://docs.djangoproject.com/en/stable/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en"
+
+LANGUAGES = [
+    ("en", "English"),
+    ("it-it", "Italiano"),
+]
+
+LOCALE_PATHS = [
+    BASE_DIR / "locale",
+]
 
 TIME_ZONE = config("TZ", default="UTC")
 
@@ -341,14 +381,55 @@ AUTH_USER_MODEL = "users.User"
 
 # Yamtrack settings
 
-# For CSV imports
-FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10 MB
+# For CSV imports and the Trakt export archive
+FILE_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024  # 50 MB
 
 VERSION = config("VERSION", default="dev")
 
 ADMIN_ENABLED = config("ADMIN_ENABLED", default=False, cast=bool)
 
 TRACK_TIME = config("TRACK_TIME", default=True, cast=bool)
+
+SPECTACULAR_ENABLE_SERVE = config(
+    "SPECTACULAR_ENABLE_SERVE",
+    default=DEBUG,
+    cast=bool,
+)
+
+SPECTACULAR_LOCAL_SERVER = {
+    "url": "http://localhost:8000/",
+    "description": "Local development server",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Yamtrack API",
+    "DESCRIPTION": "OpenAPI schema for Yamtrack's API",
+    "VERSION": "0.1.2",
+    "LICENSE": {
+        "name": "GNU AFFERO GENERAL PUBLIC LICENSE v3.0",
+        "url": "https://github.com/FuzzyGrim/Yamtrack/blob/dev/LICENSE",
+    },
+    "SERVERS": [{"url": BASE_URL}] if BASE_URL else [SPECTACULAR_LOCAL_SERVER],
+    "SCHEMA_PATH_PREFIX": "/api/v1",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SORT_OPERATIONS": True,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "PARSER_WHITELIST": [
+        "rest_framework.parsers.JSONParser",
+    ],
+    "ENUM_ADD_EXPLICIT_BLANK_NULL_CHOICE": False,
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "api.schemas.polymorphic_any_of_hook",
+    ],
+    "ENUM_NAME_OVERRIDES": {
+        "MediaStatusEnum": "api.helpers.MEDIA_STATUS_CHOICES",
+        "SourceEnum": "api.helpers.SOURCES_VALID_LIST",
+        "SourceCompleteEnum": "api.helpers.SOURCES_COMPLETE_VALID_LIST",
+        "MediaTypeEnum": "api.helpers.MEDIA_TYPE_VALID_LIST",
+        "MediaTypeCompleteEnum": "api.helpers.MEDIA_TYPE_COMPLETE_VALID_LIST",
+    },
+}
 
 TZ = zoneinfo.ZoneInfo(TIME_ZONE)
 
@@ -385,6 +466,8 @@ MAL_API = config(
 MAL_NSFW = config("MAL_NSFW", default=False, cast=bool)
 
 MU_NSFW = config("MU_NSFW", default=False, cast=bool)
+
+ANILIST_NSFW = config("ANILIST_NSFW", default=False, cast=bool)
 
 IGDB_ID = config(
     "IGDB_ID",

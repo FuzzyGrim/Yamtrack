@@ -48,7 +48,7 @@ jobs:
         run: exit 1
 
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up Python
         uses: astral-sh/setup-uv@v7
@@ -57,12 +57,14 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          uv sync --locked --dev
+          uv sync --locked --no-default-groups --group test
           uv run playwright install
 
-      - name: Ruff
+      - name: Compile translations
         run: |
-          uv run ruff check src
+          sudo apt-get update
+          sudo apt-get install -y gettext
+          cd src && uv run manage.py compilemessages
 
       - name: Set environment variables from secrets
         run: |
@@ -76,7 +78,7 @@ jobs:
 
       - name: Run Tests
         run: |
-          uv run coverage run src/manage.py test app users integrations lists events --parallel
+          uv run coverage run src/manage.py test app users integrations lists events api --parallel
 
       - name: Build Coverage Report
         run: |
@@ -85,6 +87,6 @@ jobs:
           uv run coverage xml
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v6
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
