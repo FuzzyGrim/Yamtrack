@@ -42,6 +42,9 @@ See [media-imports](media-imports.md).
 | `DEBUG`            | Default to `False`. Set to `True` for debugging.                                                                                                                                                     |
 | `ADMIN_ENABLED`    | Default to `False`. Set to `True` to enable the Django admin interface.                                                                                                                              |
 | `TRACK_TIME`       | Default to `True`. Set to `False` to disable time tracking in Yamtrack.                                                                                                                              |
+| `DAILY_DIGEST_HOUR` | Hour of the day when the daily notification digest is scheduled (in the configured timezone). Default to `8`. |
+| `USER_MESSAGE_RETENTION_DAYS` | Number of days to retain messages after they have been shown to a user. Default to `30`; older shown messages are removed by the daily cleanup task. |
+| `SESSION_COOKIE_AGE` | Django session cookie age in seconds. Default to `1209600` (14 days). |
 
 ## User and System Configuration
 
@@ -128,12 +131,18 @@ YamTrack supports reading sensitive configuration values from Docker secrets fil
 | `DB_USER`                 | `DB_USER_FILE`                 |
 | `DB_PASSWORD`             | `DB_PASSWORD_FILE`             |
 | `TMDB_API`                | `TMDB_API_FILE`                |
+| `TVDB_API`                | `TVDB_API_FILE`                |
 | `MAL_API`                 | `MAL_API_FILE`                 |
 | `IGDB_ID`                 | `IGDB_ID_FILE`                 |
 | `IGDB_SECRET`             | `IGDB_SECRET_FILE`             |
+| `BGG_API_TOKEN`           | `BGG_API_TOKEN_FILE`           |
+| `STEAM_API_KEY`           | `STEAM_API_KEY_FILE`           |
 | `HARDCOVER_API`           | `HARDCOVER_API_FILE`           |
 | `COMICVINE_API`           | `COMICVINE_API_FILE`           |
 | `TRAKT_API`               | `TRAKT_API_FILE`               |
+| `TRAKT_API_SECRET`        | `TRAKT_API_SECRET_FILE`        |
+| `ANILIST_ID`              | `ANILIST_ID_FILE`              |
+| `ANILIST_SECRET`          | `ANILIST_SECRET_FILE`          |
 | `SIMKL_ID`                | `SIMKL_ID_FILE`                |
 | `SIMKL_SECRET`            | `SIMKL_SECRET_FILE`            |
 | `SOCIALACCOUNT_PROVIDERS` | `SOCIALACCOUNT_PROVIDERS_FILE` |
