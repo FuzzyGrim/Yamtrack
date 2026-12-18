@@ -342,6 +342,7 @@ LANGUAGE_CODE = "en"
 
 LANGUAGES = [
     ("en", "English"),
+    ("de-de", "Deutsch"),
     ("it-it", "Italiano"),
 ]
 

@@ -5,6 +5,7 @@
 Currently configured languages:
 
 - `en` (default)
+- `de-de`
 - `it-it`
 
 ## Translating Yamtrack
