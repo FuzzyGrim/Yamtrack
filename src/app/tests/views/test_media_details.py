@@ -137,6 +137,8 @@ class MediaDetailsViewTests(TestCase):
         self.assertEqual(response.context["media"]["title"], "Season 1")
         self.assertEqual(len(response.context["media"]["episodes"]), 1)
         self.assertContains(response, "line-clamp-1 blur cursor-pointer")
+        max_date = "9999-12-31T23:59" if settings.TRACK_TIME else "9999-12-31"
+        self.assertContains(response, f'max="{max_date}"', count=1)
 
         mock_get_metadata.assert_called_once_with(
             "tv_with_seasons",

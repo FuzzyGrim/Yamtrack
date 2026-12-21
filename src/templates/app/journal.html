@@ -64,14 +64,16 @@
               <input x-model="startDate"
                      @change="updateDateRange()"
                      class="w-full p-2.5 bg-[#39404b] rounded-md text-white border border-gray-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm scheme-dark"
-                     type="date">
+                     type="date"
+                     max="9999-12-31">
             </div>
             <div>
               <label class="block text-sm font-medium mb-2 text-gray-300">{% trans "End Date" %}</label>
               <input x-model="endDate"
                      @change="updateDateRange()"
                      class="w-full p-2.5 bg-[#39404b] rounded-md text-white border border-gray-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm scheme-dark"
-                     type="date">
+                     type="date"
+                     max="9999-12-31">
             </div>
           </div>
 
