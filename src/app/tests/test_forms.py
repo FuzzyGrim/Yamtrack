@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import translation
 
 from app import config
@@ -125,6 +125,25 @@ class BasicMediaForm(TestCase):
 
         self.assertFalse(form.fields["start_date"].required)
         self.assertFalse(form.fields["end_date"].required)
+
+    def test_date_inputs_limit_the_year_to_four_digits(self):
+        """Date inputs set a max so browsers stop the year at four digits."""
+        expected_max = {"date": "9999-12-31", "datetime-local": "9999-12-31T23:59"}
+        fields = [
+            AnimeForm().fields["start_date"],
+            AnimeForm().fields["end_date"],
+        ]
+        for track_time in (True, False):
+            with override_settings(TRACK_TIME=track_time):
+                fields.append(EpisodeForm().fields["end_date"])
+
+        for field in fields:
+            widget = field.widget
+            with self.subTest(input_type=widget.input_type):
+                self.assertEqual(
+                    widget.attrs.get("max"),
+                    expected_max[widget.input_type],
+                )
 
     def test_valid_season_form(self):
         """Test the season form with valid data."""

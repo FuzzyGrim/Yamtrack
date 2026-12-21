@@ -203,6 +203,7 @@ class StatisticsViewTests(TestCase):
         self.assertIn("consumption_stats", response.context)
         self.assertIn("in_progress_count", response.context)
         self.assertIn("rated_percent", response.context)
+        self.assertContains(response, 'max="9999-12-31"', count=2)
 
     def test_statistics_view_custom_date_range(self):
         """Test the statistics view with custom date range."""
