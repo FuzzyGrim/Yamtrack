@@ -8,9 +8,9 @@ from listens import covers, share
 from listens.models import Note, Take
 
 MAX_PICK = 4
-# Both caps keep the densest card (CJK) inside one 9:16 page.
 MAX_LINE = 200
-MAX_COMMENT = 400
+# Far more than the card can show; the renderer sizes and trims what fits.
+MAX_COMMENT = 2500
 LRC_TAG = re.compile(r"^(\s*\[[^\]]*\])+")
 
 
@@ -80,13 +80,8 @@ def card(track, lines, comment=""):
     """Return (media, cover) for the picked lines, ready for the renderer."""
     # "||" means a spoiler to the renderer; in a lyric it is only punctuation.
     text = "\n".join(line.replace("||", "| |") for line in lines)
-    if comment:
-        comment = " ".join(share.share_card._plain(comment).split())
-        if len(comment) > MAX_COMMENT:
-            comment = comment[: MAX_COMMENT - 1].rstrip() + chr(0x2026)
-            if comment.count("||") % 2:  # never cut a spoiler open
-                comment = comment[:-1] + "||"
-        text += "\n\n" + comment
     media = share._media(track.title, [track.artist_text], text, None, None)
     media.verbatim = True  # lyrics are not Markdown
+    # your words get their own box, smaller than the lyrics
+    media.aside = share.share_card._plain(comment[:MAX_COMMENT]) if comment else ""
     return media, share.release_cover(track.release)

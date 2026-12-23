@@ -259,7 +259,7 @@ body.htmx-swapping, body.htmx-settling { overflow-anchor: none; }
 .mm-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.75rem 0 1rem; font-size: 0.875rem; }
 .mm-bar input, .mm-bar select, .mm-form input, .mm-form select, .mm-form textarea { background: #1f2327; border-radius: 0.375rem; padding: 0.4rem 0.6rem; color: #e5e7eb; border: 1px solid #2a2f35; }
 .mm-form textarea { width: 100%; min-height: 5rem; }
-.mm-btn { background: #4f46e5; color: #fff; border-radius: 0.5rem; padding: 0.4rem 0.9rem; font-size: 0.875rem; border: 0; cursor: pointer; }
+.mm-btn { display: inline-block; background: #4f46e5; color: #fff; border-radius: 0.5rem; padding: 0.4rem 0.9rem; font-size: 0.875rem; border: 0; cursor: pointer; }
 .mm-btn:hover { background: #6366f1; }
 .mm-ghost { background: #2a2f35; color: #d1d5db; }
 .mm-panel { background: #2a2f35; border-radius: 0.75rem; padding: 1rem; margin-bottom: 1rem; border: 1px solid rgba(255,255,255,0.05); }

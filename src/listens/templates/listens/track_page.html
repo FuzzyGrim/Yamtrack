@@ -10,7 +10,7 @@
       <p class="text-sm text-gray-300">{% for a in artists %}<a class="hover:underline" href="{% url 'ml_artist_page' owner.username|default:user.username a.pk %}">{{ a.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
         {% if release %} on <a class="hover:underline" href="{% url 'ml_album_page' owner.username|default:user.username release.pk %}">{{ release.title }}</a>{% endif %}</p>
       <p class="text-sm text-gray-400">{{ total }} listens, {{ hours|hours_for:owner }}. {% if not readonly or show_dates %}First {{ span.first|date:"Y-m-d" }}, latest {{ span.last|date:"Y-m-d" }}.{% endif %}</p>
-      {% if lyrics and not readonly %}<p><a class="mm-btn" href="{% url 'ml_lyrics' owner.username|default:user.username subject.pk %}">Lyric share card</a></p>{% endif %}
+      {% if lyrics and not readonly %}<p class="mt-2"><a class="mm-btn" href="{% url 'ml_lyrics' owner.username|default:user.username subject.pk %}">Lyric share card</a></p>{% endif %}
     </div>
   </div>
   {% if not readonly %}<section class="mm-panel"><h2>Playlists</h2>

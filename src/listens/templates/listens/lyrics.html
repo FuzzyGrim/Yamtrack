@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load app_tags %}
 {% block title %}Lyrics: {{ subject.title }}{% endblock title %}
 {% block content %}
   {% include "listens/_nav.html" %}
@@ -18,6 +19,12 @@
           <label><input type="radio" name="mode" value="lyrics" checked> Lyrics only</label>
           <label><input type="radio" name="mode" value="commentary" {% if not has_comment %}disabled{% endif %}> Lyrics and commentary</label>
         </div>
+        {% card_fonts as fonts %}
+        <label class="block text-sm">Font
+          <select name="font">
+            {% for value, label in fonts %}<option value="{{ value }}" {% if request.user.card_font == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </label>
         <button class="mm-btn">Download card</button>
       </form>
     {% endif %}

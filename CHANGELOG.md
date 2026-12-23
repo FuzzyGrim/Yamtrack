@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The lyric card keeps lyrics and your commentary apart: your words sit in their own box, sized to their length, and are no longer cut at 400 characters.
+- Share cards can be drawn in six fonts, picked on each card, with your default under Preferences.
+- The "Lyric share card" button no longer covers the line above it.
+
 - A sync or repeated webhook no longer brings back what you deleted, restores a value you replaced, or counts one play twice.
 - Spoilers stay hidden in notes, comments and feeds; merging an entry no longer returns an error.
 - Long names no longer widen pages or split words on narrow screens.

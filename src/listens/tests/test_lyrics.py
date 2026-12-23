@@ -9,6 +9,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
+from listens import lyrics
 from listens.models import Take, Track
 from listens.tests.test_music_system import make_listens
 
@@ -72,6 +73,37 @@ class LyricCardTests(TestCase):
         for mode in ("lyrics", "commentary"):
             reply = self.get(self.card, line=[0, 1, 2, 3], mode=mode)
             self.assertEqual(self.size(reply), (1080, 1920))
+
+    def test_your_words_are_a_box_of_their_own_and_grow_with_length(self):
+        """Lyrics and commentary stay apart, and more words reach further down."""
+        take = Take.objects.create(user=self.user, track=self.track, text="Short.")
+        media, _cover = lyrics.card(self.track, ["one"], take.text)
+        self.assertEqual((media.notes, media.aside), ("one", "Short."))
+        long = "word " * 120
+        self.assertEqual(lyrics.card(self.track, ["one"], long)[0].aside, long.strip())
+
+        def lowest(text):
+            """Return the lowest row the commentary box paints."""
+            take.text = text
+            take.save()
+            reply = self.get(self.card, line=[0], mode="commentary")
+            image = Image.open(BytesIO(reply.content)).convert("L")
+            # the footer is below this and does not move
+            column = [image.getpixel((70, y)) for y in range(1600)]
+            return max(y for y, value in enumerate(column) if value != column[-1])
+
+        self.assertLess(lowest("Short."), lowest("word " * 200))
+
+    def test_font_is_picked_on_the_card_or_taken_from_preferences(self):
+        """The asked font wins; without one, the saved preference is used."""
+        plain = self.get(self.card, line=[0]).content
+        picked = self.get(self.card, line=[0], font="serif").content
+        self.assertNotEqual(plain, picked)
+        self.client.post(reverse("preferences"), {"card_font": "serif"})
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.card_font, "serif")
+        self.assertEqual(self.get(self.card, line=[0]).content, picked)
+        self.assertEqual(self.get(self.card, line=[0], font="nope").content, picked)
 
     def test_server_enforces_the_line_limit(self):
         """Five lines, no lines and unknown lines give a message, not a card."""
