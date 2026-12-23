@@ -462,6 +462,15 @@ class BrowserSweep(StaticLiveServerTestCase):
             self.page.wait_for_load_state("networkidle")
         return {sig: n for n, sig in reversed(self.page.evaluate(CONTROLS))}
 
+    def test_a_script_error_reaches_the_server(self):
+        """A button that fails in the browser still ends up in the problem report."""
+        self.page.goto(self.live_server_url + "/settings/advanced")
+        with self.page.expect_response("**/client-error") as answer:
+            self.page.evaluate("setTimeout(() => { null.x })")
+        self.problems.clear()
+
+        self.assertEqual(answer.value.status, 204)
+
     def test_every_control_does_something(self):
         """P6: no dead button; what it opens is held to the same rules."""
         acted = []

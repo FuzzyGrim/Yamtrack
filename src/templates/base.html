@@ -35,6 +35,21 @@
     <link rel="stylesheet"
           href="{% static 'css/tokens.css' %}{% get_static_file_mtime 'css/tokens.css' %}">
 
+    {% if user.is_authenticated %}
+      <script>
+        // script errors go into the problem report: kind, file and line only
+        let reported = 0;
+        addEventListener('error', (event) => {
+          if (!event.error || reported++ > 4) return;
+          const data = new FormData();
+          data.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+          data.append('name', event.error.name);
+          data.append('file', event.filename.startsWith(location.origin + '/static/') ? new URL(event.filename).pathname : '');
+          data.append('line', event.lineno);
+          navigator.sendBeacon('{% url "client_error" %}', data);
+        });
+      </script>
+    {% endif %}
     <script src="{% static 'js/libraries/htmx-2.0.4.min.js' %}"></script>
     <script defer src="{% static 'js/libraries/alpinejs-3.14.9.min.js' %}"></script>
     {% if user.low_data %}<script>window.lazySizesConfig = { init: false };</script>{% endif %}

@@ -1,4 +1,6 @@
 import logging
+import re
+from urllib.parse import urlsplit
 
 import apprise
 from django.conf import settings
@@ -7,7 +9,9 @@ from django.contrib.auth import update_session_auth_hash
 from django.core.cache import cache
 from django.db import IntegrityError
 from django.db.models import Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import Resolver404, resolve
 from django.utils import translation
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
@@ -17,6 +21,7 @@ from django_celery_beat.models import PeriodicTask
 from app import config
 from app.models import CHILD_TYPES, Item, MediaTypes, Status
 from app.providers import tmdb
+from config import diagnostics
 from ledger import navigation
 from listens.models import Note, Take
 from social import privacy
@@ -507,7 +512,38 @@ def catch_up_settings(request):
 @require_GET
 def advanced(request):
     """Render the advanced settings page."""
-    return render(request, "users/advanced.html")
+    return render(request, "users/advanced.html", {"report": diagnostics.report()})
+
+
+@require_GET
+def problem_report(_request):
+    """Download the report shown on the advanced page."""
+    response = HttpResponse(diagnostics.report(), content_type="text/plain")
+    response["Content-Disposition"] = 'attachment; filename="medialedger-report.txt"'
+    return response
+
+
+@require_POST
+def client_error(request):
+    """Note a script error from a browser: its kind and place, nothing it held."""
+    name = request.POST.get("name", "")
+    file = request.POST.get("file", "")
+    line = request.POST.get("line", "")
+    try:
+        page = resolve(urlsplit(request.headers.get("referer", "")).path).route
+    except Resolver404:
+        page = "?"
+    if (
+        re.fullmatch(r"[A-Za-z]{0,30}Error", name)
+        and re.fullmatch(r"(/static/[\w./-]{1,80})?", file)
+        and line.isdigit()
+    ):
+        where = file or "page script"
+        logger.warning(
+            "Browser error",
+            extra={"report": f"Browser {name} at {where}:{line[:7]} on /{page}"},
+        )
+    return HttpResponse(status=204)
 
 
 @require_GET

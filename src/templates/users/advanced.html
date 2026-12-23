@@ -44,5 +44,16 @@
     </div>
   </div>
 
+  <div class="bg-[#2a2f35] rounded-lg p-6 mt-6">
+    <h2 class="text-xl font-semibold mb-3">{% trans "Problem report" %}</h2>
+    <p class="text-gray-400 mb-4 text-sm">
+      {% trans "What went wrong on this server, for a bug report. It names code and error types only: no titles, names, addresses or keys. Read it below before you share it." %}
+    </p>
+    <pre class="bg-[#39404b] rounded-lg p-3 mb-4 text-xs max-h-72 overflow-auto whitespace-pre-wrap wrap-anywhere">{{ report }}</pre>
+    <a href="{% url 'problem_report' %}"
+       download
+       class="inline-block px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors text-sm">{% trans "Download report" %}</a>
+  </div>
+
   {% include "ledger/_settings_advanced.html" %}
 {% endblock settings_content %}
