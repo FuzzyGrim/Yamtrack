@@ -1,9 +1,11 @@
 import json
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from app.models import TV, Anime, Episode, Item, MediaTypes, Movie, Season, Status
 from integrations.webhooks.plex import PlexWebhookProcessor
@@ -318,6 +320,9 @@ class PlexWebhookTests(TestCase):
             data=data,
             format="multipart",
         )
+
+        # a rewatch is later; a second report within minutes is the same play
+        Movie.objects.update(end_date=timezone.now() - timedelta(days=1))
 
         # Second watch
         response = self.client.post(

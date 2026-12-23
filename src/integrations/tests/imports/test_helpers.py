@@ -3,7 +3,9 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django_celery_beat.models import CrontabSchedule, PeriodicTask
 
 from app.models import (
@@ -256,13 +258,15 @@ class SyncExistingMediaTest(TestCase):
         tv = TV(item=item, user=self.user, status=Status.IN_PROGRESS.value)
         TV.objects.bulk_create([tv])
 
-        with self.assertNumQueries(0):
+        with CaptureQueriesContext(connection) as queries:
             changed = helpers.sync_existing_media(
                 tv,
                 {"status": Status.COMPLETED.value, "score": 8, "notes": ""},
             )
 
         self.assertTrue(changed)
+        # the show's own history is read, to respect what you changed by hand
+        self.assertNotIn("app_episode", str(queries.captured_queries))
 
     def test_get_existing_entries(self):
         """Every entry of a media is returned newest first, including repeats."""

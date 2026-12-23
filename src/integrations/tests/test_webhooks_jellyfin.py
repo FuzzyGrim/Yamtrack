@@ -1,4 +1,5 @@
 import json
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -837,6 +838,9 @@ class JellyfinWebhookTests(TestCase):
             data=json.dumps(payload),
             content_type="application/json",
         )
+
+        # a rewatch is later; a second report within minutes is the same play
+        Movie.objects.update(end_date=timezone.now() - timedelta(days=1))
 
         # Second watch
         response = self.client.post(
