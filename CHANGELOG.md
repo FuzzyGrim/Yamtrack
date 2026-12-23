@@ -8,6 +8,7 @@
 - Spoilers stay hidden in notes, comments and feeds; merging an entry no longer returns an error.
 - Long names no longer widen pages or split words on narrow screens.
 - The "+" button on game cards works, history entries written by a sync can be deleted, and hand-made entries no longer offer a metadata sync.
+- A calendar refresh no longer fails when a provider lists one episode number twice.
 - Cards keep less empty space beside their buttons, and the progress bar shows along the bottom of a card.
 
 ## 0.11.0 - 2026-12-22
