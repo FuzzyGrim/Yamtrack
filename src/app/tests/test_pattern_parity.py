@@ -66,7 +66,10 @@ class Popups(TestCase):
     def test_what_starts_closed_is_cloaked(self):
         """Without x-cloak a closed popup or menu flashes while the page loads."""
         # one whole start tag, template tags and quoted ">" included
-        tag = re.compile(r"""<[a-zA-Z](?:{%.*?%}|{{.*?}}|"[^"]*"|'[^']*'|[^<>"'])*>""")
+        tag = re.compile(
+            r"""<[a-zA-Z](?:{%(?:[^%]|%(?!}))*%}|{{(?:[^}]|}(?!}))*}}"""
+            r"""|{(?![%{])|"[^"]*"|'[^']*'|[^<>"'{])*>"""
+        )
         closed = re.compile(
             r'x-show="(\w+(Open|Modal|Popup)|open|isClamped|show\w+Password)"'
         )
