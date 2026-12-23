@@ -2,12 +2,11 @@
 
 ## Unreleased
 
-## Unreleased
-
 - A sync or repeated webhook no longer brings back what you deleted, restores a value you replaced, or counts one play twice.
 - Spoilers stay hidden in notes, comments and feeds; merging an entry no longer returns an error.
 - Long names no longer widen pages or split words on narrow screens.
 - The "+" button on game cards works, history entries written by a sync can be deleted, and hand-made entries no longer offer a metadata sync.
+- Settings > Advanced has a problem report to attach to a bug report: what failed and where in the code, with no titles, names, addresses or keys. `manage.py diagnostics` prints it too.
 - A calendar refresh no longer fails when a provider lists one episode number twice.
 - Cards keep less empty space beside their buttons, and the progress bar shows along the bottom of a card.
 

@@ -7,6 +7,7 @@ src/staticfiles
 site
 src/db/db.sqlite3
 src/db/cache/
+src/db/diagnostics.*
 src/db/posters/
 src/db/secret_key
 db.sqlite3-shm

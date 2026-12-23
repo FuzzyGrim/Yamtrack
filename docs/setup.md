@@ -87,6 +87,8 @@ If you see `403 Forbidden` behind a proxy, check that `URLS` exactly matches the
 
 ## Troubleshooting
 
+Reporting a bug: **Settings > Advanced > Download report** gives the warnings and errors with every value removed: no titles, names, addresses or keys, only error types, code locations and URL patterns. If pages do not load, run `docker exec medialedger python manage.py diagnostics`. The raw file is `db/diagnostics.jsonl`, stripped the same way.
+
 Check the MediaLedger container logs:
 
 ```bash

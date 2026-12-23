@@ -19,8 +19,8 @@ Description of what you expected to happen.
 **Screenshots**
 If applicable, add screenshots to help explain your problem.
 
-**Error logs**
- If you have any error logs, paste them here:
+**Problem report**
+Settings > Advanced > Download report, then attach or paste it. It has no titles, names, addresses or keys. If pages do not load: `docker exec medialedger python manage.py diagnostics`.
 
 **MediaLedger version**:
 **Database**: SQLite (default) or PostgreSQL
