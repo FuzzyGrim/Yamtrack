@@ -101,7 +101,7 @@ def _extras(request, user, item):
                 hidden=False,
                 status=Entitlement.Status.ACTIVE,
             ).values_list("store", flat=True)
-            extras["holdings"] = sorted({*forms, *stores})
+            extras["holdings"] = sorted({*forms, *stores} - {"local"})
     if item.media_type == MediaTypes.TV.value:
         seasons = list(
             Season.objects.filter(user=user, related_tv__item=item)

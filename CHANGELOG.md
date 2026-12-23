@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A game held in the "local" store shows no store label.
+
 - Popups opened from a list row cover the screen again instead of opening inside the row.
 - Phones no longer zoom into form fields, buttons show a pointer, native date pickers and scrollbars are dark, and uploaded avatars keep the right way up.
 - The same title in two sections of the public page no longer shares one popup; buttons and fields that had only an icon now have a name.

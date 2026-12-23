@@ -85,6 +85,21 @@ class Standing(TestCase):
         self.assertIsNone(got["engagement"])
         self.assertFalse(got["planned"])
 
+    def test_local_store_is_never_named(self):
+        """A game with no shop behind it shows no store label at all."""
+        Entitlement.objects.create(
+            user=self.user, work=self.work, source="t", source_ref="1", store="local"
+        )
+        self.client.force_login(self.user)
+        for url in (
+            reverse("ml_work", args=[self.work.id]),
+            reverse("ml_library"),
+        ):
+            page = self.client.get(url).content.decode()
+            self.assertNotIn(">local", page, url)
+            self.assertNotIn("held: local", page, url)
+            self.assertNotIn("not held", page, url)
+
     def test_planned_and_not_held(self):
         """A want for something not owned."""
         wants.add_want(self.user, self.work)

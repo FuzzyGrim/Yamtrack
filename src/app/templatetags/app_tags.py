@@ -968,3 +968,9 @@ def entry_url(context, item):
         if item.media_type == MediaTypes.GAME.value:
             return reverse("public_game", args=[owner.username, item.id])
     return media_url(item)
+
+
+@register.filter
+def named_stores(labels):
+    """Drop the "local" store: a game with no shop behind it shows no label."""
+    return [label for label in labels or [] if label != "local"]

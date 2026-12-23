@@ -1,6 +1,9 @@
+{% load app_tags %}
 <div class="ml-where mt-3" id="where">
   <span class="ml-chip">{% if where.engagement %}List: {{ where.engagement }}{% else %}not on a list{% endif %}</span>
-  <span class="ml-chip {% if where.held %}ml-chip-own{% else %}ml-chip-none{% endif %}">{% if where.held %}held: {{ where.held|join:", " }}{% else %}not held{% endif %}</span>
+  {% with held=where.held|named_stores %}{% if held or not where.held %}
+  <span class="ml-chip {% if held %}ml-chip-own{% else %}ml-chip-none{% endif %}">{% if held %}held: {{ held|join:", " }}{% else %}not held{% endif %}</span>
+  {% endif %}{% endwith %}
   {% if where.available %}<span class="ml-chip ml-chip-on">on {% for s in where.available %}{{ s|title }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
   {% if where.planned %}
     <form method="post" action="{% url 'ml_want_start' work.id %}" hx-post="{% url 'ml_want_start' work.id %}" hx-target="#where" hx-swap="outerHTML">{% csrf_token %}<button class="ml-chip ml-chip-act">Start</button></form>

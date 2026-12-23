@@ -7,7 +7,7 @@
       <div class="w-full rounded-md bg-[#2c3136] flex items-center justify-center text-xs text-gray-500 p-2 text-center">{{ e.work.title }}</div>
     {% endif %}
     <div class="mt-1.5 ml-lib-name font-medium text-white" title="{{ e.work.title }}">{{ e.work.title }}</div>
-    <div class="mt-0.5 flex flex-wrap gap-1 uppercase">{% for s in e.store_list %}<span class="ml-os">{{ s }}</span>{% empty %}<span class="ml-os">{{ e.stores|default:e.store }}</span>{% endfor %}</div>
+    <div class="mt-0.5 flex flex-wrap gap-1 uppercase">{% for s in e.store_list %}{% if s != "local" %}<span class="ml-os">{{ s }}</span>{% endif %}{% empty %}{% if e.store != "local" %}<span class="ml-os">{{ e.stores|default:e.store }}</span>{% endif %}{% endfor %}</div>
   {% if public %}</div>{% else %}</a>{% endif %}
   {% if not public and e.work.item %}
     <a href="{{ e.work.item|media_url }}" class="ml-lib-game" title="Open the game page">game</a>

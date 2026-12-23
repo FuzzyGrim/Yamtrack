@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load app_tags %}
 {% block title %}Wants{% endblock title %}
 {% block content %}
   <div class="mb-5">
@@ -37,7 +38,7 @@
             <span>{{ i.work.kind }}</span>
             {% if i.priority_label %}<span>{{ i.priority_label }} priority</span>{% endif %}
             {% if i.planned_for %}<span>{{ i.planned_for }}</span>{% endif %}
-            {% if i.held %}<span class="text-emerald-400">held: {{ i.held|join:", " }}</span>{% else %}<span class="text-gray-500">not held</span>{% endif %}
+            {% with held=i.held|named_stores %}{% if held %}<span class="text-emerald-400">held: {{ held|join:", " }}</span>{% elif not i.held %}<span class="text-gray-500">not held</span>{% endif %}{% endwith %}
             {% if i.available %}<span class="text-sky-400">on {{ i.available|join:", " }}</span>{% endif %}
           </div>
           {% if i.note %}<p class="mt-2 text-sm text-gray-300">{{ i.note }}</p>{% endif %}

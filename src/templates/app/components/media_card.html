@@ -21,7 +21,7 @@
       <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>{{ media.status|status_for:item.media_type }}</span>
       {% if item.release_year %}<span class="text-gray-400">{{ item.release_year }}</span>{% endif %}
     </span>
-    {% if media.held %}<span class="mt-1.5 block text-xs text-gray-400 ml-held">Held: {{ media.held|join:", " }}</span>{% endif %}
+    {% with held=media.held|named_stores %}{% if held %}<span class="mt-1.5 block text-xs text-gray-400 ml-held">Held: {{ held|join:", " }}</span>{% endif %}{% endwith %}
     {% include "app/components/media_facts.html" %}
     {% if media.facts %}<dl class="ml-rec-fields mt-1">{% for name, value in media.facts %}<div><dt>{{ name }}</dt><dd>{% field_display name value %}</dd></div>{% endfor %}</dl>{% endif %}
     {% include "app/components/media_snippet.html" %}

@@ -16,7 +16,7 @@
       {% for tag in media.tags %}<span class="ml-os">{{ tag }}</span>{% endfor %}
       {% if media.warnings %}<span class="text-amber-400">{% trans "Warnings" %}: {{ media.warnings }}</span>{% endif %}
     </div>
-    {% if media.held %}<div class="mt-1 text-xs text-gray-400 ml-held">Held: {{ media.held|join:", " }}</div>{% endif %}
+    {% with held=media.held|named_stores %}{% if held %}<div class="mt-1 text-xs text-gray-400 ml-held">Held: {{ held|join:", " }}</div>{% endif %}{% endwith %}
     <div class="ml-col-comment">{% include "app/components/media_snippet.html" %}</div>
     {% if media.facts %}<dl class="ml-rec-fields">{% for name, value in media.facts %}<div><dt>{{ name }}</dt><dd>{% field_display name value %}</dd></div>{% endfor %}</dl>{% endif %}
   </div>
