@@ -44,8 +44,8 @@
   </div>
   {% if missing_art %}<p class="text-sm mb-3"><a class="text-indigo-300 hover:underline" href="{% url 'ml_missing_art' owner.username|default:user.username %}">{{ missing_art }} album{{ missing_art|pluralize }} without artwork</a></p>{% endif %}
   <h2 class="font-medium mb-3">Recent listens</h2>
-  <div class="rounded-lg bg-[#2c3136] overflow-hidden">
-    <table class="w-full text-sm">
+  <div class="rounded-lg bg-[#2c3136] overflow-x-auto">
+    <table class="w-full text-sm ml-listen-table">
       <tbody>
         {% for l in recent %}
           <tr class="border-t border-[#23272b] first:border-0 hover:bg-[#363c42]">

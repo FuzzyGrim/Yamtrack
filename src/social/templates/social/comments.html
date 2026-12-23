@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load app_tags %}
 {% block title %}Friends and plans{% endblock title %}
 {% block content %}
   <h1 class="text-2xl font-semibold mb-4">Comments on {{ work.title }}</h1>
@@ -6,7 +6,7 @@
   {% for c in comments %}
     <div class="border-t border-[#2c3136] py-2 text-sm {% if c.parent_id %}ml-6{% endif %}">
       <span class="text-gray-400">{{ c.author.username }}, {{ c.get_visibility_display }}{% if c.spoiler %}, spoiler{% endif %}</span>
-      {% if c.spoiler %}<details><summary>Show</summary>{{ c.body|linebreaks }}</details>{% else %}{{ c.body|linebreaks }}{% endif %}
+      {% if c.spoiler %}<details><summary>Spoiler, click to show</summary>{{ c.body|spoilers|linebreaks }}</details>{% else %}{{ c.body|spoilers|linebreaks }}{% endif %}
       <form method="post" class="mt-1">{% csrf_token %}<input type="hidden" name="parent" value="{{ c.id }}"><input name="body" placeholder="Reply" class="bg-[#2c3136] rounded px-2 py-1"><input type="hidden" name="visibility" value="{% if c.visibility != 'group' %}{{ c.visibility }}{% elif c.author == user %}group:{{ c.group_id }}{% else %}private{% endif %}"><button class="text-indigo-400">Reply</button></form>
     </div>
   {% empty %}<p class="text-gray-400">No comments.</p>{% endfor %}

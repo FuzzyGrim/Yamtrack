@@ -39,6 +39,41 @@ def _spoilers(text):
     return "".join(out)
 
 
+# a spoiler may wrap lines, but never a paragraph, table row or code fence
+SPAN = re.compile(
+    r"\|\|((?:(?!\|\||\n[ \t]*\n|\n[ \t]*\||\n[ \t]*```).)+)\|\|", re.DOTALL
+)
+# what a later line keeps outside its spoiler: quote, list and heading markers
+PREFIXED = re.compile(r"^(\s*(?:(?:&gt;|>|#{1,4}|[-*+])\s+)?)(.*)$")
+
+
+def spread(text):
+    """Close and reopen a spoiler at each line end, so lines render alone."""
+
+    def per_line(match):
+        first, *rest = match[1].split("\n")
+        lines = [("", first), *(PREFIXED.match(line).groups() for line in rest)]
+        return "\n".join(f"{p}||{t}||" if t.strip() else p + t for p, t in lines)
+
+    return SPAN.sub(per_line, text.replace("\r\n", "\n"))
+
+
+def redact(text):
+    """Return plain text with every spoiler taken out, for feeds and attributes."""
+    return SPAN.sub("[spoiler]", str(text or "").replace("\r\n", "\n"))
+
+
+def close(text):
+    """Return shortened text with its cut-off spoiler closed again."""
+    return f"{text}||" if text.count("||") % 2 else text
+
+
+def spoilers(text):
+    """Return escaped plain text whose ||spoilers|| are click-to-reveal."""
+    lines = spread(str(escape(text or ""))).split("\n")
+    return mark_safe("\n".join(map(_spoilers, lines)))  # noqa: S308
+
+
 def _inline(text):
     text = _spoilers(text)
     text = LINK.sub(lambda m: LINK_HTML.format(m.group(2), m.group(1)), text)
@@ -49,7 +84,7 @@ def _inline(text):
 def render(text):
     """Return safe HTML for a review."""
     blocks = []
-    for para in escape(text or "").replace("\r\n", "\n").split("\n\n"):
+    for para in spread(str(escape(text or ""))).split("\n\n"):
         lines = para.split("\n")
         if all(line.startswith("&gt;") for line in lines if line):
             quote = "<br>".join(_inline(line[4:].strip()) for line in lines)

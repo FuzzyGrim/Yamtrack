@@ -22,7 +22,7 @@
     <h2 class="font-semibold mb-2">Comments</h2>
     {% for c in comments %}
       <div class="border-t border-[#2c3136] py-2 text-sm">
-        {% if c.spoiler %}<details><summary>Spoiler, click to show</summary>{{ c.body|linebreaks }}</details>{% else %}{{ c.body|linebreaks }}{% endif %}
+        {% if c.spoiler %}<details><summary>Spoiler, click to show</summary>{{ c.body|spoilers|linebreaks }}</details>{% else %}{{ c.body|spoilers|linebreaks }}{% endif %}
       </div>
     {% endfor %}
   {% endif %}

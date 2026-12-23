@@ -5,7 +5,7 @@
   {% if work.cover %}<div class="ml-work-backdrop ml-work-backdrop-blur" style="background-image: url('{{ work.cover }}')" aria-hidden="true"></div>{% endif %}
   <div class="flex gap-6 ml-work-cols">
     {% if work.cover %}<img src="{{ work.cover }}" alt="" class="w-40 rounded-lg self-start">{% endif %}
-    <div class="flex-1 space-y-4">
+    <div class="min-w-0 flex-1 space-y-4">
       <div>
         <h1 class="text-3xl font-semibold">{{ work.title }}</h1>
         <p class="text-gray-400 text-sm">
@@ -79,7 +79,7 @@
         </form>
         {% if history %}
           <h3 class="font-medium mt-4 text-sm text-gray-400">History</h3>
-          <ul class="text-sm">{% for h in history %}<li class="py-1"><span class="text-gray-500">{{ h.date|date:"d-m-Y" }}</span> {% for c in h.changes %}{{ c.description }}{% if not forloop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ul>
+          <ul class="text-sm">{% for h in history %}<li class="py-1"><span class="text-gray-500">{{ h.date|date:"d-m-Y" }}</span> {% for c in h.changes %}{{ c.description|spoilers }}{% if not forloop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ul>
         {% endif %}
       </section>
 

@@ -5,6 +5,7 @@ The tracker history and the listens have their own readers; app.activity merges 
 
 from django.urls import reverse
 
+from ledger import richtext
 from ledger.models import Experience, Plan
 from social.models import Comment, PlanItem
 
@@ -29,7 +30,12 @@ def _entry(key, when, title, text, url, words=""):
         "changes": [],
         "accent": "default",
         "kind": "activity",
-        "event": {"title": title, "text": text, "url": url, "words": words[:WORDS]},
+        "event": {
+            "title": title,
+            "text": text,
+            "url": url,
+            "words": richtext.close(words[:WORDS]),
+        },
     }
 
 

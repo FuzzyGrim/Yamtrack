@@ -45,7 +45,7 @@
               {% for tag in t.tags %}<span>#{{ tag }}</span>{% endfor %}
               <span>{{ t.updated_at|date:"Y-m-d" }}</span>
             </div>
-            {% if t.text %}<p class="text-sm mt-1" style="white-space: pre-wrap">{{ t.text }}</p>{% endif %}
+            {% if t.text %}<p class="text-sm mt-1" style="white-space: pre-wrap">{{ t.text|spoilers }}</p>{% endif %}
             {% if not readonly %}<div x-show="editOpen" x-cloak class="mt-2">{% include "listens/_take.html" with kind=t.kind subject=t.subject take=t %}</div>{% endif %}
           </div>
           {% if not readonly %}
@@ -65,7 +65,7 @@
           <div class="mm-main">
             <span class="mm-chip mm-react ml-take-kind">{% if n.reaction %}{{ n.reaction }}{% else %}note{% endif %}</span>
             <a class="mm-title" style="display:block" href="{% url 'ml_track_page' owner.username|default:user.username n.track_id %}">{{ n.track.title }}</a> <span class="block text-gray-400 text-sm">{% artist_links n.track.artist_text %}</span>
-            {% if n.text %}<p class="text-sm mt-1">{{ n.text }}</p>{% endif %}
+            {% if n.text %}<p class="text-sm mt-1">{{ n.text|spoilers }}</p>{% endif %}
             <div class="mm-facts"><span>{{ item.plays }} listen{{ item.plays|pluralize }}</span><span>{{ n.created_at|date:"Y-m-d H:i" }}</span></div>
             {% if not readonly %}<form x-show="editOpen" x-cloak method="post" action="{% url 'ml_note_edit' owner.username|default:user.username n.pk %}" class="mm-form space-y-2 mt-2">{% csrf_token %}
               <input type="hidden" name="next" value="{{ request.get_full_path }}">

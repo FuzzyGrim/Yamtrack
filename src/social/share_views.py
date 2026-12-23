@@ -16,6 +16,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST, require_safe
 
 from catalog.models import Work
+from ledger import richtext
 from ledger.models import Opinion, Progress
 from lists.models import CustomList
 from social import access, privacy, wants
@@ -253,7 +254,7 @@ def feed(request, username):
         (
             e["work"].title,
             reverse("ml_shared_work", args=[owner.username, e["work"].pk]),
-            "" if e["spoiler"] else e["review"],
+            "" if e["spoiler"] else richtext.redact(e["review"]),
             e["when"] if dates else None,
         )
         for e in entries

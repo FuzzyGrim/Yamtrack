@@ -13,7 +13,7 @@ from unidecode import unidecode
 
 from app import breakdown, config, formatters, helpers, overview, title_notes
 from app.models import CHILD_TYPES, NO_END_STATUSES, MediaTypes, Sources, Status
-from ledger.richtext import _spoilers as richtext_spoilers
+from ledger import richtext
 from users.models import WATCH_PROVIDER_REGION_UNSET
 
 register = template.Library()
@@ -438,11 +438,23 @@ _MD_INLINE = [
 
 
 @register.filter
+def spoilers(text):
+    """Plain text with its ||spoilers|| hidden; line breaks stay as typed."""
+    return richtext.spoilers(text)
+
+
+@register.filter
+def redact(text):
+    """Plain text without its spoilers, for attributes."""
+    return richtext.redact(text)
+
+
+@register.filter
 def md(text):  # noqa: C901, PLR0912, PLR0915
     """Render a small safe Markdown subset: escape first, then format."""
     out, in_list, in_table = [], False, False
     fence = None  # (language, lines) while inside a ``` block
-    for raw in str(text or "").replace("\r", "").split("\n"):
+    for raw in richtext.spread(str(text or "")).replace("\r", "").split("\n"):
         mark = re.match(r"^\s*```(\w*)\s*$", raw)
         if fence is not None:
             if mark:
@@ -462,7 +474,7 @@ def md(text):  # noqa: C901, PLR0912, PLR0915
                 in_table = False
             fence = (mark.group(1).lower(), [])
             continue
-        line = richtext_spoilers(escape(raw.rstrip()))
+        line = richtext._spoilers(escape(raw.rstrip()))
         line = _MD_SAFE_TAGS.sub(r"<\1\2>", line)
         if _MD_BLOCK_TAG.match(line.strip()):
             if in_table:

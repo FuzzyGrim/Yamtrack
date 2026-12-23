@@ -4,5 +4,5 @@
     {% if take.loved %}<span>loved</span>{% endif %}
     {% for tag in take.tags %}<span>#{{ tag }}</span>{% endfor %}
   </div>
-  {% if take.text %}<p class="mm-snip">{{ take.text }}</p>{% endif %}
+  {% if take.text %}<p class="mm-snip">{{ take.text|spoilers }}</p>{% endif %}
 {% endif %}

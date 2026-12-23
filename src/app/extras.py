@@ -32,7 +32,7 @@ from app.templatetags.app_tags import media_url
 from catalog.models import ExternalId, Kind
 from events.models import Event
 from integrations import arr
-from ledger import suggest
+from ledger import richtext, suggest
 from listens import live
 from listens.models import Artist, Listen, ListenSource, Outbound
 from ownership.models import Entitlement, Possession
@@ -236,7 +236,7 @@ def media_feed(request, username, media_type):
             {
                 "title": f"{m.item.title} ({m.status})",
                 "link": reverse("public_title", args=[user.username, m.item_id]),
-                "text": m.notes,
+                "text": richtext.redact(m.notes),
                 "when": m.created_at,
                 "id": f"{media_type}:{m.pk}",
             }

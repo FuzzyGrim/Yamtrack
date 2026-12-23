@@ -8,7 +8,7 @@
         {% if take.loved %}<span>loved</span>{% endif %}
         {% for tag in take.tags %}<span>#{{ tag }}</span>{% endfor %}
       </div>
-      {% if take.text %}<p class="text-sm mt-1" style="white-space: pre-wrap">{{ take.text }}</p>{% endif %}
+      {% if take.text %}<p class="text-sm mt-1" style="white-space: pre-wrap">{{ take.text|spoilers }}</p>{% endif %}
     </section>
   {% endif %}
 {% else %}

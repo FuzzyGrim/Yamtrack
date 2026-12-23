@@ -11,6 +11,7 @@ from django.utils.translation import gettext, pgettext, pgettext_lazy
 from app import config, helpers, journal_kind
 from app.models import DATE_PRECISIONS, MediaTypes, Status
 from app.templatetags import app_tags
+from ledger import richtext
 
 # Status phrases per activity ("watch", "read" or "play", see config), written
 # as whole sentences so each language can phrase them naturally.
@@ -576,7 +577,7 @@ def _note_text(text):
     """Return the comment itself, shortened, instead of a label about it."""
     text = " ".join(str(text).split())
     if len(text) > NOTE_PREVIEW:
-        return text[: NOTE_PREVIEW - 1].rstrip() + chr(0x2026)
+        return richtext.close(text[: NOTE_PREVIEW - 1].rstrip()) + chr(0x2026)
     return text
 
 
