@@ -323,6 +323,9 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Logging
 # https://docs.djangoproject.com/en/stable/topics/logging/
+# what Settings > Advanced hands out: warnings and errors with every value removed
+DIAGNOSTICS_FILE = BASE_DIR / "db" / "diagnostics.jsonl"
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -360,8 +363,15 @@ LOGGING = {
             "formatter": "verbose",
             "level": "DEBUG" if DEBUG else "INFO",
         },
+        "diagnostics": {
+            "class": "config.diagnostics.DiagnosticsHandler",
+            "level": "WARNING",
+        },
     },
-    "root": {"handlers": ["console"], "level": "DEBUG" if DEBUG else "INFO"},
+    "root": {
+        "handlers": ["console", "diagnostics"],
+        "level": "DEBUG" if DEBUG else "INFO",
+    },
 }
 
 # Internationalization
