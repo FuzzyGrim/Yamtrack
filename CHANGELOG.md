@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The profile photo loads for visitors on a public profile.
+
 - A game held in the "local" store shows no store label.
 
 - Popups opened from a list row cover the screen again instead of opening inside the row.

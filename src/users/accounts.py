@@ -4,6 +4,7 @@ import io
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
+from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.http import Http404, HttpResponse
@@ -90,11 +91,14 @@ def upload_avatar(request):
     return redirect("account")
 
 
+@login_not_required
 @require_GET
 def avatar(request, username):
-    """Serve a profile photo to you, your sub-accounts and your owners."""
+    """Serve a profile photo: a public profile's to anyone, else only to family."""
     target = get_object_or_404(get_user_model(), username=username)
-    if not _same_or_related(request.user, target) or not target.avatar:
+    viewer = request.user
+    family = viewer.is_authenticated and _same_or_related(viewer, target)
+    if not target.avatar or (target.profile_private and not family):
         raise Http404
     response = HttpResponse(bytes(target.avatar), content_type="image/jpeg")
     response["Cache-Control"] = "private, max-age=300"

@@ -26,6 +26,21 @@ class AccountTests(TestCase):
         self.main.refresh_from_db()
         self.assertEqual(self.main.theme, "nord")
 
+    def test_a_public_profile_shows_its_photo_to_visitors(self):
+        """Signed out, the photo loads for a public profile and no other."""
+        url = reverse("avatar", args=["main"])
+        buf = io.BytesIO()
+        Image.new("RGB", (50, 50), "red").save(buf, "PNG")
+        self.client.post(
+            reverse("upload_avatar"),
+            {"avatar": SimpleUploadedFile("a.png", buf.getvalue(), "image/png")},
+        )
+        self.client.logout()
+        self.model.objects.filter(username="main").update(profile_private=False)
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.model.objects.filter(username="main").update(profile_private=True)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
     def test_avatar_upload_is_resized_and_private(self):
         """A photo becomes a square JPEG; strangers cannot read it."""
         buf = io.BytesIO()
