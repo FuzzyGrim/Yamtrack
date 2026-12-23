@@ -50,12 +50,12 @@
     <div class="flex flex-wrap justify-center items-center mt-8 gap-x-2 gap-y-3">
       {# Previous button #}
       {% if data.page > 1 %}
-        <a href="?q={{ request.GET.q|urlencode }}&media_type={{ media_type }}{% if source %}&source={{ source }}{% endif %}&page={{ data.page|add:'-1' }}&layout={{ layout }}"
+        <a aria-label="Previous page" href="?q={{ request.GET.q|urlencode }}&media_type={{ media_type }}{% if source %}&source={{ source }}{% endif %}&page={{ data.page|add:'-1' }}&layout={{ layout }}"
            class="p-2 rounded-md bg-[#2a2f35] text-white hover:bg-[#39404b]">
           {% include "app/icons/chevron-left.svg" with classes="w-5 h-5" %}
         </a>
       {% else %}
-        <button class="p-2 rounded-md bg-gray-700 text-gray-500 cursor-not-allowed"
+        <button aria-label="Previous page" class="p-2 rounded-md bg-gray-700 text-gray-500 cursor-not-allowed"
                 disabled>{% include "app/icons/chevron-left.svg" with classes="w-5 h-5" %}</button>
       {% endif %}
 
@@ -77,12 +77,12 @@
 
       {# Next button #}
       {% if data.page < data.total_pages %}
-        <a href="?q={{ request.GET.q|urlencode }}&media_type={{ media_type }}{% if source %}&source={{ source }}{% endif %}&page={{ data.page|add:'1' }}&layout={{ layout }}"
+        <a aria-label="Next page" href="?q={{ request.GET.q|urlencode }}&media_type={{ media_type }}{% if source %}&source={{ source }}{% endif %}&page={{ data.page|add:'1' }}&layout={{ layout }}"
            class="p-2 rounded-md bg-[#2a2f35] text-white hover:bg-[#39404b]">
           {% include "app/icons/chevron-right.svg" with classes="w-5 h-5" %}
         </a>
       {% else %}
-        <button class="p-2 rounded-md bg-gray-700 text-gray-500 cursor-not-allowed"
+        <button aria-label="Next page" class="p-2 rounded-md bg-gray-700 text-gray-500 cursor-not-allowed"
                 disabled>{% include "app/icons/chevron-right.svg" with classes="w-5 h-5" %}</button>
       {% endif %}
     </div>

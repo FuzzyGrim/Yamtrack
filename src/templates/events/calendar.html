@@ -17,12 +17,12 @@
       <div class="flex items-center gap-4">
         <div class="flex items-center bg-[#39404b] rounded-md p-1">
           <a class="p-2 hover:bg-[#454d5a] rounded-md transition-colors"
-             href="{% url 'calendar' %}?month={{ prev_month }}&year={{ prev_year }}&view={{ view_type }}">
+             href="{% url 'calendar' %}?month={{ prev_month }}&year={{ prev_year }}&view={{ view_type }}" aria-label="{% trans 'Previous month' %}">
             {% include "app/icons/chevron-left.svg" with classes="w-5 h-5" %}
           </a>
           <h2 class="px-4 text-lg font-semibold min-w-40 text-center">{{ month_name|capfirst }} {{ year }}</h2>
           <a class="p-2 hover:bg-[#454d5a] rounded-md transition-colors"
-             href="{% url 'calendar' %}?month={{ next_month }}&year={{ next_year }}&view={{ view_type }}">
+             href="{% url 'calendar' %}?month={{ next_month }}&year={{ next_year }}&view={{ view_type }}" aria-label="{% trans 'Next month' %}">
             {% include "app/icons/chevron-right.svg" with classes="w-5 h-5" %}
           </a>
         </div>
@@ -42,17 +42,17 @@
 
         <div class="bg-[#39404b] rounded-md p-1 space-x-0.5 flex">
           <a class="p-2 rounded-md transition-colors cursor-pointer {% if view_type == 'grid' %}bg-indigo-600 text-white{% else %}hover:bg-[#454d5a]{% endif %}"
-             href="{% url 'calendar' %}?month={{ month }}&year={{ year }}&view=grid">
+             href="{% url 'calendar' %}?month={{ month }}&year={{ year }}&view=grid" aria-label="{% trans 'Grid view' %}">
             {% include "app/icons/grid.svg" with classes="w-4 h-4" %}
           </a>
           <a class="p-2 rounded-md transition-colors cursor-pointer {% if view_type == 'list' %}bg-indigo-600 text-white{% else %}hover:bg-[#454d5a]{% endif %}"
-             href="{% url 'calendar' %}?month={{ month }}&year={{ year }}&view=list">
+             href="{% url 'calendar' %}?month={{ month }}&year={{ year }}&view=list" aria-label="{% trans 'List view' %}">
             {% include "app/icons/list.svg" with classes="w-4 h-4" %}
           </a>
         </div>
 
         <a class="p-3 text-sm bg-[#39404b] hover:bg-[#454d5a] rounded-md transition-colors"
-           href="{% url 'export_calendar' %}">
+           href="{% url 'export_calendar' %}" aria-label="{% trans 'Export calendar' %}">
           {% include "app/icons/download.svg" with classes="w-4 h-4" %}
         </a>
       </div>

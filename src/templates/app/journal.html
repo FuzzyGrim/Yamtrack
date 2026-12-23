@@ -50,14 +50,14 @@
                     :class="{'bg-indigo-600 text-white': selectedRange === range.key, 'hover:bg-[#39404b] text-gray-200': selectedRange !== range.key}"
                     class="flex items-center justify-between p-3 rounded-md text-left text-sm transition-all cursor-pointer">
               <span x-text="range.label"></span>
-              <div x-show="selectedRange === range.key">{% include "app/icons/checkmark.svg" with classes="w-4 h-4" %}</div>
+              <div x-show="selectedRange === range.key" x-cloak>{% include "app/icons/checkmark.svg" with classes="w-4 h-4" %}</div>
             </button>
           </template>
         </div>
       </div>
 
       <!-- Custom Range Tab -->
-      <div x-show="activeTab === 'custom'" class="p-4">
+      <div x-show="activeTab === 'custom'" x-cloak class="p-4">
         <div class="space-y-4">
           <div class="grid grid-cols-2 gap-4">
             <div>

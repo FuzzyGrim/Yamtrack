@@ -24,7 +24,7 @@
             <span>{{ current_sort_label }}</span>
             {% include "app/icons/chevron-down.svg" with classes="w-4 h-4 text-gray-400" %}
           </button>
-          <div x-show="open"
+          <div x-show="open" x-cloak
                x-transition:enter="transition ease-out duration-100"
                x-transition:enter-start="transform opacity-0 scale-95"
                x-transition:enter-end="transform opacity-100 scale-100"

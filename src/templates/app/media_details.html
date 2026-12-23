@@ -51,7 +51,7 @@
                    :class="{ 'rotate-180': menuOpen }">{% include "app/icons/chevron-down.svg" %}</div>
             </button>
 
-            <div x-show="menuOpen"
+            <div x-show="menuOpen" x-cloak
                  x-transition:enter="transition ease-out duration-200"
                  x-transition:enter-start="opacity-0 transform scale-95"
                  x-transition:enter-end="opacity-100 transform scale-100"
@@ -71,7 +71,7 @@
             </div>
 
             {# Create Track Modal #}
-            <div x-show="createOpen"
+            <div x-show="createOpen" x-cloak
                  class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
               <div class="w-152 max-h-[90vh] px-4 md:px-0 relative z-60"
                    @click.outside="createOpen = false">
@@ -81,7 +81,7 @@
           {% endif %}
 
           {# Track Modal #}
-          <div x-show="trackOpen"
+          <div x-show="trackOpen" x-cloak
                class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
             <div class="w-152 max-h-[90vh] px-4 md:px-0 relative z-60"
                  @click.outside="trackOpen = false"
@@ -114,7 +114,7 @@
                 <span class="text-sm font-medium">{{ media.season_title }}</span>
                 <div class="w-4 h-4" :class="{ 'rotate-180': open }">{% include "app/icons/chevron-down.svg" %}</div>
               </button>
-              <div x-show="open"
+              <div x-show="open" x-cloak
                    x-transition:enter="transition ease-out duration-200"
                    x-transition:enter-start="opacity-0 transform scale-95"
                    x-transition:enter-end="opacity-100 transform scale-100"
@@ -167,7 +167,7 @@
             <p x-ref="synopsisText"
                :class="isExpanded ? '' : '{% if media.media_type == MediaTypes.SEASON.value %}line-clamp-4{% else %}line-clamp-5{% endif %}'"
                class="text-gray-300 text-pretty">{{ media.synopsis|linebreaksbr|safe }}</p>
-            <button x-show="isClamped"
+            <button x-show="isClamped" x-cloak
                     @click="isExpanded = !isExpanded"
                     class="text-indigo-400 hover:text-indigo-300 text-sm mt-2 focus:outline-none transition-colors cursor-pointer">
               <span x-text="isExpanded ? '{{ show_less_label|escapejs }}' : '{{ read_more_label|escapejs }}'"></span>
@@ -224,7 +224,7 @@
               </div>
 
               <!-- Rating popup -->
-              <div x-show="showRatingPopup"
+              <div x-show="showRatingPopup" x-cloak
                    @click.outside="showRatingPopup = false; isHovering = false"
                    class="absolute left-0 top-full mt-2 p-3 bg-[#2a2f35] rounded-lg shadow-lg z-10 w-62.5 border border-gray-700"
                    @mouseenter="isHovering = true"
@@ -337,7 +337,7 @@
               <span class="font-medium">{% trans "Add to lists" %}</span>
             </button>
 
-            <div x-show="listsOpen"
+            <div x-show="listsOpen" x-cloak
                  @keydown.escape.window="listsOpen = false"
                  class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
               <div class="w-96 max-h-[90vh] px-4 md:px-0 relative z-60"
@@ -362,7 +362,7 @@
               <span class="font-medium">{% trans "Activity history" %}</span>
             </button>
 
-            <div x-show="historyOpen"
+            <div x-show="historyOpen" x-cloak
                  @keydown.escape.window="historyOpen = false"
                  class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
               <div class="w-96 max-h-[90vh] px-4 md:px-0 relative z-60"
@@ -488,7 +488,7 @@
                 <p x-ref="notesText"
                    :class="isExpanded ? '' : 'line-clamp-3'"
                    class="text-sm text-gray-300 ml-md">{{ current_instance.notes|md }}</p>
-                <button x-show="isClamped"
+                <button x-show="isClamped" x-cloak
                         @click="isExpanded = !isExpanded"
                         class="text-indigo-400 hover:text-indigo-300 text-xs mt-1 focus:outline-none transition-colors cursor-pointer">
                   <span x-text="isExpanded ? '{{ show_less_label|escapejs }}' : '{{ read_more_label|escapejs }}'"></span>
@@ -602,7 +602,7 @@
                         {% include "app/icons/edit-flat.svg" with classes="w-4 h-4" %}
                       </button>
 
-                      <div x-show="trackOpen"
+                      <div x-show="trackOpen" x-cloak
                            @keydown.escape.window="trackOpen = false"
                            class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
                         <div class="w-152 max-h-[90vh] px-4 md:px-0 relative z-60"
@@ -648,7 +648,7 @@
                         <p x-ref="notesText"
                            :class="isExpanded ? '' : 'line-clamp-2'"
                            class="text-xs text-gray-300 italic">"{{ user_media.notes|spoilers|linebreaksbr }}"</p>
-                        <button x-show="isClamped"
+                        <button x-show="isClamped" x-cloak
                                 @click="isExpanded = !isExpanded"
                                 class="text-indigo-400 hover:text-indigo-300 text-xs mt-1 focus:outline-none transition-colors cursor-pointer">
                           <span x-text="isExpanded ? '{{ show_less_label|escapejs }}' : '{{ read_more_label|escapejs }}'"></span>
@@ -719,7 +719,7 @@
                                 {% include "app/icons/list-add.svg" with classes="w-4 h-4" %}
                               </button>
 
-                              <div x-show="listsOpen"
+                              <div x-show="listsOpen" x-cloak
                                    @keydown.escape.window="listsOpen = false"
                                    class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
                                 <div class="w-96 max-h-[90vh] px-4 md:px-0 relative z-60"
@@ -740,7 +740,7 @@
                                       @click="historyOpen = true">
                                 {% include "app/icons/history.svg" with classes="w-4 h-4" %}
                               </button>
-                              <div x-show="historyOpen"
+                              <div x-show="historyOpen" x-cloak
                                    @keydown.escape.window="historyOpen = false"
                                    class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
                                 <div class="w-96 max-h-[90vh] px-4 md:px-0 relative z-60"

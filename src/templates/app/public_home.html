@@ -30,7 +30,7 @@
       <h2 class="text-2xl font-semibold mb-4">{% trans "Latest reviews" %}</h2>
       <div class="media-grid ml-journal-grid">
         {% for media in latest_takes %}
-          {% include "app/components/media_card.html" with media=media item=media.item title=media.item media_type=media.item.media_type from_grid=True %}
+          {% include "app/components/media_card.html" with media=media item=media.item title=media.item media_type=media.item.media_type from_grid=True slot="-0" %}
         {% endfor %}
       </div>
     </section>
@@ -48,7 +48,7 @@
       <h2 class="text-2xl font-semibold mb-4">{% trans "Start here" %}</h2>
       <div class="media-grid ml-journal-grid">
         {% for media in best %}
-          {% include "app/components/media_card.html" with media=media item=media.item title=media.item media_type=media.item.media_type from_grid=True %}
+          {% include "app/components/media_card.html" with media=media item=media.item title=media.item media_type=media.item.media_type from_grid=True slot="-1" %}
         {% endfor %}
       </div>
     </section>
@@ -58,7 +58,7 @@
       <h2 class="text-2xl font-semibold mb-4">{% trans "In progress" %}</h2>
       <div class="media-grid ml-journal-grid">
         {% for media in in_progress %}
-          {% include "app/components/media_card.html" with media=media item=media.item title=media.item media_type=media.item.media_type from_grid=True %}
+          {% include "app/components/media_card.html" with media=media item=media.item title=media.item media_type=media.item.media_type from_grid=True slot="-2" %}
         {% endfor %}
       </div>
     </section>
@@ -80,7 +80,7 @@
       {% if not recent %}<p class="text-gray-400">{% trans "Nothing to show yet." %}</p>{% endif %}
       <div class="media-grid ml-journal-grid">
         {% for media in recent %}
-          {% include "app/components/media_card.html" with media=media item=media.item title=media.item media_type=media.item.media_type from_grid=True %}
+          {% include "app/components/media_card.html" with media=media item=media.item title=media.item media_type=media.item.media_type from_grid=True slot="-3" %}
         {% endfor %}
       </div>
     </section>

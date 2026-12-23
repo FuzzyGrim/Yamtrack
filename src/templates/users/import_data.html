@@ -168,7 +168,7 @@
               <input name="trakt_export_zip"
                      accept=".zip"
                      class="hidden"
-                     type="file"
+                     type="file" aria-label="{% trans 'File to import' %}"
                      :disabled="importFrequency !== 'once'"
                      @change="importFrequency === 'once' && $el.form.submit()">
               {% trans "Select ZIP File" %}
@@ -334,7 +334,7 @@
               <input name="yamtrack_csv"
                      accept=".csv"
                      class="hidden"
-                     type="file"
+                     type="file" aria-label="{% trans 'File to import' %}"
                      :disabled="importFrequency !== 'once'"
                      @change="importFrequency === 'once' && $el.form.submit()">
               {% trans "Select CSV File" %}
@@ -362,7 +362,7 @@
               <input name="hltb_csv"
                      accept=".csv"
                      class="hidden"
-                     type="file"
+                     type="file" aria-label="{% trans 'File to import' %}"
                      :disabled="importFrequency !== 'once'"
                      @change="importFrequency === 'once' && $el.form.submit()">
               {% trans "Select CSV File" %}
@@ -440,7 +440,7 @@
               <input name="imdb_csv"
                      accept=".csv"
                      class="hidden"
-                     type="file"
+                     type="file" aria-label="{% trans 'File to import' %}"
                      :disabled="importFrequency !== 'once'"
                      @change="importFrequency === 'once' && $el.form.submit()">
               {% trans "Select CSV File" %}
@@ -465,7 +465,7 @@
               <input name="csv"
                      accept=".csv"
                      class="hidden"
-                     type="file"
+                     type="file" aria-label="{% trans 'File to import' %}"
                      :disabled="importFrequency !== 'once'"
                      @change="importFrequency === 'once' && $el.form.submit()">
               {% trans "Select CSV File" %}
@@ -490,7 +490,7 @@
               <input name="csv"
                      accept=".csv"
                      class="hidden"
-                     type="file"
+                     type="file" aria-label="{% trans 'File to import' %}"
                      :disabled="importFrequency !== 'once'"
                      @change="importFrequency === 'once' && $el.form.submit()">
               {% trans "Select CSV File" %}
@@ -518,7 +518,7 @@
               <input name="goodreads_csv"
                      accept=".csv"
                      class="hidden"
-                     type="file"
+                     type="file" aria-label="{% trans 'File to import' %}"
                      :disabled="importFrequency !== 'once'"
                      @change="importFrequency === 'once' && $el.form.submit()">
               {% trans "Select CSV File" %}
@@ -552,7 +552,7 @@
                 <input type="hidden"
                        name="task_name"
                        value="{{ periodic_import.task.name }}">
-                <button class="text-red-400 hover:text-white p-2 rounded-md transition-all duration-200 hover:bg-red-500 cursor-pointer">
+                <button aria-label="Delete" class="text-red-400 hover:text-white p-2 rounded-md transition-all duration-200 hover:bg-red-500 cursor-pointer">
                   {% include "app/icons/trashcan.svg" with classes="w-4 h-4" %}
                 </button>
               </form>

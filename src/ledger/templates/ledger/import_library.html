@@ -19,7 +19,7 @@
         <option value="Owned">Put new games on the list as Owned, not planned</option>
         <option value="Wishlist">Put new games on the list as Wishlist</option>
       </select>
-      <input type="file" name="file">
+      <input type="file" name="file" aria-label="File to import">
       <button class="bg-indigo-600 rounded px-3 py-1">Import</button>
     </form>
     <form method="post" action="{% url 'import_steam' %}" class="rounded-lg bg-[#2c3136] p-4 space-y-3">

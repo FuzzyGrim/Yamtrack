@@ -37,7 +37,7 @@
     <div class="space-y-6 max-w-3xl">
       {% for o in reviews %}
         <article class="flex gap-4">
-          <a href="{% url 'ml_work' o.work.id %}" class="shrink-0">{% if o.work.cover %}<img class="w-16 aspect-[2/3] object-cover rounded bg-[#3e454d]" loading="lazy" src="{{ o.work.cover }}" alt="">{% else %}<div class="w-16 aspect-[2/3] rounded bg-[#3e454d]"></div>{% endif %}</a>
+          <a href="{% url 'ml_work' o.work.id %}" class="shrink-0" aria-label="{{ o.work.title }}">{% if o.work.cover %}<img class="w-16 aspect-[2/3] object-cover rounded bg-[#3e454d]" loading="lazy" src="{{ o.work.cover }}" alt="">{% else %}<div class="w-16 aspect-[2/3] rounded bg-[#3e454d]"></div>{% endif %}</a>
           <div class="min-w-0 flex-1">
             <h2 class="text-lg font-semibold"><a class="hover:text-indigo-400" href="{% url 'ml_work' o.work.id %}">{{ o.work.title }}</a>
               <span class="text-gray-500 text-sm font-normal">{{ o.work.get_kind_display }}{% if o.work.first_release_date %}, {{ o.work.first_release_date|date:"Y" }}{% endif %}</span>

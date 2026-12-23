@@ -87,7 +87,7 @@
            :class="{ 'ml-rail': rail }">
 
         {# Mobile menu overlay #}
-        <div x-show="isMobileMenuOpen"
+        <div x-show="isMobileMenuOpen" x-cloak
              class="fixed inset-0 bg-black/50 z-30 lg:hidden"
              @click="isMobileMenuOpen = false"></div>
 
@@ -278,7 +278,7 @@
                                  class="w-full py-2 pl-10 pr-4 text-sm text-gray-300 bg-[#272c31] rounded-l-md focus:outline-none focus:ring-2 focus:ring-[#4a9eff] focus:ring-inset placeholder-gray-500">
                           <button type="submit"
                                   aria-label="{% trans 'Search' %}"
-                                  class="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors duration-200 focus:outline-none cursor-pointer">
+                                  class="p-1 absolute left-1 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors duration-200 focus:outline-none cursor-pointer">
                             {% include "app/icons/magnifying-glass.svg" with classes="w-5 h-5" %}
 
                           </button>

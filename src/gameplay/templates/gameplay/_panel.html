@@ -34,8 +34,8 @@
   </ul>
   <form method="post" action="{% url 'gp_run' work_id %}" class="flex flex-wrap gap-2 mb-4 text-sm">{% csrf_token %}
     <input name="label" placeholder="Run (NG+, Hard...)" class="bg-[#23272b] rounded px-2 py-1">
-    <input name="started_on" type="date" class="bg-[#23272b] rounded px-2 py-1 scheme-dark">
-    <input name="ended_on" type="date" class="bg-[#23272b] rounded px-2 py-1 scheme-dark">
+    <input name="started_on" type="date" title="Started" aria-label="Started" class="bg-[#23272b] rounded px-2 py-1 scheme-dark">
+    <input name="ended_on" type="date" title="Ended" aria-label="Ended" class="bg-[#23272b] rounded px-2 py-1 scheme-dark">
     <input name="hours" placeholder="hours" class="bg-[#23272b] rounded px-2 py-1 w-20">
     <input name="outcome" placeholder="outcome" class="bg-[#23272b] rounded px-2 py-1 w-28">
     <button class="bg-indigo-600 rounded px-3 py-1">Add run</button>
@@ -67,7 +67,7 @@
   <details class="text-sm">
     <summary class="cursor-pointer text-indigo-400">Import data</summary>
     <form method="post" action="{% url 'gp_import' work_id %}" enctype="multipart/form-data" class="flex flex-wrap gap-2 mt-2">{% csrf_token %}
-      <input type="file" name="file" required>
+      <input type="file" name="file" aria-label="File" required>
       <select name="what" class="bg-[#23272b] rounded px-2 py-1">
         <option value="warframe">Warframe profile JSON</option>
         <option value="achievements">Achievements JSON</option>

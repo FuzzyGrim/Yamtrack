@@ -18,7 +18,7 @@
                    class="w-full rounded-md bg-[#39404b] px-3 py-2 text-sm text-white border border-gray-600 focus:border-indigo-500">
           </div>
           <ul class="px-2 pb-2 max-h-64 overflow-y-auto" x-show="hits.length" x-cloak>
-            <template x-for="hit in hits">
+            <template x-for="hit in hits" :key="hit.url + hit.label">
               <li>
                 <a :href="hit.url" @click.prevent="go(hit)" class="block rounded-md px-2 py-1 text-sm text-gray-200 hover:bg-[#313842]">
                   <span x-text="hit.label"></span><span class="block text-xs text-gray-500" x-text="hit.page"></span>

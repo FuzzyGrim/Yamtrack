@@ -33,7 +33,7 @@
       {% endif %}
 
       <div class="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 hover-tap:opacity-100{% if user.clickable_media_cards %} pointer-coarse:hidden{% endif %}">
-        <a href="{{ media.item|media_url }}" class="absolute inset-0 z-0"></a>
+        <a href="{{ media.item|media_url }}" class="absolute inset-0 z-0" aria-label="{{ media.item }}"></a>
 
         <div class="relative z-10 flex items-center justify-center space-x-2.5">
           <button class="cursor-pointer rounded-full bg-indigo-600 p-2.5 text-white transition-all duration-200 hover:scale-110 hover:bg-indigo-500 hover:shadow-[0_0_15px_rgba(99,102,241,0.5)]"
@@ -73,11 +73,11 @@
       {% if user.progress_bar %}<div class="h-1.25 {{ Status.PLANNING.value|status_background_color }}"></div>{% endif %}
     {% else %}
       <div id="progress-{{ media.item.media_type }}-{{ media.id }}">
-        {% include "app/components/progress_changer.html" with media=media user=user csrf_token=csrf_token MediaTypes=MediaTypes home_status=home_status only %}
+        {% include "app/components/progress_changer.html" with on_page=True media=media user=user csrf_token=csrf_token MediaTypes=MediaTypes home_status=home_status only %}
       </div>
     {% endif %}
 
-    <div x-show="trackOpen"
+    <div x-show="trackOpen" x-cloak
          @keydown.escape.window="trackOpen = false"
          class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div class="relative z-60 max-h-[90vh] w-152 px-4 md:px-0"
@@ -86,7 +86,7 @@
       </div>
     </div>
 
-    <div x-show="listsOpen"
+    <div x-show="listsOpen" x-cloak
          @keydown.escape.window="listsOpen = false"
          class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div class="relative z-60 max-h-[90vh] w-96 px-4 md:px-0"
@@ -95,7 +95,7 @@
       </div>
     </div>
 
-    <div x-show="historyOpen"
+    <div x-show="historyOpen" x-cloak
          @keydown.escape.window="historyOpen = false"
          class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div class="relative z-60 max-h-[90vh] w-96 px-4 md:px-0"

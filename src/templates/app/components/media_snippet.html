@@ -4,7 +4,7 @@
 {% if media.notes %}
   <div class="ml-snip" x-data="{ open: false, long: false }" x-init="long = $refs.text.scrollHeight > $refs.text.clientHeight">
     <div x-ref="text" class="ml-snip-text ml-md" :class="open && 'ml-snip-open'">{{ media.notes|md }}</div>
-    <button type="button" x-show="long" x-cloak @click="open = !open" class="text-xs text-indigo-300 hover:underline cursor-pointer" x-text="open ? '{% trans 'Less' %}' : '{% trans 'More' %}'">{% trans "More" %}</button>
+    <button type="button" x-show="long" x-cloak @click="open = !open" class="text-xs text-indigo-300 hover:underline cursor-pointer py-1" x-text="open ? '{% trans 'Less' %}' : '{% trans 'More' %}'">{% trans "More" %}</button>
     {% if request.user == user and media.id and not preview %}
       <button type="button" class="ml-icon-btn ml-snip-del" title="{% trans 'Delete this comment' %}" aria-label="{% trans 'Delete this comment' %}"
               hx-post="{% url 'clear_media_notes' item.media_type media.id %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'

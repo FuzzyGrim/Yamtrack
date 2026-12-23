@@ -14,7 +14,7 @@
           {% trans "Create New List" %}
         {% endif %}
       </h2>
-      <button @click="showModal = false"
+      <button aria-label="Close" @click="showModal = false"
               class="text-gray-400 hover:text-white transition-colors cursor-pointer">
         {% include "app/icons/x.svg" with classes="w-6 h-6" %}
       </button>
@@ -24,7 +24,7 @@
       <input type="hidden" name="list_id" value="{{ custom_list.id }}">
       {% for field in form %}
         <div>
-          <label class="block text text-sm font-medium mb-2 text-gray-300">{{ field.label }}</label>
+          <label class="block text text-sm font-medium mb-2 text-gray-300" for="{{ field.id_for_label }}">{{ field.label }}</label>
           {% if field.name == 'ranked' %}
             {{ field }}
           {% elif field.name != 'collaborators' %}

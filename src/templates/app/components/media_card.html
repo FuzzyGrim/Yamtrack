@@ -3,7 +3,7 @@
 {% with user=target_user|default:user %}{% shown_title item title as title %}
 <article class="group relative flex gap-4 bg-[#2a2f35] rounded-xl p-3 ring-1 ring-white/5 hover:ring-indigo-500/40 hover:bg-[#30363d] transition-all duration-200"
          x-data="{ trackOpen: false, listsOpen: false, historyOpen: false, shareOpen: false, showSpoilers: false, story: false }">
-  <a href="{% entry_url item %}" class="relative shrink-0 self-start">
+  <a href="{% entry_url item %}" class="relative shrink-0 self-start" aria-label="{{ title }}">
     <img alt="{{ title }}"
          class="lazyload w-30 aspect-2/3 {% if media_type == 'game' %}ml-cover-game {% endif %}rounded-lg object-cover bg-[#3e454d] shadow-md group-hover:opacity-90 transition-opacity"
          data-src="{{ item.image }}"

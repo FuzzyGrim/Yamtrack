@@ -173,12 +173,12 @@
                    value="1">
             <div class="absolute inset-y-0 right-0 flex flex-col border-l border-gray-600">
               <button type="button"
-                      onclick="this.parentElement.previousElementSibling.stepUp()"
+                      onclick="this.parentElement.previousElementSibling.stepUp()" aria-label="{% trans 'Increase' %}"
                       class="flex-1 px-2 hover:bg-gray-700 transition-colors rounded-tr-md border-t border-r border-gray-600 group">
                 {% include "app/icons/chevron-up.svg" with classes="w-3.5 h-3.5" %}
               </button>
               <button type="button"
-                      onclick="this.parentElement.previousElementSibling.stepDown()"
+                      onclick="this.parentElement.previousElementSibling.stepDown()" aria-label="{% trans 'Decrease' %}"
                       class="flex-1 px-2 hover:bg-gray-700 transition-colors rounded-br-md border-b border-r border-gray-600 group">
                 {% include "app/icons/chevron-down.svg" with classes="w-3.5 h-3.5" %}
               </button>
@@ -220,12 +220,12 @@
                    value="1">
             <div class="absolute inset-y-0 right-0 flex flex-col border-l border-gray-600">
               <button type="button"
-                      onclick="this.parentElement.previousElementSibling.stepUp()"
+                      onclick="this.parentElement.previousElementSibling.stepUp()" aria-label="{% trans 'Increase' %}"
                       class="flex-1 px-2 hover:bg-gray-700 transition-colors rounded-tr-md border-t border-r border-gray-600 group">
                 {% include "app/icons/chevron-up.svg" with classes="w-3.5 h-3.5" %}
               </button>
               <button type="button"
-                      onclick="this.parentElement.previousElementSibling.stepDown()"
+                      onclick="this.parentElement.previousElementSibling.stepDown()" aria-label="{% trans 'Decrease' %}"
                       class="flex-1 px-2 hover:bg-gray-700 transition-colors rounded-br-md border-b border-r border-gray-600 group">
                 {% include "app/icons/chevron-down.svg" with classes="w-3.5 h-3.5" %}
               </button>
@@ -236,7 +236,7 @@
         <!-- Platforms and copies (games) -->
         <input type="hidden" name="extras" value="1">
         <input type="hidden" name="os_was" value="">
-        <fieldset x-show="mediaType === 'game'" class="text-sm text-gray-300">
+        <fieldset x-show="mediaType === 'game'" x-cloak class="text-sm text-gray-300">
           <legend class="block font-medium mb-2">{% trans "Platforms" %}</legend>
           <div class="flex flex-wrap gap-x-4 gap-y-2">
             {% for key, label in os_choices %}<label class="flex items-center gap-1"><input type="checkbox" name="os" value="{{ key }}" :disabled="mediaType !== 'game'"> {{ label }}</label>{% endfor %}
@@ -279,12 +279,12 @@
                    placeholder="{{ user|rating_hint }}">
             <div class="absolute inset-y-0 right-0 flex flex-col border-l border-gray-600">
               <button type="button"
-                      onclick="this.parentElement.previousElementSibling.stepUp()"
+                      onclick="this.parentElement.previousElementSibling.stepUp()" aria-label="{% trans 'Increase' %}"
                       class="flex-1 px-2 hover:bg-gray-700 transition-colors rounded-tr-md border-t border-r border-gray-600 group">
                 {% include "app/icons/chevron-up.svg" with classes="w-3.5 h-3.5" %}
               </button>
               <button type="button"
-                      onclick="this.parentElement.previousElementSibling.stepDown()"
+                      onclick="this.parentElement.previousElementSibling.stepDown()" aria-label="{% trans 'Decrease' %}"
                       class="flex-1 px-2 hover:bg-gray-700 transition-colors rounded-br-md border-b border-r border-gray-600 group">
                 {% include "app/icons/chevron-down.svg" with classes="w-3.5 h-3.5" %}
               </button>
@@ -310,12 +310,12 @@
             <div x-show="mediaType !== 'game'"
                  class="absolute inset-y-0 right-0 flex flex-col border-l border-gray-600">
               <button type="button"
-                      onclick="this.parentElement.previousElementSibling.stepUp()"
+                      onclick="this.parentElement.previousElementSibling.stepUp()" aria-label="{% trans 'Increase' %}"
                       class="flex-1 px-2 hover:bg-gray-700 transition-colors rounded-tr-md border-t border-r border-gray-600 group">
                 {% include "app/icons/chevron-up.svg" with classes="w-3.5 h-3.5" %}
               </button>
               <button type="button"
-                      onclick="this.parentElement.previousElementSibling.stepDown()"
+                      onclick="this.parentElement.previousElementSibling.stepDown()" aria-label="{% trans 'Decrease' %}"
                       class="flex-1 px-2 hover:bg-gray-700 transition-colors rounded-br-md border-b border-r border-gray-600 group">
                 {% include "app/icons/chevron-down.svg" with classes="w-3.5 h-3.5" %}
               </button>

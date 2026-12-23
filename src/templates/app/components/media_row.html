@@ -3,7 +3,7 @@
 {% with user=target_user|default:user %}{% shown_title item title as title %}
 <div class="ml-row-card group" data-status="{{ media.status }}" x-data="{ trackOpen: false, listsOpen: false, historyOpen: false, shareOpen: false, showSpoilers: false, story: false }">
   {% if rank %}<span class="ml-row-rank">{{ rank }}</span>{% endif %}
-  <a href="{% entry_url item %}" class="ml-row-cover">
+  <a href="{% entry_url item %}" class="ml-row-cover" aria-label="{{ title }}">
     <img alt="{{ title }}" class="lazyload{% if media_type == 'game' %} ml-cover-game{% endif %}" data-src="{{ item.image }}" src="{{ IMG_NONE }}">
   </a>
   <div class="ml-row-main">

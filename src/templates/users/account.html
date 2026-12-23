@@ -120,14 +120,14 @@
                    class="w-full py-2 px-3 pr-10 bg-[#39404b] rounded-md text-white text-sm border {% if password_form.old_password.errors %}border-red-500{% else %}border-gray-600{% endif %} focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
                    :type="showCurrentPassword ? 'text' : 'password'"
                    value="">
-            <button type="button"
+            <button type="button" aria-label="{% trans 'Show or hide password' %}"
                     tabindex="-1"
                     @click="showCurrentPassword = !showCurrentPassword"
                     class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-white cursor-pointer">
               <!-- Show when password is hidden -->
               <div x-show="!showCurrentPassword">{% include "app/icons/eye.svg" with classes="w-4 h-4" %}</div>
               <!-- Show when password is visible -->
-              <div x-show="showCurrentPassword">{% include "app/icons/eye-closed.svg" with classes="w-4 h-4" %}</div>
+              <div x-show="showCurrentPassword" x-cloak>{% include "app/icons/eye-closed.svg" with classes="w-4 h-4" %}</div>
             </button>
           </div>
           {% if password_form.old_password.errors %}
@@ -144,14 +144,14 @@
                    class="w-full py-2 px-3 pr-10 bg-[#39404b] rounded-md text-white text-sm border {% if password_form.new_password1.errors %}border-red-500{% else %}border-gray-600{% endif %} focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
                    :type="showNewPassword ? 'text' : 'password'"
                    value="">
-            <button type="button"
+            <button type="button" aria-label="{% trans 'Show or hide password' %}"
                     tabindex="-1"
                     @click="showNewPassword = !showNewPassword"
                     class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-white cursor-pointer">
               <!-- Show when password is hidden -->
               <div x-show="!showNewPassword">{% include "app/icons/eye.svg" with classes="w-4 h-4" %}</div>
               <!-- Show when password is visible -->
-              <div x-show="showNewPassword">{% include "app/icons/eye-closed.svg" with classes="w-4 h-4" %}</div>
+              <div x-show="showNewPassword" x-cloak>{% include "app/icons/eye-closed.svg" with classes="w-4 h-4" %}</div>
             </button>
           </div>
           {% if password_form.new_password1.errors %}
@@ -168,14 +168,14 @@
                    class="w-full py-2 px-3 pr-10 bg-[#39404b] rounded-md text-white text-sm border {% if password_form.new_password2.errors %}border-red-500{% else %}border-gray-600{% endif %} focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
                    :type="showConfirmPassword ? 'text' : 'password'"
                    value="">
-            <button type="button"
+            <button type="button" aria-label="{% trans 'Show or hide password' %}"
                     tabindex="-1"
                     @click="showConfirmPassword = !showConfirmPassword"
                     class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-white cursor-pointer">
               <!-- Show when password is hidden -->
               <div x-show="!showConfirmPassword">{% include "app/icons/eye.svg" with classes="w-4 h-4" %}</div>
               <!-- Show when password is visible -->
-              <div x-show="showConfirmPassword">{% include "app/icons/eye-closed.svg" with classes="w-4 h-4" %}</div>
+              <div x-show="showConfirmPassword" x-cloak>{% include "app/icons/eye-closed.svg" with classes="w-4 h-4" %}</div>
             </button>
           </div>
           {% if password_form.new_password2.errors %}

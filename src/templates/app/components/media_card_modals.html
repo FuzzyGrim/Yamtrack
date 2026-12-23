@@ -3,14 +3,14 @@
   {% include "app/components/fill_track_episode.html" with request=request media=item episode=item episode_title=title csrf_token=csrf_token TRACK_TIME=TRACK_TIME only %}
 {% else %}
   <div x-show="trackOpen" x-cloak @keydown.escape.window="trackOpen = false" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-    <div class="w-152 max-h-[90vh] px-4 md:px-0 relative z-60" @click.outside="trackOpen = false"><div id="{% component_id 'track' item media.id %}"></div></div>
+    <div class="w-152 max-h-[90vh] px-4 md:px-0 relative z-60" @click.outside="trackOpen = false"><div id="{% component_id 'track' item media.id %}{{ slot }}"></div></div>
   </div>
 {% endif %}
 <div x-show="listsOpen" x-cloak @keydown.escape.window="listsOpen = false" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-  <div class="w-96 max-h-[90vh] px-4 md:px-0 relative z-60" @click.outside="listsOpen = false"><div id="{% component_id 'lists' item %}"></div></div>
+  <div class="w-96 max-h-[90vh] px-4 md:px-0 relative z-60" @click.outside="listsOpen = false"><div id="{% component_id 'lists' item %}{{ slot }}"></div></div>
 </div>
 <div x-show="historyOpen" x-cloak @keydown.escape.window="historyOpen = false" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-  <div class="w-96 max-h-[90vh] px-4 md:px-0 relative z-60" @click.outside="historyOpen = false"><div id="{% component_id 'history' item %}"></div></div>
+  <div class="w-96 max-h-[90vh] px-4 md:px-0 relative z-60" @click.outside="historyOpen = false"><div id="{% component_id 'history' item %}{{ slot }}"></div></div>
 </div>
 {% if media and media.id and item.media_type != MediaTypes.EPISODE.value %}
   {% url 'share_card' item.media_type media.id as share_url %}

@@ -7,7 +7,7 @@
     <button type="button" class="ml-act ml-act-track" title="{% trans 'Add to tracker' %}"
             hx-get="{% media_view_url 'track_modal' item %}"
             hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}", "instance_id": "{{ media.id }}"}'
-            hx-target="#{% component_id 'track' item media.id %}" hx-trigger="click once"
+            hx-target="#{% component_id 'track' item media.id %}{{ slot }}" hx-trigger="click once"
             @click="trackOpen = true">{% include "app/icons/edit.svg" with classes="w-4 h-4" %}</button>
   {% endif %}
   {% if item.media_type == MediaTypes.MOVIE.value and not media.id %}
@@ -37,7 +37,7 @@
   <button type="button" class="ml-act ml-act-lists" title="{% trans 'Add to custom lists' %}"
           hx-get="{% media_view_url 'lists_modal' item %}"
           hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}"}'
-          hx-target="#{% component_id 'lists' item %}" hx-trigger="click once"
+          hx-target="#{% component_id 'lists' item %}{{ slot }}" hx-trigger="click once"
           @click="listsOpen = true">{% include "app/icons/list-add.svg" with classes="w-4 h-4" %}</button>
   {% if item.media_type == MediaTypes.GAME.value and media %}
     <button type="button" class="ml-act" title="{% trans 'Hide or show on your public pages' %}" hx-post="{% url 'game_hide' media.item_id %}" hx-swap="none" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>{% include "app/icons/eye-closed.svg" with classes="w-4 h-4" %}</button>
@@ -51,6 +51,6 @@
   <button type="button" class="ml-act ml-act-history" title="{% trans 'View your activity history' %}"
           hx-get="{% media_view_url 'history_modal' item %}"
           hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}"}'
-          hx-target="#{% component_id 'history' item %}" hx-trigger="click once"
+          hx-target="#{% component_id 'history' item %}{{ slot }}" hx-trigger="click once"
           @click="historyOpen = true">{% include "app/icons/history.svg" with classes="w-4 h-4" %}</button>
 </div>

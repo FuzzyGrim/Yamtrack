@@ -7,7 +7,7 @@
   <form method="post" action="{% url 'ml_data' %}" enctype="multipart/form-data" class="space-y-3 text-sm">
     {% csrf_token %}
     <input type="hidden" name="next" value="{% url 'import_data' %}">
-    <input type="file" name="file" required>
+    <input type="file" name="file" aria-label="File to import" required>
     <div class="flex flex-wrap gap-3">
       <button name="action" value="import_jsonl" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">Import JSONL</button>
       <button name="action" value="import_markdown" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">Import Markdown zip</button>
