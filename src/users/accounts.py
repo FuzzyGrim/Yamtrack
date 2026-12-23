@@ -9,7 +9,7 @@ from django.core.exceptions import ValidationError
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_GET, require_POST
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from users.models import RatingScaleChoices, ThemeChoices
 
@@ -55,7 +55,8 @@ def avatar_bytes(upload):
     try:
         image = Image.open(upload)
         image.load()
-        image = image.convert("RGB")
+        # a phone photo is stored sideways with a tag saying which way is up
+        image = ImageOps.exif_transpose(image).convert("RGB")
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as e:
         msg = "That file is not an image I can read."
         raise ValueError(msg) from e
