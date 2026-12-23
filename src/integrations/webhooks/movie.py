@@ -95,6 +95,9 @@ class MovieWebhookMixin:
         progress = 1 if movie_played else 0
         now = self._now()
 
+        if movie_played and current_instance and self._just_finished(current_instance):
+            return
+
         if current_instance and current_instance.status != Status.COMPLETED.value:
             current_instance.progress = progress
 

@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 from collections import defaultdict
+from itertools import pairwise
 
 from cryptography.fernet import Fernet
 from django.apps import apps
@@ -29,6 +30,9 @@ STATUS_PROGRESSION = (
 # Watches of the same movie or episode this close together are the same watch,
 # as other sources like media server webhooks record it at a slightly different time.
 WATCH_MATCH_TOLERANCE = datetime.timedelta(minutes=5)
+
+# History reasons of writes nobody typed.
+AUTOMATIC = ("import", "live")
 
 # Fields an import in "new" mode can change on existing media.
 EXISTING_MEDIA_UPDATE_FIELDS = {
@@ -71,6 +75,69 @@ def row_label(row):
         if str(key).strip().lower() in ("title", "name") and value:
             return str(value)[:80]
     return "a row without a title (is this the right export?)"
+
+
+def undone(media):
+    """Return {field: values} you changed away from by hand.
+
+    A sync may bring anything new, but never a value you already replaced.
+    """
+    if "_undone" in media.__dict__:
+        return media._undone
+    out = media._undone = defaultdict(set)
+    rows = media.history.order_by("history_date", "history_id")
+    for old, new in pairwise(rows):
+        if not new.history_user_id or new.history_change_reason in AUTOMATIC:
+            continue
+        for field in ("status", "score", "notes", "progress", "start_date", "end_date"):
+            before = getattr(old, field, None)
+            if before not in (None, "") and before != getattr(new, field, None):
+                out[field].add(before)
+    return out
+
+
+def _removals(user):
+    """Return when you deleted each title, keyed like an item."""
+    from integrations.models import Removed  # noqa: PLC0415
+
+    return {
+        _item_key(row.item): row.removed_at
+        for row in Removed.objects.filter(user=user).select_related("item")
+    }
+
+
+def _item_key(item):
+    return (
+        item.media_type,
+        item.source,
+        item.media_id,
+        item.season_number,
+        item.episode_number,
+    )
+
+
+def removed_by_hand(removals, media):
+    """Return True when an import must not create this, as you deleted it.
+
+    A removed show or season stays removed with everything under it. A film,
+    episode or other entry comes back only with a play newer than the removal.
+    """
+    item = media.item
+    parents = []
+    if item.media_type in CHILD_TYPES:
+        parents.append((MediaTypes.TV.value, item.source, item.media_id, None, None))
+    if item.media_type == MediaTypes.EPISODE.value:
+        season = (MediaTypes.SEASON.value, item.source, item.media_id)
+        parents.append((*season, item.season_number, None))
+    if any(key in removals for key in parents):
+        return True
+    when = removals.get(_item_key(item))
+    if when is None:
+        return False
+    if item.media_type in (MediaTypes.TV.value, MediaTypes.SEASON.value):
+        return True
+    played = media.end_date
+    return not played or played <= when
 
 
 def get_existing_media(user):
@@ -153,25 +220,40 @@ def get_existing_watches(user):
     """
     watches = defaultdict(list)
 
-    movies = app.models.Movie.objects.filter(user=user).values_list(
-        "item__source",
-        "item__media_id",
-        "end_date",
-    )
-    for source, media_id, end_date in movies:
+    # A date you corrected still names the same watch, so old dates count too.
+    movies = app.models.Movie.objects.filter(user=user)
+    dates = defaultdict(set)
+    for pk, end_date in app.models.Movie.history.filter(
+        id__in=movies.values("pk")
+    ).values_list("id", "end_date"):
+        dates[pk].add(end_date)
+    for pk, source, media_id, end_date in movies.values_list(
+        "pk", "item__source", "item__media_id", "end_date"
+    ):
         watch_key = get_watch_key(MediaTypes.MOVIE.value, source, media_id)
-        watches[watch_key].append(end_date)
+        watches[watch_key].extend({end_date, *dates[pk] - {None}})
 
-    episodes = app.models.Episode.objects.filter(
-        related_season__user=user,
-    ).values_list(
+    episodes = app.models.Episode.objects.filter(related_season__user=user)
+    dates = defaultdict(set)
+    for pk, end_date in app.models.Episode.history.filter(
+        id__in=episodes.values("pk")
+    ).values_list("id", "end_date"):
+        dates[pk].add(end_date)
+    for (
+        pk,
+        source,
+        media_id,
+        season_number,
+        episode_number,
+        end_date,
+    ) in episodes.values_list(
+        "pk",
         "item__source",
         "item__media_id",
         "item__season_number",
         "item__episode_number",
         "end_date",
-    )
-    for source, media_id, season_number, episode_number, end_date in episodes:
+    ):
         watch_key = get_watch_key(
             MediaTypes.EPISODE.value,
             source,
@@ -179,7 +261,7 @@ def get_existing_watches(user):
             season_number,
             episode_number,
         )
-        watches[watch_key].append(end_date)
+        watches[watch_key].extend({end_date, *dates[pk] - {None}})
 
     logger.debug("Existing watched items for user %s: %s", user.username, len(watches))
     return watches
@@ -212,6 +294,9 @@ def advance_status(media, status):
     if STATUS_PROGRESSION.index(status) <= STATUS_PROGRESSION.index(media.status):
         return False
 
+    if status in undone(media)["status"]:
+        return False
+
     media.status = status
     return True
 
@@ -236,6 +321,8 @@ def fill_empty_fields(media, values):
         value = values.get(field)
         if value in (None, "") or getattr(media, field) not in (None, ""):
             continue
+        if value in undone(media)[field]:
+            continue
         setattr(media, field, value)
         changed = True
     return changed
@@ -253,14 +340,22 @@ def sync_existing_media(media, values):
         changed = True
 
     progress = values.get("progress")
-    if progress and progress > media.progress:
+    if (
+        progress
+        and progress > media.progress
+        and progress > max(undone(media)["progress"], default=0)
+    ):
         media.progress = progress
         media.progressed_at = timezone.now()
         changed = True
 
     # Values are checked first, as shows and seasons get their dates by querying
     # their episodes
-    if values.get("start_date") and media.start_date is None:
+    if (
+        values.get("start_date")
+        and media.start_date is None
+        and values["start_date"] not in undone(media)["start_date"]
+    ):
         media.start_date = values["start_date"]
         changed = True
 
@@ -269,6 +364,7 @@ def sync_existing_media(media, values):
         values.get("end_date")
         and media.status == Status.COMPLETED.value
         and media.end_date is None
+        and values["end_date"] not in undone(media)["end_date"]
     ):
         media.end_date = values["end_date"]
         changed = True
@@ -287,6 +383,9 @@ def sync_existing_entries(media, current, max_progress, entries, existing_count)
     Returns whether the media changed and how many entries are missing.
     """
     missing = max(entries - existing_count, 0)
+    if missing and _item_key(media.item) in _removals(media.user):
+        # you deleted one of them, so which one the source means is unknown
+        return False, 0
 
     if not missing:
         return sync_existing_media(media, current), missing
@@ -301,7 +400,10 @@ def sync_existing_entries(media, current, max_progress, entries, existing_count)
     )
 
     # Repeats only come after a finished entry, even if it was paused or dropped
-    if media.status != Status.COMPLETED.value:
+    if (
+        media.status != Status.COMPLETED.value
+        and Status.COMPLETED.value not in undone(media)["status"]
+    ):
         media.status = Status.COMPLETED.value
         changed = True
 
@@ -352,6 +454,17 @@ def cleanup_existing_media(to_delete, user):
                 user=user,
             ).delete()
             total_deleted += deleted_count
+
+        # overwrite replaces what is there, so these are not "removed"
+        from integrations.models import Removed  # noqa: PLC0415
+
+        for source, media_ids in sources.items():
+            Removed.objects.filter(
+                user=user,
+                item__media_type=media_type,
+                item__source=source,
+                item__media_id__in=media_ids,
+            ).delete()
 
         if total_deleted > 0:
             logger.info(
@@ -424,8 +537,11 @@ def update_episode_references(episodes, user):
 
 
 def bulk_create_media(bulk_media_list, user):
-    """Bulk create all media objects."""
+    """Bulk create all media objects, except those you deleted by hand."""
+    removals = _removals(user)
     for media_type, bulk_media in bulk_media_list.items():
+        # in place, so the importer's counts say what was really written
+        bulk_media[:] = [m for m in bulk_media if not removed_by_hand(removals, m)]
         if not bulk_media:
             continue
 

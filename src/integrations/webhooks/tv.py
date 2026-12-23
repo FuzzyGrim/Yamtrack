@@ -3,6 +3,7 @@ import logging
 import app
 from app.models import MediaTypes, Sources, Status
 from app.providers import tvdb as tvdb_provider
+from integrations.imports.helpers import is_same_watch_date
 
 from . import anime_mappings
 
@@ -208,6 +209,13 @@ class TVWebhookMixin:
             self._delete_tv_episode(media_id, season_number, episode_number, user)
             return
 
+        # before anything moves: a second report of one play must change nothing
+        if self._is_played(payload) and self._already_counted(
+            media_id, season_number, episode_number, user
+        ):
+            logger.debug("Skipping a repeated report of one play: %s", media_id)
+            return
+
         tv_metadata = app.providers.tmdb.tv_with_seasons(media_id, [season_number])
         season_metadata = tv_metadata[f"season/{season_number}"]
 
@@ -275,45 +283,17 @@ class TVWebhookMixin:
         episode_item = season_instance.get_episode_item(episode_number, season_metadata)
 
         if self._is_played(payload):
-            now = self._now()
-            latest_episode = (
-                app.models.Episode.objects.filter(
-                    item=episode_item,
-                    related_season=season_instance,
-                )
-                .order_by("-end_date")
-                .first()
+            app.models.Episode.objects.create(
+                item=episode_item,
+                related_season=season_instance,
+                end_date=self._now(),
             )
-
-            should_create = True
-            # check for duplicate episode records,
-            # sometimes webhooks are triggered multiple times #689
-            if latest_episode and latest_episode.end_date:
-                time_diff = abs((now - latest_episode.end_date).total_seconds())
-                threshold = 5
-                if time_diff < threshold:
-                    should_create = False
-                    logger.debug(
-                        "Skipping duplicate episode record "
-                        "(time difference: %d seconds): %s S%02dE%02d",
-                        time_diff,
-                        tv_metadata["title"],
-                        season_number,
-                        episode_number,
-                    )
-
-            if should_create:
-                app.models.Episode.objects.create(
-                    item=episode_item,
-                    related_season=season_instance,
-                    end_date=now,
-                )
-                logger.info(
-                    "Marked episode as played: %s S%02dE%02d",
-                    tv_metadata["title"],
-                    season_number,
-                    episode_number,
-                )
+            logger.info(
+                "Marked episode as played: %s S%02dE%02d",
+                tv_metadata["title"],
+                season_number,
+                episode_number,
+            )
         else:
             logger.debug(
                 "Episode not marked as played: %s S%02dE%02d",
@@ -321,6 +301,18 @@ class TVWebhookMixin:
                 season_number,
                 episode_number,
             )
+
+    def _already_counted(self, media_id, season_number, episode_number, user):
+        """Tell whether this play of the episode is recorded already."""
+        dates = app.models.Episode.objects.filter(
+            related_season__user=user,
+            item__media_id=media_id,
+            item__source=Sources.TMDB.value,
+            item__season_number=season_number,
+            item__episode_number=episode_number,
+        ).values_list("end_date", flat=True)
+        now = self._now()
+        return any(end and is_same_watch_date(end, now) for end in dates)
 
     def _delete_tv_episode(self, media_id, season_number, episode_number, user):
         """Delete the latest tracked episode instance for an unplayed event."""

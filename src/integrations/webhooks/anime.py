@@ -54,6 +54,12 @@ class AnimeWebhookMixin:
         ):
             return
 
+        if current_instance and (
+            (self._is_played(payload) and self._just_finished(current_instance))
+            or self._corrected_since_play(current_instance)
+        ):
+            return
+
         now = self._now()
         is_completed = episode_number == anime_metadata["max_progress"]
         status = Status.COMPLETED.value if is_completed else Status.IN_PROGRESS.value

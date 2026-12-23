@@ -2,8 +2,9 @@ import logging
 
 from django.utils import timezone
 
-from app.models import MediaTypes
+from app.models import MediaTypes, Status
 from app.providers import tvdb as tvdb_provider  # noqa: F401
+from integrations.imports.helpers import AUTOMATIC, is_same_watch_date
 
 from .anime import AnimeWebhookMixin
 from .movie import MovieWebhookMixin
@@ -25,6 +26,22 @@ class BaseWebhookProcessor(TVWebhookMixin, MovieWebhookMixin, AnimeWebhookMixin)
     def _now(self):
         """Return when the play being processed happened."""
         return (self.watched_at or timezone.now()).replace(second=0, microsecond=0)
+
+    def _just_finished(self, instance):
+        """Tell a second report of one play from a rewatch."""
+        return instance.status == Status.COMPLETED.value and is_same_watch_date(
+            instance.end_date, self._now()
+        )
+
+    def _corrected_since_play(self, instance):
+        """Tell that you edited the entry after this earlier, replayed play."""
+        return bool(self.watched_at) and (
+            instance.history.filter(
+                history_date__gt=self.watched_at, history_user__isnull=False
+            )
+            .exclude(history_change_reason__in=AUTOMATIC)
+            .exists()
+        )
 
     def process_payload(self, payload, user):
         """Process webhook payload."""

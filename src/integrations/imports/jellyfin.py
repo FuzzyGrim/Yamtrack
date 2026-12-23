@@ -176,21 +176,21 @@ def _drop_rewatch_copies(user, since):
             fresh.delete()
 
 
-def _is_anime_only(user, item, series):
-    """Tell whether this is a special of an anime show that has no MAL entry.
+def _anime_place(user, item, series):
+    """Return (MAL id, episode) for an episode of an anime show, else None.
 
-    Such an episode would otherwise fall through to a TV Show copy of the anime.
+    The id is empty for an episode MAL does not know, which would otherwise fall
+    through to a TV Show copy of the anime.
     """
     tvdb = series.get(item.get("SeriesId"), {}).get("Tvdb")
     if not (user.anime_enabled and tvdb):
-        return False
+        return None
     mapping = anime_mappings.fetch_mapping_data()
     if not any(key.startswith(f"tvdb_show:{tvdb}:") for key in mapping):
-        return False
-    mal_id, _episode = anime_mappings.get_mal_id_from_tvdb(
+        return None
+    return anime_mappings.get_mal_id_from_tvdb(
         mapping, tvdb, item.get("ParentIndexNumber"), item.get("IndexNumber")
     )
-    return not mal_id
 
 
 def _is_anime_special(user, item, series):
@@ -282,7 +282,8 @@ def _import_item(item, user, series, processor):  # noqa: PLR0911
     show = series.get(item.get("SeriesId"), {}).get("Tmdb")
     if _is_anime_special(user, item, series):
         return None
-    if _is_anime_only(user, item, series):
+    anime = _anime_place(user, item, series)
+    if anime and not anime[0]:
         return UNMAPPED
     if (
         not show
@@ -295,11 +296,15 @@ def _import_item(item, user, series, processor):  # noqa: PLR0911
     ):
         return None
     before = timezone.now()
-    processor._process_media(
-        payload,
-        user,
-        processor._extract_external_ids(payload),
-    )
+    if anime and not (ids.get("Tvdb") or ids.get("AniDb")):
+        # without its own ids the episode would be filed as a TV show
+        processor._handle_anime(anime[0], anime[1], payload, user)
+    else:
+        processor._process_media(
+            payload,
+            user,
+            processor._extract_external_ids(payload),
+        )
     episode = (
         Episode.objects.filter(
             related_season__user=user,

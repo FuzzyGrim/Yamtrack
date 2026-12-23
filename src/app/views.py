@@ -61,7 +61,6 @@ from catalog import credits as credit_rows
 from catalog import facets
 from catalog.backfill import KIND, work_for_item
 from events.models import Event
-from integrations.models import Removed
 from ledger import work_page
 from ledger.models import SavedView
 from listens import pages_history
@@ -1029,9 +1028,7 @@ def media_delete(request):
     instance_id = request.POST["instance_id"]
     media_type = request.POST["media_type"]
     media = helpers.get_owned_media_or_404(request, media_type, instance_id)
-    item = media.item
     media.delete()
-    Removed.remember(request.user, item)
     logger.info("%s deleted successfully.", media)
 
     return helpers.redirect_back(request)

@@ -338,7 +338,11 @@ class SteamImporter:
 
         # Planned games that were played but not recently are paused, like in a
         # fresh import, as paused isn't a status an import moves forward to
-        if game.status == Status.PLANNING.value and status == Status.PAUSED.value:
+        if (
+            game.status == Status.PLANNING.value
+            and status == Status.PAUSED.value
+            and status not in helpers.undone(game)["status"]
+        ):
             game.status = status
             changed = True
 

@@ -11,6 +11,7 @@ from app import providers
 from app.mixins import disable_fetch_releases
 from app.models import TV, Item, Movie, Sources, Status
 from catalog.models import ExternalId
+from integrations.models import Removed
 from ownership.models import Availability
 
 logger = logging.getLogger(__name__)
@@ -80,7 +81,10 @@ def list_available(user, items, get_metadata=None):
                     title=meta["title"],
                     image=meta.get("image") or settings.IMG_NONE,
                 )
-        if model.objects.filter(item=item, user=user).exists():
+        if (
+            model.objects.filter(item=item, user=user).exists()
+            or Removed.objects.filter(item=item, user=user).exists()
+        ):
             continue
         with disable_fetch_releases():
             model.objects.create(item=item, user=user, status=Status.AVAILABLE.value)

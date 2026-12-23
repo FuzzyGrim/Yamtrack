@@ -35,12 +35,17 @@ def record(user, source, source_ref, listened_at, artist, track, **extra):
     key = name_key(artist, track)
     same_song = Q(name_key=key) | (Q(recording_mbid=mbid) if mbid else Q(pk=None))
     window = timedelta(seconds=WINDOW_SECONDS)
-    near = Listen.objects.filter(
+    around = Listen.objects.filter(
         same_song,
         user=user,
-        deleted_at=None,
         listened_at__range=(listened_at - window, listened_at + window),
     )
+    # a play you deleted stays deleted, whichever source reports it next
+    gone = around.exclude(deleted_at=None).first()
+    if gone:
+        ListenSource.objects.create(listen=gone, source=source, source_ref=source_ref)
+        return gone, False
+    near = around.filter(deleted_at=None)
     own = near.filter(sources__source=source)
     match = (
         near.exclude(pk__in=own.values("pk")).first()

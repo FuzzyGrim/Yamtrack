@@ -9,7 +9,7 @@ from django.core import serializers
 from django.db import transaction
 from django.utils import timezone
 
-from integrations.models import ImportRun
+from integrations.models import ImportRun, Removed
 
 # parents first: undo restores in this order and deletes in the reverse one
 MODELS = (
@@ -116,6 +116,7 @@ def undo(record):
     if record.dry_run or record.undone_at:
         return 0
     kept = 0
+    started = timezone.now()
     with transaction.atomic():
         for name in reversed(MODELS):
             pks = [pk for m, pk, _title in record.created if m == name]
@@ -135,6 +136,8 @@ def undo(record):
             restore.append(row)
         for obj in serializers.deserialize("json", json.dumps(restore)):
             obj.save()
+        # undoing is not removing: the same import may be run again
+        Removed.objects.filter(user=record.user, removed_at__gte=started).delete()
         record.undone_at = timezone.now()
         record.save(update_fields=["undone_at"])
     return kept

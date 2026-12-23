@@ -11,6 +11,7 @@ from simple_history.utils import bulk_create_with_history, bulk_update_with_hist
 from app.models import TV, Item, MediaTypes, Season, Status
 from app.providers import services, tmdb
 from events.models import Event
+from integrations.models import Removed
 
 from .helpers import date_parser, resolve_episode_datetimes
 
@@ -196,10 +197,16 @@ def reopen_completed_tv_with_new_seasons(tv_item, season_items, events_bulk):
             for season in tv.seasons.all()
             if season.item.season_number and season.item.season_number > 0
         }
+        removed_season_numbers = set(
+            Removed.objects.filter(
+                user=tv.user,
+                item__in=list(season_item_map.values()),
+            ).values_list("item__season_number", flat=True)
+        )
         missing_season_numbers = [
             season_number
             for season_number in sorted_season_numbers
-            if season_number not in existing_season_numbers
+            if season_number not in existing_season_numbers | removed_season_numbers
         ]
 
         if not missing_season_numbers:
