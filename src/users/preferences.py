@@ -5,6 +5,7 @@ Add a checkbox or a select here, not in the view.
 
 from app.models import MediaTypes
 from users.models import (
+    CardFontChoices,
     DateFormatChoices,
     QuickWatchDateChoices,
     TimeFormatChoices,
@@ -49,6 +50,7 @@ CHOICES = {
     "time_format": TimeFormatChoices,
     "week_start_day": WeekStartDayChoices,
     "time_unit": TimeUnitChoices,
+    "card_font": CardFontChoices,
 }
 
 

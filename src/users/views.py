@@ -35,6 +35,7 @@ from users.forms import (
 )
 from users.models import (
     WATCH_PROVIDER_REGION_UNSET,
+    CardFontChoices,
     DateFormatChoices,
     QuickWatchDateChoices,
     RatingScaleChoices,
@@ -286,6 +287,7 @@ def preferences(request):
                 "time_format_choices": TimeFormatChoices.choices,
                 "week_start_day_choices": WeekStartDayChoices.choices,
                 "time_unit_choices": TimeUnitChoices.choices,
+                "card_font_choices": CardFontChoices.choices,
                 "watch_provider_choices": watch_provider_regions,
                 "source_choices": _source_choices(request.user),
             },

@@ -14,7 +14,7 @@ from unidecode import unidecode
 from app import breakdown, config, formatters, helpers, overview, title_notes
 from app.models import CHILD_TYPES, NO_END_STATUSES, MediaTypes, Sources, Status
 from ledger import richtext
-from users.models import WATCH_PROVIDER_REGION_UNSET
+from users.models import WATCH_PROVIDER_REGION_UNSET, CardFontChoices
 
 register = template.Library()
 
@@ -26,6 +26,12 @@ def _rough(value, precision):
         year = timezone.localtime(value).year
         return gettext("About %(year)s") % {"year": year}
     return ""
+
+
+@register.simple_tag
+def card_fonts():
+    """Return the (value, name) pairs of the share card fonts."""
+    return CardFontChoices.choices
 
 
 @register.filter

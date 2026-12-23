@@ -204,6 +204,17 @@
         </div>
       </div>
 
+      {# Share card font #}
+      <div class="mb-5">
+        <div class="flex items-center justify-between p-3 bg-[#39404b] rounded-md">
+          <label class="flex-1 text-sm font-medium text-gray-200" for="card_font">{% trans "Share card font" %}</label>
+          <select id="card_font" name="card_font"
+                  class="ml-4 p-2 bg-[#39404b] rounded-md text-white text-sm border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            {% for value, label in card_font_choices %}<option value="{{ value }}" {% if user.card_font == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
       {# Week Start Day #}
       <div class="mb-5">
         <div class="flex items-center justify-between p-3 bg-[#39404b] rounded-md">

@@ -152,6 +152,17 @@ class RatingScaleChoices(models.TextChoices):
     THUMBS = "thumbs", _("Down, up, double up")
 
 
+class CardFontChoices(models.TextChoices):
+    """The fonts a share card can be drawn in."""
+
+    SANS = "sans", "Noto Sans"
+    SERIF = "serif", "Lora"
+    ELEGANT = "elegant", "Playfair Display"
+    HAND = "hand", "Caveat"
+    MONO = "mono", "JetBrains Mono"
+    CONDENSED = "condensed", "Oswald"
+
+
 class TimeUnitChoices(models.TextChoices):
     """How lengths of time are shown. Automatic keeps each page's own wording."""
 
@@ -180,6 +191,9 @@ class User(AbstractUser):
     )
     time_unit = models.CharField(
         max_length=2, blank=True, default="", choices=TimeUnitChoices
+    )
+    card_font = models.CharField(
+        max_length=12, default=CardFontChoices.SANS, choices=CardFontChoices
     )
     parent = models.ForeignKey(
         "self",
@@ -576,6 +590,10 @@ class User(AbstractUser):
 
         ordering = ["username"]
         constraints = [
+            models.CheckConstraint(
+                name="card_font_valid",
+                condition=models.Q(card_font__in=CardFontChoices.values),
+            ),
             models.CheckConstraint(
                 name="last_search_type_valid",
                 condition=models.Q(last_search_type__in=VALID_SEARCH_TYPES),

@@ -1,21 +1,25 @@
-{% load i18n %}
+{% load i18n app_tags %}
 {# Popup with the share card (1:1 or 9:16), a spoiler toggle and a download link. Needs shareOpen, showSpoilers and story in x-data. #}
-<div x-show="shareOpen" x-cloak @keydown.escape.window="shareOpen = false" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+<div x-data="{ font: '{{ request.user.card_font }}' }" x-show="shareOpen" x-cloak @keydown.escape.window="shareOpen = false" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
   <div class="ml-share-box relative z-60 bg-[#2a2f35] rounded-xl p-3 ring-1 ring-white/10" :class="story ? 'ml-share-story' : ''" @click.outside="shareOpen = false">
     <img alt="{% trans 'Share card' %}" class="block w-full rounded-lg bg-[#1f2328]" :style="{ aspectRatio: story ? '9 / 16' : '1 / 1', objectFit: 'contain' }"
-         x-bind:src="shareOpen ? '{{ share_url }}?' + (showSpoilers ? 'spoilers=show&' : '') + 'ratio=' + (story ? 'story' : 'square') : null">
+         x-bind:src="shareOpen ? '{{ share_url }}?' + (showSpoilers ? 'spoilers=show&' : '') + 'ratio=' + (story ? 'story' : 'square') + '&font=' + font : null">
     <div class="mt-3 flex flex-wrap items-center justify-end gap-2">
       <div class="ml-share-seg mr-auto" role="group" aria-label="{% trans 'Shape' %}">
         <button type="button" :class="story ? '' : 'on'" @click="story = false">1:1</button>
         <button type="button" :class="story ? 'on' : ''" @click="story = true">9:16</button>
       </div>
+      <select class="ml-share-btn" x-model="font" title="{% trans 'Font' %}" aria-label="{% trans 'Font' %}">
+        {% card_fonts as fonts %}
+        {% for value, label in fonts %}<option value="{{ value }}" {% if request.user.card_font == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
       {% if "||" in notes %}
       <div class="ml-share-seg" role="group" aria-label="{% trans 'Spoilers' %}">
         <button type="button" :class="showSpoilers ? '' : 'on'" @click="showSpoilers = false">{% trans "Hide spoilers" %}</button>
         <button type="button" :class="showSpoilers ? 'on' : ''" @click="showSpoilers = true">{% trans "Show spoilers" %}</button>
       </div>
       {% endif %}
-      <a class="ml-share-btn ml-share-primary" x-bind:href="'{{ share_url }}?download=1&' + (showSpoilers ? 'spoilers=show&' : '') + 'ratio=' + (story ? 'story' : 'square')" href="{{ share_url }}?download=1" download>{% trans "Download PNG" %}</a>
+      <a class="ml-share-btn ml-share-primary" x-bind:href="'{{ share_url }}?download=1&' + (showSpoilers ? 'spoilers=show&' : '') + 'ratio=' + (story ? 'story' : 'square') + '&font=' + font" href="{{ share_url }}?download=1" download>{% trans "Download PNG" %}</a>
       <button type="button" class="ml-share-btn" @click="shareOpen = false">{% trans "Close" %}</button>
     </div>
   </div>

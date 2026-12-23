@@ -4,6 +4,8 @@ import io
 import logging
 import math
 import re
+from bisect import bisect_right
+from contextvars import ContextVar
 from decimal import Decimal
 from pathlib import Path
 
@@ -13,6 +15,7 @@ from django.utils.http import content_disposition_header
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 from app import formatters
+from users.models import CardFontChoices
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +27,22 @@ MAX_EXTRA = 5000  # a long comment may make the card this much taller
 STORY_HEIGHT = 1920  # 9:16, the same card centred on a taller background
 MARGIN = 64
 FONTS = Path(__file__).resolve().parent.parent / "static" / "fonts"
+FONT_CHOICES = dict(CardFontChoices.choices)
+# one file holds every weight; "sans" is Noto's three static files
+VARIABLE_FONTS = {
+    "serif": "Lora",
+    "elegant": "PlayfairDisplay",
+    "hand": "Caveat",
+    "mono": "JetBrainsMono",
+    "condensed": "Oswald",
+}
+WEIGHTS = {"Regular": 400, "Bold": 700, "ExtraBold": 800}
+_FAMILY = ContextVar("card_font", default="sans")
+# The card with lyrics and your words: both panels, inside what Instagram leaves free
+ASIDE_TOP, ASIDE_BOTTOM, ASIDE_GAP = 220, 250, 24
+LYRIC_SIZES = (46, 28)  # stays at 46 unless the picked lines cannot fit
+ASIDE_SIZES = (40, 24)  # your words: smaller than the lyrics, sized to their length
+INK, ASIDE_INK = (255, 255, 255), (214, 219, 228)
 GOLD = (255, 196, 40, 255)
 STARS = 5
 DIM = (255, 255, 255, 50)
@@ -50,9 +69,19 @@ def _has_cjk(text):
 
 
 def _font(name, size, text=""):
-    """Return Noto Sans, or the CJK subset when the text has Japanese or Korean."""
+    """Return the chosen font, or the CJK subset for Japanese or Korean text."""
     if _has_cjk(text):
         return ImageFont.truetype(str(FONTS / "NotoSansCJK-SemiBold-subset.otf"), size)
+    chosen = _FAMILY.get()
+    family = VARIABLE_FONTS.get(chosen)
+    if family:
+        if chosen == "hand":
+            size = round(size * 1.2)  # Caveat draws much smaller than the others
+        font = ImageFont.truetype(str(FONTS / f"{family}.ttf"), size)
+        axis = font.get_variation_axes()[0]
+        weight = min(max(WEIGHTS[name], axis["minimum"]), axis["maximum"])
+        font.set_variation_by_axes([weight])
+        return font
     return ImageFont.truetype(str(FONTS / f"NotoSans-{name}.ttf"), size)
 
 
@@ -107,9 +136,15 @@ def _wrap(draw, text, font, width):
                 lines.append(line)
             rest, mask = token
             while draw.textlength(rest, font=font) > width:  # CJK or a huge word
-                cut = len(rest)
-                while cut > 1 and draw.textlength(rest[:cut], font=font) > width:
-                    cut -= 1
+                # halve towards the longest fit: a long run has no spaces to use
+                cut = max(
+                    bisect_right(
+                        range(1, len(rest)),
+                        width,
+                        key=lambda n: draw.textlength(rest[:n], font=font),
+                    ),
+                    1,
+                )
                 lines.append([(rest[:cut], mask[:cut])])
                 rest, mask = rest[cut:], mask[cut:]
             line = [(rest, mask)]
@@ -142,7 +177,7 @@ def _fit(draw, text, name, box, sizes, spacing=1.28, *, grow=0):
     return font, lines, smallest
 
 
-def _draw_line(draw, xy, line, font, size, *, reveal=False):
+def _draw_line(draw, xy, line, font, size, *, reveal=False, ink=INK):
     """Draw words; hidden characters become grey bars (or plain text if reveal).
 
     Text and bars share one layout, so revealing a spoiler moves nothing.
@@ -164,7 +199,7 @@ def _draw_line(draw, xy, line, font, size, *, reveal=False):
                 else:
                     spans.append([x0, x1])
             else:
-                draw.text((x0, y), word[i:j], font=font, fill="white")
+                draw.text((x0, y), word[i:j], font=font, fill=ink)
             i = j
         joined = mask[-1:] == "1"
         x += draw.textlength(word, font=font) + space
@@ -276,7 +311,7 @@ def filename(media, user, *, spoilers=False, story=False):
     scored = media.score is not None and (not user.hide_zero_rating or media.score > 0)
     if scored and scale in SUFFIX:
         name += f" - {formatters.display(media.score, scale)} of {SUFFIX[scale][1:]}"
-    if spoilers and "||" in (media.notes or ""):
+    if spoilers and "||" in f"{media.notes}{getattr(media, 'aside', '')}":
         name += " (spoilers)"
     if story:
         name += " (story)"
@@ -312,7 +347,14 @@ def response(request, media, cover=None, *, story=False):
     """Return the card as an inline or ?download=1 PNG response; ?spoilers=show."""
     spoilers = request.GET.get("spoilers") == "show"
     story = story or request.GET.get("ratio") == "story"
-    png = render(media, request.user, spoilers=spoilers, cover=cover, story=story)
+    png = render(
+        media,
+        request.user,
+        spoilers=spoilers,
+        cover=cover,
+        story=story,
+        font=request.GET.get("font", ""),
+    )
     story = story or Image.open(io.BytesIO(png)).height > SIZE  # long comments grow it
     reply = HttpResponse(png, content_type="image/png")
     reply["Content-Disposition"] = content_disposition_header(
@@ -323,8 +365,18 @@ def response(request, media, cover=None, *, story=False):
     return reply
 
 
-def render(media, user, *, spoilers=False, cover=None, story=False):  # noqa: C901, PLR0912, PLR0915
-    """Return the share card as PNG bytes; spoilers=True prints them as text."""
+def render(media, user, *, font="", **options):
+    """Return the share card as PNG bytes in the asked or the preferred font."""
+    family = font if font in FONT_CHOICES else getattr(user, "card_font", "sans")
+    token = _FAMILY.set(family)
+    try:
+        return _draw_card(media, user, **options)
+    finally:
+        _FAMILY.reset(token)
+
+
+def _draw_card(media, user, *, spoilers=False, cover=None, story=False):  # noqa: C901, PLR0912, PLR0915
+    """Draw the card; spoilers=True prints them as text."""
     item = media.item
     cover = cover or _fetch_cover(item.image)
     canvas = Image.new("RGBA", (SIZE, STORY_HEIGHT + MAX_EXTRA), (0, 0, 0, 0))
@@ -358,7 +410,8 @@ def render(media, user, *, spoilers=False, cover=None, story=False):  # noqa: C9
         facts = game_facts(media, user)
     facts_text = f"  {DOT}  ".join(facts or [])
     header_h = base_h + (FACTS_ROW if facts_text else 0)
-    pad, step_k, lines, font, fsize = 36, 1.28, [], None, 0
+    pad, step_k, panels = 36, 1.28, []
+    aside = getattr(media, "aside", "")
     top, page_h, extra, panel_h = MARGIN, STORY_HEIGHT if story else SIZE, 0, 0
     above = below = MARGIN
     if comment:
@@ -371,30 +424,50 @@ def render(media, user, *, spoilers=False, cover=None, story=False):  # noqa: C9
             above, below = (STORY_TOP, STORY_BOTTOM) if tall else (MARGIN, MARGIN)
             return height - below - 56 - (above + head) - 2 * pad
 
-        font, lines, fsize = _fit(
-            draw,
-            comment,
-            "Bold",
-            (wide, room(SIZE, tall=False)),
-            (150, SQUARE_MIN),
-            grow=MAX_EXTRA,
-        )
-        if len(lines) * int(fsize * step_k) > room(SIZE, tall=False):
-            story = True  # 1:1 would only squeeze further: take the tall page
-        page_h = STORY_HEIGHT if story else SIZE
-        if story:  # the extra height lets the same text run bigger than in 1:1
+        if comment and aside:
+            story, page_h = True, STORY_HEIGHT
+            above, below = ASIDE_TOP, ASIDE_BOTTOM
+            free = page_h - above - below - 56 - head - ASIDE_GAP - 4 * pad
+            least = 6 * int(ASIDE_SIZES[1] * step_k)  # always room for your words
+            font, lines, fsize = _fit(
+                draw, comment, "Bold", (wide, free - least), LYRIC_SIZES
+            )
+            height = len(lines) * int(fsize * step_k)
+            panels = [(font, lines, fsize, height + 2 * pad, (0, 0, 0, 120), INK)]
+            font, lines, fsize = _fit(
+                draw, aside, "Regular", (wide, free - height), ASIDE_SIZES
+            )
+            height = len(lines) * int(fsize * step_k)
+            panels.append(
+                (font, lines, fsize, height + 2 * pad, (255, 255, 255, 30), ASIDE_INK)
+            )
+            panel_h = sum(panel[3] for panel in panels) + ASIDE_GAP
+        else:
             font, lines, fsize = _fit(
                 draw,
                 comment,
                 "Bold",
-                (wide, room(page_h)),
-                (150, 20),
+                (wide, room(SIZE, tall=False)),
+                (150, SQUARE_MIN),
                 grow=MAX_EXTRA,
             )
-        above, below = (STORY_TOP, STORY_BOTTOM) if story else (MARGIN, MARGIN)
-        needed = len(lines) * int(fsize * step_k)
-        # Never shorter than the 1:1 panel, so short comments match it.
-        panel_h = max(needed, room(SIZE, tall=False)) + 2 * pad
+            if len(lines) * int(fsize * step_k) > room(SIZE, tall=False):
+                story = True  # 1:1 would only squeeze further: take the tall page
+            page_h = STORY_HEIGHT if story else SIZE
+            if story:  # the extra height lets the same text run bigger than in 1:1
+                font, lines, fsize = _fit(
+                    draw,
+                    comment,
+                    "Bold",
+                    (wide, room(page_h)),
+                    (150, 20),
+                    grow=MAX_EXTRA,
+                )
+            above, below = (STORY_TOP, STORY_BOTTOM) if story else (MARGIN, MARGIN)
+            needed = len(lines) * int(fsize * step_k)
+            # Never shorter than the 1:1 panel, so short comments match it.
+            panel_h = max(needed, room(SIZE, tall=False)) + 2 * pad
+            panels = [(font, lines, fsize, panel_h, (0, 0, 0, 120), INK)]
         extra = max(0, above + head + panel_h + 56 + below - page_h)
         # The block (art, title, comment) sits in the middle of the safe area: the
         # longer the comment, the higher the art rises, until the comment reaches the
@@ -439,23 +512,27 @@ def render(media, user, *, spoilers=False, cover=None, story=False):  # noqa: C9
             (MARGIN, top + base_h + 12), facts_text, font=ffont, fill=(214, 219, 226)
         )
 
-    if comment:
-        box = (
-            MARGIN,
-            top + header_h + 44,
-            SIZE - MARGIN,
-            top + header_h + 44 + panel_h,
-        )
-        panel = Image.new("RGBA", (box[2] - box[0], panel_h), (0, 0, 0, 0))
+    edge = top + header_h + 44
+    for font, lines, fsize, height, fill, ink in panels:
+        panel = Image.new("RGBA", (SIZE - 2 * MARGIN, height), (0, 0, 0, 0))
         ImageDraw.Draw(panel).rounded_rectangle(
-            (0, 0, panel.width - 1, panel.height - 1), 28, fill=(0, 0, 0, 120)
+            (0, 0, panel.width - 1, panel.height - 1), 28, fill=fill
         )
-        canvas.alpha_composite(panel, (box[0], box[1]))
+        canvas.alpha_composite(panel, (MARGIN, edge))
         step = int(fsize * step_k)
-        y = box[1] + pad + max(0, (panel_h - 2 * pad - len(lines) * step) // 2)
+        y = edge + pad + max(0, (height - 2 * pad - len(lines) * step) // 2)
         for line in lines:
-            _draw_line(draw, (box[0] + pad, y), line, font, fsize, reveal=spoilers)
+            _draw_line(
+                draw,
+                (MARGIN + pad, y),
+                line,
+                font,
+                fsize,
+                reveal=spoilers,
+                ink=ink,
+            )
             y += step
+        edge += height + ASIDE_GAP
 
     foot, fy = _font("Regular", 28, user.username), page_h + extra - below - 30
     draw.text(

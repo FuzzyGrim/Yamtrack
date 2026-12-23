@@ -121,6 +121,14 @@ class ShareCardTests(TestCase):
         self.assertEqual(Image.open(io.BytesIO(res.content)).size, (1080, 1920))
         self.assertIn("(story)", res["Content-Disposition"])
 
+    def test_every_font_draws_the_card_differently(self):
+        """Each font file loads in both weights and shapes."""
+        cards = {}
+        with mock.patch.object(share_card, "_fetch_cover", return_value=None):
+            for font in share_card.FONT_CHOICES:
+                cards[font] = share_card.render(self.movie, self.user, font=font)
+        self.assertEqual(len(set(cards.values())), len(share_card.FONT_CHOICES))
+
     def test_japanese_text_gets_the_cjk_font(self):
         """Kana and kanji pick the CJK subset, plain Latin keeps Noto Sans."""
         kana = chr(0x30B0) + chr(0x30EC)
