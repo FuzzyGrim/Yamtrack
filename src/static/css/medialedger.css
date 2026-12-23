@@ -18,6 +18,8 @@ h1, h2, h3, :where(a.font-semibold, a[class~="hover:underline"]) { overflow-wrap
 /* a music table: the name wraps, the date beside it stays on one line */
 .mm-tracks td:first-child { overflow-wrap: anywhere; }
 .mm-tracks td:nth-child(2) { white-space: nowrap; }
+/* a name beside a button in a narrow popup */
+.ml-name { min-width: 0; overflow-wrap: anywhere; }
 /* four columns do not fit a phone: scroll them rather than crush the names */
 .ml-listen-table { min-width: 36rem; }
 details > summary::-webkit-details-marker { display: none; }
@@ -189,7 +191,11 @@ pre.mermaid { background: #0c0c0d; border-radius: 0.5rem; padding: 0.8rem; overf
 article.group { position: relative; }
 article.group .ml-actions { position: absolute; top: 0.5rem; right: 0.5rem; bottom: 0.5rem; z-index: 2; flex-direction: column; justify-content: flex-start; gap: 0.35rem; }
 /* the action column is absolute, so keep the card text and date out from under it */
-article.group > div:has(.ml-actions) { padding-right: 2rem; }
+article.group > div:has(.ml-actions) { padding-right: 0.5rem; }
+article.group .ml-actions { right: 0; }
+article.group .ml-actions .ml-act { width: 1.5rem; }
+/* along the bottom edge: as a column of its own it had no width and only added a gap */
+article.group > .ml-progress { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0; }
 /* htmx puts the new page above the old one before removing it; anchoring would follow the old down */
 body.htmx-swapping, body.htmx-settling { overflow-anchor: none; }
 .ml-actions { display: flex; align-items: center; gap: 0.25rem; flex: none; opacity: 0; transition: opacity 0.2s; }
