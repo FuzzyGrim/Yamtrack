@@ -217,10 +217,11 @@ body.htmx-swapping, body.htmx-settling { overflow-anchor: none; }
 .ml-share-primary { color: #fff; background: #4f46e5; }
 .ml-share-primary:hover { background: #4338ca; }
 .ml-list { display: flex; flex-direction: column; gap: 0.5rem; }
-.ml-row-card { position: relative; display: flex; align-items: center; gap: 1rem; padding: 0.6rem 1rem; border-radius: 0.75rem; overflow: hidden; background: #2a2f35; box-shadow: 0 0 0 1px rgba(255,255,255,0.05); container-type: inline-size; transition: all 0.2s; }
+.ml-row-card { position: relative; display: flex; align-items: center; gap: 1rem; padding: 0.6rem 1rem; border-radius: 0.75rem; overflow: hidden; background: #2a2f35; box-shadow: 0 0 0 1px rgba(255,255,255,0.05); transition: all 0.2s; }
 .ml-row-card:hover { background: #30363d; box-shadow: 0 0 0 1px rgba(99,102,241,0.4); }
 .ml-row-backdrop { position: absolute; inset: -20%; background-size: cover; background-position: center; filter: blur(28px) saturate(1.2); opacity: 0.22; pointer-events: none; }
-.ml-row-card > *:not(.ml-row-backdrop) { position: relative; }
+/* not the popups: .fixed must stay fixed, and no container-type on the card for the same reason */
+.ml-row-card > *:not(.ml-row-backdrop, .fixed) { position: relative; }
 .ml-row-rank { flex: none; width: 2rem; text-align: center; font-weight: 700; color: #6b7280; font-variant-numeric: tabular-nums; }
 .ml-row-cover { flex: none; width: 4.5rem; }
 .ml-cover-game, .ml-row-cover img.ml-cover-game, .ml-lib-tile img { aspect-ratio: 264 / 374 !important; }
@@ -235,7 +236,7 @@ body.htmx-swapping, body.htmx-settling { overflow-anchor: none; }
 .ml-row-side .ml-card-date { margin-top: 0; padding-top: 0; }
 .ml-row-actions { flex: none; }
 .ml-row-card:hover .ml-actions { opacity: 1; }
-@container (max-width: 34rem) { .ml-row-cover { display: none; } .ml-row-side { min-width: 4rem; } .ml-row-score { font-size: 1.4rem; } }
+@media (max-width: 40rem) { .ml-row-cover { display: none; } .ml-row-side { min-width: 4rem; } .ml-row-score { font-size: 1.4rem; } }
 @media (max-width: 40rem) { .ml-row-card { flex-wrap: wrap; } .ml-row-main { flex-basis: 70%; } .ml-row-card .ml-cell, .ml-row-actions { margin-left: auto; } }
 .ml-poster { aspect-ratio: 2 / 3; object-fit: cover; background: var(--ml-border); }
 .ml-meta-line {
@@ -264,7 +265,7 @@ body.htmx-swapping, body.htmx-settling { overflow-anchor: none; }
 .mm-ghost { background: #2a2f35; color: #d1d5db; }
 .mm-panel { background: #2a2f35; border-radius: 0.75rem; padding: 1rem; margin-bottom: 1rem; border: 1px solid rgba(255,255,255,0.05); }
 .mm-panel h2 { font-weight: 600; margin-bottom: 0.5rem; }
-.mm-cover { position: relative; flex-shrink: 0; overflow: hidden; border-radius: 0.5rem; background: #3e454d; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 1.5rem; aspect-ratio: 1 / 1; width: 5rem; }
+.mm-cover { position: relative; flex-shrink: 0; overflow: hidden; border-radius: 0.5rem; background: #3e454d; display: flex; align-items: center; justify-content: center; color: #9ca3af; font-size: 1.5rem; aspect-ratio: 1 / 1; width: 5rem; }
 .mm-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .mm-cover.big { width: 12rem; }
 .mm-cover.take { width: 7.5rem; font-size: 2rem; }
@@ -311,7 +312,8 @@ body.htmx-swapping, body.htmx-settling { overflow-anchor: none; }
 .ml-kind { display: inline-block; padding: 0 0.4rem; border-radius: 999px; font-size: 0.65rem; line-height: 1.1rem; text-transform: uppercase; letter-spacing: 0.04em; }
 .ml-kind-edit { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
 .ml-kind-added { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
-.ml-entry-edit { opacity: 0.8; }
+/* never the card itself: a see-through card traps its own popup under the next one */
+.ml-entry-edit > :not(.fixed) { opacity: 0.8; }
 /* Playing now: a highlight section, the first item is the hero */
 .ml-now { margin-bottom: 2.5rem; padding: 1.25rem; border-radius: 1rem; background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(236,72,153,0.08) 60%, rgba(42,47,53,0.9)); box-shadow: 0 0 0 1px rgba(129,140,248,0.35), 0 8px 30px rgba(0,0,0,0.35); }
 .ml-now-heading { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: #c7d2fe; }
@@ -464,3 +466,11 @@ main select { max-width: 100%; }
   .ml-work-cols > * { min-width: 0; max-width: 100%; }
   .ml-md-table { min-width: 0; max-width: 100%; }
 }
+
+/* Native pickers and scrollbars match the dark page (the light theme inverts it all) */
+html { color-scheme: dark; }
+/* iOS zooms into any field with smaller text than this and stays zoomed */
+@media (max-width: 40rem) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea { font-size: 16px; }
+}
+button:not(:disabled), [role="button"], summary { cursor: pointer; }
