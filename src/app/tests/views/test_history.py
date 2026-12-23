@@ -118,6 +118,21 @@ class DeleteHistoryRecordViewTests(TestCase):
             0,
         )
 
+    def test_delete_an_entry_a_sync_wrote(self):
+        """An entry with no author is deleted by its owner and nobody else."""
+        record = self.movie.history.first()
+        self.movie.history.filter(history_id=record.history_id).update(
+            history_user=None
+        )
+        url = reverse("delete_history_record", args=["movie", record.history_id])
+
+        other = get_user_model().objects.create_user(username="other", password="1")  # noqa: S106
+        self.client.force_login(other)
+        self.assertEqual(self.client.delete(url).status_code, 404)
+
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.delete(url).status_code, 200)
+
     def test_delete_nonexistent_history_record(self):
         """Test deleting a nonexistent history record."""
         response = self.client.delete(

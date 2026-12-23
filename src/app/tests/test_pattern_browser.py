@@ -20,6 +20,7 @@ from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.core.handlers.wsgi import WSGIHandler
 from django.urls import reverse
 from django.utils import timezone
+from playwright.sync_api import TimeoutError as ClickTimeout
 from playwright.sync_api import sync_playwright
 from simple_history.utils import bulk_create_with_history
 
@@ -130,6 +131,79 @@ VALIDITY = """form => {
     check(option.value);
   }
   return refused;
+}"""
+
+
+# number what can be clicked, and name it so each distinct control is tried once
+CONTROLS = r"""() => {
+  const what = 'button, summary, [role=button], a[href="#"], [\\@click], ' +
+    '[x-on\\:click], [hx-get], [hx-post]';
+  return [...document.querySelectorAll(what)].filter(e => {
+    const trigger = e.getAttribute('hx-trigger');
+    // checkVisibility also knows that a closed <details> hides what is inside
+    return e.getClientRects().length && e.checkVisibility({visibilityProperty: true}) &&
+      !e.disabled && !(e.type === 'submit' && e.form) &&
+      !['BODY', 'FORM', 'INPUT', 'SELECT', 'TEXTAREA'].includes(e.tagName) &&
+      !(trigger && !trigger.includes('click'));
+  }).map((e, n) => {
+    e.dataset.mlc = n;
+    let name = e.getAttribute('aria-label') || e.title || e.textContent.trim();
+    if (/extraordinarily|Donaudampf/.test(name)) name = 'a title';
+    const does = e.getAttribute('@click') || e.getAttribute('x-on:click') ||
+      e.getAttribute('hx-get') || e.getAttribute('hx-post') || '';
+    return [n, [e.tagName, name.slice(0, 40), does.slice(0, 60)]
+      .join('|').replace(/\d+/g, '#')];
+  });
+}"""
+
+VALUES = """() => [...document.querySelectorAll('input, select, textarea')]
+  .map(f => f.value + f.checked).join()"""
+
+# an empty date gives "clear this date" nothing to do
+DATES = """() => document.querySelectorAll(
+  'input[type=date], input[type=datetime-local]')
+  .forEach(f => f.value ||= f.type === 'date' ? '2020-01-02' : '2020-01-02T03:04')"""
+
+# the choice already in force, such as the open tab: clicking it rightly does nothing
+CURRENT = """e => /^\\w+ = [^!]+$/.test(e.getAttribute('@click') || '') &&
+  /(^| )(on|(bg|border)-indigo\\S*)( |$)/.test(e.className)"""
+
+WATCH = """() => {
+  window.__changed = false;
+  new MutationObserver(() => window.__changed = true).observe(document.documentElement,
+    {subtree: true, childList: true, attributes: true, characterData: true});
+}"""
+
+# fields that arrive filled in must be values the browser accepts
+FILLED = """() => [...document.forms].filter(f => f.getClientRects().length)
+  .flatMap(f => [...f.elements])
+  .filter(f => f.willValidate && f.value && !f.validity.valid)
+  .map(f => 'refused ' + f.name + '=' + f.value + ' (' + f.validationMessage + ')')"""
+
+
+# the edit column sits close beside a card's text, never over it
+COLUMN = """() => {
+  const found = [], range = document.createRange();
+  for (const card of document.querySelectorAll('article.group')) {
+    const text = card.querySelector(':scope > div:has(.ml-actions)');
+    const icons = [...card.querySelectorAll('.ml-actions svg')]
+      .map(i => i.getBoundingClientRect()).filter(r => r.width);
+    if (!text || !icons.length) continue;
+    const gap = Math.min(...icons.map(r => r.left)) - text.getBoundingClientRect().right
+      + parseFloat(getComputedStyle(text).paddingRight);
+    if (gap > 9) found.push('card wastes ' + Math.round(gap) + 'px beside its buttons');
+    const walk = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+    for (let node; (node = walk.nextNode());) {
+      if (node.parentElement.closest('.ml-actions') || !node.data.trim()) continue;
+      range.selectNodeContents(node);
+      const clip = node.parentElement.getBoundingClientRect();
+      if ([...range.getClientRects()].some(t => icons.some(i =>
+          Math.min(t.right, clip.right) > i.left + 1 && t.left < i.right - 1 &&
+          t.bottom > i.top + 1 && t.top < i.bottom - 1)))
+        found.push('text under a button: ' + node.data.trim().slice(0, 30));
+    }
+  }
+  return found.slice(0, 3);
 }"""
 
 
@@ -357,12 +431,13 @@ class BrowserSweep(StaticLiveServerTestCase):
         broken = self.page.evaluate(IMAGES)
         sideways = self.page.evaluate(OVERFLOW)
         split = self.page.evaluate(SPLIT)
-        found = [*self.problems, *broken[:5], *sideways, *split]
+        column = self.page.evaluate(COLUMN)
+        found = [*self.problems, *broken[:5], *sideways, *split, *column]
         self.problems.clear()
         return found
 
-    def test_every_page_at_both_widths(self):
-        """P6, P7, P8."""
+    def pages(self):
+        """Return every address that answers with a page."""
         pages = []
         for path in sorted(set(self.paths())):
             response = self.client.get(path)
@@ -370,6 +445,98 @@ class BrowserSweep(StaticLiveServerTestCase):
             if response.status_code == OK and kind.startswith("text/html"):
                 pages.append(path)
         self.assertGreater(len(pages), 60)
+        return pages
+
+    def _open(self, path, steps):
+        """Load the page, click the named controls in order, return what is there."""
+        # a click may save a sort or filter, which would rename the next button
+        get_user_model().objects.filter(pk=self.user.pk).update(**self.defaults)
+        self.page.goto(self.live_server_url + path)
+        self.page.wait_for_load_state("networkidle")
+        for name in steps:
+            found = {sig: n for n, sig in reversed(self.page.evaluate(CONTROLS))}
+            if name not in found:
+                return {}  # an earlier click changed the page
+            self.page.locator(f"[data-mlc='{found[name]}']").click(timeout=3000)
+            self.page.wait_for_timeout(200)
+            self.page.wait_for_load_state("networkidle")
+        return {sig: n for n, sig in reversed(self.page.evaluate(CONTROLS))}
+
+    def test_every_control_does_something(self):
+        """P6: no dead button; what it opens is held to the same rules."""
+        acted = []
+        self.context.on("request", lambda r: acted.append(r.url))
+        self.page.on("dialog", lambda d: (acted.append(d.type), d.dismiss()))
+        for event in ("popup", "download", "filechooser"):
+            self.page.on(event, lambda _e: acted.append("event"))
+        self.context.add_init_script(
+            "localStorage.clear(); sessionStorage.clear();"
+            "window.print = () => { window.__changed = true };"
+        )
+        seen = set()
+        # the style guide is a sheet of sample buttons that are meant to do nothing
+        pages = [p for p in self.pages() if p != "/ml/components/"]
+        only = os.environ.get("ML_PAGES")
+        if only:
+            pages = [p for p in pages if p in only.split()]
+        self.defaults = get_user_model().objects.filter(pk=self.user.pk).values()[0]
+        del self.defaults["id"], self.defaults["last_login"]
+        for width in WIDTHS:
+            self.page.set_viewport_size({"width": width, "height": 900})
+            for path in pages:
+                todo = [[name] for name in self._open(path, []) if name not in seen]
+                seen.update(steps[0] for steps in todo)
+                while todo:
+                    steps = todo.pop()
+                    with self.subTest(width=width, path=path, control=steps):
+                        self._click_through(path, steps, acted, seen, todo)
+
+    def _click_through(self, path, steps, acted, seen, todo):
+        """Click the last of the steps and judge the result."""
+        there = self._open(path, steps[:-1])
+        if steps[-1] not in there:
+            return  # an earlier click moved it away
+        self.problems.clear()
+        control = self.page.locator(f"[data-mlc='{there[steps[-1]]}']")
+        html = control.evaluate("e => e.outerHTML.slice(0, 260)")
+        self.page.evaluate(DATES)
+        current = control.evaluate(CURRENT)
+        values = self.page.evaluate(VALUES)
+        box, view = control.bounding_box(), self.page.viewport_size
+        # a backdrop is clicked beside whatever it sits behind
+        backdrop = box and box["width"] >= view["width"]
+        spot = {"x": box["width"] - 5, "y": box["height"] / 2} if backdrop else None
+        self.page.evaluate(WATCH)
+        url, requests_before = self.page.url, len(acted)
+        try:
+            control.click(timeout=3000, position=spot)
+        except ClickTimeout as error:
+            blocked = [s for s in str(error).splitlines() if "intercepts" in s]
+            self.fail(f"cannot be clicked: {html} {blocked}")
+        self.page.wait_for_timeout(300)
+        # "add one" reloads the page, which must finish before it is read
+        self.page.wait_for_load_state("load")
+        self.page.wait_for_load_state("networkidle")
+        # a request, a new address or any change to the page counts
+        changed = (
+            self.page.url != url
+            or len(acted) > requests_before
+            or self.page.evaluate("window.__changed !== false")
+            or self.page.evaluate(VALUES) != values
+        )
+        self.assertTrue(changed or current, f"clicking did nothing: {html}")
+        found = self.page.evaluate(FILLED) + self.problems_here()
+        self.assertFalse(found, "\n".join(found))
+        # one level down: only what this click revealed, not what now lies behind it
+        if len(steps) == 1 and self.page.url == url:
+            for _n, name in self.page.evaluate(CONTROLS):
+                if name not in seen and name not in there:
+                    seen.add(name)
+                    todo.append([*steps, name])
+
+    def test_every_page_at_both_widths(self):
+        """P6, P7, P8."""
+        pages = self.pages()
         for width in WIDTHS:
             self.page.set_viewport_size({"width": width, "height": 900})
             for path in pages:

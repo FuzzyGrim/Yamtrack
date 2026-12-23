@@ -4,6 +4,7 @@ P9: what one media type has, all of them have, on the owner's and the public sid
 P10: every field a user owns has a control somewhere, and every page is linked.
 """
 
+import re
 from html.parser import HTMLParser
 from unittest import mock
 from urllib.parse import urlsplit
@@ -13,7 +14,7 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
-from django.urls import reverse
+from django.urls import Resolver404, get_resolver, resolve, reverse
 from django.utils import timezone
 from simple_history.utils import bulk_create_with_history
 
@@ -28,6 +29,35 @@ from listens.models import Track as SongModel
 OK = 200
 # seasons and episodes are shown under their show
 TYPES = [t for t in MediaTypes.values if t not in ("season", "episode")]
+
+
+class Routes(TestCase):
+    """No route is swallowed by an earlier one (the dead "+" on game cards)."""
+
+    SAMPLE = {"int": "1", "media_type": "game", "source": "tmdb", "uuid": "0" * 32}
+
+    def test_every_route_reaches_its_own_view(self):
+        """Build an address from each route and resolve it again."""
+        todo = [("", pattern) for pattern in get_resolver().url_patterns]
+        while todo:
+            prefix, pattern = todo.pop()
+            route = prefix + str(pattern.pattern)
+            if hasattr(pattern, "url_patterns"):
+                todo += [(route, child) for child in pattern.url_patterns]
+                continue
+            if route.startswith(("^", "admin")) or "(?P" in route:
+                continue
+            path = "/" + re.sub(
+                r"<(?:(\w+):)?\w+>",
+                lambda m: self.SAMPLE.get(m.group(1), "abc"),
+                route,
+            )
+            with self.subTest(route=route):
+                try:
+                    match = resolve(path)
+                except Resolver404:
+                    continue  # a converter refused the sample
+                self.assertEqual(match.route, route)
 
 
 class Page(HTMLParser):
