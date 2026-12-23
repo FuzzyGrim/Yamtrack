@@ -121,8 +121,10 @@ form.htmx-request button, button.htmx-request { opacity: 0.5; pointer-events: no
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   gap: var(--ml-gap);
-  align-items: start;
 }
+/* every card in a row is as tall as the tallest, wrapped or not */
+.ml-journal-grid > :has(> article) { display: flex; flex-direction: column; }
+.ml-journal-grid > * > article { flex: 1 0 auto; }
 .ml-journal-card { display: flex; }
 .ml-journal-poster { width: 6.5rem; flex-shrink: 0; }
 .ml-journal-poster img { height: 100%; }

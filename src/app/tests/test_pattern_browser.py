@@ -203,6 +203,15 @@ COLUMN = """() => {
         found.push('text under a button: ' + node.data.trim().slice(0, 30));
     }
   }
+  for (const grid of document.querySelectorAll('.media-grid')) {
+    const rows = {};
+    for (const card of grid.querySelectorAll('article')) {
+      const box = card.getBoundingClientRect();
+      if (box.height) (rows[Math.round(box.top)] ||= []).push(box.height);
+    }
+    const uneven = Object.values(rows).some(h => Math.max(...h) - Math.min(...h) > 1);
+    if (uneven) found.push('cards in one row differ in height');
+  }
   return found.slice(0, 3);
 }"""
 
