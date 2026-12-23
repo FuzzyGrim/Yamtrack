@@ -1,6 +1,7 @@
 """Appearance, profile photo and linked sub-accounts."""
 
 import io
+from urllib.parse import urlsplit
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
@@ -16,6 +17,7 @@ from users.models import RatingScaleChoices, ThemeChoices
 
 BACKEND = "django.contrib.auth.backends.ModelBackend"
 MAX_UPLOAD = 5 * 1024 * 1024
+MAX_LINK = 500
 AVATAR_PX = 256
 MAIN_KEY = "main_account_id"
 
@@ -71,22 +73,40 @@ def avatar_bytes(upload):
     return out.getvalue()
 
 
+def is_picture_link(link):
+    """Return True for a web address or a path on this server."""
+    if len(link) > MAX_LINK or "\\" in link or any(c.isspace() for c in link):
+        return False
+    if link.startswith("/"):
+        return not link.startswith("//")
+    parts = urlsplit(link)
+    return parts.scheme in {"http", "https"} and bool(parts.netloc)
+
+
 @require_POST
 def upload_avatar(request):
-    """Store a profile photo, cropped square and shrunk to a small JPEG."""
+    """Keep a linked photo's address, or store an upload as a small square JPEG."""
     upload = request.FILES.get("avatar")
+    link = request.POST.get("avatar_url", "").strip()
     if request.POST.get("remove"):
-        request.user.avatar = None
+        request.user.avatar, request.user.avatar_url = None, ""
+    elif upload is None and link:
+        if not is_picture_link(link):
+            messages.error(request, "Use a link starting with https://, http:// or /.")
+            return redirect("account")
+        # no copy: the picture stays where it already is
+        request.user.avatar, request.user.avatar_url = None, link
     elif upload is None or upload.size > MAX_UPLOAD:
         messages.error(request, "Choose an image under 5 MB.")
         return redirect("account")
     else:
         try:
             request.user.avatar = avatar_bytes(upload)
+            request.user.avatar_url = ""
         except ValueError as e:
             messages.error(request, str(e))
             return redirect("account")
-    request.user.save(update_fields=["avatar"])
+    request.user.save(update_fields=["avatar", "avatar_url"])
     messages.success(request, "Profile photo updated.")
     return redirect("account")
 

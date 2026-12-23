@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A profile photo can be a link to a picture you already host, so no second copy is stored.
+
 - The profile photo loads for visitors on a public profile.
 
 - A game held in the "local" store shows no store label.

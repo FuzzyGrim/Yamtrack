@@ -41,6 +41,22 @@ class AccountTests(TestCase):
         self.model.objects.filter(username="main").update(profile_private=True)
         self.assertEqual(self.client.get(url).status_code, 404)
 
+    def test_a_linked_photo_is_not_copied(self):
+        """A link is kept as it is; an upload or Remove replaces it."""
+        url = reverse("upload_avatar")
+        self.client.post(url, {"avatar_url": "/static/me.png"})
+        self.main.refresh_from_db()
+        self.assertEqual(self.main.avatar_url, "/static/me.png")
+        self.assertIsNone(self.main.avatar)
+        self.assertContains(self.client.get(reverse("account")), 'src="/static/me.png"')
+        for bad in ("javascript:alert(1)", "//elsewhere.test/x.png", "me.png"):
+            self.client.post(url, {"avatar_url": bad})
+            self.main.refresh_from_db()
+            self.assertEqual(self.main.avatar_url, "/static/me.png", bad)
+        self.client.post(url, {"remove": "1", "avatar_url": "/static/me.png"})
+        self.main.refresh_from_db()
+        self.assertEqual(self.main.avatar_url, "")
+
     def test_avatar_upload_is_resized_and_private(self):
         """A photo becomes a square JPEG; strangers cannot read it."""
         buf = io.BytesIO()

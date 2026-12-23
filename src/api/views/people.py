@@ -59,7 +59,10 @@ class MeSerializer(serializers.ModelSerializer):
 
 
 def _me(user):
-    return {**MeSerializer(user).data, "has_avatar": bool(user.avatar)}
+    return {
+        **MeSerializer(user).data,
+        "has_avatar": bool(user.avatar or user.avatar_url),
+    }
 
 
 def _not_demo(user):
@@ -109,15 +112,16 @@ class MyAvatarView(Library):
             request.user.avatar = avatar_bytes(upload)
         except ValueError as e:
             refuse(str(e))
-        request.user.save(update_fields=["avatar"])
+        request.user.avatar_url = ""
+        request.user.save(update_fields=["avatar", "avatar_url"])
         return Response({"has_avatar": True})
 
     @doc("me_avatar_delete", "Remove my photo", status=204)
     def delete(self, request):
         """Remove it."""
         _not_demo(request.user)
-        request.user.avatar = None
-        request.user.save(update_fields=["avatar"])
+        request.user.avatar, request.user.avatar_url = None, ""
+        request.user.save(update_fields=["avatar", "avatar_url"])
         return no_content()
 
 

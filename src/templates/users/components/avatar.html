@@ -1,4 +1,6 @@
-{% if who.avatar %}
+{% if who.avatar_url %}
+  <img src="{{ who.avatar_url }}" alt="" referrerpolicy="no-referrer" class="{{ size|default:'w-8 h-8' }} rounded-full object-cover">
+{% elif who.avatar %}
   <img src="{% url 'avatar' who.username %}" alt="" class="{{ size|default:'w-8 h-8' }} rounded-full object-cover">
 {% else %}
   <span class="{{ size|default:'w-8 h-8' }} rounded-full bg-indigo-600 text-white inline-flex items-center justify-center font-semibold uppercase">{{ who.username|slice:":1" }}</span>

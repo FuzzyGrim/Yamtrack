@@ -204,6 +204,8 @@ class User(AbstractUser):
         help_text=_("The account that owns this one; it can switch into it"),
     )
     avatar = models.BinaryField(null=True, blank=True, editable=False)
+    # a picture that already lives somewhere: only its address is kept
+    avatar_url = models.CharField(max_length=500, blank=True, default="")
 
     def is_ancestor_of(self, other):
         """Return True when other sits below this account in the hierarchy."""
