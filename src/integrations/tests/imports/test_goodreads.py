@@ -17,6 +17,7 @@ from app.models import (
     Status,
 )
 from app.providers import services
+from app.tests.hardcover_limit import hardcover_or_skip
 from integrations.imports import (
     goodreads,
 )
@@ -34,7 +35,10 @@ class ImportGoodreads(TestCase):
         """Create user for the tests."""
         self.credentials = {"username": "test", "password": "12345"}
         self.user = get_user_model().objects.create_user(**self.credentials)
-        with Path(mock_path / "import_goodreads.csv").open("rb") as file:
+        with (
+            hardcover_or_skip(),
+            Path(mock_path / "import_goodreads.csv").open("rb") as file,
+        ):
             self.import_results = goodreads.importer(file, self.user, "new")
 
     def test_import_counts(self):

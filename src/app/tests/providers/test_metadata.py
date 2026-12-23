@@ -21,6 +21,7 @@ from app.providers import (
     services,
     tmdb,
 )
+from app.tests.hardcover_limit import hardcover_or_skip
 
 mock_path = Path(__file__).resolve().parent.parent / "mock_data"
 
@@ -700,6 +701,7 @@ class Metadata(TestCase):
         response = comicvine.comic("155969")
         self.assertEqual(response["title"], "Ultimate Spider-Man")
 
+    @hardcover_or_skip()
     def test_hardcover_book(self):
         """Test the metadata method for books from Hardcover."""
         response = hardcover.book("377193")
@@ -708,6 +710,7 @@ class Metadata(TestCase):
         self.assertIn("Classics", response["genres"])
         self.assertAlmostEqual(response["score"], 7.4, delta=0.1)
 
+    @hardcover_or_skip()
     def test_hardcover_book_unknown(self):
         """Test the metadata method for books from Hardcover with minimal data."""
         response = hardcover.book("1265528")

@@ -15,6 +15,7 @@ from app.providers import (
     openlibrary,
     tmdb,
 )
+from app.tests.hardcover_limit import hardcover_or_skip
 
 mock_path = Path(__file__).resolve().parent.parent / "mock_data"
 
@@ -226,6 +227,7 @@ class Search(TestCase):
         for comic in response["results"]:
             self.assertTrue(all(key in comic for key in required_keys))
 
+    @hardcover_or_skip()
     def test_hardcover(self):
         """Test the search method for books from Hardcover.
 
@@ -239,6 +241,7 @@ class Search(TestCase):
         for book in response["results"]:
             self.assertTrue(all(key in book for key in required_keys))
 
+    @hardcover_or_skip()
     def test_hardcover_not_found(self):
         """Test the search method for books from Hardcover with no results."""
         response = hardcover.search("xjkqzptmvnsieurytowahdbfglc", 1)

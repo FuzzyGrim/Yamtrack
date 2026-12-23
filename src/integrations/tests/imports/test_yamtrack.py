@@ -20,6 +20,7 @@ from app.models import (
     Sources,
     Status,
 )
+from app.tests.hardcover_limit import hardcover_or_skip
 from integrations.imports import (
     yamtrack,
 )
@@ -188,7 +189,10 @@ class ImportYamtrackPartials(TestCase):
         """Create user for the tests."""
         self.credentials = {"username": "test", "password": "12345"}
         self.user = get_user_model().objects.create_user(**self.credentials)
-        with Path(mock_path / "import_yamtrack_partials.csv").open("rb") as file:
+        with (
+            hardcover_or_skip(),
+            Path(mock_path / "import_yamtrack_partials.csv").open("rb") as file,
+        ):
             self.import_results = yamtrack.importer(file, self.user, "new")
 
     def test_import_counts(self):
