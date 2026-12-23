@@ -203,6 +203,51 @@ COLUMN = """() => {
         found.push('text under a button: ' + node.data.trim().slice(0, 30));
     }
   }
+  // known failure patterns (Handoff/ui-bugs-*.md), the ones a machine can see
+  const shown = e => e.getClientRects().length &&
+    e.checkVisibility({visibilityProperty: true});
+  const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
+  const twice = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (twice) found.push('two elements share the id ' + twice);
+  const fields = innerWidth < 640 ? 'input,select,textarea' : 'none';
+  for (const e of document.querySelectorAll(fields)) {
+    if (shown(e) && !['checkbox', 'radio', 'range', 'file', 'color'].includes(e.type) &&
+        parseFloat(getComputedStyle(e).fontSize) < 16) {
+      found.push('iOS zooms into ' + (e.name || e.type));
+    }
+  }
+  const buttons = 'button:not(:disabled),[role=button],summary';
+  for (const e of document.querySelectorAll(buttons)) {
+    if (shown(e) && getComputedStyle(e).cursor === 'default') {
+      found.push('button looks unclickable: ' + e.textContent.trim().slice(0, 20));
+    }
+  }
+  const controls = 'input:not([type=hidden]),select,textarea,button,a[href]';
+  for (const e of document.querySelectorAll(controls)) {
+    if (!shown(e)) continue;
+    const labels = [...(e.labels || [])].map(l => l.textContent.trim()).join('');
+    const name = e.getAttribute('aria-label') || e.title || e.textContent.trim() ||
+      e.value || e.getAttribute('placeholder') || labels ||
+      e.querySelector('img[alt]:not([alt=""])');
+    if (!name) found.push('control with no name: ' + e.outerHTML.slice(0, 90));
+  }
+  // a popup inside a faded, moved or container element opens under or inside it
+  for (const veil of document.querySelectorAll('.fixed.inset-0')) {
+    for (let e = veil.parentElement; e && e !== document.body; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.opacity < 1 || s.filter !== 'none' || s.containerType !== 'normal') {
+        found.push('popup held back by ' + e.className.slice(0, 60));
+      }
+    }
+  }
+  for (const veil of document.querySelectorAll('.fixed.inset-0')) {
+    if (!shown(veil) || !veil.firstElementChild) continue;
+    const all = veil.getBoundingClientRect();
+    const wide = Math.abs(all.width - document.documentElement.clientWidth);
+    if (wide > 2 || Math.abs(all.height - innerHeight) > 2) {
+      found.push('popup is trapped inside part of the page');
+    }
+  }
   for (const grid of document.querySelectorAll('.media-grid')) {
     const rows = {};
     for (const card of grid.querySelectorAll('article')) {

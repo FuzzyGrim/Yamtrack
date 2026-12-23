@@ -60,6 +60,25 @@ class Routes(TestCase):
                 self.assertEqual(match.route, route)
 
 
+class Popups(TestCase):
+    """Popups and menus start closed."""
+
+    def test_what_starts_closed_is_cloaked(self):
+        """Without x-cloak a closed popup or menu flashes while the page loads."""
+        # one whole start tag, template tags and quoted ">" included
+        tag = re.compile(r"""<[a-zA-Z](?:{%.*?%}|{{.*?}}|"[^"]*"|'[^']*'|[^<>"'])*>""")
+        closed = re.compile(
+            r'x-show="(\w+(Open|Modal|Popup)|open|isClamped|show\w+Password)"'
+        )
+        bare = [
+            f"{path.relative_to(settings.BASE_DIR)}: {found.group()[:80]}"
+            for path in settings.BASE_DIR.rglob("*.html")
+            for found in tag.finditer(path.read_text())
+            if closed.search(found.group()) and "x-cloak" not in found.group()
+        ]
+        self.assertEqual(bare, [])
+
+
 class Page(HTMLParser):
     """Collect the controls and local links of one page."""
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Popups opened from a list row cover the screen again instead of opening inside the row.
+- Phones no longer zoom into form fields, buttons show a pointer, native date pickers and scrollbars are dark, and uploaded avatars keep the right way up.
+- The same title in two sections of the public page no longer shares one popup; buttons and fields that had only an icon now have a name.
+
 - The lyric card keeps lyrics and your commentary apart: your words sit in their own box, sized to their length, and are no longer cut at 400 characters.
 - Share cards can be drawn in six fonts, picked on each card, with your default under Preferences.
 - The "Lyric share card" button no longer covers the line above it.
