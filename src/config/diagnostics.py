@@ -99,8 +99,12 @@ def entry(record):
     }
     if match is not None:
         found["request"] = f"{request.method} /{match.route} -> {status or '?'}"
-    if record.exc_info and record.exc_info[1] is not None:
-        found["errors"] = _errors(record.exc_info[1])
+    error = record.exc_info[1] if record.exc_info else None
+    if error is None and isinstance(record.args, tuple):
+        # logger.warning("...: %s", error) carries no traceback, only the object
+        error = next((a for a in record.args if isinstance(a, BaseException)), None)
+    if error is not None:
+        found["errors"] = _errors(error)
     return found
 
 

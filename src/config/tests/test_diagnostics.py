@@ -68,6 +68,18 @@ class ProblemReportTests(TestCase):
         self.assertIn("config/tests/test_diagnostics.py:", report)
         self.assertIn("## 6x", report)  # one line each, repeats counted
 
+    def test_an_error_passed_as_an_argument_keeps_its_type(self):
+        """Most warnings hand the exception over instead of its traceback."""
+        try:
+            fail(ValueError, PRIVATE[0])
+        except ValueError as error:
+            logger.warning("Sync failed: %s", error)
+
+        report = diagnostics.report()
+
+        self.assertIn("ValueError\n", report)
+        self.assertNotIn(PRIVATE[0], report)
+
     def test_a_failed_request_names_the_route_not_the_address(self):
         """The pattern is enough to find the view."""
         self.client.post(f"{reverse('problem_report')}?q={PRIVATE[5]}")
