@@ -1,7 +1,7 @@
 {% load app_tags %}
 
 {% if media.status and user.progress_bar %}
-  <div class="ml-progress">
+  <div>
     {% if media.status == 'In progress' %}
       {% if media.max_progress and media.max_progress > 0 %}
         {% widthratio media.progress media.max_progress 100 as progress_width %}

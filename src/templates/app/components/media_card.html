@@ -33,7 +33,5 @@
       <time class="mt-auto self-end pt-2 text-xs text-gray-500">{% if media.end_date is not None %}{% trans "Finished" %} {{ media.end_date|date_format:user }}{% else %}{% trans "Started" %} {{ media.start_date|date_format:user }}{% endif %}</time>
     {% endif %}
   </div>
-  {% if request.user == user %}{% include "app/components/media_card_modals.html" %}{% endif %}
-  {% include "app/components/progress_bar.html" with media=media user=user only %}
-</article>
+  {% if request.user == user %}{% include "app/components/media_card_modals.html" %}{% endif %}</article>
 {% endwith %}

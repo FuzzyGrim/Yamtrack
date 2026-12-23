@@ -8,7 +8,7 @@
 - The "+" button on game cards works, history entries written by a sync can be deleted, and hand-made entries no longer offer a metadata sync.
 - Settings > Advanced has a problem report to attach to a bug report: what failed and where in the code, with no titles, names, addresses or keys. `manage.py diagnostics` prints it too.
 - A calendar refresh no longer fails when a provider lists one episode number twice.
-- Cards keep less empty space beside their buttons, and the progress bar shows along the bottom of a card.
+- Cards keep less empty space beside their buttons.
 
 ## 0.11.0 - 2026-12-22
 
