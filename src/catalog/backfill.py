@@ -1,7 +1,15 @@
 """Build catalog rows from Yamtrack's Item table (strangler step, idempotent)."""
 
+import logging
+
+import requests
+from django.db.models import Q
+
 from app.models import Item, MediaTypes
-from catalog.models import Edition, ExternalId, Kind, Part, Work
+from app.providers import services
+from catalog.models import ComicDetail, Edition, ExternalId, Kind, Part, Work
+
+logger = logging.getLogger(__name__)
 
 NAMESPACE = {
     ("tmdb", MediaTypes.MOVIE): "tmdb:movie",
@@ -62,6 +70,33 @@ def _work_for(item):
 work_for_item = _work_for
 
 
+def set_origins():
+    """Fill the origin of MAL manga that have none, from MAL's own type.
+
+    Without it a manhwa or manhua sits under Manga. A set origin is never changed,
+    and a failed lookup is retried on the next run.
+    """
+    filled = 0
+    items = Item.objects.filter(
+        source="mal", media_type=MediaTypes.MANGA, work__isnull=False
+    ).filter(Q(work__comic__isnull=True) | Q(work__comic__origin=""))
+    for item in items:
+        try:
+            meta = services.get_media_metadata(
+                MediaTypes.MANGA.value, item.media_id, item.source
+            )
+        except (services.ProviderAPIError, requests.RequestException):
+            logger.warning("No origin yet for MAL manga %s", item.media_id)
+            continue
+        fmt = str(meta.get("details", {}).get("format", "")).lower()
+        origin = fmt if fmt in ("manhwa", "manhua") else "manga"
+        ComicDetail.objects.update_or_create(
+            work=item.work, defaults={"origin": origin}
+        )
+        filled += 1
+    return filled
+
+
 def run():
     """Create Work, Edition and Part rows for every Item. Returns counts."""
     counts = {"work": 0, "edition": 0, "part": 0}
@@ -106,4 +141,6 @@ def run():
                 item=item,
             )
             counts["part"] += 1
+    if filled := set_origins():
+        counts["origin"] = filled
     return counts

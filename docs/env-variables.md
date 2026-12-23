@@ -2,6 +2,9 @@
 
 This page outlines the environment variables used in the MediaLedger project.
 
+Provider keys can also be read from files or saved in the admin panel. See
+[Provider keys](configuration.md).
+
 ## Media Sources
 
 | Name            | Notes                                                                                                                                                                                                                                                 |
@@ -31,15 +34,31 @@ This page outlines the environment variables used in the MediaLedger project.
 | `LISTENBRAINZ_TOKEN` | Relay every listen submitted to MediaLedger on to ListenBrainz. |
 | `LISTENBRAINZ_USER` | With the token, also pull new ListenBrainz listens every hour. |
 | `LISTENBRAINZ_URL` | Default `https://api.listenbrainz.org`. |
-| `NAVIDROME_URL`, `NAVIDROME_API_KEY` | Mirror the albums on a Navidrome server (Subsonic API key). |
+| `NAVIDROME_URL`, `NAVIDROME_USER`, `NAVIDROME_PASSWORD` | Mirror the albums on a Navidrome server. |
 | `JELLYFIN_URL`, `JELLYFIN_API_KEY` | Mirror a Jellyfin server and list its unseen titles as Available. |
+| `JELLYFIN_NOW_KEY` | Jellyfin key used to read what is playing and to show posters. |
+| `ML_JELLYFIN_USERS`, `ML_NAVIDROME_USERS` | Who is who with several accounts: `server_name:medialedger_name,...`. |
+| `ML_STEAM_USERS` | `steamid64:medialedger_name`, to show the Steam game being played. Needs `STEAM_API_KEY`. |
 | `ML_JELLYFIN_LISTS` | Default `True`. Set `False` to stop listing server titles as Available. |
 | `STEAM_API_KEY` | Steam import and Steam achievements. |
 | `STEAMGRIDDB_API_KEY` | Game artwork from SteamGridDB. |
 | `ML_LEGENDARY_CMD` | Command for Epic's legendary on this server. Default `legendary`. |
+| `ML_NAVIDROME_DB` | Path to Navidrome's `navidrome.db`, mounted read-only. When set, new plays are read from it every 10 minutes. |
 | `ML_BACKUP_DIR`, `ML_BACKUP_KEEP` | Folder for daily backups, and how many to keep (default 7). |
 | `ML_BACKUP_POLICY` | Path to a TOML file with any number of backup jobs (see Backups in the ledger guide). |
+| `ML_PLUGIN_DIR` | Folder of installed plugins, listed on the Plugins page. |
+| `ML_PLUGIN_CATALOGUE` | https address of a JSON list (`id`, `name`, `version`, `description`, `url` of a signed zip) shown on the Plugins page. |
 | `ML_PLUGIN_SCRATCH` | Folder for plugin scratch directories. Default is the system temp folder. |
+| `ML_PLUGIN_KEYS` | Trusted Ed25519 public keys, comma separated. When set, only signed plugins run, and install from URL works. |
+| `ML_PLUGIN_NETWORK` | Hosts that plugins may ask the server to fetch from, comma separated. Empty means none. |
+| `ML_BACKUP_PASSPHRASE` | Passphrase of encrypted backups. Keep a copy elsewhere: without it they cannot be opened. |
+| `ML_BACKUP_UPLOAD_PASSWORD` | Password of the WebDAV user in a backup job's `upload_url`. |
+| `PLEX_URL`, `PLEX_TOKEN` | Mirror a Plex library. |
+| `EMBY_URL`, `EMBY_API_KEY` | Mirror an Emby library. |
+| `AUDIOBOOKSHELF_URL`, `AUDIOBOOKSHELF_TOKEN` | Mirror Audiobookshelf audiobooks. |
+| `KOMGA_URL`, `KOMGA_API_KEY` | Mirror Komga series. |
+| `OMDB_API_KEY` | Adds an OMDb ratings button on films and shows. |
+| `ML_YTDLP_CMD` | A yt-dlp program you installed, to read titles of other video sites. |
 | `ML_SAVE_ANALYZER_CMD` | Command that prints a save summary as JSON; the save path is appended. |
 
 ## Media Import
@@ -162,3 +181,19 @@ MediaLedger supports reading sensitive configuration values from Docker secrets 
 | Name                 | Notes                                                                                                                                                                                                                                                                 |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `REQUESTS_CA_BUNDLE` | Path to a custom CA certificate bundle file for SSL verification. Useful for self-hosted authentication providers with self-signed certificates (e.g., `/etc/ssl/certs/ca-certificates.crt`). This requires the CA certificate to be present in the host's CA bundle. |
+
+## Sonarr, Radarr and Seerr (optional)
+
+| Name | Notes |
+| --- | --- |
+| `RADARR_URL`, `RADARR_API_KEY` | Shows on a movie page whether it is on the server, downloading, monitored or missing. Read only. |
+| `SONARR_URL`, `SONARR_API_KEY` | The same for a show, with the episode count. Read only. |
+| `SEERR_URL`, `SEERR_API_KEY` | Adds a Request button for administrators. |
+
+## Cover cache
+
+`POSTER_CACHE_MB=500` keeps local copies of cover art under `db/posters` and drops the longest unused ones past the limit. Off (0) by default.
+
+## One container
+
+Set `REDIS_URL=` (empty) to run without Redis: the cache is kept on disk next to the database. See `docker-compose.single.yml`.

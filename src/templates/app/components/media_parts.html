@@ -1,0 +1,8 @@
+{% load i18n app_tags %}
+{% with found=media|parts %}
+  {% if found %}
+    <ul class="ml-snip-text mt-1">
+      {% for label, score in found %}<li>{{ label }} &rarr; {{ score|score_text:user }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}

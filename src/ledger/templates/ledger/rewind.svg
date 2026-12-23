@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="{% widthratio data.media|length 1 40 as rows %}{{ rows|add:220 }}" font-family="sans-serif" fill="#f3f4f6">
+  <rect width="100%" height="100%" rx="16" fill="#202428"/>
+  <text x="32" y="60" font-size="32" font-weight="700">Rewind {{ label }}</text>
+  <text x="32" y="96" font-size="18" fill="#9ca3af">{{ user.username }} on MediaLedger</text>
+  <text x="32" y="140" font-size="20">{{ data.entries }} entries, {{ data.listens }} listens{% if data.listens %}, {{ data.hours }} hours{% endif %}</text>
+  {% for m in data.media %}<svg y="{% widthratio forloop.counter0 1 40 %}" overflow="visible"><text x="32" y="185" font-size="18">{{ m.label }}: {{ m.titles }}{% if m.best %} - {{ m.best.0.title|truncatechars:38 }}{% endif %}</text></svg>{% endfor %}
+</svg>

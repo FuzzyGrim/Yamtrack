@@ -6,7 +6,6 @@ from drf_spectacular.utils import (
     OpenApiResponse,
     extend_schema,
 )
-from rest_framework import views as drf_views
 from rest_framework.response import Response
 
 from api.examples import (
@@ -23,6 +22,7 @@ from api.schemas import (
     PAGINATION_PARAMS,
     BadRequestResponse,
 )
+from api.scopes import LibraryView
 from api.serializers import (
     ApiMessageResponseSerializer,
     EventSerializer,
@@ -33,7 +33,7 @@ from events.models import Event
 
 
 # /api/v1/calendar/
-class CalendarView(drf_views.APIView):
+class CalendarView(LibraryView):
     """Calendar view."""
 
     serializer_class = PaginatedEventsSerializer
@@ -119,7 +119,7 @@ class CalendarView(drf_views.APIView):
 
 
 # /api/v1/calendar/update/
-class CalendarUpdateView(drf_views.APIView):
+class CalendarUpdateView(LibraryView):
     """Update calendar view."""
 
     serializer_class = ApiMessageResponseSerializer

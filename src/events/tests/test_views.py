@@ -8,6 +8,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from apikeys.models import ApiKey
+from apikeys.scopes import CALENDAR_SCOPE
 from app.models import Item, MediaTypes, Sources
 from events.models import Event
 from users.models import WeekStartDayChoices
@@ -296,7 +298,8 @@ class DownloadCalendarViewTests(TestCase):
         """Set up test data."""
         self.credentials = {"username": "testuser", "password": "testpassword"}
         self.user = get_user_model().objects.create_user(**self.credentials)
-        self.url = reverse("download_calendar", args=[self.user.token])
+        _, key = ApiKey.issue(self.user, "cal", [CALENDAR_SCOPE])
+        self.url = reverse("download_calendar", args=[key])
 
     def test_download_calendar_invalid_token(self):
         """Test that an invalid token returns 401."""

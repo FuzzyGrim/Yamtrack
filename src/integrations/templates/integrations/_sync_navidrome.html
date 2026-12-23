@@ -1,0 +1,26 @@
+{% load i18n %}
+<div class="bg-[#2a2f35] rounded-lg p-6 space-y-4">
+  <form method="post" action="{% url 'sync_loved_now' %}">
+    {% csrf_token %}
+    <button class="rounded-md bg-[#39404b] px-3 py-2 cursor-pointer">{% trans "Sync loved songs now" %}</button>
+  </form>
+  <form method="post" action="{% url 'navidrome_playlist' %}" class="flex flex-wrap items-end gap-3 text-sm">
+    {% csrf_token %}
+    <h2 class="w-full text-xl font-semibold">{% trans "Navidrome playlist from a date range" %}</h2>
+    <label>{% trans "Name" %}<input type="text" name="name" required class="block rounded-md bg-[#39404b] px-2 py-1 text-white"></label>
+    <label>{% trans "From" %}<input type="date" name="start" required class="block rounded-md bg-[#39404b] px-2 py-1 text-white scheme-dark"></label>
+    <label>{% trans "To" %}<input type="date" name="end" required class="block rounded-md bg-[#39404b] px-2 py-1 text-white scheme-dark"></label>
+    <label>{% trans "Order" %}
+      <select name="order" class="block rounded-md bg-[#39404b] px-2 py-1 text-white">
+        <option value="plays">{% trans "Most played first" %}</option>
+        <option value="time">{% trans "In the order you last played them" %}</option>
+      </select>
+    </label>
+    <label>{% trans "Songs" %}
+      <select name="limit" class="block rounded-md bg-[#39404b] px-2 py-1 text-white">
+        <option>25</option><option selected>50</option><option>100</option><option>200</option>
+      </select>
+    </label>
+    <button class="rounded-md bg-indigo-600 px-4 py-2 text-white cursor-pointer">{% trans "Make playlist" %}</button>
+  </form>
+</div>

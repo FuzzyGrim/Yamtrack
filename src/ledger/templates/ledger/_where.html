@@ -1,11 +1,11 @@
-<div class="ml-card-meta mt-3 flex flex-wrap items-center gap-x-5 gap-y-2" id="where">
-  <span>{% if where.engagement %}{{ where.engagement }}{% else %}not on a list{% endif %}</span>
-  <span class="{% if where.held %}text-emerald-400{% else %}text-gray-500{% endif %}">{% if where.held %}held: {{ where.held|join:", " }}{% else %}not held{% endif %}</span>
-  {% if where.available %}<span class="text-sky-400">on {{ where.available|join:", " }}</span>{% endif %}
+<div class="ml-where mt-3" id="where">
+  <span class="ml-chip">{% if where.engagement %}List: {{ where.engagement }}{% else %}not on a list{% endif %}</span>
+  <span class="ml-chip {% if where.held %}ml-chip-own{% else %}ml-chip-none{% endif %}">{% if where.held %}held: {{ where.held|join:", " }}{% else %}not held{% endif %}</span>
+  {% if where.available %}<span class="ml-chip ml-chip-on">on {% for s in where.available %}{{ s|title }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
   {% if where.planned %}
-    <form method="post" action="{% url 'ml_want_start' work.id %}" class="inline" hx-post="{% url 'ml_want_start' work.id %}" hx-target="#where" hx-swap="outerHTML">{% csrf_token %}<button class="text-indigo-400 hover:underline">Start</button></form>
-    <form method="post" action="{% url 'ml_want_remove' work.id %}" class="inline" hx-post="{% url 'ml_want_remove' work.id %}" hx-target="#where" hx-swap="outerHTML">{% csrf_token %}<input type="hidden" name="next" value="{{ next_path|default:request.path }}"><button class="text-gray-400 hover:underline">Remove from wants</button></form>
+    <form method="post" action="{% url 'ml_want_start' work.id %}" hx-post="{% url 'ml_want_start' work.id %}" hx-target="#where" hx-swap="outerHTML">{% csrf_token %}<button class="ml-chip ml-chip-act">Start</button></form>
+    <form method="post" action="{% url 'ml_want_remove' work.id %}" hx-post="{% url 'ml_want_remove' work.id %}" hx-target="#where" hx-swap="outerHTML">{% csrf_token %}<input type="hidden" name="next" value="{{ next_path|default:request.path }}"><button class="ml-chip ml-chip-act">Remove from wants</button></form>
   {% else %}
-    <form method="post" action="{% url 'ml_want_add' work.id %}" class="inline" hx-post="{% url 'ml_want_add' work.id %}" hx-target="#where" hx-swap="outerHTML">{% csrf_token %}<input type="hidden" name="next" value="{{ next_path|default:request.path }}"><button class="text-indigo-400 hover:underline">Plan</button></form>
+    <form method="post" action="{% url 'ml_want_add' work.id %}" hx-post="{% url 'ml_want_add' work.id %}" hx-target="#where" hx-swap="outerHTML">{% csrf_token %}<input type="hidden" name="next" value="{{ next_path|default:request.path }}"><button class="ml-chip ml-chip-act">+ Add to wants</button></form>
   {% endif %}
 </div>

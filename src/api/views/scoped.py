@@ -19,7 +19,6 @@ from drf_spectacular.utils import (
     extend_schema,
     extend_schema_view,
 )
-from rest_framework import views as drf_views
 from rest_framework.response import Response
 
 from api.changes_history_processor import get_changes_history_entries
@@ -54,6 +53,7 @@ from api.schemas import (
     NotFoundResponse,
     consumption_id_param,
 )
+from api.scopes import LibraryView
 from api.serializers import (
     UPDATE_MEDIA_SERIALIZERS,
     ChangesHistoryEntrySerializer,
@@ -151,7 +151,7 @@ class TrackedPath:
         )
 
 
-class ScopedView(drf_views.APIView):
+class ScopedView(LibraryView):
     """Base of the views shared by the media, season and episode routes."""
 
     scope: MediaScope

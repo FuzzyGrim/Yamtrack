@@ -7,12 +7,12 @@
     <div class="border-t border-[#2c3136] py-2 text-sm {% if c.parent_id %}ml-6{% endif %}">
       <span class="text-gray-400">{{ c.author.username }}, {{ c.get_visibility_display }}{% if c.spoiler %}, spoiler{% endif %}</span>
       {% if c.spoiler %}<details><summary>Show</summary>{{ c.body|linebreaks }}</details>{% else %}{{ c.body|linebreaks }}{% endif %}
-      <form method="post" class="mt-1">{% csrf_token %}<input type="hidden" name="parent" value="{{ c.id }}"><input name="body" placeholder="Reply" class="bg-[#2c3136] rounded px-2 py-1"><input type="hidden" name="visibility" value="{{ c.visibility }}"><button class="text-indigo-400">Reply</button></form>
+      <form method="post" class="mt-1">{% csrf_token %}<input type="hidden" name="parent" value="{{ c.id }}"><input name="body" placeholder="Reply" class="bg-[#2c3136] rounded px-2 py-1"><input type="hidden" name="visibility" value="{% if c.visibility != 'group' %}{{ c.visibility }}{% elif c.author == user %}group:{{ c.group_id }}{% else %}private{% endif %}"><button class="text-indigo-400">Reply</button></form>
     </div>
   {% empty %}<p class="text-gray-400">No comments.</p>{% endfor %}
   <form method="post" class="mt-4 text-sm">{% csrf_token %}
     <textarea name="body" rows="3" class="w-full bg-[#2c3136] rounded p-2"></textarea>
-    <select name="visibility" class="bg-[#2c3136] rounded px-2 py-1"><option value="private">Only me</option><option value="friends">Friends</option></select>
+    <select name="visibility" class="bg-[#2c3136] rounded px-2 py-1">{% for value, label in audiences %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
     <label><input type="checkbox" name="spoiler"> Spoiler</label> <button class="bg-indigo-600 rounded px-3 py-1">Post</button>
   </form>
 {% endblock content %}

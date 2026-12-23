@@ -11,6 +11,7 @@ import threading
 import requests
 from django.conf import settings
 
+from listens.accounts import sync_user
 from listens.importers import import_records
 
 logger = logging.getLogger(__name__)
@@ -37,9 +38,12 @@ def _post(body):
         logger.warning("ListenBrainz relay failed", exc_info=True)
 
 
-def forward(body):
-    """Send a submit-listens body on in the background, when a token is set."""
-    if settings.LISTENBRAINZ_TOKEN:
+def forward(user, body):
+    """Pass "playing now" on in the background, for the account the token is for.
+
+    Finished listens go through listens.outbox, which retries them.
+    """
+    if settings.LISTENBRAINZ_TOKEN and user == sync_user():
         threading.Thread(target=_post, args=(body,), daemon=True).start()
 
 

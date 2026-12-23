@@ -1,0 +1,52 @@
+{% extends "users/base.html" %}
+{% load i18n %}
+
+{% block title %}
+  {% trans "Public pages" %} - MediaLedger
+{% endblock title %}
+
+{% block settings_content %}
+  <form method="post" class="bg-[#2a2f35] rounded-lg p-6 space-y-5 text-sm">
+    {% csrf_token %}
+    <h2 class="text-xl font-semibold">{% trans "Public pages" %}</h2>
+    <p class="text-gray-400">
+      {% trans "What other people may see. Untick to hide it from everyone but you." %}
+      {% if user.profile_private %}{% trans "Your profile is private, so strangers see none of these pages anyway." %}{% endif %}
+    </p>
+    {% for heading, options in groups %}
+      <fieldset>
+        <legend class="font-medium mb-2">{{ heading }}</legend>
+        <div class="flex flex-wrap gap-4">
+          {% for key, label in options %}
+            <label class="flex items-center gap-2">
+              <input type="checkbox" name="show" value="{{ key }}"{% if key not in user.public_off %} checked{% endif %}>
+              {{ label }}
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+    <label class="block">
+      <span class="font-medium">{% trans "About you, shown on your public home" %}</span>
+      <input name="bio" maxlength="300" value="{{ user.bio }}" class="mt-1 w-full bg-[#39404b] rounded-md px-3 py-2">
+    </label>
+    <label class="block">
+      <span class="font-medium">{% trans "Your accounts elsewhere, one per line: Name https://address" %}</span>
+      <textarea name="profile_links" rows="3" maxlength="1000" class="mt-1 w-full bg-[#39404b] rounded-md px-3 py-2">{{ user.profile_links }}</textarea>
+    </label>
+    <p class="text-gray-400">{% trans "A list named Favourites appears on your public home." %}</p>
+    <label class="flex items-center gap-2">
+      <input type="checkbox" name="commentary_public"{% if user.commentary_public %} checked{% endif %}>
+      {% trans "New music comments start out public" %}
+    </label>
+    <div class="flex flex-wrap gap-3">
+      <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 cursor-pointer">
+        {% trans "Save Settings" %}
+      </button>
+      <button type="submit" name="publish_all" value="1" class="px-4 py-2 bg-[#39404b] text-white rounded-md cursor-pointer"
+              onclick="return confirm('{% trans "Make every existing music comment public?" %}')">
+        {% trans "Publish all existing comments" %}
+      </button>
+    </div>
+  </form>
+{% endblock settings_content %}

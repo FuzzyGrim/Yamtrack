@@ -21,7 +21,7 @@
     </div>
     {# djlint:off #}
     <form method="post" class="space-y-6" x-data="{
-      mediaType: 'tv',
+      mediaType: new URLSearchParams(location.search).get('media_type') || 'tv',
       placeholderHtml: null,
 
       init() {
@@ -233,6 +233,17 @@
           </div>
         </div>
 
+        <!-- Platforms and copies (games) -->
+        <input type="hidden" name="extras" value="1">
+        <input type="hidden" name="os_was" value="">
+        <fieldset x-show="mediaType === 'game'" class="text-sm text-gray-300">
+          <legend class="block font-medium mb-2">{% trans "Platforms" %}</legend>
+          <div class="flex flex-wrap gap-x-4 gap-y-2">
+            {% for key, label in os_choices %}<label class="flex items-center gap-1"><input type="checkbox" name="os" value="{{ key }}" :disabled="mediaType !== 'game'"> {{ label }}</label>{% endfor %}
+          </div>
+          <label class="block mt-3">{% trans "Owned on or held as" %}<input name="held_add" maxlength="40" :disabled="mediaType !== 'game'" class="w-full p-2 bg-[#39404b] rounded-md text-white border border-gray-600"></label>
+        </fieldset>
+
         <!-- Image URL field (All types) -->
         <div x-show="showField('image')">
           <label class="block text-sm font-medium mb-2 text-gray-300">{% trans "Image URL" %}</label>
@@ -258,12 +269,14 @@
         <div x-show="showField('score')">
           <label class="block text-sm font-medium mb-2 text-gray-300">{% trans "Score" %}</label>
           <div class="relative">
+            <input type="hidden" name="score_scale" value="{{ user.rating_scale }}">
             <input min="0"
-                   max="10"
+                   max="{{ user.rating_scale|score_top }}"
+                   step="0.1"
                    class="w-full p-2 pr-12 bg-[#39404b] rounded-md text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-[#4a9eff] [appearance:textfield] [&amp;::-webkit-outer-spin-button]:appearance-none [&amp;::-webkit-inner-spin-button]:appearance-none"
                    name="score"
-                   type="number"
-                   placeholder="0-10">
+                   type="{% if user.rating_scale == 'thumbs' %}text{% else %}number{% endif %}"
+                   placeholder="{{ user|rating_hint }}">
             <div class="absolute inset-y-0 right-0 flex flex-col border-l border-gray-600">
               <button type="button"
                       onclick="this.parentElement.previousElementSibling.stepUp()"

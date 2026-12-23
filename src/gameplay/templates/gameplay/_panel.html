@@ -1,4 +1,4 @@
-{% with work_id=work.id %}
+{% load static %}{% with work_id=work.id %}
 <section class="rounded-lg bg-[#2c3136] p-4" id="play">
   <h2 class="font-medium mb-3">How you play it</h2>
   <div class="grid md:grid-cols-3 gap-3 mb-4 text-sm">
@@ -17,6 +17,17 @@
     {% endfor %}
   </div>
 
+  <h3 class="font-medium mb-1 text-sm">Play days</h3>
+  <p class="text-xs text-gray-400 mb-1">Tap a day to mark it, tap again to clear. Drag up or down on a day to set the hours.</p>
+  <div class="mb-4 space-y-1" data-play-grid="{% url 'gp_day' work_id %}" data-csrf="{{ csrf_token }}">
+    {% for week in play.weeks %}
+      <div class="grid grid-cols-7 gap-1 max-w-sm text-xs">
+        {% for c in week %}<button type="button" data-day="{{ c.day|date:'Y-m-d' }}" data-hours="{{ c.hours|stringformat:'g' }}" {% if c.locked %}disabled title="Added as a run below"{% endif %} style="touch-action:none" class="rounded py-1 text-center {% if c.hours %}bg-indigo-600 text-white{% else %}bg-[#23272b] text-gray-400{% endif %}">{{ c.day|date:"j M" }}<br><span data-label>{% if c.hours %}{{ c.hours|stringformat:'g' }} h{% else %}-{% endif %}</span></button>{% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+  <script src="{% static 'js/play-grid.js' %}"></script>
+
   <h3 class="font-medium mb-1 text-sm">Runs</h3>
   <ul class="text-sm space-y-1 mb-2">
     {% for r in play.runs %}<li>{{ r.label|default:"Run" }}{% if r.started_on %} · {{ r.started_on }}{% endif %}{% if r.hours %} · {{ r.hours }} h{% endif %}{% if r.outcome %} · {{ r.outcome }}{% endif %}{% if r.summary %} <span class="text-gray-500">{% for k, v in r.summary.items %}{{ k }} {{ v }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</li>{% empty %}<li class="text-gray-500">No runs yet.</li>{% endfor %}
@@ -28,6 +39,7 @@
     <input name="hours" placeholder="hours" class="bg-[#23272b] rounded px-2 py-1 w-20">
     <input name="outcome" placeholder="outcome" class="bg-[#23272b] rounded px-2 py-1 w-28">
     <button class="bg-indigo-600 rounded px-3 py-1">Add run</button>
+    <span class="w-full text-xs text-gray-500">One date with hours counts as a play day in your statistics.</span>
   </form>
 
   <h3 class="font-medium mb-1 text-sm">Identities and ranks</h3>
@@ -43,10 +55,14 @@
     <button class="bg-indigo-600 rounded px-3 py-1">Save snapshot</button>
   </form>
 
-  <h3 class="font-medium mb-1 text-sm">Achievements {% if play.achievement_total %}<span class="text-gray-500">{{ play.achievement_unlocked }} of {{ play.achievement_total }}</span>{% endif %}</h3>
+  <h3 id="achievements" class="font-medium mb-1 text-sm">Achievements {% if play.achievement_total %}<span class="text-gray-500">{{ play.achievement_unlocked }} of {{ play.achievement_total }}</span>{% endif %}</h3>
   <ul class="text-sm space-y-0.5 mb-2">
-    {% for a in play.achievements %}<li class="{% if not a.unlocked_at %}text-gray-500{% endif %}">{{ a.name }}{% if a.points %} · {{ a.points }} pts{% endif %}{% if a.rarity %} · {{ a.rarity }}%{% endif %}{% if a.unlocked_at %} · {{ a.unlocked_at|date:"j M Y" }}{% endif %}</li>{% endfor %}
+    {% for a in play.achievements %}<li class="{% if not a.unlocked_at and a.source != 'manual' %}text-gray-500{% endif %}">
+      {% if a.image %}<img src="{{ a.image }}" alt="" loading="lazy" class="inline size-6 rounded object-cover mr-1">{% endif %}{{ a.name }}{% if a.points %} · {{ a.points }} pts{% endif %}{% if a.rarity %} · {{ a.rarity }}%{% endif %}{% if a.unlocked_at %} · {{ a.unlocked_at|date:"j M Y" }}{% endif %}{% if a.description %} <span class="text-gray-400">{{ a.description }}</span>{% endif %}
+      {% if a.source == "manual" %}<details class="inline-block align-top ml-1 open:block"><summary class="cursor-pointer text-indigo-400">Edit</summary>{% include "gameplay/_achievement_form.html" %}</details>{% endif %}
+    </li>{% empty %}<li class="text-gray-500">No achievements yet.</li>{% endfor %}
   </ul>
+  <details class="text-sm mb-4"><summary class="cursor-pointer text-indigo-400">Add an achievement by hand</summary>{% include "gameplay/_achievement_form.html" with a=None %}</details>
   <form method="post" action="{% url 'gp_art' work_id %}" class="flex gap-2 mb-2 text-sm">{% csrf_token %}<button class="bg-[#39404b] rounded px-3 py-1">Fetch art (SteamGridDB)</button><label class="flex items-center gap-1"><input type="checkbox" name="force"> replace current</label></form>
   <details class="text-sm">
     <summary class="cursor-pointer text-indigo-400">Import data</summary>

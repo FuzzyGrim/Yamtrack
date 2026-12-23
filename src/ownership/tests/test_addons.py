@@ -86,3 +86,23 @@ class Library(TestCase):
         page = self.client.get(reverse("ml_library"), {"kind": "book"})
         self.assertContains(page, "Dune")
         self.assertNotContains(page, "Hades")
+
+    def test_guess_is_queued_and_listed_under_the_base_game(self):
+        """A title guess waits for review and shows on both pages."""
+        call_command("link_addons", "--apply", stdout=StringIO())
+        self.assertEqual(Relation.objects.get().status, Relation.Status.SUGGESTED)
+        page = self.client.get(reverse("ml_review"))
+        self.assertContains(page, "Hades Soundtrack")
+        page = self.client.get(reverse("ml_work", args=[self.base.id]))
+        self.assertContains(page, "Add-ons and editions")
+        self.assertContains(page, "Hades Soundtrack")
+
+    def test_editions_of_other_media(self):
+        """A film edition is proposed under the film, within its own kind."""
+        film = Work.objects.create(kind=Kind.MOVIE, title="Alien")
+        cut = Work.objects.create(kind=Kind.MOVIE, title="Alien: Director's Cut")
+        other = Work.objects.create(kind=Kind.MOVIE, title="Aliens Special Edition")
+        linked, unmatched = addons.link([film, cut, other], apply=True)
+        self.assertEqual(linked, [(cut.title, film.title)])
+        self.assertEqual(unmatched, [other.title])
+        self.assertNotIn(cut, addons.addon_works(accepted_only=True))

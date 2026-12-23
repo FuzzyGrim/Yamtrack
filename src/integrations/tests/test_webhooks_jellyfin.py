@@ -719,6 +719,36 @@ class JellyfinWebhookTests(TestCase):
         self.assertEqual(anime.status, Status.IN_PROGRESS.value)
         self.assertEqual(anime.progress, 1)
 
+    def test_old_play_does_not_lower_progress(self):
+        """Progress entered by hand survives a replay of an earlier episode."""
+        item = Item.objects.create(
+            media_id="437",
+            source=Sources.MAL.value,
+            media_type=MediaTypes.ANIME.value,
+            title="Perfect Blue",
+            image="x",
+        )
+        anime = Anime.objects.bulk_create(
+            [
+                Anime(
+                    item=item,
+                    user=self.user,
+                    status=Status.PAUSED.value,
+                    progress=12,
+                )
+            ]
+        )[0]
+        payload = {"Item": {"UserData": {"Played": True}}, "Event": "MarkPlayed"}
+
+        with patch(
+            "app.providers.mal.anime",
+            return_value={"title": "Perfect Blue", "image": "x", "max_progress": 24},
+        ):
+            JellyfinWebhookProcessor()._handle_anime("437", 7, payload, self.user)
+
+        anime.refresh_from_db()
+        self.assertEqual((anime.progress, anime.status), (12, Status.PAUSED.value))
+
     def test_ignored_event_types(self):
         """Test webhook ignores irrelevant event types."""
         payload = {

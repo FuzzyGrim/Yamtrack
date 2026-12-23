@@ -20,33 +20,18 @@ from .helpers import (
 from .serializers import ApiErrorResponseSerializer
 
 
-class BearerAuthenticationScheme(OpenApiAuthenticationExtension):
-    """Describe the custom bearer token auth scheme for OpenAPI generation."""
+class ScopedTokenScheme(OpenApiAuthenticationExtension):
+    """Describe the two ways to send an API key for OpenAPI generation."""
 
-    target_class = "api.authentication.BearerAuthentication"
-    name = "bearerAuth"
-
-    def get_security_definition(self, _auto_schema):
-        """Return the OpenAPI security scheme for bearer authentication."""
-        return {
-            "type": "http",
-            "scheme": "bearer",
-        }
-
-
-class ApiKeyAuthenticationScheme(OpenApiAuthenticationExtension):
-    """Describe the custom API key auth scheme for OpenAPI generation."""
-
-    target_class = "api.authentication.APIKeyAuthentication"
-    name = "ApiKeyAuth"
+    target_class = "api.authentication.ScopedTokenAuthentication"
+    name = ["bearerAuth", "ApiKeyAuth"]
 
     def get_security_definition(self, _auto_schema):
-        """Return the OpenAPI security scheme for header-based API keys."""
-        return {
-            "type": "apiKey",
-            "in": "header",
-            "name": API_KEY_HEADER,
-        }
+        """Return the bearer and the X-API-Key security schemes."""
+        return [
+            {"type": "http", "scheme": "bearer"},
+            {"type": "apiKey", "in": "header", "name": API_KEY_HEADER},
+        ]
 
 
 def _one_of_to_any_of(node):

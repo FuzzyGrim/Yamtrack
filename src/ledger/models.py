@@ -229,3 +229,46 @@ class BackupRun(models.Model):
         """Newest first."""
 
         ordering = ["-created_at"]
+
+
+class SavedView(models.Model):
+    """A named set of list filters: the address of a list page."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    media_type = models.CharField(max_length=10)
+    name = models.CharField(max_length=60)
+    url = models.TextField()
+
+    class Meta:
+        """Model options."""
+
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "media_type", "name"], name="ledger_savedview_unique"
+            )
+        ]
+
+    def __str__(self):
+        """Return the name."""
+        return self.name
+
+
+class Fit(models.Model):
+    """How long a work takes and what mood it suits, as you judge it."""
+
+    MOODS = ("relaxing", "cozy", "funny", "tense", "sad", "epic", "thoughtful")
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    work = models.ForeignKey(
+        "catalog.Work", on_delete=models.CASCADE, related_name="fits"
+    )
+    minutes = models.PositiveIntegerField(null=True, blank=True)
+    moods = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        """Model options."""
+
+        constraints = [
+            models.UniqueConstraint(fields=["user", "work"], name="ledger_fit_unique"),
+        ]

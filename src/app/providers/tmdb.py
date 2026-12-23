@@ -13,10 +13,11 @@ from app.providers import services
 
 logger = logging.getLogger(__name__)
 base_url = "https://api.themoviedb.org/3"
-base_params = {
-    "api_key": settings.TMDB_API,
-    "language": settings.TMDB_LANG,
-}
+
+
+def base_params():
+    """Return the query parameters every TMDB request carries."""
+    return {"api_key": settings.TMDB_API, "language": settings.TMDB_LANG}
 
 
 def handle_error(error):
@@ -82,7 +83,7 @@ def search(media_type, query, page, *, show_adult_titles=True):
         url = f"{base_url}/search/{media_type}"
 
         params = {
-            **base_params,
+            **base_params(),
             "query": query,
             "page": page,
         }
@@ -135,7 +136,7 @@ def find(external_id, external_source):
         url = f"{base_url}/find/{external_id}"
 
         params = {
-            **base_params,
+            **base_params(),
             "external_source": external_source,
         }
 
@@ -164,7 +165,7 @@ def movie(media_id):
         url = f"{base_url}/movie/{media_id}"
         appends = ["recommendations", "external_ids", "credits", "watch/providers"]
         params = {
-            **base_params,
+            **base_params(),
             "append_to_response": ",".join(appends),
         }
 
@@ -184,7 +185,7 @@ def movie(media_id):
                         Sources.TMDB.value,
                         "GET",
                         f"{base_url}/collection/{collection_id}",
-                        params={**base_params},
+                        params={**base_params()},
                     )
                 except requests.exceptions.HTTPError as error:
                     logger.warning("Failed to get collection: %s", error)
@@ -219,8 +220,10 @@ def movie(media_id):
             "source_url": f"https://www.themoviedb.org/movie/{media_id}",
             "media_type": MediaTypes.MOVIE.value,
             "title": response["title"],
+            "alt_titles": {"original": response.get("original_title")},
             "max_progress": 1,
             "image": get_image_url(response["poster_path"]),
+            "backdrop": get_backdrop_url(response.get("backdrop_path")),
             "synopsis": get_synopsis(response["overview"]),
             "genres": get_genres(response["genres"]),
             "score": get_score(response["vote_average"]),
@@ -233,6 +236,14 @@ def movie(media_id):
                 "studios": get_companies(response["production_companies"]),
                 "country": get_country(response["production_countries"]),
                 "languages": get_languages(response["spoken_languages"]),
+                **get_makers(
+                    "director",
+                    (
+                        c
+                        for c in response.get("credits", {}).get("crew", [])
+                        if c.get("job") == "Director"
+                    ),
+                ),
             },
             "cast": filtered_cast,
             "total_cast_count": len(cast),
@@ -308,7 +319,7 @@ def fetch_and_cache_seasons(media_id, season_numbers, tv_data):
         )
 
         params = {
-            **base_params,
+            **base_params(),
             "append_to_response": f"{base_append},{append_text}",
         }
 
@@ -404,7 +415,7 @@ def tv(media_id):
     if data is None:
         url = f"{base_url}/tv/{media_id}"
         params = {
-            **base_params,
+            **base_params(),
             "append_to_response": "recommendations,external_ids,watch/providers",
         }
 
@@ -435,8 +446,10 @@ def process_tv(response):
         "source_url": f"https://www.themoviedb.org/tv/{response['id']}",
         "media_type": MediaTypes.TV.value,
         "title": response["name"],
+        "alt_titles": {"original": response.get("original_name")},
         "max_progress": num_episodes,
         "image": get_image_url(response["poster_path"]),
+        "backdrop": get_backdrop_url(response.get("backdrop_path")),
         "synopsis": get_synopsis(response["overview"]),
         "genres": get_genres(response["genres"]),
         "score": get_score(response["vote_average"]),
@@ -452,6 +465,7 @@ def process_tv(response):
             "studios": get_companies(response["production_companies"]),
             "country": get_country(response["production_countries"]),
             "languages": get_languages(response["spoken_languages"]),
+            **get_makers("created_by", response.get("created_by", [])),
         },
         "related": {
             "seasons": get_related(
@@ -528,6 +542,11 @@ def get_image_url(path):
     if path:
         return f"https://image.tmdb.org/t/p/w500{path}"
     return settings.IMG_NONE
+
+
+def get_backdrop_url(path):
+    """Return the wide picture behind a work, or an empty string."""
+    return f"https://image.tmdb.org/t/p/w1280{path}" if path else ""
 
 
 def get_title(response):
@@ -624,6 +643,12 @@ def get_languages(languages):
     if languages:
         return [language["english_name"] for language in languages]
     return None
+
+
+def get_makers(key, people):
+    """Return {key: names} for directors or creators, nothing when unknown."""
+    names = [person["name"] for person in people][:3]
+    return {key: names} if names else {}
 
 
 def get_companies(companies):
@@ -808,7 +833,7 @@ def watch_provider_regions():
 
     if data is None:
         url = f"{base_url}/watch/providers/regions"
-        params = {**base_params}
+        params = {**base_params()}
 
         try:
             response = services.api_request(
@@ -817,8 +842,10 @@ def watch_provider_regions():
                 url,
                 params=params,
             )
-        except requests.exceptions.HTTPError as error:
-            handle_error(error)
+        except requests.RequestException:
+            # a settings page must still open; nothing is cached, so it retries
+            logger.warning("TMDB watch regions unavailable")
+            return [("", _("Disabled"))]
 
         data = []
         regions = response.get("results", [])
@@ -845,7 +872,7 @@ def get_changed_ids(media_type):
 
     while True:
         params = {
-            **base_params,
+            **base_params(),
             "start_date": start_date.isoformat(),
             "end_date": end_date.isoformat(),
             "page": page,

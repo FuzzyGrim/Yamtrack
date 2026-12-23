@@ -10,6 +10,7 @@ from django.contrib.auth import get_user_model
 from django.db import connection
 from django.utils import timezone
 
+from ledger import crypto
 from ledger.jsonl_export import export_jsonl
 from ledger.jsonl_import import import_jsonl
 from ledger.vault import export_vault
@@ -61,8 +62,16 @@ def make_backup(directory=None, keep=None, parts=DEFAULT_PARTS):
 
 
 def restore_user_export(path, username):
-    """Import one user's export from a backup zip. Returns created counts."""
+    """Import one user's export from a backup zip. Returns created counts.
+
+    An encrypted backup (.enc) is opened with ML_BACKUP_PASSPHRASE.
+    """
     user = get_user_model().objects.get(username=username)
-    with zipfile.ZipFile(path) as archive:
-        lines = archive.read(f"export/{username}.jsonl").decode().splitlines()
+    with tempfile.TemporaryDirectory() as tmp:
+        if str(path).endswith(".enc"):
+            plain = Path(tmp) / "backup.zip"
+            crypto.decrypt_file(path, plain, settings.ML_BACKUP_PASSPHRASE)
+            path = plain
+        with zipfile.ZipFile(path) as archive:
+            lines = archive.read(f"export/{username}.jsonl").decode().splitlines()
     return import_jsonl(user, lines)

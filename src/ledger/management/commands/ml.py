@@ -1,14 +1,18 @@
 """The ml command line: describe, ls, edit (plan), apply, undo.
 
 Every subcommand takes --user and prints a JSON envelope {ok, command, data}.
-Exit codes: 0 ok, 3 not found, 6 conflict, 8 needs --yes, 10 invalid.
+Set ML_TOKEN to an API key to limit a call to its scopes; every call is logged.
+Exit codes: 0 ok, 3 not found, 5 denied, 6 conflict, 8 needs --yes, 10 invalid.
 """
 
 import json
+import os
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 
+from apikeys import access
+from apikeys.models import AccessLog
 from ledger import plans
 from ledger.models import Plan
 
@@ -19,6 +23,7 @@ CONTRACT = {
         "edit": "ml edit --user U --select '...' --set status=Backlog: makes a plan",
         "apply": "ml apply --user U PLAN_ID [--yes]: one transaction",
         "undo": "ml undo --user U PLAN_ID: restores the old values",
+        "audit": "ml audit --user U: the last 50 ml and MCP calls",
     },
     "selector": ["kind=", "status=", "title~", "rating>=", "rating<=", "rating="],
     "settable": list(plans.FIELDS),
@@ -26,6 +31,7 @@ CONTRACT = {
     "exit_codes": {
         "0": "ok",
         "3": "not found",
+        "5": "denied",
         "6": "conflict",
         "8": "needs --yes",
         "10": "invalid",
@@ -58,10 +64,21 @@ class Command(BaseCommand):
         user = get_user_model().objects.filter(username=o["user"]).first()
         if user is None:
             return self._fail(action, "User not found", 3)
+        key = None
         try:
+            key = access.resolve(user, os.environ.get(access.TOKEN_ENV))
+            writes = action in ("edit", "apply", "undo")
+            access.check(key, access.WRITE if writes else access.READ)
             self._run(action, user, o)
+        except access.AccessError as e:
+            access.record(user, key, "ml", action, ok=False, detail=str(e))
+            self._fail(action, str(e), 5)
         except plans.PlanError as e:
+            access.record(user, key, "ml", action, ok=False, detail=str(e))
             self._fail(action, str(e), e.code)
+        else:
+            detail = o["plan_id"] or o["select"]
+            access.record(user, key, "ml", action, ok=True, detail=detail)
         return None
 
     def _fail(self, action, message, code):
@@ -76,7 +93,24 @@ class Command(BaseCommand):
         return plan
 
     def _run(self, action, user, o):
-        if action == "ls":
+        if action == "audit":
+            self._out(
+                action,
+                [
+                    [
+                        r.created_at.isoformat(),
+                        r.surface,
+                        r.action,
+                        r.key.key_id if r.key else None,
+                        r.ok,
+                        r.detail,
+                    ]
+                    for r in AccessLog.objects.filter(user=user).select_related("key")[
+                        :50
+                    ]
+                ],
+            )
+        elif action == "ls":
             rows = plans.select(user, o["select"])
             self._out(
                 action,

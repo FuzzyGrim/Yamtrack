@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load app_tags i18n %}
+
+{% block title %}{{ season }} {{ year }} {% trans "anime" %} - MediaLedger{% endblock title %}
+
+{% block content %}
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <h2 class="text-2xl font-bold">{{ season }} {{ year }} {% trans "anime" %}</h2>
+    <div class="flex gap-2 text-sm">
+      <a class="ml-add" href="{% url 'seasonal' previous.0 previous.1 %}">{% trans "Previous season" %}</a>
+      <a class="ml-add" href="{% url 'seasonal' next.0 next.1 %}">{% trans "Next season" %}</a>
+    </div>
+  </div>
+  <div class="media-grid ml-journal-grid">
+    {% for result in results %}
+      {% include "app/components/media_card.html" with item=result.item title=result.item.title media=result.media %}
+    {% empty %}
+      <p class="text-gray-400">{% trans "Nothing listed for this season." %}</p>
+    {% endfor %}
+  </div>
+{% endblock content %}

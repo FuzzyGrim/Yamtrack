@@ -8,6 +8,7 @@ from urllib.parse import urldefrag, urlparse
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
+from app.models import Item, MediaTypes, Movie, Sources, Status
 from listens.ingest import record
 from listens.models import Release
 
@@ -37,11 +38,32 @@ class CrawlTests(TestCase):
         Release.objects.filter(title="Album 0").update(
             cover_url="https://img.test/a.jpg"
         )
+        item = Item.objects.create(
+            media_id="9",
+            source=Sources.TMDB.value,
+            media_type=MediaTypes.MOVIE.value,
+            title="Heat",
+            image="none.svg",
+        )
+        Movie.objects.create(
+            item=item,
+            user=self.user,
+            status=Status.COMPLETED.value,
+            score=9,
+            notes="Great film.",
+            end_date=datetime(2026, 1, 2, tzinfo=UTC),
+        )
         self.client.login(username="c", password="c")  # noqa: S106
 
     def crawl(self):
         """Return (pages, bad responses, image urls, per-page import link counts)."""
-        queue, seen, bad, images, imports = ["/", "/c/music"], set(), [], set(), {}
+        queue, seen, bad, images, imports = (
+            ["/", "/c/music", "/journal", "/c/movie", "/c/game"],
+            set(),
+            [],
+            set(),
+            {},
+        )
         while queue and len(seen) < LIMIT:
             path = queue.pop(0)
             if path in seen:

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Cost per hour{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">Cost per hour</h1>
+  <p class="text-sm text-gray-400 mb-3">Price of your store entries and copies against tracked playtime, runs, or the length you set times the number of logs.</p>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm text-left">
+      <thead><tr><th>Title</th><th>Paid</th><th>Hours</th><th>Per hour</th></tr></thead>
+      <tbody>
+        {% for r in rows %}<tr><td><a class="hover:underline" href="{% url 'ml_work' r.work.id %}">{{ r.work.title }}</a></td><td>{{ r.price }} {{ r.currency }}</td><td>{{ r.hours }}</td><td>{% if r.per_hour is not None %}{{ r.per_hour }} {{ r.currency }}{% else %}not used yet{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="4" class="text-gray-400">No prices recorded. Add a price on a physical copy (on the title's library page) or <a class="text-indigo-400 hover:underline" href="{% url 'ml_import_library' %}">import a store library</a> that carries prices.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock content %}

@@ -65,6 +65,13 @@ class EpisodeModel(TestCase):
 
         self.assertEqual(self.season.status, Status.COMPLETED.value)
 
+    def test_watch_keeps_score(self):
+        """An episode keeps the rating given when it was watched."""
+        episode = self.season.watch(1, datetime(2023, 6, 1, tzinfo=UTC), "good", 8.5)
+        episode.refresh_from_db()
+        self.assertEqual(float(episode.score), 8.5)
+        self.assertEqual(episode.notes, "good")
+
 
 class EpisodeStatusTests(TestCase):
     """Test how Episode model affects Season and TV statuses."""

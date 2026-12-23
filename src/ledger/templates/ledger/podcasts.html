@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Podcasts{% endblock title %}
+{% block content %}
+  <h1 class="text-3xl font-bold mb-4">Podcasts</h1>
+  <form method="post" class="flex gap-2 mb-6 text-sm">{% csrf_token %}
+    <input name="title" required maxlength="300" placeholder="Podcast or episode title" aria-label="Title" class="bg-[#2c3136] rounded px-2 py-1 w-80"><button class="bg-indigo-600 rounded px-3 py-1">Add</button>
+  </form>
+  <ul class="space-y-2 text-sm">
+    {% for p in rows %}
+      <li class="flex flex-wrap gap-3 items-center">
+        <a class="font-semibold hover:text-indigo-400" href="{% url 'ml_work' p.work.id %}">{{ p.work.title }}</a>
+        <span class="text-gray-500">{{ p.status }}, logged {{ p.logs }}</span>
+        <form method="post" action="{% url 'ml_log' p.work.id %}">{% csrf_token %}<button class="text-indigo-400 hover:underline">Log a listen</button></form>
+      </li>
+    {% empty %}<li class="text-gray-500">No podcasts yet.</li>{% endfor %}
+  </ul>
+{% endblock content %}

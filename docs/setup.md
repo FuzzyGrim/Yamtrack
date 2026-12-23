@@ -15,7 +15,7 @@ The Docker setup uses the published MediaLedger image, so you do not need to clo
 For the default SQLite setup:
 
 ```bash
-curl -LO https://raw.githubusercontent.com/darthdemono/MediaLedger/release/docker-compose.yml
+curl -LO https://raw.githubusercontent.com/darthdemono/MediaLedger/main/docker-compose.yml
 ```
 
 SQLite is enough for most personal installs. It stores the database in the local `db` directory created beside the Compose file.
@@ -23,7 +23,7 @@ SQLite is enough for most personal installs. It stores the database in the local
 If you prefer PostgreSQL, download the PostgreSQL example instead:
 
 ```bash
-curl -LO https://raw.githubusercontent.com/darthdemono/MediaLedger/release/docker-compose.postgres.yml
+curl -LO https://raw.githubusercontent.com/darthdemono/MediaLedger/main/docker-compose.postgres.yml
 ```
 
 ## 2) Update the environment values

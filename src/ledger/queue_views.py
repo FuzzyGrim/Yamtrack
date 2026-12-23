@@ -18,5 +18,10 @@ def rip_queue(request):
 def catch_up(request):
     """Show new releases in franchises you follow."""
     return render(
-        request, "ledger/catch_up.html", {"works": queues.catch_up(request.user)}
+        request,
+        "ledger/catch_up.html",
+        {
+            "works": queues.catch_up(request.user),
+            "seasons": queues.new_episodes(request.user),
+        },
     )

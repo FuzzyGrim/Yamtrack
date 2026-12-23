@@ -7,6 +7,7 @@ makes something available; it is not ownership.
 
 from django.apps import apps
 
+from catalog.models import Work
 from ledger.models import Progress
 from ownership.models import Availability, Entitlement, Possession
 
@@ -25,6 +26,13 @@ def held_by_work(user, work_ids):
     for row in copies:
         out.setdefault(row.work_id, []).append(row.form)
     return out
+
+
+def held_by_item(user, item_ids):
+    """Return {item_id: [labels]} for list entries, by their catalog item."""
+    works = dict(Work.objects.filter(item_id__in=item_ids).values_list("id", "item_id"))
+    held = held_by_work(user, list(works))
+    return {works[work_id]: sorted(set(labels)) for work_id, labels in held.items()}
 
 
 def available_by_work(user, work_ids):

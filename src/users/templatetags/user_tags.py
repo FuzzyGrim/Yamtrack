@@ -52,6 +52,8 @@ SOURCES_CONFIG = {
         "name": "GoodReads",
         "logo": static("img/logo-goodreads.svg"),
     },
+    "letterboxd": {"name": "Letterboxd", "logo": ""},
+    "storygraph": {"name": "StoryGraph", "logo": ""},
 }
 
 
@@ -62,9 +64,16 @@ def source_display(source_name):
     if not info:
         return ""
 
+    image = (
+        format_html(
+            '<img alt="{}" class="w-6 h-6 mr-2" src="{}">', info["name"], info["logo"]
+        )
+        if info["logo"]
+        else ""
+    )
     html = f"""
         <div class="flex items-center">
-            <img alt="{info["name"]}" class="w-6 h-6 mr-2" src="{info["logo"]}">
+            {image}
             <h4 class="font-medium">{info["name"]}</h4>
         </div>
     """

@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _
 
 import app
 from app import config
-from app.models import MediaTypes, Sources, Status
+from app.models import CHILD_TYPES, MediaTypes, Sources, Status
 from app.providers import services
 from app.templatetags import app_tags
 from integrations.imports import helpers
@@ -113,7 +113,9 @@ class YamtrackImporter:
                 self.warnings.append(error_msg)
                 continue
             except Exception as error:
-                error_msg = _("Error processing entry: %(row)s") % {"row": row}
+                error_msg = _("Error processing entry: %(row)s") % {
+                    "row": helpers.row_label(row)
+                }
                 raise MediaImportUnexpectedError(error_msg) from error
 
         self._reopen_existing_shows()
@@ -157,11 +159,7 @@ class YamtrackImporter:
                 episode_number,
             )
 
-        parent_type = (
-            MediaTypes.TV.value
-            if media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value)
-            else media_type
-        )
+        parent_type = MediaTypes.TV.value if media_type in CHILD_TYPES else media_type
 
         # Check if we should process this entry based on mode,
         # existing media in "new" mode is synced instead of skipped

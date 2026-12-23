@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Lyrics: {{ subject.title }}{% endblock title %}
+{% block content %}
+  {% include "listens/_nav.html" %}
+  <h1 class="text-3xl font-bold"><a class="hover:underline" href="{% url 'ml_track_page' owner.username|default:user.username subject.pk %}">{{ subject.title }}</a></h1>
+  <section class="mm-panel">
+    <h2>Lyric share card</h2>
+    {% if problem %}
+      <p class="text-sm text-gray-300" role="status">{{ problem }}</p>
+    {% else %}
+      <form method="get" action="{% url 'ml_lyrics_card' owner.username|default:user.username subject.pk %}" class="mm-form space-y-2">
+        <input type="hidden" name="download" value="1">
+        <p class="text-sm text-gray-400">Pick up to {{ max }} lines.</p>
+        {% for line in lines %}
+          <label class="block"><input type="checkbox" name="line" value="{{ forloop.counter0 }}"> {{ line }}</label>
+        {% endfor %}
+        <div class="flex flex-wrap gap-3 text-sm">
+          <label><input type="radio" name="mode" value="lyrics" checked> Lyrics only</label>
+          <label><input type="radio" name="mode" value="commentary" {% if not has_comment %}disabled{% endif %}> Lyrics and commentary</label>
+        </div>
+        <button class="mm-btn">Download card</button>
+      </form>
+    {% endif %}
+  </section>
+{% endblock content %}

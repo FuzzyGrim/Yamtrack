@@ -1,3 +1,4 @@
+from django.apps import apps
 from django.urls import reverse
 from django.utils.http import urlencode
 from django.utils.translation import pgettext_lazy
@@ -458,9 +459,23 @@ def get_sources(media_type):
     return get_property(media_type, "sources")
 
 
-def get_default_source_name(media_type):
-    """Get the human-readable default source name."""
+def get_default_source_name(media_type, preferred=None):
+    """Return the source to search: the user's choice for the type, else ours."""
+    chosen = (preferred or {}).get(media_type)
+    if chosen:
+        for source in get_sources(media_type):
+            if source.value == chosen:
+                return source
     return get_property(media_type, "default_source")
+
+
+def get_source_order(media_type, preferred=None):
+    """Return every source of a type in the order to try them."""
+    sources = get_sources(media_type)
+    wanted = [get_default_source_name(media_type, preferred)]
+    second = (preferred or {}).get(f"{media_type}_then")
+    wanted += [s for s in sources if s.value == second]
+    return list(dict.fromkeys([*wanted, *sources]))
 
 
 def get_sample_query(media_type):
@@ -585,14 +600,18 @@ def get_journal_accent(accent):
     return JOURNAL_ACCENT_EXTRA.get(accent, JOURNAL_ACCENT_EXTRA["default"])
 
 
-# Statuses a game can have on the list. Owning without playing is library, and
-# intending to play is a plan; neither is a status of the game list.
+# Statuses a game can have: playing states, plans (planning, backlog, wishlist) and
+# owning without playing. The Steam import lists unplayed games as Owned.
 GAME_STATUSES = (
     Status.IN_PROGRESS.value,
     Status.PAUSED.value,
     Status.DROPPED.value,
     Status.COMPLETED.value,
     Status.ENDLESS.value,
+    Status.PLANNING.value,
+    Status.BACKLOG.value,
+    Status.WISHLIST.value,
+    Status.OWNED.value,
 )
 BASIC_STATUSES = (
     Status.IN_PROGRESS.value,
@@ -603,10 +622,29 @@ BASIC_STATUSES = (
 )
 
 
-def statuses_for(media_type):
-    """Return (value, label) pairs of the statuses offered for a media type."""
+def status_labels(media_type):
+    """Return {value: label} of every status, worded for the media type."""
     labels = dict(Status.choices)
     if media_type == MediaTypes.GAME.value:
         labels[Status.IN_PROGRESS.value] = pgettext_lazy("status", "Playing")
-        return [(s, labels[s]) for s in GAME_STATUSES]
-    return [(s, labels[s]) for s in BASIC_STATUSES]
+    return labels
+
+
+def statuses_for(media_type, user=None):
+    """Return (value, label) pairs of the statuses offered for a media type.
+
+    A user's own choice replaces the default, but a status already on one of
+    their entries is always offered.
+    """
+    labels = status_labels(media_type)
+    default = GAME_STATUSES if media_type == MediaTypes.GAME.value else BASIC_STATUSES
+    chosen = (user.offered_statuses or {}).get(media_type) if user else None
+    if not chosen:
+        chosen = default
+    if user:
+        model = apps.get_model("app", media_type)
+        if any(f.name == "status" for f in model._meta.fields):
+            used = model.objects.filter(user=user).values_list("status", flat=True)
+            chosen = [*chosen, *set(used.order_by())]
+    order = [*default, *(s for s in Status.values if s not in default)]
+    return [(s, labels[s]) for s in order if s in chosen]

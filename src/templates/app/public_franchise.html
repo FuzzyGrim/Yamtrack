@@ -1,0 +1,15 @@
+{% extends "app/visitor_base.html" %}
+{% load i18n %}
+{% block title %}{{ franchise.name }} - {{ target_user.username }}{% endblock title %}
+{% block content %}
+  <h1 class="text-3xl font-bold">{{ franchise.name }}</h1>
+  <p class="text-sm text-gray-400 mb-4">{{ target_user.username }}: {{ done }} / {{ rows|length }}</p>
+  <ul class="space-y-1 text-sm max-w-xl">
+    {% for row in rows %}
+      <li class="flex justify-between gap-3 rounded bg-[#2a2f35] px-3 py-2">
+        {% if row.status and row.work.item_id %}<a class="truncate hover:underline" href="{% url 'public_title' target_user.username row.work.item_id %}">{{ row.work.title }}</a>{% else %}<span class="truncate">{{ row.work.title }}</span>{% endif %}
+        <span class="shrink-0 text-gray-400">{{ row.status|default:_("not tracked") }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock content %}

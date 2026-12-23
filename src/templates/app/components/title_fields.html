@@ -1,0 +1,73 @@
+{% load i18n %}
+<input type="hidden" name="extras" value="1">
+{% if x.os_choices and x.shared_ok %}
+  <fieldset class="mb-5 text-sm text-gray-300">
+    <legend class="block font-medium mb-1">{% trans "Platforms" %}</legend>
+    <input type="hidden" name="os_was" value="{{ x.os_was }}">
+    <div class="flex flex-wrap gap-x-4 gap-y-2">
+      {% for key, label in x.os_choices %}
+        <label class="flex items-center gap-1"><input type="checkbox" name="os" value="{{ key }}" {% if key in x.os_chosen %}checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </div>
+  </fieldset>
+{% endif %}
+{% if x.os_choices %}
+  <input type="hidden" name="hidden_was" value="1">
+  <label class="flex items-center gap-2 mb-5 text-sm text-gray-300"><input type="checkbox" name="hidden" {% if x.hidden %}checked{% endif %}> {% trans "Hide from public pages" %}</label>
+{% endif %}
+<details class="mb-5 text-sm text-gray-300">
+  <summary class="cursor-pointer hover:text-white">{% trans "Cover, year, copies, tags and visibility" %}</summary>
+  <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+    {% if x.shared_ok %}
+      {% if x.add_name %}
+        <label>{% trans "Your own name for it" %}<input name="custom_name" class="w-full p-2 bg-[#39404b] rounded-md text-white border border-gray-600"></label>
+      {% endif %}
+      <label>{% trans "Cover image address" %}<input name="cover" type="url" value="{{ x.cover }}" class="w-full p-2 bg-[#39404b] rounded-md text-white border border-gray-600"></label>
+      {% if x.has_work %}
+        <label>{% trans "Release year" %}<input name="year" type="number" min="1800" max="2200" value="{{ x.year }}" class="w-full p-2 bg-[#39404b] rounded-md text-white border border-gray-600"></label>
+      {% endif %}
+      {% if x.formats %}
+        <label>{% trans "Format" %}
+          <select name="format" class="w-full p-2 bg-[#39404b] rounded-md text-white border border-gray-600">
+            <option value="">{% trans "From the provider" %}</option>
+            {% for f in x.formats %}<option value="{{ f }}" {% if f == x.format %}selected{% endif %}>{{ f }}</option>{% endfor %}
+          </select>
+        </label>
+      {% endif %}
+    {% endif %}
+    {% if x.has_work %}
+      <label>{% trans "Owned on or held as" %}
+        <input name="held_add" list="held-as" maxlength="40" class="w-full p-2 bg-[#39404b] rounded-md text-white border border-gray-600">
+        <datalist id="held-as">{% for h in x.held_as %}<option value="{{ h }}"></option>{% endfor %}</datalist>
+      </label>
+    {% endif %}
+    <label>{% trans "Pace" %}
+      <select name="pace" class="w-full p-2 bg-[#39404b] rounded-md text-white border border-gray-600">
+        <option value="">{% trans "No pace tag" %}</option>
+        {% for value, label in x.paces %}<option value="{{ value }}" {% if x.pace == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    {% if x.show_warnings %}
+      <label>{% trans "Content warnings" %}<input name="warnings" value="{{ x.warnings }}" maxlength="300" class="w-full p-2 bg-[#39404b] rounded-md text-white border border-gray-600"></label>
+    {% endif %}
+    {% for row in x.shares %}
+      <label>{% trans "Who sees" %}: {{ row.label }}
+        <select name="share_{{ row.field }}" class="w-full p-2 bg-[#39404b] rounded-md text-white border border-gray-600">
+          {% for value, label in row.choices %}<option value="{{ value }}" {% if value == row.value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+    {% endfor %}
+  </div>
+  {% if x.held %}
+    <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+      <span>{% trans "Held now, tick to remove" %}:</span>
+      {% for value, label in x.held %}<label class="flex items-center gap-1"><input type="checkbox" name="held_remove" value="{{ value }}"> {{ label }}</label>{% endfor %}
+    </div>
+  {% endif %}
+  {% if x.moods %}
+    <input type="hidden" name="mood_was" value="1">
+    <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+      {% for mood in x.moods %}<label class="flex items-center gap-1"><input type="checkbox" name="mood" value="{{ mood }}" {% if mood in x.mood_chosen %}checked{% endif %}> {{ mood }}</label>{% endfor %}
+    </div>
+  {% endif %}
+</details>

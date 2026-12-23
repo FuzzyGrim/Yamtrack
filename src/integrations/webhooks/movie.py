@@ -1,7 +1,5 @@
 import logging
 
-from django.utils import timezone
-
 import app
 from app.models import MediaTypes, Sources, Status
 
@@ -95,7 +93,7 @@ class MovieWebhookMixin:
         movie_played = self._is_played(payload)
 
         progress = 1 if movie_played else 0
-        now = timezone.now().replace(second=0, microsecond=0)
+        now = self._now()
 
         if current_instance and current_instance.status != Status.COMPLETED.value:
             current_instance.progress = progress

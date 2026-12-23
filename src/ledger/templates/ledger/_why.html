@@ -1,0 +1,5 @@
+{% load i18n %}<details class="inline-block text-xs text-gray-400 align-top"
+  hx-get="{% url 'ml_why' entry.item.media_type entry.pk field %}" hx-trigger="toggle once" hx-target="find div">
+  <summary class="cursor-pointer" title="{% trans 'Why is this here?' %}" aria-label="{% trans 'Why is this here?' %}">?</summary>
+  <div class="mt-1 rounded bg-[#2a2f35] p-2 text-left"></div>
+</details>

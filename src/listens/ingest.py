@@ -6,7 +6,7 @@ from django.db import transaction
 from django.db.models import Q
 
 from catalog.normalize import fold_text
-from listens import entities
+from listens import entities, outbox
 from listens.models import Listen, ListenSource
 
 WINDOW_SECONDS = 5
@@ -22,7 +22,8 @@ def record(user, source, source_ref, listened_at, artist, track, **extra):
     """Store one listen and return (listen, created).
 
     The same (source, source_ref) is never stored twice. A listen with the same
-    song within WINDOW_SECONDS that another source reported is the same listen:
+    song within WINDOW_SECONDS that another source reported is the same listen
+    (sources write credits differently, so one shared artist is enough):
     the new source is attached to it instead of making a copy. Two plays seconds
     apart from one source stay two listens, except an exact same-second repeat.
     Optional: release, mbid, track_ms, played_ms, client, raw.
@@ -44,6 +45,7 @@ def record(user, source, source_ref, listened_at, artist, track, **extra):
     match = (
         near.exclude(pk__in=own.values("pk")).first()
         or own.filter(listened_at=listened_at).first()
+        or _other_credit(user, source, listened_at, window, artist, track)
     )
     created = match is None
     if created:
@@ -59,7 +61,24 @@ def record(user, source, source_ref, listened_at, artist, track, **extra):
         entities.attach(match)
     match.save()
     ListenSource.objects.create(listen=match, source=source, source_ref=source_ref)
+    if created:
+        outbox.queue(match, source)
     return match, created
+
+
+def _other_credit(user, source, listened_at, window, artist, track):
+    """Return another source's listen of this title by one of the same artists."""
+    title = fold_text(track)
+    if not title:
+        return None
+    mine = entities.artist_keys(artist)
+    rows = Listen.objects.filter(
+        user=user,
+        deleted_at=None,
+        listened_at__range=(listened_at - window, listened_at + window),
+        name_key__endswith=f"|{title}",
+    ).exclude(sources__source=source)
+    return next((r for r in rows if mine & entities.artist_keys(r.artist)), None)
 
 
 def _merge(listen, extra):

@@ -2,6 +2,7 @@
 
 import json
 from datetime import UTC, datetime, timedelta
+from io import BytesIO
 from unittest import mock
 
 from django.conf import settings
@@ -9,7 +10,9 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
+from PIL import Image
 
+from catalog.models import Work
 from listens import covers, entities, importers, links, live, live_sources, now, parsers
 from listens.ingest import record
 from listens.models import Artist, Listen, Note, NowPlaying, Release, Take, Track
@@ -181,11 +184,13 @@ class PageTests(TestCase):
 
     def test_take_round_trip(self):
         """Save, change and remove a take; the feed and list show it."""
+        self.user.rating_scale = "10"
+        self.user.save()
         url = reverse("ml_take", args=["p", "song", self.track.pk])
         self.client.post(
             url,
             {
-                "rating": "4.5",
+                "rating": "9",
                 "text": "Great bass",
                 "loved": "on",
                 "tags": "Gym, gym, night",
@@ -197,7 +202,7 @@ class PageTests(TestCase):
         )
         self.assertContains(self.get("ml_commentary"), "Great bass")
         self.assertContains(self.get("ml_songs"), "Great bass")
-        self.assertContains(self.get("ml_track_page", self.track.pk), "4.5 stars")
+        self.assertContains(self.get("ml_track_page", self.track.pk), "Great bass")
         self.client.post(url, {"text": "Changed"})
         self.assertEqual(Take.objects.get().text, "Changed")
         self.client.post(url, {"delete": "1"})
@@ -218,6 +223,37 @@ class PageTests(TestCase):
         self.assertContains(self.get("ml_commentary"), "that drop")
         self.client.post(reverse("ml_note_delete", args=["p", note.pk]))
         self.assertEqual(Note.objects.count(), 0)
+
+    def test_commentary_share_cards_and_edit(self):
+        """Takes and notes make square PNGs, have edit and share buttons, and edit."""
+        self.client.post(
+            reverse("ml_take", args=["p", "song", self.track.pk]),
+            {"rating": "9", "text": "Good ||twist here|| really", "loved": "on"},
+        )
+        self.client.post(
+            reverse("ml_note_add", args=["p", self.track.pk]),
+            {"reaction": "fire", "text": "that drop"},
+        )
+        take, note = Take.objects.get(), Note.objects.get()
+        page = self.get("ml_commentary")
+        for marker in ("Edit this take", "Edit this comment", "Show spoilers"):
+            self.assertContains(page, marker)
+        with mock.patch("listens.share.release_cover", return_value=None):
+            for name, obj in (("ml_take_share", take), ("ml_note_share", note)):
+                res = self.get(name, obj.pk)
+                self.assertEqual(res["Content-Type"], "image/png", name)
+                self.assertEqual(Image.open(BytesIO(res.content)).size, (1080, 1080))
+            shown = self.get("ml_take_share", take.pk, download=1, spoilers="show")
+            self.assertIn("(spoilers)", shown["Content-Disposition"])
+        self.client.post(
+            reverse("ml_note_edit", args=["p", note.pk]),
+            {"reaction": "", "text": "changed my mind"},
+        )
+        note.refresh_from_db()
+        self.assertEqual((note.reaction, note.text), ("", "changed my mind"))
+        self.client.post(reverse("ml_note_edit", args=["p", note.pk]), {})
+        note.refresh_from_db()
+        self.assertEqual(note.text, "changed my mind")
 
     def test_open_redirect_is_refused(self):
         """A next address on another host is ignored."""
@@ -258,10 +294,22 @@ class PageTests(TestCase):
         self.client.post(url)
         self.assertEqual(self.release.work.kind, "album")
 
+    def test_album_soundtrack_of(self):
+        """The album page links the album to a named work as its soundtrack."""
+        show = Work.objects.create(kind="show", title="Tengen Toppa Gurren Lagann")
+        url = reverse("ml_album_soundtrack_of", args=["p", self.release.pk])
+        self.client.post(url, {"source": "gurren lagann"})
+        self.release.refresh_from_db()
+        self.assertEqual(
+            self.release.work.relations_in.get(from_work=show).type, "soundtrack"
+        )
+        miss = self.client.post(url, {"source": "No Such Title"}, follow=True)
+        self.assertContains(miss, "No game, film, show or anime")
+
     def test_connections_and_import_pages(self):
         """Connections lists sources; the import page lists adapters once."""
         page = self.get("ml_connections")
-        self.assertContains(page, "Playing now sources")
+        self.assertContains(page, "Services")
         self.assertContains(page, "playing-now")
         self.assertContains(self.get("ml_import_music"), "YouTube Music")
 
@@ -512,6 +560,20 @@ class LinkAndCoverTests(TestCase):
         with self.settings(NAVIDROME_URL="http://nd", NAVIDROME_API_KEY="k"):
             self.assertEqual(
                 covers.navidrome_id(self.release, get=lambda *_a, **_k: reply), "9"
+            )
+        self.release.nav_id = ""
+        various = mock.Mock()
+        various.json.return_value = {
+            "subsonic-response": {
+                "searchResult3": {
+                    "album": [{"id": "7", "name": "Bebop", "artist": "Various Artists"}]
+                }
+            }
+        }
+        with self.settings(NAVIDROME_URL="http://nd", NAVIDROME_API_KEY="k"):
+            # a compilation's album artist differs from the track's artist
+            self.assertEqual(
+                covers.navidrome_id(self.release, get=lambda *_a, **_k: various), "7"
             )
         good = mock.Mock()
         good.json.return_value = {"release-groups": [{"id": "mb1", "score": 100}]}

@@ -1,0 +1,9 @@
+{% load i18n %}
+<div class="flex flex-wrap items-center gap-2 text-sm" id="ml-arr">
+  {% if state %}<span class="ml-os">{{ state }}</span>{% endif %}
+  {% if asked %}<span class="text-green-400">{% trans "Requested." %}</span>
+  {% elif asked is False %}<span class="text-red-400">{% trans "Seerr did not take the request." %}</span>{% endif %}
+  {% if can_ask and not asked %}
+    <button type="button" class="rounded bg-indigo-600 px-3 py-1" hx-post="{% url 'arr_status' media_type media_id %}" hx-target="#ml-arr" hx-swap="outerHTML" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>{% trans "Request" %}</button>
+  {% endif %}
+</div>

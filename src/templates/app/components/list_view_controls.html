@@ -1,0 +1,17 @@
+{% load i18n %}
+{# Column picker and density for the List view; the choice stays in this browser, per medium. #}
+<div class="mb-3 flex flex-wrap items-center justify-end gap-3 text-sm">
+  <details class="ml-columns">
+    <summary>{% trans "Columns" %}</summary>
+    <fieldset>
+      <label><input type="checkbox" value="cover" :checked="!view.hidden.includes('cover')" @change="toggle('cover')"> {% trans "Cover" %}</label>
+      <label><input type="checkbox" value="progress" :checked="!view.hidden.includes('progress')" @change="toggle('progress')"> {% trans "Progress" %}</label>
+      <label><input type="checkbox" value="comment" :checked="!view.hidden.includes('comment')" @change="toggle('comment')"> {% trans "Comment" %}</label>
+      <label><input type="checkbox" value="details" :checked="!view.hidden.includes('details')" @change="toggle('details')"> {% trans "Details" %}</label>
+      <label><input type="checkbox" value="score" :checked="!view.hidden.includes('score')" @change="toggle('score')"> {% trans "Score" %}</label>
+      <label><input type="checkbox" value="status" :checked="!view.hidden.includes('status')" @change="toggle('status')"> {% trans "Status" %}</label>
+      <label><input type="checkbox" value="date" :checked="!view.hidden.includes('date')" @change="toggle('date')"> {% trans "Date" %}</label>
+    </fieldset>
+  </details>
+  <label class="flex items-center gap-2"><input type="checkbox" name="dense" x-model="view.dense" @change="save()"> {% trans "Compact rows" %}</label>
+</div>

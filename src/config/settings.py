@@ -105,6 +105,9 @@ if BASE_URL:
     CSRF_COOKIE_PATH = BASE_URL + "/"
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+X_FRAME_OPTIONS = "SAMEORIGIN"
+# Set to the max-age in seconds to send HSTS, only when every address is https.
+SECURE_HSTS_SECONDS = config("ML_HSTS_SECONDS", default=0, cast=int)
 
 # Application definition
 
@@ -129,6 +132,8 @@ INSTALLED_APPS = [
     "gameplay",
     "integrations",
     "lists",
+    "apikeys",
+    "webapi",
     "users",
     "debug_toolbar",
     "django_celery_beat",
@@ -148,10 +153,10 @@ INSTALLED_APPS = [
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
+        "api.permissions.HasScope",
     ],
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "api.authentication.BearerAuthentication",
-        "api.authentication.APIKeyAuthentication",
+        "api.authentication.ScopedTokenAuthentication",
     ],
     "DEFAULT_SCHEMA_CLASS": "api.schemas.ApiAutoSchema",
     "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",),
@@ -163,18 +168,22 @@ APPEND_SLASH = True
 MIDDLEWARE = [
     "debug_toolbar.middleware.DebugToolbarMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "app.middleware.SecurityHeadersMiddleware",
+    "app.posters.PosterCacheMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "app.middleware.UserLanguageMiddleware",
+    "integrations.provider_keys.ProviderKeysMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "simple_history.middleware.HistoryRequestMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "app.middleware.ProviderAPIErrorMiddleware",
+    "app.middleware.BadInputMiddleware",
     # Convert HTML 404s for API requests into JSON responses
     "api.middleware.ApiJsonErrorMiddleware",
 ]
@@ -289,6 +298,14 @@ CACHES = {
         },
     },
 }
+# REDIS_URL="" runs as a single container with a cache on disk
+if not REDIS_URL:
+    CACHES["default"] = {
+        "BACKEND": "config.filecache.FileCache",
+        "LOCATION": BASE_DIR / "db" / "cache",
+        "TIMEOUT": CACHE_TIMEOUT,
+        "VERSION": 20,
+    }
 
 # not using Memcached, ignore CacheKeyWarning
 # https://docs.djangoproject.com/en/stable/topics/cache/#cache-key-warnings
@@ -309,7 +326,10 @@ AUTH_PASSWORD_VALIDATORS = [
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {"redact_keys": {"()": "apikeys.redact.RedactKeys"}},
     "loggers": {
+        "django.request": {"filters": ["redact_keys"]},
+        "django.server": {"filters": ["redact_keys"]},
         "requests_ratelimiter.requests_ratelimiter": {
             "level": "WARNING",
         },
@@ -432,6 +452,11 @@ SPECTACULAR_SETTINGS = {
         "api.schemas.polymorphic_any_of_hook",
     ],
     "ENUM_NAME_OVERRIDES": {
+        "WorkKindEnum": "catalog.models.Kind",
+        "EntitlementKindEnum": "ownership.models.Entitlement.Kind",
+        "FranchiseKindEnum": "relations.models.Franchise.Kind",
+        "TypeEnum": "relations.models.Relation.Type",
+        "EventTypeEnum": "sports.models.Event.Type",
         "MediaStatusEnum": "api.helpers.MEDIA_STATUS_CHOICES",
         "SourceEnum": "api.helpers.SOURCES_VALID_LIST",
         "SourceCompleteEnum": "api.helpers.SOURCES_COMPLETE_VALID_LIST",
@@ -613,34 +638,109 @@ SELECT2_CSS = [
 SELECT2_THEME = "tailwindcss-4"
 
 # Jellyfin mirror (Availability only). Both must be set to enable it.
-LASTFM_API_KEY = config("LASTFM_API_KEY", default="")
+LASTFM_API_KEY = config("LASTFM_API_KEY", default=secret("LASTFM_API_KEY_FILE", ""))
 LASTFM_USER = config("LASTFM_USER", default="")
+# Sending plays out: the shared secret, and the session key from "Connect Last.fm"
+# Optional: show where a title is on your *arr stack, and request it from Seerr
+RADARR_URL = config("RADARR_URL", default="")
+RADARR_API_KEY = config("RADARR_API_KEY", default=secret("RADARR_API_KEY_FILE", ""))
+SONARR_URL = config("SONARR_URL", default="")
+SONARR_API_KEY = config("SONARR_API_KEY", default=secret("SONARR_API_KEY_FILE", ""))
+SEERR_URL = config("SEERR_URL", default="")
+SEERR_API_KEY = config("SEERR_API_KEY", default=secret("SEERR_API_KEY_FILE", ""))
+
+# Local copies of cover art, capped at this many megabytes; 0 keeps it off
+POSTER_CACHE_MB = config("POSTER_CACHE_MB", default=0, cast=int)
+POSTER_CACHE_DIR = BASE_DIR / "db" / "posters"
+
+LASTFM_SECRET = config("LASTFM_SECRET", default=secret("LASTFM_SECRET_FILE", ""))
+LASTFM_SESSION_KEY = config(
+    "LASTFM_SESSION_KEY", default=secret("LASTFM_SESSION_KEY_FILE", "")
+)
+ML_SCROBBLE_TO = config("ML_SCROBBLE_TO", default="lastfm,listenbrainz", cast=Csv())
+# Sources besides direct submissions whose new plays are sent on
+ML_SCROBBLE_SOURCES = config(
+    "ML_SCROBBLE_SOURCES", default="navidrome,manual,koito-web", cast=Csv()
+)
+# Players that already scrobble a service themselves, so it is not sent twice
+ML_SCROBBLE_SKIP = {
+    "lastfm": config("ML_SCROBBLE_SKIP_LASTFM", default="navidrome", cast=Csv()),
+    "listenbrainz": config("ML_SCROBBLE_SKIP_LISTENBRAINZ", default="", cast=Csv()),
+}
 # ListenBrainz: relay every submission on, and pull history back, with one token.
 LISTENBRAINZ_URL = config("LISTENBRAINZ_URL", default="https://api.listenbrainz.org")
-LISTENBRAINZ_TOKEN = config("LISTENBRAINZ_TOKEN", default="")
+LISTENBRAINZ_TOKEN = config(
+    "LISTENBRAINZ_TOKEN", default=secret("LISTENBRAINZ_TOKEN_FILE", "")
+)
 LISTENBRAINZ_USER = config("LISTENBRAINZ_USER", default="")
 # Navidrome: mirror its albums as "in your server" (Subsonic API key).
 NAVIDROME_URL = config("NAVIDROME_URL", default="")
-NAVIDROME_API_KEY = config("NAVIDROME_API_KEY", default="")
+NAVIDROME_API_KEY = config(
+    "NAVIDROME_API_KEY", default=secret("NAVIDROME_API_KEY_FILE", "")
+)
 # Read-only service account for cover art and now playing (Subsonic token login).
 NAVIDROME_USER = config("NAVIDROME_USER", default="")
-NAVIDROME_PASSWORD = config("NAVIDROME_PASSWORD", default="")
+NAVIDROME_PASSWORD = config(
+    "NAVIDROME_PASSWORD", default=secret("NAVIDROME_PASSWORD_FILE", "")
+)
 # Jellyfin key used only to read what is playing and to proxy posters.
-JELLYFIN_NOW_KEY = config("JELLYFIN_NOW_KEY", default="")
+JELLYFIN_NOW_KEY = config(
+    "JELLYFIN_NOW_KEY", default=secret("JELLYFIN_NOW_KEY_FILE", "")
+)
 # Who is who: "navidrome_name:medialedger_name,..." for each server. A player that
 # is not listed here is not shown to anyone, unless MediaLedger has one account.
+# True lets the old per-user token act on the API again, not only on webhooks.
+ML_LEGACY_TOKEN = config("ML_LEGACY_TOKEN", default=False, cast=bool)
 ML_NAVIDROME_USERS = config("ML_NAVIDROME_USERS", default="")
+# Which account Last.fm and ListenBrainz sync into; empty means the first one.
+ML_SYNC_USER = config("ML_SYNC_USER", default="")
+ML_NAVIDROME_DB = config("ML_NAVIDROME_DB", default="")  # path to navidrome.db
+ML_STEAM_USERS = config("ML_STEAM_USERS", default="")  # "steamid64:medialedger_name"
 ML_JELLYFIN_USERS = config("ML_JELLYFIN_USERS", default="")
 JELLYFIN_URL = config("JELLYFIN_URL", default="")
-JELLYFIN_API_KEY = config("JELLYFIN_API_KEY", default="")
+JELLYFIN_API_KEY = config(
+    "JELLYFIN_API_KEY", default=secret("JELLYFIN_API_KEY_FILE", "")
+)
 ML_JELLYFIN_USER = config("ML_JELLYFIN_USER", default="")
 # Put server titles you do not track on the lists as "Available, not planned".
 ML_JELLYFIN_LISTS = config("ML_JELLYFIN_LISTS", default=True, cast=bool)
+
+# More server mirrors (Availability only). Each needs its address and its key.
+PLEX_URL = config("PLEX_URL", default="")
+PLEX_TOKEN = config("PLEX_TOKEN", default=secret("PLEX_TOKEN_FILE", ""))
+EMBY_URL = config("EMBY_URL", default="")
+EMBY_API_KEY = config("EMBY_API_KEY", default=secret("EMBY_API_KEY_FILE", ""))
+AUDIOBOOKSHELF_URL = config("AUDIOBOOKSHELF_URL", default="")
+AUDIOBOOKSHELF_TOKEN = config(
+    "AUDIOBOOKSHELF_TOKEN", default=secret("AUDIOBOOKSHELF_TOKEN_FILE", "")
+)
+KOMGA_URL = config("KOMGA_URL", default="")
+KOMGA_API_KEY = config("KOMGA_API_KEY", default=secret("KOMGA_API_KEY_FILE", ""))
+# Optional OMDb key: IMDb, Rotten Tomatoes and Metacritic ratings on work pages.
+OMDB_API_KEY = config("OMDB_API_KEY", default=secret("OMDB_API_KEY_FILE", ""))
+# Path of a yt-dlp program you installed, for video sites without an open API.
+ML_YTDLP_CMD = config("ML_YTDLP_CMD", default="")
+# Plugins: trusted Ed25519 public keys (base64, comma separated) and the hosts a
+# plugin may reach. With keys set, unsigned plugins are refused.
+ML_PLUGIN_KEYS = config("ML_PLUGIN_KEYS", default="", cast=Csv())
+ML_PLUGIN_NETWORK = config("ML_PLUGIN_NETWORK", default="", cast=Csv())
+# Passphrase for encrypted backups and password of the upload target.
+ML_BACKUP_PASSPHRASE = config(
+    "ML_BACKUP_PASSPHRASE", default=secret("ML_BACKUP_PASSPHRASE_FILE", "")
+)
+ML_BACKUP_UPLOAD_PASSWORD = config(
+    "ML_BACKUP_UPLOAD_PASSWORD",
+    default=secret("ML_BACKUP_UPLOAD_PASSWORD_FILE", ""),
+)
 
 # Backups: set ML_BACKUP_DIR to enable the daily "Backup" job.
 ML_BACKUP_DIR = config("ML_BACKUP_DIR", default="")
 ML_BACKUP_KEEP = config("ML_BACKUP_KEEP", default=7, cast=int)
 # Scratch folder for sandboxed plugins (None means the system temp folder).
+# Folder of installed plugins, listed on the Plugins page.
+ML_PLUGIN_DIR = config("ML_PLUGIN_DIR", default="")
+# https address of a JSON list of plugins offered on the Plugins page
+ML_PLUGIN_CATALOGUE = config("ML_PLUGIN_CATALOGUE", default="")
 PLUGIN_SCRATCH = config("ML_PLUGIN_SCRATCH", default=None) or None
 
 # Optional TOML policy with any number of backup jobs (see docs/ledger.md).
@@ -668,6 +768,9 @@ USER_MESSAGE_RETENTION_DAYS = config(
     default=30,
     cast=int,
 )
+# TheSportsDB publishes "123" as its free key
+SPORTSDB_KEY = config("SPORTSDB_KEY", default="123")
+
 JOBS_SCHEDULE = {
     "reload_calendar": {
         "task": "Reload calendar",
@@ -681,6 +784,14 @@ JOBS_SCHEDULE = {
         "task": "Send daily digest",
         "schedule": crontab(hour=DAILY_DIGEST_HOUR, minute=0),
     },
+    "catch_up_digest": {
+        "task": "Catch-up digest",
+        "schedule": crontab(hour=DAILY_DIGEST_HOUR, minute=5),
+    },
+    "fixture_alerts": {
+        "task": "Fixture alerts",
+        "schedule": crontab(hour=DAILY_DIGEST_HOUR, minute=10),
+    },
     "sync_ledger": {
         "task": "Sync ledger",
         "schedule": 60 * 60,  # hourly
@@ -693,6 +804,23 @@ JOBS_SCHEDULE = {
         "task": "Refresh relations",
         "schedule": 60 * 60 * 24 * 7,  # weekly
     },
+    "send_scrobbles": {"task": "Send scrobbles", "schedule": 60 * 5},
+    "check_syncs": {"task": "Check syncs", "schedule": 60 * 60},
+    "weekly_digest": {"task": "Weekly music digest", "schedule": 60 * 60 * 24 * 7},
+    "evening_checkin": {
+        "task": "Evening check-in",
+        "schedule": crontab(hour=20, minute=30),
+    },
+    "leaving_soon": {"task": "Leaving subscriptions", "schedule": 60 * 60 * 24},
+    "sync_navidrome": {"task": "Sync Navidrome listens", "schedule": 60 * 10},
+    "sync_loved": {"task": "Sync loved songs", "schedule": 60 * 60},
+    "sync_jellyfin_history": {"task": "Sync Jellyfin history", "schedule": 60 * 10},
+    "fill_anime_formats": {"task": "Fill anime formats", "schedule": 60 * 60},
+    "sync_fixtures": {"task": "Sync fixtures", "schedule": 60 * 60 * 12},
+    "plan_reminders": {
+        "task": "Plan reminders",
+        "schedule": crontab(hour=DAILY_DIGEST_HOUR, minute=15),
+    },
     "cleanup_user_messages": {
         "task": "Cleanup user messages",
         "schedule": 60 * 60 * 24,  # every 24 hours
@@ -702,26 +830,34 @@ JOBS_SCHEDULE = {
 if ML_BACKUP_DIR or ML_BACKUP_POLICY:
     JOBS_SCHEDULE["backup"] = {"task": "Backup", "schedule": 60 * 60}
 
-if JELLYFIN_URL and JELLYFIN_API_KEY:
-    JOBS_SCHEDULE["mirror_jellyfin"] = {
-        "task": "Mirror Jellyfin",
-        "schedule": 60 * 60 * 6,  # every 6 hours
-    }
-
-if LASTFM_API_KEY and LASTFM_USER:
-    JOBS_SCHEDULE["sync_lastfm"] = {"task": "Sync Last.fm", "schedule": 60 * 60}
-
-if NAVIDROME_URL and NAVIDROME_API_KEY:
-    JOBS_SCHEDULE["mirror_navidrome"] = {
-        "task": "Mirror Navidrome",
-        "schedule": 60 * 60 * 6,
-    }
-
-if LISTENBRAINZ_TOKEN and LISTENBRAINZ_USER:
-    JOBS_SCHEDULE["sync_listenbrainz"] = {
-        "task": "Sync ListenBrainz",
-        "schedule": 60 * 60,
-    }
+# Jobs that run only while every listed setting has a value. Keys can arrive
+# from the admin panel while the app runs, so config.jobs checks these live.
+OPTIONAL_JOBS = {
+    "mirror_plex": (("PLEX_URL", "PLEX_TOKEN"), "Mirror Plex", 60 * 60 * 6),
+    "mirror_emby": (("EMBY_URL", "EMBY_API_KEY"), "Mirror Emby", 60 * 60 * 6),
+    "mirror_audiobookshelf": (
+        ("AUDIOBOOKSHELF_URL", "AUDIOBOOKSHELF_TOKEN"),
+        "Mirror Audiobookshelf",
+        60 * 60 * 6,
+    ),
+    "mirror_komga": (("KOMGA_URL", "KOMGA_API_KEY"), "Mirror Komga", 60 * 60 * 6),
+    "mirror_jellyfin": (
+        ("JELLYFIN_URL", "JELLYFIN_API_KEY"),
+        "Mirror Jellyfin",
+        60 * 60 * 6,  # every 6 hours
+    ),
+    "sync_lastfm": (("LASTFM_API_KEY", "LASTFM_USER"), "Sync Last.fm", 60 * 60),
+    "mirror_navidrome": (
+        ("NAVIDROME_URL", "NAVIDROME_PASSWORD"),
+        "Mirror Navidrome",
+        60 * 60 * 6,
+    ),
+    "sync_listenbrainz": (
+        ("LISTENBRAINZ_TOKEN", "LISTENBRAINZ_USER"),
+        "Sync ListenBrainz",
+        60 * 60,
+    ),
+}
 
 IS_PROD = not any(cmd in sys.argv for cmd in ("runserver", "test"))
 if IS_PROD:
@@ -793,4 +929,6 @@ REDIRECT_LOGIN_TO_SSO = config("REDIRECT_LOGIN_TO_SSO", default=False, cast=bool
 SESSION_COOKIE_AGE = config("SESSION_COOKIE_AGE", default=60 * 60 * 24 * 14, cast=int)
 ML_SAVE_ANALYZER_CMD = config("ML_SAVE_ANALYZER_CMD", default="")
 ML_LEGENDARY_CMD = config("ML_LEGENDARY_CMD", default="legendary")
-STEAMGRIDDB_API_KEY = config("STEAMGRIDDB_API_KEY", default="")
+STEAMGRIDDB_API_KEY = config(
+    "STEAMGRIDDB_API_KEY", default=secret("STEAMGRIDDB_API_KEY_FILE", "")
+)

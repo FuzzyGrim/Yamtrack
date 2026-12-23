@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">{{ title }}</h1>
+  {% if not sections %}<p class="text-gray-400">{% trans "Nothing to show yet. Rate a few titles and they are sorted into tiers here." %}</p>{% endif %}
+  {% for heading, rows in sections %}
+    <section class="mb-6 rounded-lg bg-[#2a2f35] p-4">
+      {% if heading %}<h2 class="font-semibold mb-2">{{ heading }} <span class="text-gray-400 text-sm">{{ rows|length }}</span></h2>{% endif %}
+      <ul class="text-sm space-y-1">
+        {% for row in rows %}
+          <li class="flex justify-between gap-3">
+            {% if row.url %}<a class="hover:underline truncate" href="{{ row.url }}">{{ row.title }}</a>{% else %}<span class="truncate">{{ row.title }}</span>{% endif %}
+            <span class="text-gray-400 shrink-0">{{ row.note }}</span>
+          </li>
+        {% empty %}<li class="text-gray-400">{{ empty }}
+          {% with page=request.resolver_match.url_name %}
+            {% if page == "on_this_day" %}{% trans "Finished titles show here on their anniversary, once they carry a real end date." %}
+            {% elif page == "unplayed" %}{% trans "This needs owned games that are on your list with no play time. Import a store library first." %}
+            {% elif page == "pull_list" %}{% trans "Track a comic or manga and its new issues appear here." %}
+            {% elif page == "rerate" %}{% trans "Scores you gave over a year ago come back here to be looked at again." %}
+            {% elif page == "together" %}{% trans "Needs at least one friend who wants something you want too." %}
+            {% endif %}
+          {% endwith %}
+        </li>{% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+{% endblock content %}

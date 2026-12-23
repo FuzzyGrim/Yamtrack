@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Media servers{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">Media servers</h1>
+  <p class="text-sm text-gray-400 mb-3">A server only makes a title available; it never counts as owned. Addresses are set in the environment, keys also in Settings.</p>
+  {% for m in messages %}<p class="mb-2 text-sm text-gray-300">{{ m }}</p>{% endfor %}
+  <ul class="space-y-2 text-sm">
+    {% for row in rows %}
+      <li class="flex flex-wrap items-center gap-3">
+        <span class="font-semibold w-32">{{ row.label }}</span>
+        <span class="text-gray-400">{{ row.count }} of your titles</span>
+        {% if not row.configured %}<span class="text-gray-500">Set {{ row.needs }} to turn it on.</span>
+        {% elif user.is_superuser %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="system" value="{{ row.system }}"><button class="bg-indigo-600 rounded px-3 py-1">Sync now</button></form>
+        {% else %}<span class="text-gray-500">On</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock content %}

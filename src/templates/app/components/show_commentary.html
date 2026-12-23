@@ -1,0 +1,40 @@
+{% load app_tags i18n %}
+<section id="show-commentary" class="mb-6 bg-[#2a2f35] rounded-lg p-4 text-sm">
+  <form hx-post="{% url 'show_commentary' tv.id %}" hx-target="#show-commentary" hx-swap="outerHTML" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="flex flex-wrap items-center gap-2">
+    <h2 class="font-bold mr-auto">{% trans "Commentary under this show" %}</h2>
+    <select name="mode" class="bg-[#23272b] rounded px-2 py-1" aria-label="{% trans "What to show" %}">
+      {% for value, label in modes %}<option value="{{ value }}" {% if value == tv.commentary_view %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <input name="from" value="{{ first }}" inputmode="numeric" placeholder="{% trans "from S" %}" aria-label="{% trans "From season" %}" class="bg-[#23272b] rounded px-2 py-1 w-20">
+    <input name="to" value="{{ last }}" inputmode="numeric" placeholder="{% trans "to S" %}" aria-label="{% trans "To season" %}" class="bg-[#23272b] rounded px-2 py-1 w-20">
+    <button class="bg-indigo-600 rounded px-3 py-1">{% trans "Show" %}</button>
+  </form>
+  <details class="mt-2"{% if applied %} open{% endif %}>
+    <summary class="cursor-pointer text-indigo-400">{% trans "Rate several seasons at once" %}</summary>
+    <form hx-post="{% url 'show_commentary' tv.id %}" hx-target="#show-commentary" hx-swap="outerHTML" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="mt-2 flex flex-wrap items-center gap-2">
+      <input type="hidden" name="action" value="apply">
+      <input name="from" required inputmode="numeric" placeholder="{% trans "from S" %}" aria-label="{% trans "First season to rate" %}" class="bg-[#23272b] rounded px-2 py-1 w-20">
+      <input name="to" required inputmode="numeric" placeholder="{% trans "to S" %}" aria-label="{% trans "Last season to rate" %}" class="bg-[#23272b] rounded px-2 py-1 w-20">
+      <input name="score" placeholder="{{ user|rating_hint }}" aria-label="{% trans "Rating" %}" class="bg-[#23272b] rounded px-2 py-1 w-24">
+      <textarea name="notes" rows="2" placeholder="{% trans "Comment (optional)" %}" aria-label="{% trans "Comment" %}" class="bg-[#23272b] rounded px-2 py-1 basis-full"></textarea>
+      <button class="bg-indigo-600 rounded px-3 py-1">{% trans "Apply to range" %}</button>
+      {% if applied %}<span role="status" class="text-gray-300">{{ applied }}</span>{% endif %}
+    </form>
+  </details>
+  {% if tv.commentary_view %}
+    {% for row in rows %}
+      <div class="mt-3">
+        <h3 class="font-medium">S{{ row.season.item.season_number }}{% if row.season.score is not None %} <span class="text-gray-400">{{ row.season.score|score_text:user }}</span>{% endif %}</h3>
+        {% if row.season.notes %}<div class="text-gray-300">{{ row.season.notes|md }}</div>{% endif %}
+        {% for e in row.episodes %}
+          <div class="mt-1 pl-3 border-l border-white/10">
+            <span class="text-gray-400">E{{ e.item.episode_number }}{% if e.score is not None %} · {{ e.score|score_text:user }}{% endif %}</span>
+            {% if e.notes %}<div class="text-gray-300">{{ e.notes|md }}</div>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% empty %}
+      <p class="mt-3 text-gray-500">{% trans "No ratings or comments in these seasons yet." %}</p>
+    {% endfor %}
+  {% endif %}
+</section>

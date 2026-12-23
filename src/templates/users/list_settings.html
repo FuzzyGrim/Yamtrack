@@ -1,0 +1,89 @@
+{% extends "users/base.html" %}
+{% load i18n %}
+
+{% block title %}
+  {% trans "Lists" %} - MediaLedger
+{% endblock title %}
+
+{% block settings_content %}
+  <form method="post" class="space-y-6">
+    {% csrf_token %}
+    <div class="bg-[#2a2f35] rounded-lg p-6">
+      <h2 class="text-xl font-semibold mb-2">{% trans "Statuses to hide on list pages" %}</h2>
+      <p class="text-gray-400 mb-4 text-sm">
+        {% trans "Ticked statuses are left out of your lists and their tabs. Nothing is deleted." %}
+      </p>
+      <fieldset class="mb-4">
+        <legend class="text-sm font-medium mb-2">{% trans "All lists" %}</legend>
+        <div class="flex flex-wrap gap-4 text-sm">
+          {% for value, label in all_statuses %}
+            <label class="flex items-center gap-2">
+              <input type="checkbox" name="hide_all" value="{{ value }}"{% if value in hidden_all %} checked{% endif %}>
+              {{ label }}
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% for type in types %}
+        <fieldset class="border-t border-[#39404b] py-3">
+          <legend class="text-sm font-medium">{{ type.label }}</legend>
+          <label class="flex items-center gap-2 text-sm mb-2">
+            <input type="checkbox" name="own_{{ type.value }}"{% if type.own %} checked{% endif %}>
+            {% trans "Use its own choice instead of All lists" %}
+          </label>
+          <div class="flex flex-wrap gap-4 text-sm text-gray-300">
+            {% for value, label in type.statuses %}
+              <label class="flex items-center gap-2">
+                <input type="checkbox" name="hide_{{ type.value }}" value="{{ value }}"{% if value in type.hidden %} checked{% endif %}>
+                {{ label }}
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+    </div>
+
+    <div class="bg-[#2a2f35] rounded-lg p-6">
+      <h2 class="text-xl font-semibold mb-2">{% trans "Statuses offered per media type" %}</h2>
+      <p class="text-gray-400 mb-4 text-sm">
+        {% trans "Ticked statuses can be picked when you track something. A status already on one of your entries stays available." %}
+      </p>
+      {% for type in types %}
+        <fieldset class="border-t border-[#39404b] py-3">
+          <legend class="text-sm font-medium">{{ type.label }}</legend>
+          <div class="flex flex-wrap gap-4 text-sm text-gray-300">
+            {% for value, label in type.offerable %}
+              <label class="flex items-center gap-2">
+                <input type="checkbox" name="offer_{{ type.value }}" value="{{ value }}"{% if value in type.offered %} checked{% endif %}>
+                {{ label }}
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+    </div>
+
+    <div class="bg-[#2a2f35] rounded-lg p-6 space-y-3 text-sm">
+      <h2 class="text-xl font-semibold">{% trans "Wants" %}</h2>
+      <p><a class="text-indigo-400 hover:underline" href="{% url 'ml_wants' %}">{% trans "Open your wants" %}</a>: {% trans "things you mean to get to, with a button to start each one." %}</p>
+      <label class="flex items-center gap-2">
+        <input type="checkbox" name="show_wants_in_menu"{% if user.show_wants_in_menu %} checked{% endif %}>
+        {% trans "Show Wants in the sidebar" %}
+      </label>
+    </div>
+
+    <div class="bg-[#2a2f35] rounded-lg p-6 space-y-3 text-sm">
+      <h2 class="text-xl font-semibold">{% trans "Game add-ons" %}</h2>
+      <p class="text-gray-400">{% trans "Some add-ons (DLC, soundtracks, packs) are only guessed from their title." %}</p>
+      <label class="flex items-center gap-2">
+        <input type="checkbox" name="hide_guessed_addons"{% if user.hide_guessed_addons %} checked{% endif %}>
+        {% trans "Hide a guessed add-on from Games and Game library right away (off: only after you accept it)" %}
+      </label>
+      <p><a class="text-indigo-400 hover:underline" href="{% url 'ml_review' %}">{% trans "Accept or reject guesses in the review queue" %}</a></p>
+    </div>
+
+    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm cursor-pointer">
+      {% trans "Save Settings" %}
+    </button>
+  </form>
+{% endblock settings_content %}

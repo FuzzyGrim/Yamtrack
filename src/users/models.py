@@ -43,6 +43,8 @@ class MediaSortChoices(models.TextChoices):
     PROGRESS = "progress", _("Progress")
     START_DATE = "start_date", _("Start Date")
     END_DATE = "end_date", _("End Date")
+    DATE_ADDED = "date_added", _("Date Added")
+    RELEASE_DATE = "release_date", _("Release Date")
 
 
 class MediaStatusChoices(models.TextChoices):
@@ -68,7 +70,7 @@ class LayoutChoices(models.TextChoices):
     """Choices for media list layout options."""
 
     GRID = "grid", _("Grid")
-    TABLE = "table", _("Table")
+    TABLE = "table", _("List")
 
 
 class CalendarLayoutChoices(models.TextChoices):
@@ -131,6 +133,8 @@ class ThemeChoices(models.TextChoices):
     """Colour themes, applied by static/css/themes.css."""
 
     DARK = "dark", _("Dark")
+    LIGHT = "light", _("Light")
+    SYSTEM = "system", _("Follow the system")
     AMOLED = "amoled", _("AMOLED black")
     LETTERBOXD = "letterboxd", _("Letterboxd")
     NORD = "nord", _("Nord")
@@ -148,14 +152,34 @@ class RatingScaleChoices(models.TextChoices):
     THUMBS = "thumbs", _("Down, up, double up")
 
 
+class TimeUnitChoices(models.TextChoices):
+    """How lengths of time are shown. Automatic keeps each page's own wording."""
+
+    AUTO = "", _("Automatic")
+    HOURS_MINUTES = "hm", _("12h 30min")
+    HOURS = "h", _("12.5 h")
+    DAYS = "d", _("1d 4h 30min")
+
+
+class WhoWatchedChoices(models.TextChoices):
+    """What a finished Jellyfin play does when there are household profiles."""
+
+    OFF = "off", _("Just record it for me")
+    ASK = "ask", _("Record it for me, then ask who else watched")
+    HOLD = "hold", _("Record nothing until I say who watched")
+
+
 class User(AbstractUser):
     """Custom user model."""
 
     rating_scale = models.CharField(
-        max_length=8, default=RatingScaleChoices.FIVE, choices=RatingScaleChoices
+        max_length=8, default=RatingScaleChoices.TEN_DECIMAL, choices=RatingScaleChoices
     )
     theme = models.CharField(
-        max_length=20, default=ThemeChoices.DARK, choices=ThemeChoices
+        max_length=20, default=ThemeChoices.AMOLED, choices=ThemeChoices
+    )
+    time_unit = models.CharField(
+        max_length=2, blank=True, default="", choices=TimeUnitChoices
     )
     parent = models.ForeignKey(
         "self",
@@ -183,6 +207,27 @@ class User(AbstractUser):
     profile_private = models.BooleanField(
         default=True, help_text=_("Toggle profile visibility to anonymous users")
     )
+    # Opt-in styling of the public pages; see users/stylesheet.py for what passes
+    public_css = models.TextField(blank=True, default="")
+    # Public sections and fields switched off; see social.privacy.PUBLIC_KEYS
+    public_off = models.JSONField(default=list, blank=True)
+    # Whether a new take or note on music starts out public
+    commentary_public = models.BooleanField(default=False)
+    # Send a notification (or webhook) when an entry is marked completed
+    notify_on_completion = models.BooleanField(default=False)
+    # Weekly listening summary through the notification URLs
+    weekly_digest = models.BooleanField(default=False)
+    # Ask in the evening when nothing was logged today
+    evening_checkin = models.BooleanField(default=False)
+    # Skip images, for slow or metered connections
+    low_data = models.BooleanField(default=False)
+    # Yearly targets, such as {"movie": 50}
+    goals = models.JSONField(blank=True, default=dict)
+    # Shown at the top of the public home page
+    bio = models.CharField(max_length=300, blank=True, default="")
+    profile_links = models.TextField(max_length=1000, blank=True, default="")
+    # Which system the public game list shows when a visitor picks none ("" = all)
+    public_os_filter = models.CharField(max_length=60, blank=True, default="")
 
     last_search_type = models.CharField(
         max_length=10,
@@ -463,6 +508,11 @@ class User(AbstractUser):
     )
 
     # Notification settings
+    default_sources = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text=_("Search source tried first, per media type"),
+    )
     notification_urls = models.TextField(
         blank=True,
         help_text=_("Apprise URLs for notifications"),
@@ -482,12 +532,31 @@ class User(AbstractUser):
         help_text=_("Receive a daily digest of upcoming releases"),
     )
 
+    # What list pages hide: {"*": [status, ...], media_type: [status, ...]}
+    hidden_statuses = models.JSONField(default=dict, blank=True)
+    show_wants_in_menu = models.BooleanField(default=False)
+    # Statuses offered per media type, empty means the default set
+    offered_statuses = models.JSONField(default=dict, blank=True)
+    # Sidebar changes: {node key: {"hidden": bool, "label": str, "order": int}}
+    nav_prefs = models.JSONField(default=dict, blank=True)
+    hide_guessed_addons = models.BooleanField(default=True)
+
+    # Weekly catch-up digest
+    catch_up_enabled = models.BooleanField(default=True)
+    catch_up_weekday = models.PositiveSmallIntegerField(default=0)  # 0 is Monday
+    catch_up_days_back = models.PositiveSmallIntegerField(default=14)
+    catch_up_days_ahead = models.PositiveSmallIntegerField(default=30)
+    catch_up_kinds = models.JSONField(default=list, blank=True)  # empty means all
+
     # Integration settings
     token = models.CharField(
         max_length=32,
         unique=True,
         default=generate_token,
         help_text=_("Token for external integrations"),
+    )
+    jellyfin_who_watched = models.CharField(
+        max_length=4, choices=WhoWatchedChoices, default=WhoWatchedChoices.OFF
     )
     plex_usernames = models.TextField(
         blank=True,
@@ -676,6 +745,11 @@ class User(AbstractUser):
 
         return new_value
 
+    def hidden_statuses_for(self, media_type):
+        """Return the statuses this user's list pages of media_type leave out."""
+        hidden = self.hidden_statuses or {}
+        return hidden.get(media_type, hidden.get("*", []))
+
     def resolve_watch_date(self, now, release_date):
         """
         Resolve the appropriate watch date based on user preference.
@@ -736,6 +810,8 @@ class User(AbstractUser):
             "steam": "Import from Steam",
             "imdb": "Import from IMDB",
             "goodreads": "Import from GoodReads",
+            "letterboxd": "Import from Letterboxd",
+            "storygraph": "Import from StoryGraph",
         }
 
         # Reverse mapping to get source from task name

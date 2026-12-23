@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n app_tags %}
+
+{% block title %}{% trans "Imports" %} - MediaLedger{% endblock title %}
+
+{% block content %}
+  <h1 class="text-3xl font-bold mb-6">{% trans "Imports" %}</h1>
+  <ul class="space-y-2">
+    {% for run in runs %}
+      <li class="rounded-lg bg-[#2a2f35] p-4">
+        <a class="text-indigo-400 hover:underline" href="{% url 'import_report' run.pk %}">{{ run.source }}, {{ run.created_at }}</a>
+        <span class="text-sm text-gray-400">
+          {{ run.created|length }} {% trans "added" %}, {{ run.changed|length }} {% trans "changed" %}
+          {% if run.dry_run %}({% trans "preview" %}){% elif run.undone_at %}({% trans "undone" %}){% endif %}
+        </span>
+      </li>
+    {% empty %}
+      <li class="text-gray-400">{% trans "Nothing imported yet." %}</li>
+    {% endfor %}
+  </ul>
+{% endblock content %}

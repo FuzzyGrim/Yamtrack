@@ -1,0 +1,27 @@
+{% load i18n %}
+<section class="bg-[#2a2f35] rounded-xl p-4 ring-1 ring-white/10" id="game-panel">
+  <div class="flex flex-wrap items-center gap-2 mb-3">
+    <h2 class="text-xl font-bold mr-auto">{% trans "Game data" %}</h2>
+    <a hx-get="{% url 'game_panel' item.id %}" hx-target="#game-panel" hx-swap="outerHTML"
+       class="ml-tab {% if not active %}on{% endif %}">{% trans "All" %}</a>
+    {% for k in kinds %}
+      <a hx-get="{% url 'game_panel' item.id %}?kind={{ k.value }}" hx-target="#game-panel" hx-swap="outerHTML"
+         class="ml-tab {% if active == k.value %}on{% endif %}">{{ k.label }} <span>{{ k.count }}</span></a>
+    {% endfor %}
+  </div>
+  <div class="flex flex-wrap items-center gap-2 mb-4 text-sm">
+    {% for k in kinds %}
+      <button type="button" class="ml-add" hx-post="{% url 'game_record_add' item.id k.value %}" hx-target="#game-panel" hx-swap="outerHTML"
+              hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>+ {{ k.label }}</button>
+    {% endfor %}
+    <form class="ml-add" hx-post="{% url 'game_record_import' item.id %}" hx-target="#game-panel" hx-swap="outerHTML" hx-encoding="multipart/form-data"
+          hx-trigger="change" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+      <label class="cursor-pointer">{% trans "Import .md or .json" %}<input type="file" name="file" accept=".md,.json,.txt" class="hidden"></label>
+    </form>
+  </div>
+  <div class="space-y-3">
+    {% for rec in records %}{% include "app/components/game_record.html" %}{% empty %}
+      <p class="text-sm text-gray-400">{% trans "Nothing here yet. Add a playthrough, a review, your PC and OS setup or account data." %}</p>
+    {% endfor %}
+  </div>
+</section>

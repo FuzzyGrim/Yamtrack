@@ -29,6 +29,5 @@ class JournalStyleGrid(TestCase):
             reverse("medialist", args=["u", "game"]), {"layout": "grid"}
         )
         self.assertContains(page, "ml-journal-grid")
-        self.assertContains(page, "ml-journal-card")
-        self.assertContains(page, "ml-journal-poster")
-        self.assertContains(page, "ml-journal-text")
+        self.assertContains(page, "ml-game-title")
+        self.assertContains(page, "ml-cover-game")

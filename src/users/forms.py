@@ -3,8 +3,13 @@ from allauth.account.forms import LoginForm, SignupForm
 from django import forms
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core.exceptions import ValidationError
+from django.utils.dates import WEEKDAYS
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
+from catalog.models import Kind
+
+from . import stylesheet
 from .models import User
 
 
@@ -47,6 +52,15 @@ class UserUpdateForm(forms.ModelForm):
             self.add_error("username", msg)
         return cleaned_data
 
+    def clean_public_css(self):
+        """Refuse a stylesheet that the public pages would not render."""
+        css = self.cleaned_data["public_css"]
+        try:
+            stylesheet.scope(css)
+        except ValueError as e:
+            raise ValidationError(str(e)) from e
+        return css
+
     def __init__(self, *args, **kwargs):
         """Add crispy form helper to add submit button."""
         super().__init__(*args, **kwargs)
@@ -56,7 +70,7 @@ class UserUpdateForm(forms.ModelForm):
         """Only allow updating username."""
 
         model = User
-        fields = ["username", "profile_private"]
+        fields = ["username", "profile_private", "public_css"]
 
 
 class PasswordChangeForm(PasswordChangeForm):
@@ -77,6 +91,39 @@ class PasswordChangeForm(PasswordChangeForm):
         self.fields["new_password1"].help_text = None
 
 
+class CatchUpForm(forms.ModelForm):
+    """When the catch-up digest is sent and what it covers."""
+
+    catch_up_weekday = forms.TypedChoiceField(
+        label=gettext_lazy("Day"), coerce=int, choices=list(WEEKDAYS.items())
+    )
+    catch_up_days_back = forms.IntegerField(
+        label=gettext_lazy("Days back"), min_value=0, max_value=365
+    )
+    catch_up_days_ahead = forms.IntegerField(
+        label=gettext_lazy("Days ahead"), min_value=0, max_value=365
+    )
+    catch_up_kinds = forms.MultipleChoiceField(
+        label=gettext_lazy("Media (none ticked means all)"),
+        choices=Kind.choices,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+
+    class Meta:
+        """Catch-up fields of the user."""
+
+        model = User
+        fields = [
+            "catch_up_enabled",
+            "catch_up_weekday",
+            "catch_up_days_back",
+            "catch_up_days_ahead",
+            "catch_up_kinds",
+        ]
+        labels = {"catch_up_enabled": gettext_lazy("Send the weekly catch-up digest")}
+
+
 class NotificationSettingsForm(forms.ModelForm):
     """Form for notification settings."""
 
@@ -88,6 +135,9 @@ class NotificationSettingsForm(forms.ModelForm):
             "notification_urls",
             "daily_digest_enabled",
             "release_notifications_enabled",
+            "notify_on_completion",
+            "weekly_digest",
+            "evening_checkin",
         ]
         widgets = {
             "notification_urls": forms.Textarea(

@@ -1,0 +1,40 @@
+{% extends "users/base.html" %}
+{% load i18n %}
+
+{% block title %}
+  {% trans "Sidebar" %} - MediaLedger
+{% endblock title %}
+
+{% block settings_content %}
+  <form method="post" class="mb-6 flex flex-wrap items-center gap-2 text-sm">
+    {% csrf_token %}
+    <span class="text-gray-400">{% trans "Start from:" %}</span>
+    <button name="preset" value="screen" class="rounded bg-[#39404b] px-3 py-1">{% trans "Films and shows" %}</button>
+    <button name="preset" value="play" class="rounded bg-[#39404b] px-3 py-1">{% trans "Games" %}</button>
+    <button name="preset" value="all" class="rounded bg-[#39404b] px-3 py-1">{% trans "Everything" %}</button>
+  </form>
+  <form method="post" class="space-y-6">
+    {% csrf_token %}
+    <div class="bg-[#2a2f35] rounded-lg p-6">
+      <h2 class="text-xl font-semibold mb-2">{% trans "Sidebar" %}</h2>
+      <p class="text-gray-400 mb-4 text-sm">{% trans "Untick to hide, type a new name, or change the number to move an entry among its neighbours." %}</p>
+      <label class="flex flex-wrap items-center gap-2 mb-4 text-sm">{% trans "Empty libraries" %}
+        <select name="empty_mode" class="bg-[#2c3136] rounded px-2 py-1">
+          {% for value, label in empty_modes %}<option value="{{ value }}"{% if value == empty_mode %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <ul class="space-y-2 text-sm">
+        {% for node, depth in rows %}
+          <li class="flex items-center gap-2 {% if depth == 1 %}pl-6{% elif depth == 2 %}pl-12{% endif %}">
+            <input type="checkbox" name="show_{{ node.key }}" aria-label="{% trans "Show" %} {{ node.default }}"{% if not node.hidden %} checked{% endif %}>
+            <input name="label_{{ node.key }}" value="{{ node.label }}" maxlength="40" aria-label="{% trans "Name of" %} {{ node.default }}" class="bg-[#2c3136] rounded px-2 py-1 flex-1 min-w-0">
+            <input type="number" min="0" max="99999" name="order_{{ node.key }}" value="{{ node.order }}" aria-label="{% trans "Order of" %} {{ node.default }}" class="bg-[#2c3136] rounded px-2 py-1 w-20">
+            <label class="flex items-center gap-1 text-xs text-gray-400 whitespace-nowrap"><input type="checkbox" name="keep_{{ node.key }}"{% if node.keep %} checked{% endif %}>{% trans "Keep if empty" %}</label>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm cursor-pointer">{% trans "Save Settings" %}</button>
+    <button type="submit" name="reset" value="1" class="px-4 py-2 text-gray-300 hover:underline text-sm cursor-pointer">{% trans "Reset to default" %}</button>
+  </form>
+{% endblock settings_content %}

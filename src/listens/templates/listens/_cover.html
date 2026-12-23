@@ -1,1 +1,1 @@
-<div class="mm-cover {{ size }}"><span>{{ label|slice:":1"|upper }}</span>{% if cover_id %}<img src="{% url 'ml_cover' user.username cover_id %}" alt="" loading="lazy">{% endif %}</div>
+<div class="mm-cover {{ size }}"><span>{{ label|slice:":1"|upper }}</span>{% if cover_id %}<img src="{% url 'ml_cover' owner.username|default:user.username cover_id %}" alt="" loading="lazy">{% endif %}</div>

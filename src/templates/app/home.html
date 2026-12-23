@@ -44,6 +44,57 @@
     </div>
 
     {% include "listens/_now_loader.html" %}
+    <p class="mt-2 flex flex-wrap gap-2 text-sm">
+      <a class="px-3 py-1 rounded-full bg-[#2a2f35] text-gray-300 hover:bg-[#30363d]" href="{% url 'ml_now' user.username %}">{% trans "Now playing" %}</a>
+      <a class="px-3 py-1 rounded-full bg-[#2a2f35] text-gray-300 hover:bg-[#30363d]" href="{% url 'ml_connections' user.username %}">{% trans "Connections" %}</a>
+      <a class="px-3 py-1 rounded-full bg-[#2a2f35] text-gray-300 hover:bg-[#30363d]" href="{% url 'ml_import_music' user.username %}">{% trans "Import" %}</a>
+    </p>
+    {% if up_next or airing %}
+      <div class="grid md:grid-cols-2 gap-4">
+        {% if up_next %}
+          <section class="bg-[#2a2f35] rounded-xl p-4">
+            <div class="flex justify-between gap-2 mb-2">
+              <h2 class="text-xl font-semibold">{% trans "Up next" %}</h2>
+              <a class="text-sm text-indigo-400 hover:underline" href="{% url 'random_pick' %}">{% trans "Pick one for me" %}</a>
+            </div>
+            <ul class="space-y-1 text-sm">
+              {% for row in up_next %}
+                <li class="flex justify-between gap-3">
+                  <a class="truncate hover:underline" href="{{ row.item|media_url }}">{% shown_title row.item row.item.title %}{% if row.item.season_number %} S{{ row.item.season_number }}{% endif %}</a>
+                  <span class="shrink-0 text-gray-400">{% trans "next" %} {{ row.next }}, {{ row.behind }} {% trans "behind" %}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+        {% if airing %}
+          <section class="bg-[#2a2f35] rounded-xl p-4">
+            <h2 class="text-xl font-semibold mb-2">{% trans "Airing this week" %}</h2>
+            <ul class="space-y-1 text-sm">
+              {% for event in airing %}
+                <li class="flex justify-between gap-3">
+                  <a class="truncate hover:underline" href="{{ event.item|media_url }}">{{ event.item.title }}{% if event.item.season_number %} S{{ event.item.season_number }}{% endif %}{% if event.content_number %} #{{ event.content_number }}{% endif %}</a>
+                  <span class="shrink-0 text-gray-400">{{ event.datetime|date:"D j M" }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+      </div>
+    {% endif %}
+    {% if not recent_days and not up_next %}
+      <form method="post" action="{% url 'nav_settings' %}" class="flex flex-wrap items-center gap-2 text-sm bg-[#2a2f35] rounded-xl p-4">
+        {% csrf_token %}
+        <span class="text-gray-300">{% trans "New here? Show the libraries for:" %}</span>
+        <button name="preset" value="screen" class="rounded bg-[#39404b] px-3 py-1">{% trans "Films and shows" %}</button>
+        <button name="preset" value="play" class="rounded bg-[#39404b] px-3 py-1">{% trans "Games" %}</button>
+        <button name="preset" value="all" class="rounded bg-[#39404b] px-3 py-1">{% trans "Everything" %}</button>
+      </form>
+    {% endif %}
+    {% if elsewhere %}
+      <p class="flex flex-wrap gap-2 text-sm"><span class="text-gray-400">{% trans "Elsewhere" %}</span>{% for name, link in elsewhere %}<a class="text-indigo-400 hover:underline" rel="noopener" target="_blank" href="{{ link }}">{{ name }}</a>{% endfor %}</p>
+    {% endif %}
+    {% if recent_days %}{% include "app/components/recent_activity.html" %}{% endif %}
     <div class="space-y-15">
       {% for section in home_sections %}
         {% include "app/components/home_section.html" with section=section %}

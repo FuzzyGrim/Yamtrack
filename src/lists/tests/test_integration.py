@@ -47,7 +47,7 @@ class IntegrationTest(StaticLiveServerTestCase):
         self.page.locator("form").filter(has_text="Anime TV").get_by_role(
             "button",
         ).first.click()
-        self.page.locator(".absolute > .relative > button:nth-child(2)").first.click()
+        self.page.locator(".ml-act-lists").first.click()
         expect(self.page.locator("#lists-anime-437")).to_contain_text(
             "You haven't created any lists yet.",
         )
@@ -73,7 +73,7 @@ class IntegrationTest(StaticLiveServerTestCase):
         self.page.locator("form").filter(has_text="Anime TV").get_by_role(
             "button",
         ).first.click()
-        self.page.locator(".absolute > .relative > button:nth-child(2)").first.click()
+        self.page.locator(".ml-act-lists").first.click()
         expect(self.page.locator("#lists-anime-437")).to_contain_text("Lists test Add")
         self.page.get_by_role("button", name="Add", exact=True).click()
         expect(self.page.locator("#lists-anime-437")).to_contain_text("Remove")

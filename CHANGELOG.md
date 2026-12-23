@@ -1,5 +1,110 @@
 # Changelog
 
+## Unreleased
+
+## 0.11.0 - 2026-12-22
+
+TV, anime and films line up as one Watch family.
+
+### Before you upgrade
+
+- Breaking: the old account token now works only in webhook addresses. Scripts, scrobblers, the game watcher and anything else that sent it need an API key with the matching scope (Settings, API keys), for example `listens:submit`. `ML_LEGACY_TOKEN=true` turns the old behaviour back on while you move them.
+
+### Fixed
+
+- Jellyfin sync no longer lowers progress you entered by hand, and dates what it adds by when it was played.
+- Saving an entry no longer dates it today: tick "I watched it today" (or played, read) when you did. Recent activity lists a finish only when it is dated.
+- Heroic games that had already closed no longer show as playing, and Heroic's own artwork is used instead of a guess.
+- A title or episode you delete stays deleted: Jellyfin sync only brings it back if it is played again afterwards.
+- Albums imported twice show their cover on every copy.
+- Dates you change or clear now reach the journal's copy too.
+- Searching no longer fails when a game result is one you already track, and `/serviceworker.js` no longer errors.
+- The stylesheet is rebuilt, so the listening clock's bars grow upward again.
+- Long record fields and dates stay inside cards and list rows, also on phones.
+- Find a setting searches the settings themselves and jumps to them, and looks like the other inputs.
+- The bulk edit bar has a Cancel button and closes with Escape.
+- Saving a rating from a dialog keeps your place on the page.
+- Home, Recent activity lists only what you watched, played, read or heard. Ratings, comments and edits stay in the Journal.
+- A provider asking to wait for hours now fails the request instead of holding the page.
+- The GOG library cache from Heroic imports, and top albums show their covers.
+- Finished manga, books and comics no longer print their page or chapter count, and ratings follow your scale on every screen.
+- What a title is held on sits on its own line on cards and rows.
+- The start date and the end date each have their own "how exact" setting, so an unknown start can sit next to an exact end.
+
+### Added
+
+- Achievements can be added, edited and deleted by hand, on a game's page or the Achievements page. Imports leave them alone.
+- A live game session adds its minutes to the game you track, and the PC watcher sees games started from Heroic.
+- Music in the main search, a "+" on the Library page, one rating for a range of seasons, and new episodes on Catch up.
+- The add and edit screens set game platforms (Android and iOS apart), cover, name, release year, anime format, copies held, pace, moods, warnings, hiding and who sees it. A chosen cover and platforms survive every sync.
+- Imports can be previewed without saving, and every import now has a report (added, changed, unsure, failed), an undo button and a "rate and date" queue with swipe to skip.
+- Optional write-back, off by default: mark watches in Jellyfin, add them to Trakt or Simkl, update anime on AniList, love songs on Last.fm, and sync loved songs with Navidrome.
+- Navidrome playlists from a date range, Jellyfin collections from franchises, a Kodi webhook, and saved views listed as smart lists.
+
+- The sidebar has up to three levels: Watch, Play, Visual books (comics, manga, manhwa, manhua), Reading (books, academic, fanfic, other), Listen (music, podcasts), Sports and Events. Settings, Sidebar hides, renames and reorders any group or entry.
+- A podcasts page to add, list and log. Sports events and follows take a sport, and each followed sport gets its own entry.
+- Settings, Lists: choose the statuses offered per media type. A status already in use stays available.
+- Lists sort by date added and release date, also over the API. A MyAnimeList import fills the comic origin unless you set one. New book category: Fanfic.
+- Settings, Public pages: switch off public sections (home, journal, library, music, games, other lists, shared entries, feeds, llms.txt) and fields (ratings, dates, notes, holdings). Everything that was public stays public until you untick it.
+- Exports: a Yamtrack compatible CSV, a full zip of your own data, and a Simkl CSV.
+- Imports: Letterboxd diary or reviews CSV, and StoryGraph library CSV.
+- Plex, Emby, Audiobookshelf and Komga mirrors (not yet tried against real servers), OMDb ratings, visual novel and board game details, subscriptions and cost per hour.
+- What next can filter by mood and length. Vimeo, Twitch and yt-dlp video links.
+- Signed plugins, install from an https zip, and server side fetching for network plugins from an allowlist.
+- Encrypted backups and WebDAV upload. Add a book or paper by DOI, arXiv id or ISBN.
+- REST: the remaining routes of the API roadmap, including listens, takes, notes, game runs, plans, profiles, imports and preferences.
+- Public profiles have an `llms.txt`, and their JSON-LD names each entry by medium (movie, series, game, book, music recording). Both are served only when the profile is public.
+- Sharing: copies and wants have their own audience, entries and lists can be shared with anyone who has the link, and comments can be for a friend group or public.
+- Friends feed, reactions, notifications, a compare page, plan reminders, readable list addresses, preview images and a read-only `shared.json`. Shared lists show each member's status and rating as far as they share it.
+- Select mode on Grid and List with preview and undo, status and rating cells in the List view, tags, and saved views.
+- A time unit preference, a design token file and a backdrop on work pages.
+- An optional stylesheet for your own public pages, limited to colours, fonts and spacing.
+- Koito-compatible web API: export, the read routes, catalogue editing, listens, account and purge.
+- A Last.fm-compatible submit endpoint at `/2.0/`, beside the ListenBrainz one.
+- Story share cards with up to four lyric lines, when Navidrome is connected.
+- Provider API keys from Settings, environment variables, `_FILE` secrets or an UnENVerse vault.
+- REST reads for listens, music statistics, library ownership and relations. Keys are now limited to their scopes on `/api/v1`.
+- Activity stream, side rail, phone bottom bar, list column picker and density.
+- Plan answers, votes, planned dates and calendar feeds; followed fixtures, spoiler folding, key moments.
+- Achievements, yearly rewind, taste profile, weekly catch-up digest, YouTube history import, Letterboxd, MAL and AniList exports.
+- REST: works, logging, rating, diary, wants, copies, rip queue, catch-up, videos, sports events, exports and plugins.
+- What next, parity report, Courses and Plugins pages; a preferred search source per medium; Goodreads export.
+- YouTube playlist and channel links; next-day alerts for followed fixtures.
+- Backup jobs can copy to a second folder. The entrypoint no longer rewrites system files.
+- Sharing per entry, rating and words (only me, friends, a friend group, public), friend groups, shared and public lists, and Atom feeds of public entries and lists. Nothing is shared until you choose it.
+- "Watched together" on a plan logs an entry for everyone who answered in.
+- Bulk edit page with preview and undo, editions on work pages, work history on work pages, book categories, a component gallery.
+- Logs, comments, plans and bulk edits show in the Journal and on Home.
+- Settings, Lists: choose which statuses list pages hide, show Wants in the sidebar, and decide whether guessed add-ons hide before you accept them.
+- Weekly catch-up: on or off, weekday, days back and ahead, and media kinds.
+- Calendar links with their own read-only key, created and revoked under API keys. Breaking: old feed links that use the account token stop working.
+
+### Fixed
+
+- "Playing now" on a public home no longer shows entries you hid. Once anything is hidden from a visitor, names that match nothing you track are left out too.
+- Ratings follow your chosen scale, and saving shows a confirmation.
+- Game add-ons stay out of the games list; guessed ones wait in the review queue.
+- Joined artist credits count separately.
+- A backup job whose mount check or write fails after the first folder is now reported as failed.
+- `ML_TOKEN` limits the `ml` command and the MCP server to an API key's scopes, and both keep an audit log (`ml audit`).
+
+### Also in this release: the Watch family
+
+#### Added
+
+- Anime has a format (show, film, OVA, special) from MyAnimeList. The Anime list filters Shows, Movies and OVA and specials, and the sidebar lists Anime Shows, Anime Movies and Anime Specials. An hourly job fills the format of new entries.
+- The Movies page links to the anime films you track.
+- Episodes have their own rating. The watch form takes a rating and a comment, and the season page shows them for each episode.
+- A rated or commented episode can be downloaded as a share card.
+- Anime parts: seasons, films and specials that MyAnimeList lists as separate entries now sit under their first show (Steins;Gate holds its special, its film and Steins;Gate 0). `group_anime_parts` plans it (dry run) and `--apply` links it; Anime Specials and TV Seasons left the menu, and the work page lists Seasons, Movies and Specials.
+- Franchises show how much of each is done, with a percent, and `franchise_outline FILE` builds a nested tree (headings nest, bullets are works) such as Marvel with MCU, Spider-Man and X-Men inside it.
+- Statistics shows an Episode ratings panel: how many episodes you rated, the average and the best.
+- Watch commentary: one page with every comment on films, shows, seasons, episodes and anime, with a share card for each.
+
+#### Changed
+
+- Share cards: the 9:16 shape keeps Instagram safe zones and sets long comments larger, 1:1 fits far more text, spoilers keep the exact layout when shown or hidden, commas stay visible, and games and music show play time and a game's ID or username.
+
 ## 0.10.0
 
 Music is now a full system with two halves, History and Commentary.

@@ -35,21 +35,23 @@ ORDER BY l.listened_at
 
 NAVIDROME_QUERY = """
 SELECT s.submission_time, m.id, m.mbz_recording_id, m.duration, m.title,
-  m.album, m.artist
-FROM scrobbles s JOIN media_file m ON m.id = s.media_file_id
+  m.album, m.artist, {owner}
+FROM scrobbles s JOIN media_file m ON m.id = s.media_file_id {join}
 ORDER BY s.submission_time
 """
+NAVIDROME_OWNER = ("u.user_name", "LEFT JOIN user u ON u.id = s.user_id")
 
 
 def _navidrome_row(row):
     """Turn one Navidrome scrobble row into ingest arguments, or None."""
-    stamp, media_id, mbid, seconds, track, release, artist = row
+    stamp, media_id, mbid, seconds, track, release, artist, owner = row
     parsed = _row(
         (stamp, "navidrome", media_id, mbid, int(seconds or 0), track, release, artist)
     )
     if parsed is not None:
         parsed["source"] = "navidrome"
         parsed["source_ref"] = f"{media_id}:{stamp}"
+        parsed["owner"] = owner or ""
     return parsed
 
 
@@ -76,6 +78,15 @@ def _row(row):
     }
 
 
+def _navidrome_query(connection):
+    """Ask for each play's Navidrome account where the database can tell."""
+    tables = {r[0] for r in connection.execute("SELECT name FROM sqlite_master")}
+    columns = {r[1] for r in connection.execute("PRAGMA table_info(scrobbles)")}
+    known = "user" in tables and "user_id" in columns
+    owner, join = NAVIDROME_OWNER if known else ("''", "")
+    return NAVIDROME_QUERY.format(owner=owner, join=join)
+
+
 def rows(connection):
     """Yield one record per usable listen from an open Koito database."""
     connection.execute("PRAGMA query_only = ON")
@@ -83,7 +94,9 @@ def rows(connection):
         navidrome = connection.execute(
             "SELECT 1 FROM sqlite_master WHERE name = 'scrobbles'"
         ).fetchone()
-        cursor = connection.execute(NAVIDROME_QUERY if navidrome else QUERY)
+        cursor = connection.execute(
+            _navidrome_query(connection) if navidrome else QUERY
+        )
     except sqlite3.DatabaseError as e:
         msg = f"Not a Koito or Navidrome database: {e}"
         raise ValueError(msg) from e

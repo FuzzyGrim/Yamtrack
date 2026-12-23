@@ -1,16 +1,31 @@
 {% load app_tags %}
+{% if readonly %}
+  {% if take %}
+    <section class="mm-panel">
+      <h2>{{ owner.username }}'s take</h2>
+      <div class="mm-facts">
+        {% if show_ratings and take.rating is not None %}<span class="mm-stars">{{ take.rating|rating_display:owner }}</span>{% endif %}
+        {% if take.loved %}<span>loved</span>{% endif %}
+        {% for tag in take.tags %}<span>#{{ tag }}</span>{% endfor %}
+      </div>
+      {% if take.text %}<p class="text-sm mt-1" style="white-space: pre-wrap">{{ take.text }}</p>{% endif %}
+    </section>
+  {% endif %}
+{% else %}
 <section class="mm-panel">
   <h2>Your take</h2>
-  <form method="post" action="{% url 'ml_take' user.username kind subject.pk %}" class="mm-form space-y-2">{% csrf_token %}
+  <form method="post" action="{% url 'ml_take' owner.username|default:user.username kind subject.pk %}" class="mm-form space-y-2">{% csrf_token %}
     <input type="hidden" name="next" value="{{ request.get_full_path }}">
     <div class="flex flex-wrap items-center gap-3 text-sm">
       <label>Rating
-        <select name="rating"><option value="">None</option>{% for s in star_choices %}<option value="{{ s }}" {% if take.stars == s %}selected{% endif %}>{{ s }} stars</option>{% endfor %}</select>
+        <input name="rating" inputmode="decimal" placeholder="{{ user|rating_hint }}" value="{{ take.rating|rating_input:user }}" class="w-24">
       </label>
       <label><input type="checkbox" name="loved" {% if take.loved %}checked{% endif %}> Loved</label>
       <label>Tags <input name="tags" value="{{ take.tags|join:', ' }}" placeholder="mood, place, era"></label>
+      <label>Who can read it <select name="visibility" title="Who can read this" aria-label="Who can read this"><option value="private">Only me</option><option value="public"{% if take.visibility == "public" or not take and user.commentary_public %} selected{% endif %}>Public</option></select></label>
     </div>
     <textarea name="text" placeholder="What do you think of it?">{{ take.text }}</textarea>
-    <div class="flex gap-2"><button class="mm-btn">Save</button>{% if take %}<button name="delete" value="1" class="mm-btn mm-ghost">Remove</button>{% endif %}</div>
+    <div class="flex gap-2"><button class="mm-btn">Save</button>{% if take %}<button name="delete" value="1" class="mm-btn mm-ghost" onclick="return confirm('Remove this take?')">Remove</button>{% endif %}</div>
   </form>
 </section>
+{% endif %}

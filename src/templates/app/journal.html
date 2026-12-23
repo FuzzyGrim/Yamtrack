@@ -8,6 +8,7 @@
 {% endblock title %}
 
 {% block content %}
+  {% include "app/components/activity_tabs.html" %}
   <div class="mb-8">
     <h1 class="text-3xl font-bold mb-2">{% trans "Journal" %}</h1>
     <p class="text-gray-400">{% trans "A feed of everything you've done in MediaLedger" %}</p>
@@ -175,9 +176,10 @@
             {% for week in activity_data.calendar_weeks %}
               <div class="flex flex-col gap-1">
                 {% for day in week %}
-                  <div class="w-4 h-4 rounded-sm transition-colors duration-200 hover:ring-2 hover:ring-white {% if day.level == 0 %}bg-[#3a414c]{% elif day.level == 1 %}bg-indigo-600{% elif day.level == 2 %}bg-indigo-500{% elif day.level == 3 %}bg-indigo-400{% elif day.level == 4 %}bg-indigo-300{% endif %}"
+                  <a href="{% url 'journal' %}?start-date={{ day.date }}&end-date={{ day.date }}"
+                     class="block w-4 h-4 rounded-sm transition-colors duration-200 hover:ring-2 hover:ring-white {% if day.level == 0 %}bg-[#3a414c]{% elif day.level == 1 %}bg-indigo-600{% elif day.level == 2 %}bg-indigo-500{% elif day.level == 3 %}bg-indigo-400{% elif day.level == 4 %}bg-indigo-300{% endif %}"
                        title="{{ day.date }}: {% blocktrans count count=day.count %}{{ count }} activity{% plural %}{{ count }} activities{% endblocktrans %}">
-                  </div>
+                  </a>
                 {% endfor %}
               </div>
             {% endfor %}

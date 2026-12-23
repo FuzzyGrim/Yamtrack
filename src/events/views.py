@@ -5,7 +5,6 @@ from datetime import UTC, date, timedelta
 import icalendar
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
-from django.core.exceptions import ObjectDoesNotExist
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -14,9 +13,10 @@ from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from apikeys.auth import calendar_user
 from events import tasks
 from events.models import Event
-from users.models import User, WeekStartDayChoices
+from users.models import WeekStartDayChoices
 
 logger = logging.getLogger(__name__)
 
@@ -131,18 +131,23 @@ def reload_calendar(request):
 @csrf_exempt
 @require_http_methods(["GET", "HEAD", "PROPFIND"])
 def download_calendar(_, token: str):
-    """Download the calendar as a iCalendar file."""
-    try:
-        user = User.objects.get(token=token)
-    except ObjectDoesNotExist:
-        logger.warning(
-            "Could not process Calendar request: Invalid token: %s",
-            token,
-        )
+    """Serve the calendar feed to a calendar app holding a calendar key."""
+    user = calendar_user(token)
+    if user is None:
+        logger.warning("Could not process Calendar request: invalid calendar key")
         return HttpResponse(status=401)
+    return _ics_response(user)
 
+
+@require_GET
+def export_calendar(request):
+    """Download your own calendar file while logged in."""
+    return _ics_response(request.user)
+
+
+def _ics_response(user):
+    """Return user's releases from the past 30 to the next 90 days as iCalendar."""
     now = timezone.now()
-
     # Define default start and end date (from past 30 days to incoming 90 days)
     start_date = now.date() - timedelta(days=30)
     end_date = now.date() + timedelta(days=90)

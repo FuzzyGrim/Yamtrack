@@ -29,7 +29,7 @@ def state(user, work):
             continue
         if e.kind in OWNED_KINDS:
             owned = True
-        chips.append({"label": LABELS[e.kind], "detail": e.store})
+        chips.append({"label": LABELS.get(e.kind, "Owned"), "detail": e.store})
     chips.extend(
         {"label": "On server", "detail": a.system}
         for a in Availability.objects.filter(user=user, work=work)

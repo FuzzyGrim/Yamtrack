@@ -30,7 +30,7 @@ def fetch_items():
             "IncludeItemTypes": "Movie,Series",
             "Fields": "ProviderIds",
         },
-        headers={"X-Emby-Token": settings.JELLYFIN_API_KEY},
+        headers={"Authorization": f'MediaBrowser Token="{settings.JELLYFIN_API_KEY}"'},
         timeout=settings.REQUEST_TIMEOUT,
     )
     response.raise_for_status()
@@ -88,8 +88,11 @@ def list_available(user, items, get_metadata=None):
     return made
 
 
-def mirror(items=None, user=None, *, lists=None, get_metadata=None):
-    """Upsert Availability for matched items and drop rows no longer on the server."""
+def mirror(items=None, user=None, *, lists=None, get_metadata=None, system=SYSTEM):
+    """Upsert Availability for matched items and drop rows no longer on the server.
+
+    Plex and Emby reuse this with their items in the same shape.
+    """
     items = fetch_items() if items is None else items
     user = user or target_user()
     if user is None:
@@ -111,15 +114,15 @@ def mirror(items=None, user=None, *, lists=None, get_metadata=None):
             continue
         Availability.objects.update_or_create(
             user=user,
-            system=SYSTEM,
+            system=system,
             system_item_id=item["Id"],
             defaults={"work": ext.work, "last_seen": started},
         )
         matched += 1
     removed = Availability.objects.filter(
-        user=user, system=SYSTEM, last_seen__lt=started
+        user=user, system=system, last_seen__lt=started
     ).delete()[0]
-    logger.info("Jellyfin mirror: %s matched, %s unmatched", matched, unmatched)
+    logger.info("%s mirror: %s matched, %s unmatched", system, matched, unmatched)
     lists = settings.ML_JELLYFIN_LISTS if lists is None else lists
     listed = list_available(user, items, get_metadata) if lists else 0
     return {

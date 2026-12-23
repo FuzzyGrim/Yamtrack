@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Add by identifier{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">Add by identifier</h1>
+  <p class="text-sm text-gray-400 mb-3">A DOI, an arXiv id or an ISBN. DOI records come from doi.org, papers from arXiv, books from Open Library.</p>
+  {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
+  <form method="get" class="flex gap-2 mb-4 text-sm">
+    <input name="q" value="{{ q }}" required aria-label="DOI, arXiv id or ISBN" placeholder="10.1000/xyz, 2101.00001 or 9780306406157" class="bg-[#2c3136] rounded px-2 py-1 w-96">
+    <button class="bg-indigo-600 rounded px-3 py-1">Look up</button>
+  </form>
+  {% if record %}
+    <div class="rounded-lg bg-[#2c3136] p-4 text-sm">
+      <p class="font-semibold">{{ record.title }}</p>
+      <p class="text-gray-400">{{ record.authors }}{% if record.publisher %}, {{ record.publisher }}{% endif %}{% if record.released %}, {{ record.released|date:"Y" }}{% endif %}. {{ record.category }}.</p>
+      <form method="post" class="mt-2">{% csrf_token %}<input type="hidden" name="q" value="{{ q }}"><button class="bg-indigo-600 rounded px-3 py-1">Add to my plans</button></form>
+    </div>
+  {% endif %}
+{% endblock content %}

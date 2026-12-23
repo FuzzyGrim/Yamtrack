@@ -151,7 +151,7 @@ class MediaListViewTests(TestCase):
             headers={"hx-request": "true"},
         )
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "app/components/media_table_items.html")
+        self.assertTemplateUsed(response, "app/components/media_row_items.html")
 
     def test_media_list_soft_navigation_returns_full_page(self):
         """Soft-navigation body swaps (after an edit modal) get the full page."""

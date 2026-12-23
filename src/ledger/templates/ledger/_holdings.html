@@ -1,0 +1,5 @@
+{% if ownership.chips %}
+  <div class="flex flex-wrap gap-2" id="ownership">
+    {% for chip in ownership.chips %}<span class="rounded-full bg-[#23272b] px-3 py-1 text-sm">{{ chip.label }} <span class="text-gray-400">{{ chip.detail }}</span></span>{% endfor %}
+  </div>
+{% endif %}

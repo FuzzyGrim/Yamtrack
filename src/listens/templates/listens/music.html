@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends base %}
 {% load listens_tags %}{% block title %}Music{% endblock title %}
 {% block content %}
   {% include "listens/_nav.html" with tab="overview" section="history" %}
@@ -8,9 +8,9 @@
       <h1 class="text-2xl font-semibold">Music</h1>
     </div>
   </div>
-  <details class="rounded-lg bg-[#2c3136] p-4 mb-5 text-sm">
+  {% if not readonly %}<details class="rounded-lg bg-[#2c3136] p-4 mb-5 text-sm">
     <summary class="cursor-pointer font-medium">Add a listen by hand</summary>
-    <form method="post" action="{% url 'ml_add_listen' user.username %}" class="grid md:grid-cols-5 gap-3 mt-3">{% csrf_token %}
+    <form method="post" action="{% url 'ml_add_listen' owner.username|default:user.username %}" class="grid md:grid-cols-5 gap-3 mt-3">{% csrf_token %}
       <input name="artist" required placeholder="Artist" class="rounded bg-[#1f2327] px-3 py-2">
       <input name="track" required placeholder="Track" class="rounded bg-[#1f2327] px-3 py-2">
       <input name="release" placeholder="Album (optional)" class="rounded bg-[#1f2327] px-3 py-2">
@@ -18,17 +18,17 @@
       <input name="minutes" placeholder="Minutes (optional)" class="rounded bg-[#1f2327] px-3 py-2">
       <button class="md:col-span-5 justify-self-start rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2 font-medium text-white">Add listen</button>
     </form>
-  </details>
+  </details>{% endif %}
   <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
     <div class="inline-flex rounded-lg bg-[#2c3136] p-1 text-sm">
       {% for p, label in periods %}
         <a href="?period={{ p }}" class="rounded-md px-3 py-1.5 transition-colors {% if p == period %}bg-indigo-600 text-white{% else %}text-gray-400 hover:text-white{% endif %}">{{ label }}</a>
       {% endfor %}
     </div>
-    {% if years %}
+    {% if years and not readonly %}
       <div class="flex flex-wrap items-center gap-2 text-sm">
         <span class="text-gray-500">Rewind</span>
-        {% for y in years %}<a href="{% url 'ml_rewind' user.username y %}" class="rounded-full bg-[#2c3136] hover:bg-[#363c42] px-3 py-1 text-gray-300 transition-colors">{{ y }}</a>{% endfor %}
+        {% for y in years %}<a href="{% url 'ml_rewind' owner.username|default:user.username y %}" class="rounded-full bg-[#2c3136] hover:bg-[#363c42] px-3 py-1 text-gray-300 transition-colors">{{ y }}</a>{% endfor %}
       </div>
     {% endif %}
   </div>
@@ -42,19 +42,20 @@
     {% include "listens/_toplist.html" with title="Top tracks" rows=tracks kind="track" %}
     {% include "listens/_toplist.html" with title="Top albums" rows=releases kind="album" %}
   </div>
+  {% if missing_art %}<p class="text-sm mb-3"><a class="text-indigo-300 hover:underline" href="{% url 'ml_missing_art' owner.username|default:user.username %}">{{ missing_art }} album{{ missing_art|pluralize }} without artwork</a></p>{% endif %}
   <h2 class="font-medium mb-3">Recent listens</h2>
   <div class="rounded-lg bg-[#2c3136] overflow-hidden">
     <table class="w-full text-sm">
       <tbody>
         {% for l in recent %}
           <tr class="border-t border-[#23272b] first:border-0 hover:bg-[#363c42]">
-            <td class="px-4 py-2">{% if l.song_id %}<a class="hover:underline" href="{% url 'ml_track_page' user.username l.song_id %}">{{ l.track }}</a>{% else %}{{ l.track }}{% endif %}</td>
+            <td class="px-4 py-2"><div class="flex items-center gap-2">{% include "listens/_cover.html" with cover_id=l.cover_id label=l.track size="small" %}<span>{% if l.song_id %}<a class="hover:underline" href="{% url 'ml_track_page' owner.username|default:user.username l.song_id %}">{{ l.track }}</a>{% else %}{{ l.track }}{% endif %}{% if not readonly and l.first_pk == l.pk %} <span class="ml-2 rounded bg-indigo-600/30 px-1.5 text-xs text-indigo-200">First listen</span>{% endif %}</span></div></td>
             <td class="px-2">{% artist_links l.artist %}</td>
             <td class="px-2 text-gray-400 hidden md:table-cell">{{ l.release }}</td>
-            <td class="px-4 text-right text-gray-400 whitespace-nowrap">{{ l.listened_at|date:"Y-m-d H:i" }}</td>
+            <td class="px-4 text-right text-gray-400 whitespace-nowrap">{% if not readonly or show_dates %}{{ l.listened_at|date:"Y-m-d H:i" }}{% endif %}</td>
             <td class="px-2">{% if l.song_id %}{% include "listens/_react.html" with track_id=l.song_id listen_id=l.pk %}{% endif %}</td>
           </tr>
-        {% empty %}<tr><td class="px-4 py-3 text-gray-400">Nothing yet. Import your history or point a player at the endpoint.</td></tr>{% endfor %}
+        {% empty %}<tr><td class="px-4 py-3 text-gray-400">{% if readonly %}No listens yet.{% else %}Nothing yet. Import your history or point a player at the endpoint.{% endif %}</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>

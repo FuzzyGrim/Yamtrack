@@ -15,7 +15,11 @@ class ViewTests(TestCase):
 
     def setUp(self):
         """Create a user, log in and make a movie."""
-        self.user = get_user_model().objects.create_user("u", password="p")  # noqa: S106
+        self.user = get_user_model().objects.create_user(
+            "u",
+            password="p",  # noqa: S106
+            rating_scale="5",
+        )
         self.client.login(username="u", password="p")  # noqa: S106
         self.work = Work.objects.create(kind=Kind.MOVIE, title="Heat")
 

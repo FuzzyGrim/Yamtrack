@@ -15,7 +15,7 @@ from django_celery_beat.models import CrontabSchedule, PeriodicTask
 from simple_history.utils import bulk_create_with_history, bulk_update_with_history
 
 import app
-from app.models import MediaTypes, Status
+from app.models import CHILD_TYPES, MediaTypes, Status
 
 logger = logging.getLogger(__name__)
 
@@ -65,9 +65,17 @@ class MediaImportUnexpectedError(Exception):
     """Custom exception for unexpected import errors."""
 
 
+def row_label(row):
+    """Name an unreadable import row without dumping the whole row."""
+    for key, value in (row or {}).items():
+        if str(key).strip().lower() in ("title", "name") and value:
+            return str(value)[:80]
+    return "a row without a title (is this the right export?)"
+
+
 def get_existing_media(user):
     """Get all existing media for the user to check against during import."""
-    excluded_types = [MediaTypes.SEASON.value, MediaTypes.EPISODE.value]
+    excluded_types = CHILD_TYPES
     valid_types = [value for value in MediaTypes.values if value not in excluded_types]
     existing = defaultdict(lambda: defaultdict(dict))
 
@@ -440,6 +448,7 @@ def bulk_create_media(bulk_media_list, user):
             model,
             batch_size=500,
             default_user=user,
+            default_change_reason="import",
         )
 
 
@@ -470,6 +479,7 @@ def bulk_update_media(bulk_media_list, fields_by_media_type, user):
             fields=fields,
             batch_size=500,
             default_user=user,
+            default_change_reason="import",
         )
 
 

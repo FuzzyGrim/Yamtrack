@@ -1,3 +1,8 @@
+.md-typeset img[src$=".webp"] {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.4rem;
+}
+
 [data-md-color-primary="indigo"] {
   --md-primary-fg-color: #6366f1;
   --md-primary-fg-color--light: #818cf8;
@@ -24,11 +29,12 @@
 }
 
 [data-md-color-scheme="slate"] {
-  --md-default-bg-color: #1e2129;
-  --md-default-bg-color--light: #1e2129b3;
-  --md-default-bg-color--lighter: #1e21294d;
-  --md-default-bg-color--lightest: #1e21291f;
-  --color-background: 30 33 41;
+  --md-default-bg-color: #202428;
+  --md-default-bg-color--light: #202428b3;
+  --md-default-bg-color--lighter: #2024284d;
+  --md-default-bg-color--lightest: #2024281f;
+  --md-code-bg-color: #2a2f35;
+  --color-background: 32 36 40;
   --color-background-subtle: 39 43 53;
   --color-backdrop: 22 24 30;
 }

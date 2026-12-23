@@ -1,0 +1,1 @@
+{% load i18n %}{% if kind == "edit" %}<span class="ml-kind ml-kind-edit" title="{% trans 'You changed this record. Nothing was watched, read or played.' %}">{% trans "Edited" %}</span>{% elif kind == "added" %}<span class="ml-kind ml-kind-added" title="{% trans 'Put on a list. Nothing watched, read or played yet.' %}">{% trans "Added to list" %}</span>{% endif %}

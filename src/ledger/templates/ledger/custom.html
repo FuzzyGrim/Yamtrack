@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "My types" %}{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">{% trans "My types" %}</h1>
+  <p class="text-sm text-gray-400 mb-3">{% trans "For things with no section of their own: theatre, concerts, tabletop campaigns, anything." %}</p>
+  <form method="post" class="flex flex-wrap gap-2 mb-6 text-sm">{% csrf_token %}
+    <input name="type" required maxlength="40" list="ml-types" placeholder="{% trans 'Type, new or existing' %}" aria-label="{% trans 'Type' %}" class="bg-[#2c3136] rounded px-2 py-1">
+    <datalist id="ml-types">{% for name in groups %}<option value="{{ name }}">{% endfor %}</datalist>
+    <input name="title" required maxlength="300" placeholder="{% trans 'Title' %}" aria-label="{% trans 'Title' %}" class="bg-[#2c3136] rounded px-2 py-1 w-72">
+    <input name="date" type="date" aria-label="{% trans 'When, leave empty to plan it' %}" class="bg-[#2c3136] rounded px-2 py-1">
+    <button class="bg-indigo-600 rounded px-3 py-1">{% trans "Add" %}</button>
+  </form>
+  {% for name, works in groups.items %}
+    <h2 class="font-semibold mt-4 mb-1">{{ name }} <span class="text-gray-500 text-sm">{{ works|length }}</span></h2>
+    <ul class="text-sm space-y-1">{% for w in works %}<li><a class="hover:underline" href="{% url 'ml_work' w.id %}">{{ w.title }}</a></li>{% endfor %}</ul>
+  {% empty %}<p class="text-gray-400 text-sm">{% trans "No types yet. Add the first title above." %}</p>{% endfor %}
+{% endblock content %}

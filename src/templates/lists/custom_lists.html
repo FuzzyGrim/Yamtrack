@@ -24,6 +24,22 @@
       </button>
     </div>
 
+    {% if smart_lists %}
+      <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
+        <span class="text-gray-400">{% trans "Smart lists (saved filters)" %}</span>
+        {% for view in smart_lists %}
+          <a href="{{ view.url }}" class="px-3 py-1 rounded-full bg-[#2a2f35] text-gray-300 hover:bg-[#30363d]">{{ view.name }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="flex flex-wrap gap-2 mb-4 text-sm">
+      <a href="{% url 'lists' %}" class="px-3 py-1 rounded-full {% if kind is None %}bg-indigo-600 text-white{% else %}bg-[#2a2f35] text-gray-300 hover:bg-[#30363d]{% endif %}">{% trans "All" %}</a>
+      {% for value, label in kinds %}
+        <a href="{% url 'lists' %}?kind={{ value }}" class="px-3 py-1 rounded-full {% if kind == value %}bg-indigo-600 text-white{% else %}bg-[#2a2f35] text-gray-300 hover:bg-[#30363d]{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+
     <div class="relative mb-6 flex gap-2"
          x-data="{ sort: '{{ current_sort }}', query: '{{ request.GET.q|default:''|escapejs }}' }">
 
@@ -31,6 +47,7 @@
       <form id="filter-form" class="hidden">
         <input type="hidden" name="sort" x-model="sort">
         <input type="hidden" name="q" x-model="query">
+        {% if kind is not None %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
       </form>
 
       <div class="relative flex-1">

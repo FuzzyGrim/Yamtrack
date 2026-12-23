@@ -26,6 +26,18 @@ def _round(value, step):
     ) * step
 
 
+def duration(minutes, unit="hm"):
+    """Return minutes as text in the unit a user chose: hm, h or d."""
+    minutes = int(minutes)
+    if unit == "h":
+        return f"{minutes / 60:.1f} h"
+    hours, mins = divmod(minutes, 60)
+    if unit == "d" and hours >= 24:  # noqa: PLR2004
+        days, hours = divmod(hours, 24)
+        return f"{days}d {hours}h {mins:02d}min"
+    return f"{hours}h {mins:02d}min" if hours else f"{mins}min"
+
+
 def thumb_level(score):
     """Return 0 (down), 1 (up) or 2 (double up) for a 0 to 10 score."""
     score = Decimal(str(score))
@@ -63,6 +75,57 @@ def stars(score):
 def unit(scale=TEN):
     """Return the suffix that names the scale: /5, /10, /100 or nothing."""
     return {FIVE: "/5", HUNDRED: "/100", THUMBS: ""}.get(scale, "/10")
+
+
+def labelled(score, scale=None):
+    """Return a score with its unit, such as 4/5; 10 scales keep the stored digits."""
+    if score is None:
+        return ""
+    if scale in (None, TEN, TEN_DECIMAL):
+        return f"{score}/10"
+    return f"{display(score, scale)}{unit(scale)}"
+
+
+def rating_choices(scale):
+    """Return (stored score, posted value, label) for every half-star step."""
+    return [(Decimal(n), str(n / 2), labelled(Decimal(n), scale)) for n in range(1, 11)]
+
+
+def converts(scale):
+    """Return True when typed input on a scale differs from the stored 0 to 10."""
+    return scale in (FIVE, HUNDRED, THUMBS)
+
+
+def top(scale=TEN):
+    """Return the highest number that can be typed on a scale."""
+    return {FIVE: 5, HUNDRED: 100}.get(scale, 10)
+
+
+def typed_text(score, scale=TEN):
+    """Return the text a rating input is filled with for a stored 0 to 10 score."""
+    if score in (None, ""):
+        return ""
+    return display(score, scale) if converts(scale) else f"{score}"
+
+
+def typed_score(raw, scale=TEN, stored=None):
+    """Return the stored 0 to 10 score for typed text, or None when not valid.
+
+    An unchanged input keeps the stored number, so saving never rounds it.
+    """
+    raw = (raw or "").strip()
+    if stored is not None and raw == typed_text(stored, scale):
+        return stored
+    try:
+        score = to_stored(raw, scale).quantize(Decimal("0.1"))
+    except (ValueError, ArithmeticError):
+        return None
+    return score if 0 <= score <= Decimal(10) else None
+
+
+def typed_hint(scale=TEN):
+    """Return the placeholder of a rating input on a scale."""
+    return "- + ++" if scale == THUMBS else f"0-{top(scale)}"
 
 
 def to_stored(value, scale=TEN):

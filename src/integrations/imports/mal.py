@@ -11,10 +11,22 @@ from django.utils.translation import gettext as _
 
 import app
 from app.models import MediaTypes, Sources, Status
+from catalog.backfill import work_for_item
+from catalog.models import ComicDetail
 from integrations.imports import helpers
 from integrations.imports.helpers import MediaImportError, MediaImportUnexpectedError
 
 logger = logging.getLogger(__name__)
+
+# MAL node media_type -> comic origin. Novels are not comics, so they are left out.
+MAL_ORIGINS = {
+    "manga": "manga",
+    "one_shot": "manga",
+    "doujinshi": "manga",
+    "manhwa": "manhwa",
+    "manhua": "manhua",
+    "oel": "western",
+}
 
 
 def importer(username, user, mode):
@@ -60,6 +72,7 @@ class MyAnimeListImporter:
 
         # Track bulk creation lists for each media type
         self.bulk_media = defaultdict(list)
+        self.origins = {}  # MAL manga id -> comic origin
 
         logger.info(
             "Initialized MyAnimeList importer with mode %s",
@@ -79,6 +92,8 @@ class MyAnimeListImporter:
             self.user,
         )
 
+        self._set_origins()
+
         imported_counts = {
             media_type: len(media_list)
             for media_type, media_list in self.bulk_media.items()
@@ -92,7 +107,7 @@ class MyAnimeListImporter:
         logger.info("Fetching %s from MyAnimeList", media_type)
         params = {
             "fields": (
-                "num_episodes,num_chapters,"
+                "num_episodes,num_chapters,media_type,"
                 "list_status{comments,num_times_rewatched,num_times_reread}"
             ),
             "nsfw": "true",
@@ -114,6 +129,22 @@ class MyAnimeListImporter:
             except Exception as error:
                 msg = _("Error processing entry: %(content)s") % {"content": content}
                 raise MediaImportUnexpectedError(msg) from error
+
+    def _set_origins(self):
+        """Fill the origin of the user's MAL manga, keeping any already set."""
+        items = app.models.Item.objects.filter(
+            source=Sources.MAL.value,
+            media_type=MediaTypes.MANGA.value,
+            media_id__in=self.origins,
+            manga__user=self.user,
+        ).distinct()
+        for item in items:
+            detail, _created = ComicDetail.objects.get_or_create(
+                work=work_for_item(item)
+            )
+            if not detail.origin:
+                detail.origin = self.origins[item.media_id]
+                detail.save(update_fields=["origin"])
 
     def _get_whole_response(self, url, params):
         """Fetch whole data from user."""
@@ -145,6 +176,9 @@ class MyAnimeListImporter:
         """Process a single entry from MyAnimeList."""
         list_status = content["list_status"]
         media_id = str(content["node"]["id"])
+        origin = MAL_ORIGINS.get(content["node"].get("media_type"))
+        if media_type == MediaTypes.MANGA.value and origin:
+            self.origins[media_id] = origin
 
         try:
             image_url = content["node"]["main_picture"]["large"]

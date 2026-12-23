@@ -8,6 +8,8 @@ from catalog.normalize import normalize_title
 from ledger.models import Experience, Opinion, Progress
 from ownership.models import Availability, Entitlement, Possession
 from relations.models import FranchiseMembership, Relation
+from social.models import EntryShare
+from social.privacy import RANK
 
 
 def find_duplicates():
@@ -32,6 +34,21 @@ def _drop_conflicts(model, source, target, fields):
             row.delete()
 
 
+def _merge_shares(target, source):
+    """Move sharing choices; where both works have one, the more private wins."""
+    for row in EntryShare.objects.filter(work=source):
+        other = EntryShare.objects.filter(
+            user_id=row.user_id, work=target, field=row.field
+        ).first()
+        if other is not None and RANK[other.audience] <= RANK[row.audience]:
+            row.delete()
+            continue
+        if other is not None:
+            other.delete()
+        row.work = target
+        row.save(update_fields=["work"])
+
+
 @transaction.atomic
 def merge(target, source):
     """Move everything from source onto target, then delete source."""
@@ -54,6 +71,7 @@ def merge(target, source):
         )
     )
     FranchiseMembership.objects.filter(work=source, franchise_id__in=kept).delete()
+    _merge_shares(target, source)
     for model in (
         Experience,
         Opinion,

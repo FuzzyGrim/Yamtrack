@@ -17,7 +17,7 @@ class CustomListForm(forms.ModelForm):
         """Bind form to model."""
 
         model = CustomList
-        fields = ["name", "description", "collaborators"]
+        fields = ["name", "kind", "ranked", "description", "collaborators"]
         widgets = {
             "collaborators": CollaboratorsWidget(
                 attrs={
@@ -48,6 +48,8 @@ def get_list_update_form(custom_list, user, changes):
     """
     data = {
         "name": custom_list.name,
+        "kind": custom_list.kind,
+        "ranked": custom_list.ranked,
         "description": custom_list.description,
         "collaborators": [
             collaborator.pk for collaborator in custom_list.collaborators.all()

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Rewind {{ label }}{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">Rewind {{ label }}</h1>
+  <p class="text-sm mb-2 flex flex-wrap gap-2"><a class="{% if not month %}text-white{% else %}text-indigo-400{% endif %} hover:underline" href="?">Whole year</a>{% for n in month_numbers %}<a class="{% if n == month %}text-white{% else %}text-indigo-400{% endif %} hover:underline" href="?month={{ n }}">{{ n }}</a>{% endfor %}</p>
+  <p class="text-sm mb-3"><a class="text-indigo-400 hover:underline" href="{% url 'ml_rewind_year' previous %}">{{ previous }}</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_rewind_year' next %}">{{ next }}</a>{% if data %} &middot; <a class="text-indigo-400 hover:underline" href="?download{% if month %}&month={{ month }}{% endif %}" download>Download shareable page</a> &middot; <a class="text-indigo-400 hover:underline" href="?image{% if month %}&month={{ month }}{% endif %}" download>Download image</a>{% endif %}</p>
+  {% if data %}{% include "ledger/_rewind_body.html" %}{% else %}<p class="text-gray-500">Nothing logged in {{ label }}.</p>{% endif %}
+{% endblock content %}

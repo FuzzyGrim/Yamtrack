@@ -6,3 +6,9 @@ class ListensConfig(AppConfig):
 
     default_auto_field = "django.db.models.BigAutoField"
     name = "listens"
+
+    def ready(self):
+        """Watch for loved songs."""
+        from listens import signals  # noqa: PLC0415
+
+        signals.connect()

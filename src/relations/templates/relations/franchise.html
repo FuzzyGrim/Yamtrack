@@ -1,14 +1,53 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ franchise.name }}{% endblock title %}
 {% block content %}
   <p class="text-sm text-gray-400"><a class="hover:underline" href="{% url 'ml_franchises' %}">Franchises</a>{% for p in trail %} / <a class="hover:underline" href="{% url 'ml_franchise' p.id %}">{{ p.name }}</a>{% endfor %}</p>
   <h1 class="text-2xl font-semibold">{{ franchise.name }}</h1>
   <div class="my-3 max-w-md">
     <div class="h-2 rounded bg-[#2c3136]"><div class="h-2 rounded bg-indigo-500" style="width: {% widthratio tree.done tree.count 100 %}%"></div></div>
-    <p class="text-xs text-gray-400 mt-1">{{ tree.done }} of {{ tree.count }} done</p>
-  </div>
+    <p class="text-xs text-gray-400 mt-1">{{ tree.done }} of {{ tree.count }} done, {{ tree.percent }}%</p>  </div>
   {% for m in messages %}<p class="text-sm text-red-400">{{ m }}</p>{% endfor %}
+  <p class="mb-3 flex flex-wrap items-center gap-2 text-sm"><span class="text-gray-400">Watch order:</span>
+    {% for key, label in orders %}<a class="rounded px-3 py-1 {% if key == order %}bg-indigo-600{% else %}bg-[#2c3136] hover:underline{% endif %}" {% if key == order %}aria-current="true"{% endif %} href="?order={{ key }}">{{ label }}</a>{% endfor %}</p>
+  {% if order != "release" %}
+    <p class="text-xs text-gray-400 mb-1">Drag, or use the arrows, to set this order.</p>
+    <ol class="mb-4 max-w-xl space-y-1 text-sm" data-drag-url="{% url 'ml_franchise_order' franchise.id %}?order={{ order }}" data-csrf="{{ csrf_token }}">
+      {% for row in flat %}
+        <li class="flex items-center gap-2 rounded bg-[#2a2f35] px-3 py-1" draggable="true" data-id="{{ row.work.id }}">
+          <a class="truncate flex-1 hover:underline" href="{% url 'ml_work' row.work.id %}">{{ row.work.title }}</a>
+          <span class="text-gray-400">{{ row.status }}</span>
+          <button type="button" data-move="-1" class="px-2" aria-label="Move {{ row.work.title }} up">&uarr;</button>
+          <button type="button" data-move="1" class="px-2" aria-label="Move {{ row.work.title }} down">&darr;</button>
+        </li>
+      {% endfor %}
+    </ol>
+    <script src="{% static 'js/drag-order.js' %}"></script>
+  {% endif %}
   {% include "relations/_node.html" with t=tree depth=0 %}
+  {% if timeline %}
+    <section class="mt-8">
+      <h2 class="text-xl font-semibold mb-2">Your timeline</h2>
+      <ol class="border-l border-[#2c3136] pl-4 text-sm space-y-1">
+        {% for row in timeline %}<li><time class="text-gray-400 mr-2">{{ row.date|date:"d-m-Y" }}</time><a class="hover:underline" href="{% url 'ml_work' row.work.id %}">{{ row.work.title }}</a> <span class="text-gray-400">{{ row.work.get_kind_display }}</span></li>{% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+  {% if graph %}
+    <details class="mt-8">
+      <summary class="cursor-pointer text-xl font-semibold">Universe map</summary>
+      <div class="overflow-auto mt-2">
+        <svg width="{{ graph.width }}" height="{{ graph.height }}" viewBox="0 0 {{ graph.width }} {{ graph.height }}" role="img" aria-label="Relations between the works of {{ franchise.name }}">
+          {% for e in graph.edges %}<path d="{{ e.path }}" fill="none" stroke="#818cf8" stroke-opacity="0.6"><title>{{ e.title }}</title></path>{% endfor %}
+          {% for n in graph.nodes %}
+            <a href="{% url 'ml_work' n.work.id %}"><rect x="{{ n.x }}" y="{{ n.y }}" width="190" height="30" rx="6" fill="#2a2f35" stroke="#4b5563"/>
+              <text x="{{ n.x|add:8 }}" y="{{ n.y|add:20 }}" font-size="12" fill="#e5e7eb">{{ n.label }}<title>{{ n.work.title }}</title></text></a>
+          {% endfor %}
+        </svg>
+      </div>
+    </details>
+  {% endif %}
+  {% if tree.next %}<p class="mt-3 text-sm">Next in order: <a class="text-indigo-400 hover:underline" href="{% url 'ml_work' tree.next.id %}">{{ tree.next.title }}</a></p>{% endif %}
   <div class="mt-8 flex flex-wrap gap-6 text-sm">
     <form method="post" action="{% url 'ml_franchise_child' franchise.id %}" class="flex gap-2">{% csrf_token %}
       <input name="name" placeholder="New sub-franchise" class="bg-[#2c3136] rounded px-2 py-1"><button class="bg-indigo-600 rounded px-3 py-1">Add inside</button>

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load app_tags %}
+{% block title %}{{ label }}{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-3">{{ label }}
+    {% for add_type in add_types %}{% include "app/components/add_button.html" %}{% endfor %}
+  </h1>
+  <form method="get" class="flex flex-wrap gap-2 text-sm mb-4">
+    <select name="status" aria-label="Status" onchange="this.form.submit()" class="bg-[#23272b] rounded px-2 py-1">
+      <option value="All">All statuses</option>
+      {% for v, l in statuses %}<option value="{{ v }}"{% if v == status %} selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+    <select name="sort" aria-label="Sort" onchange="this.form.submit()" class="bg-[#23272b] rounded px-2 py-1">
+      {% for v, l in sorts %}<option value="{{ v }}"{% if v == sort %} selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+    <select name="layout" aria-label="Layout" onchange="this.form.submit()" class="bg-[#23272b] rounded px-2 py-1">
+      <option value="grid"{% if layout == "grid" %} selected{% endif %}>Grid</option>
+      <option value="table"{% if layout != "grid" %} selected{% endif %}>List</option>
+    </select>
+    <noscript><button class="bg-indigo-600 rounded px-3 py-1">Show</button></noscript>
+  </form>
+  {% if not rows %}
+    <p class="text-gray-500">Nothing here yet.</p>
+  {% elif layout == "grid" %}
+    <div class="media-grid ml-journal-grid">
+      {% for media in rows %}<div>{% include "app/components/media_card.html" with media=media item=media.item title=media.item from_grid=True %}</div>{% endfor %}
+    </div>
+  {% else %}
+    <div class="ml-list">
+      {% for media in rows %}{% include "app/components/media_row.html" with media=media item=media.item title=media.item rank=forloop.counter %}{% endfor %}
+    </div>
+  {% endif %}
+{% endblock content %}

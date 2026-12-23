@@ -12,12 +12,17 @@ register = template.Library()
 CLASS = "hover:underline"
 
 
+def _owner(context):
+    """Return whose music this is: the page owner, else the signed-in user."""
+    return context.get("owner") or context["user"]
+
+
 def _lookup(context, keys):
     """Return {key: Artist pk}, remembering answers for the rest of this render."""
     memo = context.render_context.setdefault(artist_links, {})
     missing = [k for k in keys if k not in memo]
     if missing:
-        found = Artist.objects.filter(user=context["user"], key__in=missing)
+        found = Artist.objects.filter(user=_owner(context), key__in=missing)
         memo.update({a.key: a.pk for a in found})
         memo.update({k: None for k in missing if k not in memo})
     return memo
@@ -37,7 +42,7 @@ def artist_links(context, credit):
         rows = list(credit)
         names, keys = [a.name for a in rows], [a.key for a in rows]
     memo = _lookup(context, keys)
-    username = context["user"].username
+    username = _owner(context).username
     parts = []
     for name, key in zip(names, keys, strict=True):
         pk = memo.get(key)

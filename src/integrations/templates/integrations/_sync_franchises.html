@@ -1,0 +1,15 @@
+{% load i18n %}
+<div class="bg-[#2a2f35] rounded-lg p-6">
+  <h2 class="text-xl font-semibold mb-3">{% trans "Franchises as Jellyfin collections" %}</h2>
+  <ul class="space-y-2">
+    {% for franchise in franchises %}
+      <li class="flex justify-between gap-3">
+        <span>{{ franchise.name }}</span>
+        <form method="post" action="{% url 'jellyfin_collection' franchise.pk %}">
+          {% csrf_token %}
+          <button class="text-indigo-400 hover:underline cursor-pointer">{% trans "Sync to Jellyfin" %}</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+</div>

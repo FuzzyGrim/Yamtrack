@@ -22,23 +22,41 @@ if [ "$YAMTRACK_INTERNAL_PORT" -eq "$GUNICORN_PORT" ]; then
     exit 1
 fi
 
+# A fresh install with no SECRET gets its own, kept next to the database. An
+# existing database keeps whatever it was started with, so nothing breaks.
+if [ -z "${SECRET:-}" ] && [ -z "${SECRET_FILE:-}" ]; then
+    if [ ! -f db/secret_key ] && [ ! -f db/db.sqlite3 ]; then
+        (umask 077 && python -c "import secrets; print(secrets.token_urlsafe(50), end='')" > db/secret_key)
+    fi
+    [ ! -f db/secret_key ] || export SECRET_FILE="$PWD/db/secret_key"
+fi
+
 python manage.py migrate --noinput
 
 PUID=${PUID:-1000}
 PGID=${PGID:-1000}
 
-groupmod -o -g "$PGID" abc
-usermod -o -u "$PUID" abc
+# Only rewrite /etc/passwd when the ids differ, so a read-only root works with
+# the image's own ids.
+if [ -w /etc/passwd ]; then
+    [ "$(id -g abc)" = "$PGID" ] || groupmod -o -g "$PGID" abc
+    [ "$(id -u abc)" = "$PUID" ] || usermod -o -u "$PUID" abc
+elif [ "$(id -u abc)" != "$PUID" ] || [ "$(id -g abc)" != "$PGID" ]; then
+    echo "Read-only root: PUID and PGID stay at the image's own ids" >&2
+fi
 
-sed -i \
-    -e "s/listen [0-9]\{1,5\};/listen ${YAMTRACK_INTERNAL_PORT};/" \
-    -e "s/listen \[::\]:[0-9]\{1,5\};/listen [::]:${YAMTRACK_INTERNAL_PORT};/" \
-    /etc/nginx/nginx.conf /etc/nginx/nginx.ipv6.conf
+# The port is written into copies under /tmp; /etc may be read-only.
+for conf in nginx.conf nginx.ipv6.conf; do
+    sed \
+        -e "s/listen [0-9]\{1,5\};/listen ${YAMTRACK_INTERNAL_PORT};/" \
+        -e "s/listen \[::\]:[0-9]\{1,5\};/listen [::]:${YAMTRACK_INTERNAL_PORT};/" \
+        "/etc/nginx/$conf" > "/tmp/$conf"
+done
 
-chown abc:abc /medialedger
+[ ! -w /medialedger ] || chown abc:abc /medialedger
 chown -R abc:abc db
-chown -R abc:abc staticfiles
-chown -R abc:abc /var/log/nginx
-chown -R abc:abc /var/lib/nginx
+[ ! -w staticfiles ] || chown -R abc:abc staticfiles
+[ ! -w /var/log/nginx ] || chown -R abc:abc /var/log/nginx
+[ ! -w /var/lib/nginx ] || chown -R abc:abc /var/lib/nginx
 
 exec supervisord -c /etc/supervisord.conf

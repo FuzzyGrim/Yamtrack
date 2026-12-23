@@ -193,6 +193,17 @@
         </div>
       </div>
 
+      {# Time unit #}
+      <div class="mb-5">
+        <div class="flex items-center justify-between p-3 bg-[#39404b] rounded-md">
+          <label class="flex-1 text-sm font-medium text-gray-200" for="time_unit">{% trans "Lengths of time" %}</label>
+          <select id="time_unit" name="time_unit"
+                  class="ml-4 p-2 bg-[#39404b] rounded-md text-white text-sm border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            {% for value, label in time_unit_choices %}<option value="{{ value }}" {% if user.time_unit == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
       {# Week Start Day #}
       <div class="mb-5">
         <div class="flex items-center justify-between p-3 bg-[#39404b] rounded-md">
@@ -210,6 +221,24 @@
                       {% if user.week_start_day == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>
             {% endfor %}
           </select>
+        </div>
+      </div>
+
+      {# Low data and yearly goals #}
+      <div class="mb-5 p-3 bg-[#39404b] rounded-md space-y-3">
+        <label class="flex items-center gap-2 text-sm text-gray-200">
+          <input type="checkbox" name="low_data" {% if user.low_data %}checked{% endif %}>
+          {% trans "Low data mode: lists without images" %}
+        </label>
+        <div>
+          <p class="text-sm font-medium text-gray-200">{% trans "Goals for this year" %}</p>
+          <div class="flex flex-wrap gap-3 mt-2 text-xs text-gray-300">
+            {% for type, target in goal_rows %}
+              <label class="flex items-center gap-1">{{ type|media_type_readable_plural }}
+                <input type="number" min="0" max="10000" name="goal_{{ type }}" value="{{ target }}" class="w-20 bg-[#2a2f35] rounded px-2 py-1 text-white">
+              </label>
+            {% endfor %}
+          </div>
         </div>
       </div>
 
@@ -282,18 +311,21 @@
       <div class="mb-5">
         <div class="flex items-center mb-4">
           {% include "app/icons/four-square.svg" with classes="w-5 h-5 text-indigo-400 mr-2" %}
-          <h3 class="text-lg font-semibold">{% trans "Media Types" %}</h3>
+          <h3 class="text-lg font-semibold">{% trans "What you track" %}</h3>
         </div>
         <p class="text-gray-400 mb-4 text-sm">
-          {% trans "Control which media types are visible throughout the app (sidebar, search, calendar, notifications)." %}
+          {% trans "Switched-off types leave the sidebar, search, calendar and notifications." %}
+          <a class="text-indigo-400 hover:underline" href="{% url 'nav_settings' %}">{% trans "Shelves, order and empty entries are set under Sidebar." %}</a>
         </p>
 
+        {% for group, types in media_groups %}
+        <h4 class="text-sm font-medium text-gray-300 mt-4 mb-2">{{ group }}</h4>
         <div class="grid gap-3 md:grid-cols-3">
-          {% for media_type in media_types %}
+          {% for media_type in types %}
             <div class="flex items-center justify-between p-3 bg-[#39404b] rounded-md">
               <div class="flex items-center text-gray-400">
                 {% icon media_type is_active=False %}
-                <span class="text-gray-200 text-sm ml-2">{{ media_type|media_type_readable_plural }}</span>
+                <span class="text-gray-200 text-sm ml-2">{% if media_type == "manga" %}{% trans "Manga, manhwa, manhua" %}{% else %}{{ media_type|media_type_readable_plural }}{% endif %}</span>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
                 {% with enabled_field=media_type|add:"_enabled" %}
@@ -309,7 +341,39 @@
             </div>
           {% endfor %}
         </div>
+        {% endfor %}
       </div>
+
+      {% if source_choices %}
+        <div class="mb-5 p-3 bg-[#39404b] rounded-md">
+          <p class="text-sm font-medium text-gray-200 mb-1">{% trans "Search source tried first" %}</p>
+          <p class="text-xs text-gray-400 mb-3">{% trans "If it fails or finds nothing, the other sources are tried in turn. You can still switch source on the search page." %}</p>
+          {% for media_type, label, choices, then in source_choices %}
+            <label class="flex items-center justify-between gap-3 text-sm text-gray-200 mb-2">
+              {{ label }}
+              <select name="source_{{ media_type }}"
+                      class="w-56 shrink-0 p-2 bg-[#39404b] rounded-md text-white text-sm border border-gray-600">
+                <option value="">{% trans "Default" %}</option>
+                {% for value, name, selected in choices %}
+                  <option value="{{ value }}" {% if selected %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            {% if then %}
+              <label class="flex items-center justify-between gap-3 text-sm text-gray-400 mb-2">
+                {% blocktrans %}{{ label }}, then{% endblocktrans %}
+                <select name="then_{{ media_type }}"
+                        class="w-56 shrink-0 p-2 bg-[#39404b] rounded-md text-white text-sm border border-gray-600">
+                  <option value="">{% trans "Default" %}</option>
+                  {% for value, name, selected in then %}
+                    <option value="{{ value }}" {% if selected %}selected{% endif %}>{{ name }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
 
       <div class="mt-5 pt-4 border-gray-600">
         <button type="submit"

@@ -12,6 +12,11 @@
     "background_color": "#212529",
     "orientation": "portrait-primary",
     "scope": "/",
+    "share_target": {
+        "action": "/share",
+        "method": "GET",
+        "params": { "title": "title", "text": "text", "url": "url" }
+    },
     "icons": [
         {
             "src": "/static/favicon/android-chrome-192x192.png",

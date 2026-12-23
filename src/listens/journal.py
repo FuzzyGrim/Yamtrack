@@ -4,7 +4,7 @@ from django.db.models import Count, Max
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
-from listens.models import Listen
+from listens.models import Listen, Note
 
 ALBUMS_SHOWN = 5
 
@@ -33,6 +33,13 @@ def music_entries(user, since=None, until=None):
         day["albums"].append(
             {"artist": row["artist"], "release": row["release"], "n": row["n"]}
         )
+    notes = {}
+    for note in (
+        Note.objects.filter(user=user)
+        .exclude(text="", reaction="")
+        .select_related("track")
+    ):
+        notes.setdefault(timezone.localtime(note.created_at).date(), []).append(note)
     entries = []
     for day, data in days.items():
         shown = sorted(data["albums"], key=lambda a: -a["n"])
@@ -44,7 +51,9 @@ def music_entries(user, since=None, until=None):
                 "item": None,
                 "changes": [],
                 "accent": "default",
+                "kind": "activity",
                 "music": {
+                    "notes": notes.get(day, []),
                     "count": data["count"],
                     "albums": shown[:ALBUMS_SHOWN],
                     "more": max(0, len(shown) - ALBUMS_SHOWN),

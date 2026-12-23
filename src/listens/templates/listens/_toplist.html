@@ -1,4 +1,4 @@
-{% load listens_tags %}<section class="rounded-lg bg-[#2c3136] p-4">
+{% load listens_tags %}<section class="min-w-0 rounded-lg bg-[#2c3136] p-4">
   <h2 class="font-medium mb-3">{{ title }}</h2>
   <ol class="space-y-2">
     {% for r in rows %}
@@ -6,6 +6,7 @@
         <div class="absolute inset-y-0 left-0 bg-indigo-500/20" style="width: {{ r.pct }}%"></div>
         <div class="relative flex items-center gap-2 px-2 py-1">
           <span class="w-5 text-gray-500">{{ forloop.counter }}</span>
+          {% include "listens/_cover.html" with cover_id=r.cover_id label=r.title size="small" %}
           {% if kind == "artist" %}
             <span class="flex-1 truncate">{% artist_links r.artist %}</span>
           {% else %}

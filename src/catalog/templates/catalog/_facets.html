@@ -19,6 +19,7 @@
       <input name="publisher" value="{{ b.publisher }}" placeholder="Publisher" class="bg-[#23272b] rounded px-2 py-1">
       <input name="pages" value="{{ b.pages|default_if_none:'' }}" placeholder="Pages" class="bg-[#23272b] rounded px-2 py-1">
       <input name="narrator" value="{{ b.narrator }}" placeholder="Narrator" class="bg-[#23272b] rounded px-2 py-1">
+      <select name="category" aria-label="Category" class="bg-[#23272b] rounded px-2 py-1"><option value="">Category</option>{% for value in book_categories %}<option value="{{ value }}" {% if b.category == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select>
       <label class="flex items-center gap-2"><input type="checkbox" name="audiobook" {% if b.audiobook %}checked{% endif %}> Audiobook</label>
       {% endwith %}
     {% endif %}
@@ -26,3 +27,4 @@
   </form>
 </section>
 {% endif %}
+{% if work.kind == "game" %}{% include "catalog/_game_details.html" %}{% endif %}

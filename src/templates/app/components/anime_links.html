@@ -1,0 +1,31 @@
+{% load i18n %}
+<section class="bg-[#2a2f35] rounded-xl p-4 ring-1 ring-white/10 mb-6" id="anime-panel">
+  <h2 class="text-xl font-bold mb-3">{% trans "Where this sits" %}</h2>
+  {% if up %}
+    <p class="text-sm mb-3">
+      {% if up.kind == "season" %}{% trans "Season" %}{% if up.number %} {{ up.number }}{% endif %}{% elif up.kind == "movie" %}{% trans "Movie" %}{% else %}{% trans "Special" %} S00E{{ up.number|default:0|stringformat:"02d" }}{% endif %}
+      {% trans "of" %} <a class="text-indigo-300 hover:underline" href="{% url 'media_details' up.parent.source up.parent.media_type up.parent.media_id up.parent.title|slugify %}">{{ up.parent.title }}</a>
+      <button type="button" class="ml-add ml-2" hx-post="{% url 'anime_unlink' item.id %}" hx-target="#anime-panel" hx-swap="outerHTML" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>{% trans "Unlink" %}</button>
+    </p>
+  {% endif %}
+  {% for heading, links in groups %}
+    <h3 class="text-sm font-semibold text-gray-300 mt-3 mb-2">{% trans heading %} <span class="text-gray-500 font-normal">{{ links|length }}</span></h3>
+    <div class="flex flex-wrap gap-3 pb-2">
+      {% for l in links %}
+        <a class="w-28 text-xs{% if l.child.id == item.id %} rounded ring-2 ring-indigo-500{% endif %}" href="{% url 'media_details' l.child.source l.child.media_type l.child.media_id l.child.title|slugify %}">
+          <img class="w-28 h-40 object-cover rounded" loading="lazy" src="{{ l.child.image }}" alt="">
+          <span class="block mt-1 text-gray-400">{% if l.kind == "season" %}{% trans "Season" %} {{ l.number }}{% elif l.kind == "movie" %}{% trans "Movie" %} {{ l.number }}{% else %}{% trans "Special" %} {{ l.number }}{% endif %}</span>
+          <span class="block text-indigo-300 line-clamp-2">{{ l.child.title }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% endfor %}
+  <form class="flex flex-wrap items-center gap-2 text-sm" hx-post="{% url 'anime_link' item.id %}" hx-target="#anime-panel" hx-swap="outerHTML" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <span>{% trans "Set this as" %}</span>
+    <select name="kind" class="bg-[#1d2125] border border-[#2c3136] rounded-md px-2 py-1">{% for v, label in kinds %}<option value="{{ v }}">{{ label }}</option>{% endfor %}</select>
+    <input name="number" inputmode="numeric" placeholder="#" class="bg-[#1d2125] border border-[#2c3136] rounded-md px-2 py-1 w-16">
+    <span>{% trans "of" %}</span>
+    <select name="parent" class="bg-[#1d2125] border border-[#2c3136] rounded-md px-2 py-1 max-w-xs">{% for c in choices %}<option value="{{ c.pk }}" {% if up and up.parent_id == c.pk %}selected{% endif %}>{{ c.title }}</option>{% endfor %}</select>
+    <button class="ml-add">{% trans "Save" %}</button>
+  </form>
+</section>

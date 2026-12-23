@@ -1,9 +1,17 @@
 {% extends "base.html" %}
+{% load app_tags %}
 {% block title %}Catch up{% endblock title %}
 {% block content %}
   <h1 class="text-2xl font-semibold mb-4">Catch up</h1>
-  <p class="text-sm text-gray-400 mb-3">Released in the last 14 days or due in the next 30, in franchises you follow, not on your lists yet.</p>
+  <p class="text-sm text-gray-400 mb-3">Released in the last {{ user.catch_up_days_back }} days or due in the next {{ user.catch_up_days_ahead }}, in franchises you follow and shows you track, not seen yet. <a class="text-indigo-400 hover:underline" href="{% url 'notifications' %}#catch-up">Change</a></p>
+  {% if seasons %}
+    <h2 class="font-semibold mb-1">New episodes of your shows</h2>
+    <ul class="space-y-1 text-sm mb-4">
+      {% for s in seasons %}<li><a class="hover:underline" href="{{ s.item|media_url }}">{{ s.item.title }}</a> <span class="text-gray-500">S{{ s.item.season_number }} E{{ s.episodes|join:", E" }}, {{ s.date|date:"Y-m-d" }}</span></li>{% endfor %}
+    </ul>
+    <h2 class="font-semibold mb-1">New in your franchises</h2>
+  {% endif %}
   <ul class="space-y-1 text-sm">
-    {% for w in works %}<li><a class="hover:underline" href="{% url 'ml_work' w.id %}">{{ w.title }}</a> <span class="text-gray-500">{{ w.get_kind_display }}, {{ w.first_release_date }}</span></li>{% empty %}<li class="text-gray-500">Nothing new.</li>{% endfor %}
+    {% for w in works %}<li><a class="hover:underline" href="{% url 'ml_work' w.id %}">{{ w.title }}</a> <span class="text-gray-500">{{ w.get_kind_display }}, {{ w.first_release_date }}</span></li>{% empty %}<li class="text-gray-400">No new franchise titles. This looks only at franchises you follow: <a class="text-indigo-400 hover:underline" href="{% url 'ml_franchises' %}">open Franchises</a> and follow one, or widen the days with Change above.</li>{% endfor %}
   </ul>
 {% endblock content %}

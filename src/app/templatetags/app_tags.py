@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from django import template
@@ -5,15 +6,67 @@ from django.conf import settings
 from django.urls import reverse
 from django.utils import formats, timezone
 from django.utils.dateparse import parse_date
-from django.utils.html import format_html
-from django.utils.translation import pgettext
+from django.utils.html import escape, format_html
+from django.utils.safestring import mark_safe
+from django.utils.translation import gettext, pgettext
 from unidecode import unidecode
 
-from app import config, formatters, helpers
-from app.models import MediaTypes, Sources, Status
+from app import breakdown, config, formatters, helpers, overview, title_notes
+from app.models import CHILD_TYPES, NO_END_STATUSES, MediaTypes, Sources, Status
+from ledger.richtext import _spoilers as richtext_spoilers
 from users.models import WATCH_PROVIDER_REGION_UNSET
 
 register = template.Library()
+
+
+def _rough(value, precision):
+    if precision == "unknown":
+        return gettext("Date unknown")
+    if precision == "year" and value:
+        year = timezone.localtime(value).year
+        return gettext("About %(year)s") % {"year": year}
+    return ""
+
+
+@register.filter
+def rough_start(media):
+    """Return "About 2023" or "Date unknown" for the start date, else empty."""
+    precision = getattr(media, "start_precision", "")
+    return _rough(media.start_date, precision) if precision else ""
+
+
+@register.filter
+def rough_end(media):
+    """Return "About 2023" or "Date unknown" for the end date, else empty."""
+    precision = getattr(media, "date_precision", "")
+    # nothing has ended yet on an entry that is in progress or planned
+    if not precision or getattr(media, "status", None) in NO_END_STATUSES:
+        return ""
+    return _rough(media.end_date, precision)
+
+
+@register.filter
+def rough_date(media):
+    """Return the one rough date a card shows, empty when it has an exact one."""
+    if end := rough_end(media):
+        return end
+    start = rough_start(media)
+    if not start or media.end_date:
+        return ""
+    return gettext("Started: %(date)s") % {"date": start}
+
+
+@register.simple_tag(takes_context=True)
+def shown_title(context, item, fallback):
+    """Return the title in the language this viewer chose."""
+    request = context.get("request")
+    return title_notes.shown_title(item, getattr(request, "user", None), fallback)
+
+
+@register.simple_tag
+def rating_choices(user):
+    """Return the rating steps labelled on this user's scale."""
+    return formatters.rating_choices(user.rating_scale)
 
 
 @register.simple_tag
@@ -269,6 +322,8 @@ def media_type_readable_plural(media_type):
         ),
     }
 
+    if media_type == "music":  # not a tracked media type, but searchable
+        return gettext("Music")
     return plural_translators[media_type]()
 
 
@@ -276,6 +331,12 @@ def media_type_readable_plural(media_type):
 def media_status_readable(media_status):
     """Return the readable media status."""
     return Status(media_status).label
+
+
+@register.filter
+def status_for(media_status, media_type):
+    """Return the status worded for a media type, such as Playing for a game."""
+    return config.status_labels(media_type).get(media_status, media_status)
 
 
 @register.filter
@@ -333,7 +394,7 @@ def get_search_media_types(user):
         }
         for media_type in enabled_types
         if media_type != MediaTypes.SEASON.value
-    ]
+    ] + [{"display": media_type_readable_plural("music"), "value": "music"}]
 
 
 @register.simple_tag
@@ -348,6 +409,7 @@ def get_sidebar_media_types(user):
             "display_name": media_type_readable_plural(media_type),
         }
         for media_type in enabled_types
+        if media_type != MediaTypes.SEASON.value  # seasons live under their show
     ]
 
 
@@ -355,6 +417,135 @@ def get_sidebar_media_types(user):
 def media_color(media_type):
     """Return the color associated with the media type."""
     return config.get_text_color(media_type)
+
+
+_MD_SAFE_TAGS = re.compile(r"&lt;(/?)(br/?|b|details|summary)&gt;")
+_MD_BLOCK_TAG = re.compile(r"^(</?details>|<summary>.*</summary>)$")
+
+_MD_INLINE = [
+    (re.compile(r"`([^`]+)`"), r"<code>\1</code>"),
+    (
+        re.compile(r"\*\*(.+?)\*\*|__(.+?)__"),
+        lambda m: f"<strong>{m.group(1) or m.group(2)}</strong>",
+    ),
+    (re.compile(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])"), r"<em>\1</em>"),
+    (re.compile(r"~~(.+?)~~"), r"<s>\1</s>"),
+    (
+        re.compile(r"\[([^\]]+)\]\((https?://[^\s)]+)\)"),
+        r'<a href="\2" rel="noopener noreferrer" target="_blank">\1</a>',
+    ),
+]
+
+
+@register.filter
+def md(text):  # noqa: C901, PLR0912, PLR0915
+    """Render a small safe Markdown subset: escape first, then format."""
+    out, in_list, in_table = [], False, False
+    fence = None  # (language, lines) while inside a ``` block
+    for raw in str(text or "").replace("\r", "").split("\n"):
+        mark = re.match(r"^\s*```(\w*)\s*$", raw)
+        if fence is not None:
+            if mark:
+                lang, body = fence
+                cls = "mermaid" if lang == "mermaid" else "ml-md-code"
+                out.append(f'<pre class="{cls}">{escape(chr(10).join(body))}</pre>')
+                fence = None
+            else:
+                fence[1].append(raw)
+            continue
+        if mark:
+            if in_list:
+                out.append("</ul>")
+                in_list = False
+            if in_table:
+                out.append("</table>")
+                in_table = False
+            fence = (mark.group(1).lower(), [])
+            continue
+        line = richtext_spoilers(escape(raw.rstrip()))
+        line = _MD_SAFE_TAGS.sub(r"<\1\2>", line)
+        if _MD_BLOCK_TAG.match(line.strip()):
+            if in_table:
+                out.append("</table>")
+                in_table = False
+            if in_list:
+                out.append("</ul>")
+                in_list = False
+            out.append(line.strip())
+            continue
+        if in_table and not line.lstrip().startswith("|"):
+            out.append("</table>")
+            in_table = False
+        for pattern, repl in _MD_INLINE:
+            line = pattern.sub(repl, line)
+        bullet = re.match(r"^\s*[-*+]\s+(.*)", line)
+        if bullet and not line.startswith("<strong>"):
+            if not in_list:
+                out.append("<ul>")
+                in_list = True
+            out.append(f"<li>{bullet.group(1)}</li>")
+            continue
+        if in_list:
+            out.append("</ul>")
+            in_list = False
+        head = re.match(r"^(#{1,4})\s+(.*)", line)
+        if head:
+            level = len(head.group(1)) + 1
+            out.append(f'<h{level} class="ml-md-h">{head.group(2)}</h{level}>')
+        elif line.lstrip().startswith("|"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if not all(re.fullmatch(r":?-{2,}:?", c) for c in cells):
+                tag = "th" if not in_table else "td"
+                row = "".join(f"<{tag}>{c}</{tag}>" for c in cells)
+                out.append(
+                    ("" if in_table else "<table class='ml-md-table'>")
+                    + f"<tr>{row}</tr>"
+                )
+                in_table = True
+            continue
+        elif line.strip() in {"---", "***"}:
+            out.append("<hr>")
+        elif line.strip():
+            out.append(f"<p>{line}</p>")
+    if in_list:
+        out.append("</ul>")
+    if in_table:
+        out.append("</table>")
+    if fence is not None:
+        out.append(f'<pre class="ml-md-code">{escape(chr(10).join(fence[1]))}</pre>')
+    return mark_safe("".join(out))  # noqa: S308
+
+
+_PROGRESS = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)\s*$")
+_HANDLE = re.compile(
+    r"user ?name|handle|gamertag|account name|display name|player|^\s*(?:\w+ )?id\s*$",
+    re.IGNORECASE,
+)
+_RANK = re.compile(
+    r"rank|level|town ?hall|tier|league|division|\bmr\b|elo|rating|trophies",
+    re.IGNORECASE,
+)
+
+
+@register.simple_tag
+def field_display(name, value):
+    """Show a record field: x/y as a bar, names as a handle, ranks as a badge."""
+    text = str(value).strip()
+    if not text:
+        return "-"
+    bar = _PROGRESS.match(text)
+    if bar and float(bar.group(2)):
+        pct = min(100, round(100 * float(bar.group(1)) / float(bar.group(2))))
+        return format_html(
+            '<span class="ml-fv-bar"><span style="width:{}%"></span><b>{}</b></span>',
+            pct,
+            text,
+        )
+    if _HANDLE.search(name):
+        return format_html('<span class="ml-fv-handle">@{}</span>', text.lstrip("@"))
+    if _RANK.search(name):
+        return format_html('<span class="ml-fv-rank">{}</span>', text)
+    return text
 
 
 @register.filter
@@ -371,8 +562,8 @@ def status_config(status):
 
 @register.filter
 def status_color(status):
-    """Return the color associated with the status."""
-    return config.get_status_text_color(status)
+    """Return the color associated with the status, or none when unset."""
+    return config.get_status_text_color(status) if status else "text-gray-400"
 
 
 @register.filter
@@ -428,7 +619,7 @@ def media_url(media):
     media_id = media["media_id"] if is_dict else media.media_id
     title = media["title"] if is_dict else media.title
 
-    if media_type in [MediaTypes.SEASON.value, MediaTypes.EPISODE.value]:
+    if media_type in CHILD_TYPES:
         season_number = media["season_number"] if is_dict else media.season_number
         return reverse(
             "season_details",
@@ -598,9 +789,91 @@ def get_pagination_range(current_page, total_pages, window):
 
 
 @register.filter
+def parts(media):
+    """Return [(label, score)] of a title's seasons or episodes, when switched on."""
+    return breakdown.parts(media)
+
+
+@register.filter
 def rating_display(score, user):
     """Return a 0 to 10 score as text on the user's chosen rating scale."""
     return formatters.display(score, getattr(user, "rating_scale", formatters.TEN))
+
+
+@register.filter
+def score_text(score, user):
+    """Return a 0 to 10 score with its unit on the user's chosen rating scale."""
+    return formatters.labelled(score, getattr(user, "rating_scale", None))
+
+
+@register.filter
+def show_progress(media):
+    """Return whether a card or row prints progress and total.
+
+    A finished manga, book or comic drops its page or chapter count.
+    """
+    # Search results you do not track have no entry at all.
+    if not media or not media.progress:
+        return False
+    kind = media.item.media_type
+    if kind == MediaTypes.MOVIE.value:
+        return False
+    return media.status != Status.COMPLETED.value or kind not in (
+        MediaTypes.MANGA.value,
+        MediaTypes.BOOK.value,
+        MediaTypes.COMIC.value,
+    )
+
+
+@register.filter
+def shown_progress(media, user):
+    """Return a media's progress, with game playtime in the user's time unit."""
+    unit = getattr(user, "time_unit", "")
+    if unit and media.item.media_type == MediaTypes.GAME.value:
+        return formatters.duration(media.progress, unit)
+    return media.formatted_progress
+
+
+@register.filter
+def played_time(minutes, user):
+    """Return game play time in the user's unit, or as hours and minutes."""
+    unit = getattr(user, "time_unit", "")
+    if unit:
+        return formatters.duration(minutes, unit)
+    return helpers.minutes_to_hhmm(minutes)
+
+
+@register.filter
+def game_play(game):
+    """Return a game entry's dated play time, for its own page."""
+    return overview.game_play(game)
+
+
+@register.filter
+def hours_for(hours, user):
+    """Return a number of hours in the user's time unit."""
+    unit = getattr(user, "time_unit", "")
+    if not unit:
+        return f"{hours} hours"
+    return formatters.duration(round(float(hours) * 60), unit)
+
+
+@register.filter
+def rating_input(score, user):
+    """Return the value of a rating input for a stored 0 to 10 score."""
+    return formatters.typed_text(score, getattr(user, "rating_scale", None))
+
+
+@register.filter
+def rating_hint(user):
+    """Return the placeholder of a rating input on the user's scale."""
+    return formatters.typed_hint(getattr(user, "rating_scale", None))
+
+
+@register.filter
+def score_top(scale):
+    """Return the highest number that can be typed on a rating scale."""
+    return formatters.top(scale)
 
 
 @register.filter
@@ -665,3 +938,15 @@ def seconds_to_duration(seconds):
     if minutes >= 45:  # noqa: PLR2004
         return f"{hours + 1}h"
     return f"{hours}h" if minutes < 15 else f"{hours}h 30m"  # noqa: PLR2004
+
+
+@register.simple_tag(takes_context=True)
+def entry_url(context, item):
+    """Link an entry: a visitor to its public page, the owner to the full one."""
+    owner = context.get("target_user")
+    if owner and item.id:
+        if context["request"].user != owner:
+            return reverse("public_title", args=[owner.username, item.id])
+        if item.media_type == MediaTypes.GAME.value:
+            return reverse("public_game", args=[owner.username, item.id])
+    return media_url(item)

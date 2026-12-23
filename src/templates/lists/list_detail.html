@@ -53,6 +53,15 @@
     {% include "lists/components/list_form.html" %}
   </div>
 
+  {% if custom_list.owner == user %}
+    <form method="post" action="{% url 'ml_list_visibility' custom_list.id %}" class="flex flex-wrap items-center gap-2 text-sm mb-4">{% csrf_token %}
+      <label>Who can read this list
+        <select name="audience" class="bg-[#2c3136] rounded px-2 py-1">{% for value, label in share.choices %}<option value="{{ value }}" {% if value == share.value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <button class="bg-indigo-600 rounded px-3 py-1">Save</button>
+      {% if share.value %}<a class="text-indigo-400 hover:underline" href="{{ share.url }}">Shared page</a>{% endif %}
+    </form>
+  {% endif %}
+
   {% trans "All Types" as all_types_label %}
   <div x-data="{ sort: '{{ current_sort|escapejs }}', type: '{{ request.GET.type|default:'all'|escapejs }}', status: '{{ current_status|escapejs }}', query: '{{ request.GET.q|default:''|escapejs }}', mediaTypeLabels: { {% for media_type in media_types %}'{{ media_type }}': '{{ media_type|media_type_readable_plural }}',{% endfor %} 'all': '{{ all_types_label|escapejs }}' }, statusLabels: { {% for value, label in status_choices %} '{{ value }}': '{{ label }}' {% if not forloop.last %},{% endif %}  {% endfor %} }, getMediaTypeLabel() { return this.mediaTypeLabels[this.type] || this.type; } }">
 
@@ -218,7 +227,8 @@
       </div>
     </div>
     {% if items %}
-      <div id="items-grid" class="media-grid">{% include "lists/components/media_grid.html" %}</div>
+      <div id="items-grid" class="media-grid" {% if can_drag %}data-drag-url="{% url 'list_order' custom_list.id %}" data-csrf="{{ csrf_token }}"{% endif %}>{% include "lists/components/media_grid.html" %}</div>
+      {% if custom_list.ranked %}<script src="{% static 'js/drag-order.js' %}"></script>{% endif %}
     {% else %}
       <div class="flex flex-col items-center justify-center py-16 bg-[#2a2f35] rounded-lg">
         <div class="text-center max-w-md mx-auto p-6">

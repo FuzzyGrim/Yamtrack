@@ -1,7 +1,7 @@
 [project]
 site_name = "MediaLedger Documentation"
 site_url = "https://medialedger.darthdemono.com/"
-site_author = "FuzzyGrim"
+site_author = "darthdemono"
 site_description = "One self-hosted tracker for everything you watch, play, read and listen to: movies, shows, anime, games, books, comics, board games and music in a single journal, with ratings, reviews, progress, links between works and a listen history."
 repo_name = "darthdemono/MediaLedger"
 repo_url = "https://github.com/darthdemono/MediaLedger"
@@ -11,7 +11,16 @@ extra_css = ["stylesheets/extra.css"]
 
 nav = [
   { "Home" = "index.md" },
-  { "Setup" = "setup.md" },
+  { "Recommended stack" = "stack.md" },
+  { "Connections" = "connections.md" },
+  { "Guides" = [
+    "setup.md",
+    "first-run.md",
+    "media-imports.md",
+    "connect.md",
+    "sharing.md",
+    "backup.md",
+  ]},
   { "Your ledger" = "ledger.md" },
   { "Development" = "development.md" },
   { "Project" = [
@@ -26,7 +35,7 @@ nav = [
   { "Code reference (Doxygen)" = "https://medialedger.darthdemono.com/reference/" },
   { "Localization" = "localization.md" },
   { "Environment Variables" = "env-variables.md" },
-  { "Media Imports" = "media-imports.md" },
+  { "Provider keys" = "configuration.md" },
   { "Social Auth" = "social-auth.md" },
   { "Administration" = "administration.md" },
   { "API" = [
@@ -38,6 +47,7 @@ nav = [
 [project.theme]
 variant = "modern"
 language = "en"
+font = { text = "Roboto Flex", code = "JetBrains Mono" }
 logo = "assets/logo.png"
 favicon = "assets/logo.png"
 features = [
@@ -92,6 +102,8 @@ icon = "fontawesome/brands/github"
 link = "https://github.com/darthdemono/MediaLedger"
 
 [project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.md_in_html]
 [project.markdown_extensions.tables]
 [project.markdown_extensions.toc]
 permalink = true

@@ -46,6 +46,14 @@ class AccountTests(TestCase):
         )
         self.assertFalse(self.model.objects.get(username="other").avatar)
 
+    def test_household_profile_without_a_login(self):
+        """No password makes a profile that can be switched into, not signed into."""
+        self.client.post(reverse("add_sub_account"), {"username": "gran"})
+        gran = get_user_model().objects.get(username="gran")
+        self.assertFalse(gran.has_usable_password())
+        self.client.post(reverse("switch_account", args=["gran"]))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), gran.pk)
+
     def test_sub_account_hierarchy_and_switching(self):
         """The main account adds a child, switches in and back; a child stays down."""
         self.client.post(

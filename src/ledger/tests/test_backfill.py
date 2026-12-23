@@ -91,3 +91,14 @@ class BackfillTests(TestCase):
         self.assertEqual(op.rating, Decimal("4.5"))
         self.assertEqual(op.review_md, "great")
         self.assertEqual(Experience.objects.filter(part__isnull=False).count(), 1)
+
+    def test_clearing_a_date_reaches_the_journal_copy(self):
+        """The copy follows later edits of the tracker entry."""
+        backfill.run()
+        Movie.objects.filter(user=self.user).update(end_date=None)
+
+        backfill.run()
+
+        movie = Movie.objects.get(user=self.user)
+        copy = Experience.objects.get(source_ref=f"Movie:{movie.pk}")
+        self.assertIsNone(copy.ended_at)

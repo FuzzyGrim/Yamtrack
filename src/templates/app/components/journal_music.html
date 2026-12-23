@@ -1,0 +1,38 @@
+{% load i18n humanize listens_tags %}
+<article id="journal-music-{{ entry.id }}" data-journal-entry-day="{{ day.day_iso }}"
+         x-data="{ confirmOpen: false }"
+         class="group relative flex gap-4 bg-[#2a2f35] rounded-xl p-4 ring-1 ring-white/5">
+  <div class="min-w-0 flex-1 flex flex-col">
+    <div class="flex items-start justify-between gap-3">
+      <a href="{% url 'ml_music' user.username %}" class="font-semibold text-white hover:text-indigo-400">{% blocktrans count n=entry.music.count %}Listened to {{ n }} track{% plural %}Listened to {{ n }} tracks{% endblocktrans %}</a>
+      <button type="button" @click="confirmOpen = true" aria-label="{% trans 'Delete this day of listens' %}"
+              class="ml-icon-btn opacity-0 group-hover:opacity-100 focus:opacity-100">{% include "app/icons/trashcan.svg" with classes="w-4 h-4" %}</button>
+    </div>
+    <span class="mt-1 flex items-center gap-1.5 text-xs font-medium text-pink-400"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>{% trans "Music" %}</span>
+    <ul class="mt-2 text-sm text-gray-300 space-y-0.5">
+      {% for a in entry.music.albums %}<li>{% artist_links a.artist %}{% if a.release %}, <span class="text-gray-400">{{ a.release }}</span>{% endif %} <span class="text-gray-500">x{{ a.n }}</span></li>{% endfor %}
+      {% if entry.music.more %}<li class="text-gray-500">{% blocktrans with n=entry.music.more %}and {{ n }} more{% endblocktrans %}</li>{% endif %}
+    </ul>
+    {% for note in entry.music.notes %}
+      <div id="journal-note-{{ note.pk }}" class="mt-2 flex items-start gap-2 rounded-lg bg-[#23272b] px-3 py-2 text-sm text-gray-200">
+        <div class="min-w-0 flex-1"><a class="font-medium hover:underline" href="{% url 'ml_track_page' user.username note.track_id %}">{{ note.track.title }}</a>{% if note.reaction %} <span class="text-indigo-300">{{ note.reaction }}</span>{% endif %}{% if note.text %}<p class="text-gray-300">{{ note.text }}</p>{% endif %}</div>
+        <button type="button" aria-label="{% trans 'Delete comment' %}" class="ml-icon-btn shrink-0"
+                hx-delete="{% url 'ml_note_remove' user.username note.pk %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                hx-target="#journal-note-{{ note.pk }}" hx-swap="outerHTML" hx-confirm="{% trans 'Delete this comment?' %}">{% include "app/icons/trashcan.svg" with classes="w-4 h-4" %}</button>
+      </div>
+    {% endfor %}
+    <time class="mt-auto self-end pt-2 text-xs text-gray-500">{{ entry.date|naturaltime }}</time>
+  </div>
+  <div x-cloak x-show="confirmOpen" @keydown.escape.window="confirmOpen = false" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div class="w-96 max-w-full bg-[#2a2f35] rounded-xl p-6 ring-1 ring-white/10 shadow-xl" @click.outside="confirmOpen = false">
+      <h3 class="text-lg font-semibold text-white mb-2">{% trans "Delete these listens?" %}</h3>
+      <p class="text-sm text-gray-400 mb-6">{% trans "Every listen on this day is removed from your history and statistics." %}</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" @click="confirmOpen = false" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-200 text-sm rounded-md cursor-pointer">{% trans "Cancel" %}</button>
+        <button type="button" hx-delete="{% url 'ml_journal_day_delete' user.username entry.id %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                hx-target="#journal-music-{{ entry.id }}" hx-swap="outerHTML"
+                class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm rounded-md cursor-pointer">{% trans "Delete" %}</button>
+      </div>
+    </div>
+  </div>
+</article>

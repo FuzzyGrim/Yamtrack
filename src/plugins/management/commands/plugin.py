@@ -1,27 +1,29 @@
-"""Check, approve, revoke, run and audit plugins; JSON envelope like ml."""
+"""Check, approve, revoke, run, audit and sign plugins; JSON envelope like ml."""
 
 import json
+from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 
-from plugins import host
+from plugins import host, signing
 from plugins.manifest import Manifest, ManifestError
 from plugins.models import PluginAudit
 
-ACTIONS = ("check", "approve", "revoke", "run", "audit")
+ACTIONS = ("check", "approve", "revoke", "run", "audit", "keygen", "sign")
 
 
 class Command(BaseCommand):
     """Manage out-of-process plugins."""
 
-    help = "plugin check|approve|revoke|run|audit FOLDER --user U"
+    help = "plugin check|approve|revoke|run|audit FOLDER --user U, keygen, sign"
 
     def add_arguments(self, parser):
         """Add options."""
         parser.add_argument("action", choices=ACTIONS)
         parser.add_argument("folder", nargs="?", default="")
-        parser.add_argument("--user", required=True)
+        parser.add_argument("--user", default="")
+        parser.add_argument("--key-file", default="")
         parser.add_argument("--field", action="append", default=[])
         parser.add_argument("--method", default="describe")
         parser.add_argument("--params", default="{}")
@@ -33,6 +35,12 @@ class Command(BaseCommand):
     def handle(self, *args, **o):  # noqa: ARG002
         """Run one action."""
         action = o["action"]
+        if action == "keygen":
+            private, public = signing.keygen()
+            return self._out(action, {"private": private, "public": public})
+        if action == "sign":
+            signing.sign(o["folder"], Path(o["key_file"]).read_text().strip())
+            return self._out(action, {"signed": o["folder"]})
         user = get_user_model().objects.filter(username=o["user"]).first()
         if user is None:
             msg = "User not found"

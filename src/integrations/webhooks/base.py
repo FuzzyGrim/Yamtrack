@@ -1,5 +1,7 @@
 import logging
 
+from django.utils import timezone
+
 from app.models import MediaTypes
 from app.providers import tvdb as tvdb_provider  # noqa: F401
 
@@ -17,6 +19,12 @@ class BaseWebhookProcessor(TVWebhookMixin, MovieWebhookMixin, AnimeWebhookMixin)
         "Episode": MediaTypes.TV.value,
         "Movie": MediaTypes.MOVIE.value,
     }
+
+    watched_at = None  # set when an earlier play is recorded later
+
+    def _now(self):
+        """Return when the play being processed happened."""
+        return (self.watched_at or timezone.now()).replace(second=0, microsecond=0)
 
     def process_payload(self, payload, user):
         """Process webhook payload."""

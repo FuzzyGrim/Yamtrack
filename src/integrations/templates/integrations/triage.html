@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n app_tags %}
+
+{% block title %}{% trans "Rate and date" %} - MediaLedger{% endblock title %}
+
+{% block content %}
+  <h1 class="text-3xl font-bold mb-2">{% trans "Rate and date" %}</h1>
+  <p class="text-gray-400 mb-4">{{ left }} {% trans "left" %}</p>
+  {% if media %}
+    <div class="max-w-xl" id="triage"
+         x-data="{ x: 0 }"
+         @touchstart="x = $event.touches[0].clientX"
+         @touchend="const d = $event.changedTouches[0].clientX - x; if (d < -60) window.location = '?run={{ run_id }}&at={{ at|add:1 }}'; if (d > 60 && {{ at }} > 0) window.location = '?run={{ run_id }}&at={{ at|add:-1 }}'">
+      {% include "app/components/media_card.html" with media=media item=media.item title=media.item media_type=media.item.media_type from_grid=True %}
+      <form method="post" class="mt-4 space-y-3">
+        {% csrf_token %}
+        <input type="hidden" name="model" value="{{ model }}">
+        <input type="hidden" name="pk" value="{{ media.pk }}">
+        {% if dated %}
+          <label class="block text-sm text-gray-400">{% trans "Finished on" %}
+            <input type="date" name="date" value="{{ media.end_date|date:'Y-m-d' }}" class="ml-2 rounded-md bg-[#39404b] px-2 py-1 text-white scheme-dark">
+          </label>
+        {% endif %}
+        <div class="flex flex-wrap gap-2">
+          {% for value in ratings %}
+            <button type="submit" name="score" value="{{ value }}" class="w-10 h-10 rounded-md bg-[#39404b] hover:bg-indigo-600 cursor-pointer">{{ value }}</button>
+          {% endfor %}
+        </div>
+        <button type="submit" class="rounded-md bg-indigo-600 px-3 py-1 text-white cursor-pointer">{% trans "Save without rating" %}</button>
+        <a class="ml-3 text-indigo-400 hover:underline" href="?run={{ run_id }}&at={{ at|add:1 }}">{% trans "Skip" %}</a>
+      </form>
+    </div>
+  {% else %}
+    <p class="text-gray-400">{% trans "Nothing left to rate." %}</p>
+  {% endif %}
+{% endblock content %}

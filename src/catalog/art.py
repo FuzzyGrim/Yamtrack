@@ -9,6 +9,7 @@ from urllib.parse import quote
 
 import requests
 from django.conf import settings
+from django.core.cache import cache
 
 from catalog.models import ExternalId
 
@@ -43,6 +44,31 @@ def fetch_grid(work, get=requests.get):
         grids = _data(f"/grids/game/{found[0]['id']}", get) if found else []
     best = max(grids, key=lambda g: g.get("score", 0), default=None)
     return best["url"] if best else None
+
+
+def _plain(name):
+    """Return a name with only its letters and digits, for comparing."""
+    return "".join(c for c in name.casefold() if c.isalnum())
+
+
+def grid_url(title, get=requests.get):
+    """Return a SteamGridDB grid for a game title, cached for a week; "" when none."""
+    key = "ml_grid2_" + _plain(title)[:80]
+    found = cache.get(key)
+    if found is None:
+        found = ""
+        if settings.STEAMGRIDDB_API_KEY and title:
+            try:
+                hits = _data(f"/search/autocomplete/{quote(title, safe='')}", get)
+                # a near miss is another game or a mod of it: better no picture
+                hits = [h for h in hits if _plain(h.get("name", "")) == _plain(title)]
+                grids = _data(f"/grids/game/{hits[0]['id']}", get) if hits else []
+                best = max(grids, key=lambda g: g.get("score", 0), default=None)
+                found = best["url"] if best else ""
+            except (requests.RequestException, ValueError, KeyError):
+                return ""  # not cached, so the next poll tries again
+        cache.set(key, found, 7 * 24 * 3600)
+    return found
 
 
 def apply_art(work, get=requests.get, *, force=False):

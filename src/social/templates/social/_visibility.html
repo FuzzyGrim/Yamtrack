@@ -1,0 +1,16 @@
+<section class="rounded-lg bg-[#2c3136] p-4 text-sm" id="visibility">
+  <h2 class="font-medium mb-2">Who can see this</h2>
+  <form method="post" action="{% url 'ml_visibility' work.id %}" class="flex flex-wrap gap-3 items-end">{% csrf_token %}
+    {% for row in share_rows %}
+      <label class="flex flex-col gap-1">{{ row.label }}
+        <select name="{{ row.field }}" class="bg-[#23272b] rounded px-2 py-1">
+          {% for value, label in row.choices %}<option value="{{ value }}" {% if value == row.value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+    {% endfor %}
+    <button class="bg-indigo-600 rounded px-3 py-1">Save</button>
+    {# rows start with the entry; without that share the page does not exist #}
+    {% if share_rows.0.value %}<a class="text-indigo-400 hover:underline" href="{{ share_rows.0.url }}">Shared page</a>{% endif %}
+  </form>
+  <p class="text-gray-400 mt-2">Public needs a public profile to reach people who are not your friends.</p>
+</section>

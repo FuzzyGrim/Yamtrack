@@ -26,6 +26,9 @@ class NotificationSettingsFormTests(TestCase):
                 "notification_urls",
                 "daily_digest_enabled",
                 "release_notifications_enabled",
+                "notify_on_completion",
+                "weekly_digest",
+                "evening_checkin",
             ],
         )
 

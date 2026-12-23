@@ -2,7 +2,12 @@ import json
 import logging
 from enum import StrEnum
 
+from django.core.cache import cache
+from django.utils import timezone
+
 from app.models import MediaTypes
+from integrations.models import WatchPrompt
+from users.models import WhoWatchedChoices
 
 from .base import BaseWebhookProcessor
 
@@ -29,6 +34,13 @@ class JellyfinWebhookProcessor(BaseWebhookProcessor):
         )
 
         event_type = payload.get("Event")
+        item_id = (payload.get("Item") or {}).get("Id")
+        if event_type == JellyfinEvent.MARK_PLAYED and cache.get(
+            f"ml_jf_push:{item_id}"
+        ):
+            logger.debug("Ignoring the echo of a play we marked ourselves")
+            return
+
         if not self._is_supported_event(event_type, user):
             logger.debug("Ignoring Jellyfin webhook event type: %s", event_type)
             return
@@ -40,7 +52,39 @@ class JellyfinWebhookProcessor(BaseWebhookProcessor):
             logger.warning("Ignoring Jellyfin webhook call because no ID was found.")
             return
 
+        if self._ask_who_watched(payload, user, item_id):
+            return
+
         self._process_media(payload, user, ids)
+
+    def replay(self, payload, user, watched_at):
+        """Record an earlier play for someone, at the time it happened."""
+        self.watched_at = watched_at
+        self._process_media(payload, user, self._extract_external_ids(payload))
+
+    def _ask_who_watched(self, payload, user, item_id):
+        """Queue the question; return True when nothing is to be recorded yet."""
+        mode = user.jellyfin_who_watched
+        media_type = self._get_media_type(payload)
+        if (
+            mode == WhoWatchedChoices.OFF
+            or not item_id
+            or not media_type
+            or self._is_unplayed(payload)
+            or not user.sub_accounts.exists()
+        ):
+            return False
+        if self._is_played(payload):
+            WatchPrompt.objects.update_or_create(
+                user=user,
+                key=str(item_id)[:80],
+                defaults={
+                    "title": str(self._get_media_title(payload))[:300],
+                    "payload": payload,
+                    "watched_at": timezone.now(),
+                },
+            )
+        return mode == WhoWatchedChoices.HOLD
 
     def _is_supported_event(self, event_type, user=None):
         if event_type in {JellyfinEvent.PLAY, JellyfinEvent.STOP}:

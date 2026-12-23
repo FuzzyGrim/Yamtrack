@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Plugins{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">Plugins</h1>
+  <p class="text-sm text-gray-400 mb-3">{% if folder %}Plugins found on this server.{% else %}Set ML_PLUGIN_DIR to a folder of plugins to list them here.{% endif %} Approve and run them with <code>manage.py plugin</code>.</p>
+  {% for m in messages %}<p class="mb-2 text-sm text-gray-300">{{ m }}</p>{% endfor %}
+  {% if user.is_superuser %}
+  <form method="post" class="flex flex-wrap gap-2 mb-4 text-sm">{% csrf_token %}
+    <input name="url" type="url" required placeholder="https://example.org/plugin.zip" aria-label="Plugin zip address" class="bg-[#2c3136] rounded px-2 py-1 w-96">
+    <button class="bg-indigo-600 rounded px-3 py-1">Install signed plugin</button>
+  </form>
+  {% endif %}
+  <ul class="space-y-1 text-sm">
+    {% for p in rows %}
+      <li><span class="font-semibold">{{ p.id }}</span>
+        <span class="text-gray-500">{% if p.error %}{{ p.error }}{% else %}{{ p.version }}, {% if p.approved %}approved{% else %}not approved{% endif %}{% if p.credentials %}, receives {{ p.credentials|join:", " }}{% endif %}{% if p.signed %}, signed{% endif %}{% if p.network %}, may reach {{ p.network|join:", " }}{% endif %}{% endif %}</span>{% if p.description %}<p class="text-gray-400">{{ p.description }}</p>{% endif %}</li>
+    {% empty %}<li class="text-gray-500">No plugins.</li>{% endfor %}
+  </ul>
+  <h2 class="text-xl font-semibold mt-6 mb-2">Catalogue</h2>
+  {% if not has_catalogue %}
+    <p class="text-sm text-gray-400">No catalogue is set. Put the https address of a JSON list in ML_PLUGIN_CATALOGUE.</p>
+  {% elif not browsing %}
+    <a class="text-indigo-300 hover:underline text-sm" href="?browse=1">Browse the catalogue</a>
+  {% else %}
+    {% if error %}<p class="text-sm text-red-400">{{ error }}</p>{% endif %}
+    <ul class="space-y-2 text-sm">
+      {% for p in offered %}
+        <li class="flex flex-wrap items-center gap-2 rounded bg-[#2a2f35] px-3 py-2">
+          <div class="mr-auto"><span class="font-semibold">{{ p.name }}</span> <span class="text-gray-400">{{ p.version }}</span><p class="text-gray-400">{{ p.description }}</p></div>
+          {% if p.installed == p.version %}<span class="text-gray-400">Installed</span>
+          {% elif user.is_superuser %}<form method="post">{% csrf_token %}<input type="hidden" name="url" value="{{ p.url }}"><button class="bg-indigo-600 rounded px-3 py-1">{% if p.installed %}Update{% else %}Install{% endif %}</button></form>{% endif %}
+        </li>
+      {% empty %}<li class="text-gray-400">The catalogue is empty.</li>{% endfor %}
+    </ul>
+  {% endif %}
+{% endblock content %}

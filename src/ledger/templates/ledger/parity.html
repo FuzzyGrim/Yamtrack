@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Parity report{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">Parity report</h1>
+  <p class="text-sm text-gray-400 mb-3">Upload an export from Letterboxd, IMDb, Goodreads, MyAnimeList or AniList (CSV or MAL XML) to see which titles are missing here. Titles are matched by name; nothing is imported or stored.</p>
+  {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
+  <form method="post" enctype="multipart/form-data" class="flex flex-wrap gap-2 mb-4 text-sm">{% csrf_token %}
+    <label>Export file <input type="file" name="file" accept=".csv,.xml" required></label>
+    <button class="bg-indigo-600 rounded px-3 py-1">Compare</button>
+  </form>
+  {% if report %}
+    <p class="text-sm mb-2">{{ report.found }} of {{ report.total }} titles are here, {{ report.missing|length }} missing.</p>
+    <ul class="text-sm space-y-0.5">{% for title in report.missing %}<li>{{ title }}</li>{% endfor %}</ul>
+  {% endif %}
+{% endblock content %}

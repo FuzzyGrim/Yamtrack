@@ -3,9 +3,13 @@
 Isolation per ADR-7: bubblewrap with every namespace unshared (so no network),
 a read-only plugin folder, a writable scratch folder, a cleared environment,
 CPU, memory, file size and wall-clock limits, and credentials only after the
-user approved that exact version and field. A manifest that asks for network
-access is refused: egress filtering needs a container backend that does not
-exist yet.
+user approved that exact version and field.
+
+A plugin never gets a socket. One that declares hosts answers with
+{"fetch": [{"url": ...}]}, the server makes those requests for it, and only to
+hosts that both the manifest and ML_PLUGIN_NETWORK name, then runs it again
+with the replies in params["fetched"]. With ML_PLUGIN_KEYS set, a plugin must
+also be signed by one of those keys.
 """
 
 import json
@@ -14,13 +18,19 @@ import shutil
 import subprocess
 import tempfile
 
+import requests
 from django.conf import settings
 from django.utils import timezone
+from urllib3.util import parse_url
 
+from plugins import signing
 from plugins.manifest import Manifest
 from plugins.models import PluginAudit, PluginGrant
 
 MAX_OUTPUT = 1_000_000
+MAX_ROUNDS = 5
+MAX_FETCHES = 10
+FETCH_TIMEOUT = 15
 READ_ONLY = ("/usr", "/bin", "/sbin", "/lib", "/lib64")
 
 
@@ -99,21 +109,105 @@ def _limits(manifest):
     return apply
 
 
+def _refuse(user, manifest, reason, message):
+    audit(user, manifest, "refuse", reason)
+    raise PluginError(message)
+
+
+def check_trust(user, manifest):
+    """Refuse an unsigned plugin, or hosts the server and the user did not allow."""
+    if settings.ML_PLUGIN_KEYS and not signing.verify(
+        manifest.dir, settings.ML_PLUGIN_KEYS
+    ):
+        _refuse(user, manifest, "bad signature", "Plugin is not signed by a known key")
+    if not manifest.network:
+        return
+    if set(manifest.network) - set(settings.ML_PLUGIN_NETWORK):
+        _refuse(
+            user,
+            manifest,
+            "host not allowed",
+            "ML_PLUGIN_NETWORK does not allow every host this plugin names",
+        )
+    if not PluginGrant.objects.filter(
+        user=user, plugin_id=manifest.id, version=manifest.version, revoked_at=None
+    ).exists():
+        _refuse(user, manifest, "network not approved", "Approve the plugin first")
+
+
+def fetch(user, manifest, request, get=requests.get):
+    """Make one https GET for a plugin, to a host its manifest names."""
+    url = str(request.get("url", "") if isinstance(request, dict) else "")
+    try:
+        parts = parse_url(url)  # the parser requests itself uses
+    except ValueError:
+        parts = None
+    if (
+        parts is None
+        or "\\" in url
+        or parts.scheme != "https"
+        or parts.auth
+        or parts.port not in (None, 443)
+        or parts.host not in manifest.network
+    ):
+        _refuse(user, manifest, "bad fetch", "Plugin asked for a disallowed address")
+    headers = request.get("headers") or {}
+    if not isinstance(headers, dict):
+        _refuse(user, manifest, "bad fetch", "Headers must be an object")
+    audit(user, manifest, "fetch", parts.host)
+    try:
+        response = get(
+            url,
+            headers={str(k): str(v) for k, v in headers.items()},
+            timeout=FETCH_TIMEOUT,
+            allow_redirects=False,
+            stream=True,
+        )
+        body = b""
+        for chunk in response.iter_content(65536):
+            body += chunk
+            if len(body) > MAX_OUTPUT:
+                break
+    except requests.RequestException as e:
+        msg = f"Could not reach {parts.host}"
+        raise PluginError(msg) from e
+    if len(body) > MAX_OUTPUT:
+        _refuse(user, manifest, "reply too large", "The reply is over 1 MB")
+    return {
+        "url": url,
+        "status": response.status_code,
+        "body": body.decode("utf-8", "replace"),
+    }
+
+
 def run(user, manifest, method, params=None, credentials=None):
-    """Call a plugin method. Credentials are passed on stdin only if approved."""
-    if manifest.network:
-        audit(user, manifest, "refuse", "network access declared")
-        msg = "Plugins that need network access are not supported yet"
-        raise PluginError(msg)
+    """Call a plugin method, making the requests it asks for between runs."""
+    check_trust(user, manifest)
+    params = dict(params or {})
+    for _ in range(MAX_ROUNDS):
+        data = _call(user, manifest, method, params, credentials)
+        wanted = data.get("fetch") if isinstance(data, dict) else None
+        if not (manifest.network and wanted):
+            return data
+        if not isinstance(wanted, list) or len(wanted) > MAX_FETCHES:
+            _refuse(user, manifest, "bad fetch", "Plugin asked for too much")
+        params["fetched"] = [
+            *params.get("fetched", []),
+            *[fetch(user, manifest, request) for request in wanted],
+        ]
+    msg = "Plugin kept asking for more requests"
+    raise PluginError(msg)
+
+
+def _call(user, manifest, method, params, credentials):
+    """Run the plugin once. Credentials are passed on stdin only if approved."""
     allowed = granted(user, manifest)
     wanted = dict(credentials or {})
     if set(wanted) - allowed:
         audit(user, manifest, "refuse", "credential not approved")
         msg = "Credential not approved for this plugin version"
         raise PluginError(msg)
-    payload = json.dumps(
-        {"method": method, "params": params or {}, "credentials": wanted}
-    )
+    payload = json.dumps({"method": method, "params": params, "credentials": wanted})
     with tempfile.TemporaryDirectory(
         prefix="mlplugin-", dir=settings.PLUGIN_SCRATCH
     ) as scratch:

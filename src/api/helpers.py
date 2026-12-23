@@ -19,6 +19,7 @@ from app import sync
 from app.config import get_sources as get_media_type_sources
 from app.forms import get_update_form
 from app.models import (
+    CHILD_TYPES,
     BasicMedia,
     Episode,
     Item,
@@ -61,9 +62,7 @@ MEDIA_TYPE_COMPLETE_VALID_LIST = MediaTypes.values
 
 # Seasons and episodes are reached through the routes of their TV show
 MEDIA_TYPE_VALID_LIST = [
-    media_type
-    for media_type in MediaTypes.values
-    if media_type not in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value)
+    media_type for media_type in MediaTypes.values if media_type not in CHILD_TYPES
 ]
 
 MAX_RESULT_LIMIT = 200

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Music search" %}{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">{% blocktrans %}Music matching "{{ q }}"{% endblocktrans %}</h1>
+  <div class="grid gap-8 md:grid-cols-3 text-sm">
+    <section>
+      <h2 class="font-semibold mb-2">{% trans "Artists" %}</h2>
+      <ul class="space-y-1">{% for a in artists %}<li><a class="hover:underline" href="{% url 'ml_artist_page' user.username a.pk %}">{{ a.name }}</a></li>{% empty %}<li class="text-gray-400">{% trans "No artists found." %}</li>{% endfor %}</ul>
+    </section>
+    <section>
+      <h2 class="font-semibold mb-2">{% trans "Albums" %}</h2>
+      <ul class="space-y-1">{% for a in albums %}<li><a class="hover:underline" href="{% url 'ml_album_page' user.username a.pk %}">{{ a.title }}</a> <span class="text-gray-500">{{ a.artists.all|join:", " }}</span></li>{% empty %}<li class="text-gray-400">{% trans "No albums found." %}</li>{% endfor %}</ul>
+    </section>
+    <section>
+      <h2 class="font-semibold mb-2">{% trans "Songs" %}</h2>
+      <ul class="space-y-1">{% for t in songs %}<li><a class="hover:underline" href="{% url 'ml_track_page' user.username t.pk %}">{{ t.title }}</a> <span class="text-gray-500">{{ t.artist_text }}</span></li>{% empty %}<li class="text-gray-400">{% trans "No songs found." %}</li>{% endfor %}</ul>
+    </section>
+  </div>
+{% endblock content %}

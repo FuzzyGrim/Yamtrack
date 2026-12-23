@@ -8,11 +8,11 @@ from django.core.cache import cache
 
 from app import helpers
 from app.models import MediaTypes, Sources
-from app.providers import services
+from app.providers import anilist, services
 
 logger = logging.getLogger(__name__)
 base_url = "https://api.myanimelist.net/v2"
-base_fields = "title,main_picture,media_type,start_date,end_date,synopsis,status,genres,mean,num_scoring_users,recommendations"  # noqa: E501
+base_fields = "alternative_titles,title,main_picture,media_type,start_date,end_date,synopsis,status,genres,mean,num_scoring_users,recommendations"  # noqa: E501
 
 
 def handle_error(error):
@@ -115,7 +115,9 @@ def anime(media_id):
         except requests.exceptions.HTTPError as error:
             handle_error(error)
 
-        num_episodes = get_number_of_episodes(response)
+        num_episodes = get_number_of_episodes(response) or anilist.episodes_by_mal_id(
+            media_id
+        )
 
         data = {
             "media_id": media_id,
@@ -123,6 +125,7 @@ def anime(media_id):
             "source_url": f"https://myanimelist.net/anime/{media_id}",
             "media_type": MediaTypes.ANIME.value,
             "title": response["title"],
+            "alt_titles": get_alt_titles(response),
             "max_progress": num_episodes,
             "image": get_image_url(response),
             "synopsis": get_synopsis(response),
@@ -188,6 +191,7 @@ def manga(media_id):
             "source_url": f"https://myanimelist.net/manga/{media_id}",
             "media_type": MediaTypes.MANGA.value,
             "title": response["title"],
+            "alt_titles": get_alt_titles(response),
             "image": get_image_url(response),
             "synopsis": get_synopsis(response),
             "max_progress": num_chapters,
@@ -228,6 +232,56 @@ def get_format(response):
     if media_format in ("ova", "ona"):
         return media_format.upper()
     return media_format.replace("_", " ").title()
+
+
+def get_alt_titles(response):
+    """Return the English and original titles MAL lists."""
+    titles = response.get("alternative_titles") or {}
+    return {"en": titles.get("en"), "original": titles.get("ja")}
+
+
+SEASONS = ("winter", "spring", "summer", "fall")
+
+
+def season(year, name, *, show_adult_titles=True):
+    """Return the anime of one broadcast season, most followed first."""
+    nsfw = settings.MAL_NSFW and show_adult_titles
+    cache_key = f"season_{Sources.MAL.value}_{year}_{name}_{nsfw}"
+    data = cache.get(cache_key)
+
+    if data is None:
+        params = {
+            "fields": "media_type,alternative_titles,num_episodes",
+            "sort": "anime_num_list_users",
+            "limit": 100,
+        }
+        if nsfw:
+            params["nsfw"] = "true"
+        try:
+            response = services.api_request(
+                Sources.MAL.value,
+                "GET",
+                f"{base_url}/anime/season/{year}/{name}",
+                params=params,
+                headers={"X-MAL-CLIENT-ID": settings.MAL_API},
+            )
+        except requests.exceptions.HTTPError as error:
+            handle_error(error)
+
+        data = [
+            {
+                "media_id": str(row["node"]["id"]),
+                "source": Sources.MAL.value,
+                "media_type": MediaTypes.ANIME.value,
+                "title": row["node"]["title"],
+                "alt_titles": get_alt_titles(row["node"]),
+                "image": get_image_url(row["node"]),
+            }
+            for row in response["data"]
+        ]
+        cache.set(cache_key, data)
+
+    return data
 
 
 def get_image_url(response):

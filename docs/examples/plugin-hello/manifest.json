@@ -1,0 +1,7 @@
+{
+  "id": "hello",
+  "version": "1.0.0",
+  "entry": "main.py",
+  "permissions": {"network": [], "credentials": []},
+  "limits": {"cpu_seconds": 5, "memory_mb": 128, "timeout": 10}
+}

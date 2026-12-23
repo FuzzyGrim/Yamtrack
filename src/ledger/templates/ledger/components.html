@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load ledger_tags %}
+{% block title %}Component gallery{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-3">Component gallery</h1>
+  <p class="text-sm text-gray-400 mb-3">Preview only, your theme is not changed.</p>
+  <nav class="flex flex-wrap gap-2 text-sm mb-6" aria-label="Theme">
+    {% for value, label in themes %}<a href="?theme={{ value }}" class="px-3 py-1 rounded-full {% if value == user.theme %}bg-indigo-600 text-white{% else %}bg-[#2c3136] text-gray-200{% endif %}">{{ label }}</a>{% endfor %}
+  </nav>
+  <h2 class="font-medium mb-2">Buttons</h2>
+  <div class="flex flex-wrap gap-2 text-sm mb-6"><button class="bg-indigo-600 rounded px-3 py-1">Primary</button><button class="bg-[#39404b] rounded px-3 py-1">Secondary</button><button class="text-indigo-400">Link</button><button class="text-red-400">Danger</button></div>
+  <h2 class="font-medium mb-2">Fields</h2>
+  <div class="flex flex-wrap gap-2 text-sm mb-6"><input placeholder="Text" aria-label="Text" class="bg-[#2c3136] rounded px-2 py-1"><select aria-label="Select" class="bg-[#2c3136] rounded px-2 py-1"><option>Select</option></select><label><input type="checkbox" checked> Checkbox</label></div>
+  <h2 class="font-medium mb-2">Card</h2>
+  <article class="flex gap-4 bg-[#2a2f35] rounded-xl p-3 mb-6 max-w-md"><div class="w-20 aspect-2/3 rounded-lg bg-[#3e454d]"></div><div><p class="font-semibold">Title</p><p class="text-xs text-gray-400">Movie, Completed</p><p class="text-amber-400">{{ sample|rating_stars:user }}</p><p class="text-sm">Your words.</p></div></article>
+  <h2 class="font-medium mb-2">Action bar</h2>
+  {% include "ledger/_actions.html" with base="" plan="#" %}
+{% endblock content %}

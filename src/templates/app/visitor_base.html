@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static app_tags i18n profile_css ledger_tags %}
+{# Pages anyone can open: the sidebar and search bar adapt to visitors and signed-out users. #}
+{# The owner's stylesheet: contain:paint keeps whatever it styles inside this box. #}
+{% block content_wrap %}
+  {% with css=target_user|profile_css %}
+    {% if css %}
+      <style>{{ css }}</style>
+      <div id="ml-profile" style="contain: paint">{{ block.super }}</div>
+    {% else %}
+      {{ block.super }}
+    {% endif %}
+  {% endwith %}
+{% endblock content_wrap %}
+
+{% block extra_head %}
+  {% if target_user %}
+    <meta property="og:title" content="{{ target_user.username }} on MediaLedger">
+    <meta property="og:description" content="{{ target_user.username }} on MediaLedger: what they watch, play, read and listen to.">
+    <meta name="description" content="{{ target_user.username }} on MediaLedger: what they watch, play, read and listen to.">
+  {% endif %}
+{% endblock extra_head %}
+
+{% block sidebar_own_media %}
+  {% if request.user.is_authenticated %}{{ block.super }}{% endif %}
+{% endblock sidebar_own_media %}
+
+{% block sidebar_external_media_view %}
+  {% if target_user and target_user != request.user %}
+    <ul class="space-y-1 mb-3 {% if request.user.is_authenticated %}border-t border-[#2c3136] pt-4{% endif %}">
+      <li>
+        <span class="flex font-bold items-center space-x-3 px-4 py-2 text-sm text-white">{% blocktrans with username=target_user.username %}{{ username }}'s Media:{% endblocktrans %}</span>
+      </li>
+      {% if target_user|publishes:"home" %}
+        {% url 'public_home' target_user.username as home_url %}
+        <li>
+          <a href="{{ home_url }}" class="flex items-center space-x-3 px-4 py-2 rounded-md transition-colors duration-200 text-sm {% if request.path == home_url %}text-white bg-[#2c3136]{% else %}text-gray-400 hover:text-white hover:bg-[#23272b]{% endif %}">
+            {% include "app/icons/house.svg" with classes="w-5 h-5" %}
+            <span>{% trans "Home" %}</span>
+          </a>
+        </li>
+      {% endif %}
+    </ul>
+    {% public_groups target_user request.path request.GET as nav_groups %}
+    {% include "app/components/nav_groups.html" %}
+  {% endif %}
+{% endblock sidebar_external_media_view %}
+
+{% block sidebar_utilities %}
+  {% if request.user.is_authenticated %}{{ block.super }}{% endif %}
+{% endblock sidebar_utilities %}
+
+{% block sidebar_logout %}
+  {% if request.user.is_authenticated %}{{ block.super }}{% endif %}
+{% endblock sidebar_logout %}
+
+{% block anonymous_login %}
+  {% if not request.user.is_authenticated %}
+    <div class="p-4 border-t border-[#2c3136] mt-auto">
+      <div class="space-y-2">
+        <a href="{% url 'account_login' %}?next={{ request.path }}"
+           class="mt-4 p-3 rounded-lg w-full flex items-center justify-center gap-2 text-white duration-300 cursor-pointer bg-indigo-600 hover:bg-indigo-700 ">
+          <svg xmlns="http://www.w3.org/2000/svg"
+               width="18"
+               height="18"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+            <polyline points="10 17 15 12 10 7"></polyline>
+            <line x1="15" x2="3" y1="12" y2="12"></line>
+          </svg>
+          {% trans "Sign In" %}
+        </a>
+      </div>
+    </div>
+  {% endif %}
+{% endblock anonymous_login %}
+
+{% block search_bar %}
+  {% if request.user.is_authenticated %}{{ block.super }}{% endif %}
+{% endblock search_bar %}

@@ -1,7 +1,9 @@
 {% load app_tags %}
 
 {% for item in items %}
-  <div {% if forloop.last and has_next %} hx-get="{% url 'list_detail' custom_list.id %}?page={{ next_page_number }}" hx-trigger="revealed threshold:200px" hx-swap="afterend" hx-include="#filter-form" hx-indicator="#loading-indicator" {% endif %}>
+  <div {% if forloop.last and has_next %} hx-get="{% url 'list_detail' custom_list.id %}?page={{ next_page_number }}" hx-trigger="revealed threshold:200px" hx-swap="afterend" hx-include="#filter-form" hx-indicator="#loading-indicator" {% endif %}{% if custom_list.ranked %} data-id="{{ item.id }}" {% if can_drag %}draggable="true"{% endif %}{% endif %}>
+    {% if custom_list.ranked %}<p class="flex items-center gap-2 text-sm text-gray-400">{% if items.has_other_pages %}{% else %}<span class="mr-auto">#{{ forloop.counter }}</span>{% endif %}{% if can_drag %}<button type="button" data-move="-1" class="px-2" aria-label="Move {{ item.title }} up">&uarr;</button><button type="button" data-move="1" class="px-2" aria-label="Move {{ item.title }} down">&darr;</button>{% endif %}</p>{% endif %}
     {% include "app/components/media_card.html" with media=item.media item=item title=item from_grid=True %}
+    {% if item.people %}{% include "social/_people.html" with people=item.people %}{% endif %}
   </div>
 {% endfor %}

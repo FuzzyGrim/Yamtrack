@@ -6,7 +6,6 @@ from drf_spectacular.utils import (
     OpenApiResponse,
     extend_schema,
 )
-from rest_framework import views as drf_views
 from rest_framework.response import Response
 
 from api.exceptions import ApiError
@@ -14,6 +13,7 @@ from api.helpers import get_timeline
 from api.schemas import (
     BadRequestResponse,
 )
+from api.scopes import LibraryView
 from api.serializers import (
     StatisticsResponseSerializer,
 )
@@ -29,7 +29,7 @@ from app.statistics import (
 
 
 # /api/v1/statistics/
-class StatisticsView(drf_views.APIView):
+class StatisticsView(LibraryView):
     """Statistics view."""
 
     serializer_class = StatisticsResponseSerializer

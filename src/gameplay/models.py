@@ -162,6 +162,7 @@ class Achievement(models.Model):
     unlocked_at = models.DateTimeField(null=True, blank=True)
     source = models.CharField(max_length=40, default="manual")
     source_ref = models.CharField(max_length=200, default="")
+    image = models.URLField(max_length=500, blank=True, default="")
 
     class Meta:
         """Unlocked first; an import repeats safely."""

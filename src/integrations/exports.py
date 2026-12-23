@@ -5,9 +5,21 @@ from django.apps import apps
 from django.db.models import Field, Prefetch
 
 from app import helpers
-from app.models import Episode, Item, MediaTypes, Season
+from app.models import Episode, Item, MediaTypes, Season, Status
 
 logger = logging.getLogger(__name__)
+
+# Upstream Yamtrack knows only Completed, In progress, Planning, Paused and Dropped.
+UPSTREAM_STATUS = {
+    Status.BACKLOG: Status.PLANNING,
+    Status.WISHLIST: Status.PLANNING,
+    Status.OWNED: Status.PLANNING,
+    Status.AVAILABLE: Status.PLANNING,
+    Status.ENDLESS: Status.IN_PROGRESS,
+    Status.ACTIVE: Status.IN_PROGRESS,
+    Status.LAPSED: Status.PAUSED,
+    Status.RETIRED: Status.COMPLETED,
+}
 
 
 class Echo:
@@ -18,8 +30,8 @@ class Echo:
         return value
 
 
-def generate_rows(user):
-    """Generate CSV rows."""
+def generate_rows(user, *, yamtrack=False):
+    """Generate CSV rows. With yamtrack, statuses are ones upstream accepts."""
     pseudo_buffer = Echo()
     writer = csv.writer(pseudo_buffer, quoting=csv.QUOTE_ALL)
 
@@ -69,6 +81,10 @@ def generate_rows(user):
             row = [getattr(media.item, field, "") for field in fields["item"]] + [
                 getattr(media, field, "") for field in fields["track"]
             ]
+
+            if yamtrack and "status" in fields["track"]:
+                index = len(fields["item"]) + fields["track"].index("status")
+                row[index] = UPSTREAM_STATUS.get(row[index], row[index])
 
             if media_type == MediaTypes.GAME.value:
                 # calculate index of progress field

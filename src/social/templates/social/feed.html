@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Friends feed - MediaLedger{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Friends feed</h1>
+  <p class="text-sm mb-4"><a class="text-indigo-400 hover:underline" href="{% url 'ml_social' %}">Friends and plans</a></p>
+  {% for e in entries %}{% include "social/_entry.html" with show_owner=True %}{% empty %}<p class="text-gray-400 text-sm">Nothing from friends yet.</p>{% endfor %}
+{% endblock content %}

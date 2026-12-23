@@ -17,6 +17,7 @@
       <button name="theme" value="{{ value }}" class="px-4 py-2 rounded-md border transition-colors {% if user.theme == value %}border-indigo-500 bg-[#39404b] text-white{% else %}border-gray-600 text-gray-300 hover:bg-[#39404b]{% endif %}">{{ label }}</button>
     {% endfor %}
   </form>
+  <p class="mt-2 text-sm"><a class="text-indigo-400 hover:underline" href="{% url 'ml_components' %}">{% trans "Component gallery" %}</a></p>
   <h3 class="mt-6 mb-2 text-sm text-gray-400">{% trans "How ratings are shown" %}</h3>
   <form method="post" action="{% url 'set_rating_scale' %}" class="flex flex-wrap gap-3 text-sm">
     {% csrf_token %}

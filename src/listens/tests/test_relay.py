@@ -22,9 +22,9 @@ class RelayTests(TestCase):
         """Create a user with a token."""
         self.user = get_user_model().objects.create_user("lb", password="p")  # noqa: S106
 
-    def test_submission_is_forwarded_when_a_token_is_set(self):
+    def test_playing_now_is_forwarded_when_a_token_is_set(self):
         """The same body goes on to ListenBrainz; with no token nothing is sent."""
-        body = json.dumps({"listen_type": "single", "payload": [ITEM]})
+        body = json.dumps({"listen_type": "playing_now", "payload": [ITEM]})
         sent = []
         with (
             override_settings(LISTENBRAINZ_TOKEN="t"),  # noqa: S106
@@ -45,7 +45,7 @@ class RelayTests(TestCase):
             override_settings(LISTENBRAINZ_TOKEN=""),
             mock.patch.object(relay.threading, "Thread") as thread,
         ):
-            relay.forward(b"{}")
+            relay.forward(self.user, b"{}")
         thread.assert_not_called()
 
     def test_sync_pages_until_empty(self):

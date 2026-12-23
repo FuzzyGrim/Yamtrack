@@ -71,16 +71,23 @@ def start(user, work):
         PlanItem.objects.filter(
             plan__owner=user, plan__personal=True, work=work
         ).update(done=True)
-        Progress.objects.get_or_create(
+        progress, made = Progress.objects.get_or_create(
             user=user, work=work, mode="default", defaults={"status": "In progress"}
         )
+        if not made and progress.status in LEGACY_STATUSES:
+            progress.status = "In progress"
+            progress.save()
         item = work.item
         if item is not None:
             model = apps.get_model("app", item.media_type.replace("_", "").capitalize())
             with disable_fetch_releases():
-                model.objects.get_or_create(
-                    item=item, user=user, defaults={"status": "In progress"}
-                )
+                rows = list(model.objects.filter(item=item, user=user))
+                if not rows:
+                    model.objects.create(item=item, user=user, status="In progress")
+                for row in rows:
+                    if row.status in LEGACY_STATUSES:
+                        row.status = "In progress"
+                        row.save()
 
 
 def _legacy_models():

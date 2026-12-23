@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Taste{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">Taste</h1>
+  <p class="text-sm text-gray-400 mb-3">Average of your own ratings. Worked out here, sent nowhere.</p>
+  {% for g in groups %}
+    <h2 class="text-lg font-semibold mt-4">{{ g.name }}</h2>
+    <ul class="text-sm space-y-0.5">
+      {% for r in g.rows %}<li>{{ r.label }}: {{ r.average }} <span class="text-gray-500">from {{ r.n }}</span></li>{% endfor %}
+    </ul>
+  {% empty %}<p class="text-gray-400">Rate something first: open any title and give it a score. After a handful this page shows which kinds, facets and years you rate highest. <a class="text-indigo-400 hover:underline" href="{% url 'ml_library' %}">Open your library</a></p>{% endfor %}
+{% endblock content %}

@@ -6,11 +6,11 @@ This page lists the practices MediaLedger follows as a public open source reposi
 
 | Item | Status | Where |
 |---|---|---|
-| README with purpose, status, install, licence | Done | [README.md](../../README.md) |
-| Licence | Done | [LICENSE](../../LICENSE) (AGPL-3.0), [NOTICE](../../NOTICE) credits Yamtrack |
-| Code of conduct | Done | [CODE_OF_CONDUCT.md](../../CODE_OF_CONDUCT.md) (Contributor Covenant 2.1) |
-| Contributing guide | Done | [CONTRIBUTING.md](../../CONTRIBUTING.md) |
-| Security policy | Done | [SECURITY.md](../../SECURITY.md) |
+| README with purpose, status, install, licence | Done | [README.md](https://github.com/darthdemono/MediaLedger/blob/main/README.md) |
+| Licence | Done | [LICENSE](https://github.com/darthdemono/MediaLedger/blob/main/LICENSE) (AGPL-3.0), [NOTICE](https://github.com/darthdemono/MediaLedger/blob/main/NOTICE) credits Yamtrack |
+| Code of conduct | Done | [CODE_OF_CONDUCT.md](https://github.com/darthdemono/MediaLedger/blob/main/CODE_OF_CONDUCT.md) (Contributor Covenant 2.1) |
+| Contributing guide | Done | [CONTRIBUTING.md](https://github.com/darthdemono/MediaLedger/blob/main/CONTRIBUTING.md) |
+| Security policy | Done | [SECURITY.md](https://github.com/darthdemono/MediaLedger/blob/main/SECURITY.md) |
 | Issue and pull request templates | Done | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` |
 | Code owners | Done | `.github/CODEOWNERS` |
 | Description and topics | Done | repository settings |

@@ -19,3 +19,6 @@ TESTING = True
 
 # Steam API key for testing
 STEAM_API_KEY = "test_steam_api_key"
+
+# Older tests sign in with User.token; apikeys tests cover the default (off).
+ML_LEGACY_TOKEN = True

@@ -37,7 +37,7 @@ class CustomListManager(models.Manager):
     def get_user_lists_with_stats(self, user, search=""):
         """Return user lists annotated with items_count and latest_update."""
         return self.get_user_lists(user, search=search).annotate(
-            items_count=Count("items", distinct=True),
+            items_count=Count("items", distinct=True) + Count("songs", distinct=True),
             latest_update=Subquery(
                 CustomListItem.objects.filter(
                     custom_list=OuterRef("pk"),
@@ -94,7 +94,25 @@ class CustomListManager(models.Manager):
 class CustomList(models.Model):
     """Model for custom lists."""
 
+    class Kind(models.TextChoices):
+        """What a list holds. An empty kind takes anything."""
+
+        ANY = "", "Anything"
+        TV = "tv", "TV shows"
+        MOVIE = "movie", "Movies"
+        ANIME = "anime", "Anime"
+        MANGA = "manga", "Manga"
+        GAME = "game", "Games"
+        BOOK = "book", "Books"
+        COMIC = "comic", "Comics"
+        BOARDGAME = "boardgame", "Board games"
+        MUSIC = "music", "Music playlist"
+
+    kind = models.CharField(
+        "type", max_length=10, choices=Kind, default=Kind.ANY, blank=True
+    )
     name = models.CharField(max_length=255)
+    ranked = models.BooleanField("ranked, drag to order", default=False)
     description = models.TextField(blank=True, default="")
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     collaborators = models.ManyToManyField(
@@ -135,6 +153,13 @@ class CustomList(models.Model):
     def user_can_manage_collaborators(self, user):
         """Check if the user can change the collaborators of the list."""
         return self.owner == user
+
+    def accepts(self, item):
+        """Return True when this kind of list takes this title."""
+        media_type = item.media_type
+        if media_type in ("season", "episode"):
+            media_type = "tv"
+        return self.kind in ("", media_type)
 
     def add_item(self, item):
         """Add an item at the end of the list, and return its list item.
@@ -285,6 +310,8 @@ class CustomListItem(models.Model):
     custom_list = models.ForeignKey(CustomList, on_delete=models.CASCADE)
     list_item_id = models.PositiveIntegerField(null=True, blank=True)
     date_added = models.DateTimeField(auto_now_add=True)
+    # place in a ranked list; list_item_id stays the stable API id
+    position = models.PositiveIntegerField(null=True, blank=True)
 
     objects = CustomListItemManager()
 
@@ -331,3 +358,27 @@ class CustomListItem(models.Model):
                 ).update(list_item_id=F("list_item_id") - 1)
 
         return result
+
+
+class ListSong(models.Model):
+    """A song on a music playlist."""
+
+    custom_list = models.ForeignKey(
+        CustomList, on_delete=models.CASCADE, related_name="songs"
+    )
+    track = models.ForeignKey("listens.Track", on_delete=models.CASCADE)
+    date_added = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        """A song once per playlist, in the order added."""
+
+        ordering = ["date_added", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["custom_list", "track"], name="lists_listsong_once"
+            )
+        ]
+
+    def __str__(self):
+        """Name the song and its playlist."""
+        return f"{self.track} on {self.custom_list}"

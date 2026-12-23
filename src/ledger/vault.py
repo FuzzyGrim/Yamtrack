@@ -6,12 +6,14 @@ still has that stamp; a file written against older state is reported as a confli
 instead of overwriting newer changes (ADR-12: stamps, never file modification time).
 """
 
+import hashlib
 import json
 import re
 import zipfile
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
 
+from django.apps import apps
 from django.utils import timezone
 
 from catalog.models import Work
@@ -21,7 +23,19 @@ from relations.models import Relation
 
 FRONT = re.compile(r"\A---\n(.*?)\n---\n?(.*)\Z", re.DOTALL)
 LINKS = "\n## Links"
-KEYS = ("title", "ml_id", "ml_version", "kind", "status", "rating", "spoiler", "tags")
+# the notes of the tracker entry, apart from the review above them
+NOTES = "\n## Entry notes"
+KEYS = (
+    "title",
+    "ml_id",
+    "ml_version",
+    "kind",
+    "status",
+    "rating",
+    "spoiler",
+    "tags",
+    "notes_hash",
+)
 
 
 def _slug(text):
@@ -40,6 +54,19 @@ def _state(user, work_id):
         user=user, work_id=work_id, experience__isnull=True
     ).first()
     return progress, opinion, _stamp(progress, opinion)
+
+
+def _entry(user, work):
+    """Return the user's newest tracker entry for a work, or None."""
+    item = work.item if work.item_id else None
+    if item is None or item.media_type == "episode":
+        return None
+    model = apps.get_model("app", item.media_type)
+    return model.objects.filter(user=user, item=item).order_by("-created_at").first()
+
+
+def _hash(text):
+    return hashlib.sha256(text.strip().encode()).hexdigest()[:16]
 
 
 def tracked_work_ids(user):
@@ -72,8 +99,8 @@ def _preload(user, ids):
     return progress, opinions, links
 
 
-def render(work, progress, opinion, links):
-    """Return (path, text) for one work."""
+def render(work, progress, opinion, links, notes=None):
+    """Return (path, text) for one work; notes is None without a tracker entry."""
     stamp = _stamp(progress, opinion)
     ids = ", ".join(f"{e.namespace}:{e.value}" for e in work.external_ids.all())
     rating = opinion.rating if opinion and opinion.rating is not None else ""
@@ -93,8 +120,12 @@ def render(work, progress, opinion, links):
         "---",
         "",
     ]
+    if notes is not None:
+        head.insert(-2, f"notes_hash: {_hash(notes)}")
     body = (opinion.review_md if opinion else "") or ""
     text = "\n".join(head) + body + "\n"
+    if notes is not None and notes.strip():
+        text += NOTES + "\n\n" + notes.strip() + "\n"
     if links:
         text += LINKS + "\n\n" + "\n".join(links) + "\n"
     return f"{work.kind}/{_slug(work.title)}-{work.id}.md", text
@@ -109,11 +140,13 @@ def export_vault(user):
     works = Work.objects.order_by("kind", "title").prefetch_related("external_ids")
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         for work in _each(works, "id__in", ids):
+            entry = _entry(user, work)
             path, text = render(
                 work,
                 progress.get(work.id),
                 opinions.get(work.id),
                 links.get(work.id, []),
+                entry.notes if entry else None,
             )
             archive.writestr(path, text)
             index.append(f"- [[{work.title}]] ({work.kind})")
@@ -148,8 +181,30 @@ def import_vault(user, data):
             if "ml_id" not in meta or "ml_version" not in meta:
                 counts["skipped"] += 1
                 continue
-            _apply(user, meta, match.group(2).split(LINKS)[0].strip("\n"), counts, name)
+            body = match.group(2).split(LINKS)[0]
+            review, _, notes = body.partition(NOTES)
+            _apply(user, meta, review.strip("\n"), counts, name)
+            if "notes_hash" in meta:
+                _apply_notes(user, meta, notes.strip(), counts, name)
     return counts
+
+
+def _apply_notes(user, meta, notes, counts, name):
+    """Take edited notes back unless they changed here since the export."""
+    work = Work.objects.filter(pk=meta["ml_id"]).select_related("item").first()
+    entry = _entry(user, work) if work else None
+    if entry is None or notes == entry.notes.strip():
+        return
+    stamp = str(meta["notes_hash"])
+    # an untouched section must not undo a newer note
+    if _hash(notes) == stamp:
+        return
+    if _hash(entry.notes) != stamp:
+        counts["conflicts"].append(name)
+        return
+    entry.notes = notes
+    entry.save(update_fields=["notes"])
+    counts["notes"] = counts.get("notes", 0) + 1
 
 
 def _apply(user, meta, body, counts, name):

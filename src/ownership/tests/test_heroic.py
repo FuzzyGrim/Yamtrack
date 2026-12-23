@@ -23,6 +23,8 @@ class HeroicTests(TestCase):
         )
         rows = heroic.parse_heroic(text)
         self.assertEqual([r["store"] for r in rows], ["epic", "gog"])
+        gog = json.dumps({"games": [{"app_name": "D", "title": "G", "runner": "gog"}]})
+        self.assertEqual([r["store"] for r in heroic.parse_heroic(gog)], ["gog"])
 
     def test_upload_and_missing_legendary(self):
         """The import page takes a heroic file; the live run explains a missing tool."""

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n app_tags %}
+{% block title %}{% trans "Guest ratings" %}{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">{% trans "Guest ratings" %}</h1>
+  <p class="text-sm text-gray-400 mb-4">{% trans "Open a title on your public page to get a rating link for a guest." %}</p>
+  <ul class="text-sm space-y-1 max-w-xl">
+    {% for row in rows %}
+      <li class="flex justify-between gap-3 rounded bg-[#2a2f35] px-3 py-2"><span class="truncate">{{ row.item.title }}</span><span class="shrink-0 text-gray-400">{{ row.name }}: {{ row.score|score_text:user }}, {{ row.created_at|date:"Y-m-d" }}</span></li>
+    {% empty %}<li class="text-gray-400">{% trans "No guest has rated anything yet." %}</li>{% endfor %}
+  </ul>
+{% endblock content %}

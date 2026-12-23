@@ -6,6 +6,9 @@ __pycache__
 src/staticfiles
 site
 src/db/db.sqlite3
+src/db/cache/
+src/db/posters/
+src/db/secret_key
 db.sqlite3-shm
 db.sqlite3-wal
 .vscode/launch.json

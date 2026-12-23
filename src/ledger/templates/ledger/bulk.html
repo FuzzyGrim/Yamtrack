@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Bulk edit{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Bulk edit</h1>
+  {% for m in messages %}<p class="mb-2 text-sm text-amber-400" role="status">{{ m }}</p>{% endfor %}
+  <form method="post" class="space-y-3 text-sm mb-6">{% csrf_token %}
+    <fieldset class="flex flex-wrap gap-2"><legend class="font-medium mb-1">Which titles</legend>
+      <select name="kind" aria-label="Kind" class="bg-[#2c3136] rounded px-2 py-1"><option value="">Any kind</option>{% for v, l in kinds %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+      <select name="status" aria-label="Current status" class="bg-[#2c3136] rounded px-2 py-1"><option value="">Any status</option>{% for v, l in statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+      <input name="title" placeholder="Words in the title" aria-label="Words in the title" class="bg-[#2c3136] rounded px-2 py-1">
+      <input name="tag" placeholder="Has the tag" aria-label="Has the tag" class="bg-[#2c3136] rounded px-2 py-1">
+    </fieldset>
+    <fieldset class="flex flex-wrap gap-2"><legend class="font-medium mb-1">Set</legend>
+      <select name="set_status" aria-label="New status" class="bg-[#2c3136] rounded px-2 py-1"><option value="">Status: keep</option>{% for v, l in statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+      <select name="set_rating" aria-label="New rating in stars" class="bg-[#2c3136] rounded px-2 py-1"><option value="">Rating: keep</option>{% for v in ratings %}<option value="{{ v }}">{{ v }} stars</option>{% endfor %}</select>
+      <select name="set_visibility" aria-label="Who can see them" class="bg-[#2c3136] rounded px-2 py-1"><option value="">Visibility: keep</option>{% for v in audiences %}<option value="{{ v }}">{{ v|capfirst }}</option>{% endfor %}</select>
+      <input name="set_tag" maxlength="40" placeholder="Add a tag" aria-label="Add a tag" class="bg-[#2c3136] rounded px-2 py-1">
+    </fieldset>
+    <button class="bg-indigo-600 rounded px-3 py-1">Preview</button>
+  </form>
+  {% if plan %}
+    <section class="rounded-lg bg-[#2c3136] p-4 text-sm mb-6">
+      <h2 class="font-medium mb-2">{{ plan.changes|length }} changes, {{ plan.get_state_display }}</h2>
+      <ul class="max-h-96 overflow-y-auto mb-3">{% for c in preview %}<li>{{ c.title }}: {{ c.field }} {{ c.old|default_if_none:"none" }} to {{ c.new|default_if_none:"private" }}</li>{% empty %}<li class="text-gray-400">Nothing would change.</li>{% endfor %}</ul>
+      {% if plan.state == "planned" and plan.changes %}
+        <form method="post" action="{% url 'ml_bulk_run' plan.id 'apply' %}" class="flex gap-3 items-center">{% csrf_token %}
+          {% if needs_yes %}<label><input type="checkbox" name="confirm" required> Yes, change all of them</label>{% endif %}
+          <button class="bg-indigo-600 rounded px-3 py-1">Apply</button>
+        </form>
+      {% elif plan.state == "applied" %}
+        <form method="post" action="{% url 'ml_bulk_run' plan.id 'undo' %}">{% csrf_token %}<button class="bg-[#39404b] rounded px-3 py-1">Undo all of it</button></form>
+      {% endif %}
+    </section>
+  {% endif %}
+  <h2 class="font-medium mb-2">Recent bulk edits</h2>
+  <ul class="text-sm">{% for p in recent %}<li><a class="text-indigo-400 hover:underline" href="?plan={{ p.id }}">{{ p.created_at|date:"d-m-Y H:i" }}</a>, {{ p.changes|length }} changes, {{ p.get_state_display }}</li>{% empty %}<li class="text-gray-400">None yet.</li>{% endfor %}</ul>
+{% endblock content %}

@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Log in MediaLedger",
+  "version": "1.0.0",
+  "description": "Send the page you are on to your MediaLedger search.",
+  "permissions": ["activeTab", "storage"],
+  "background": { "service_worker": "background.js", "scripts": ["background.js"] },
+  "action": { "default_title": "Log this page in MediaLedger" },
+  "options_ui": { "page": "options.html" }
+}

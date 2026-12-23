@@ -10,6 +10,10 @@ from gameplay.models import Achievement
 
 TIMEOUT = 20
 STEAM = "https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/"
+STEAM_GLOBAL = (
+    "https://api.steampowered.com/ISteamUserStats/"
+    "GetGlobalAchievementPercentagesForApp/v2/"
+)
 RETRO = "https://retroachievements.org/API/API_GetGameInfoAndUserProgress.php"
 
 
@@ -63,6 +67,20 @@ def achievements_json(user, work, text, source="file"):
     return achievements(user, work, rows, source)
 
 
+def steam_rarity(appid, get=requests.get):
+    """Return {achievement: percent of players}; empty when Steam will not say."""
+    try:
+        response = get(STEAM_GLOBAL, params={"gameid": appid}, timeout=TIMEOUT)
+        response.raise_for_status()
+        rows = response.json().get("achievementpercentages", {})
+        return {
+            a["name"]: round(float(a["percent"]), 2)
+            for a in rows.get("achievements", [])
+        }
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        return {}
+
+
 def steam_achievements(user, work, appid, steam_id, get=requests.get):
     """Fetch a game's achievements for a Steam user with the server's API key."""
     key = settings.STEAM_API_KEY
@@ -79,8 +97,10 @@ def steam_achievements(user, work, appid, steam_id, get=requests.get):
     if not stats.get("success", True):
         msg = stats.get("error", "Steam returned no achievements")
         raise ValueError(msg)
+    rarity = steam_rarity(appid, get)
     rows = [
         {
+            "rarity": rarity.get(a.get("apiname")),
             "ref": a.get("apiname"),
             "name": a.get("name") or a.get("apiname"),
             "description": a.get("description", ""),

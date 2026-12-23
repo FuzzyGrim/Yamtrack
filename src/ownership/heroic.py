@@ -22,7 +22,11 @@ def parse_heroic(text):
     Each game has app_name and title; runner (legendary, gog, nile) picks the store.
     """
     data = json.loads(text)
-    games = data.get("library", []) if isinstance(data, dict) else data
+    # Epic and Amazon caches use "library", the GOG cache uses "games".
+    if isinstance(data, dict):
+        games = data.get("library") or data.get("games") or []
+    else:
+        games = data
     rows = []
     for game in games:
         title = game.get("title") or game.get("app_title")

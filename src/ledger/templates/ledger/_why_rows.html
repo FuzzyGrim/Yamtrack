@@ -1,0 +1,2 @@
+{% load i18n %}
+<ul>{% for when, value, source in rows %}<li>{{ when|date:"Y-m-d H:i" }}: {{ value|default_if_none:"-" }}{% if source %} ({{ source }}){% endif %}</li>{% empty %}<li>{% trans "No history for this number." %}</li>{% endfor %}</ul>

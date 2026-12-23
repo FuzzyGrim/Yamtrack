@@ -1,0 +1,17 @@
+{% extends "app/visitor_base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Wishlist" %} - {{ target_user.username }}{% endblock title %}
+{% block content %}
+  <h1 class="text-3xl font-bold mb-1">{% trans "Wishlist" %}</h1>
+  <p class="text-gray-400 text-sm mb-4">{% if mine %}{% trans "Visitors can claim a gift here; you are not told which." %}{% else %}{% trans "Claim one so nobody else gives it too." %}{% endif %}</p>
+  <ul class="space-y-2 max-w-xl">
+    {% for item, taken in rows %}
+      <li class="flex items-center gap-3 rounded bg-[#2a2f35] px-3 py-2">
+        <img src="{{ item.image }}" alt="" loading="lazy" class="w-10 aspect-2/3 rounded object-cover">
+        <span class="flex-1 truncate">{{ item.title }}</span>
+        {% if taken %}<span class="text-sm text-gray-400">{% trans "Claimed" %}</span>
+        {% elif not mine %}<form method="post">{% csrf_token %}<input type="hidden" name="item" value="{{ item.id }}"><button class="rounded bg-indigo-600 px-3 py-1 text-sm">{% trans "I will get it" %}</button></form>{% endif %}
+      </li>
+    {% empty %}<li class="text-gray-400">{% trans "Nothing on the list right now." %}</li>{% endfor %}
+  </ul>
+{% endblock content %}

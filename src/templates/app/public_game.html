@@ -1,0 +1,68 @@
+{% extends "app/visitor_base.html" %}
+{% load i18n app_tags title_tags %}
+{% block title %}{{ entry.item.title }} - {{ target_user.username }}{% endblock title %}
+{% block extra_head %}
+  <meta property="og:title" content="{{ entry.item.title }} - {{ target_user.username }}">
+  <meta property="og:image" content="{{ entry.item.image }}">
+  <meta name="description" content="{{ facts.synopsis|default:entry.item.title|truncatechars:200 }}">
+  <meta property="og:description" content="{{ facts.synopsis|default:entry.item.title|truncatechars:200 }}">
+{% endblock extra_head %}
+{% block content %}
+  <script type="application/ld+json">{{ ld|safe }}</script>
+  <p class="mb-4 text-sm"><a class="text-indigo-300 hover:underline" href="{% url 'medialist' target_user.username entry.item.media_type %}">&larr; {{ target_user.username }} {{ entry.item.media_type|media_type_readable_plural }}</a></p>
+  <div class="ml-work-backdrop ml-work-backdrop-blur" style="background-image: url('{{ entry.item.image|escape }}')"></div>
+  <div class="flex flex-col md:flex-row gap-6 px-4">
+    <img src="{{ entry.item.image }}" alt="{{ entry.item.title }}" class="w-48 aspect-2/3 rounded-lg shadow-lg bg-[#2a2f35] object-cover self-start">
+    <div class="flex-1 min-w-0">
+      <h1 class="text-3xl font-bold">{% shown_title entry.item entry.item.title %}</h1>
+      {% if facts.year or facts.genres %}<p class="text-sm text-gray-400">{{ facts.year }}{% if facts.year and facts.genres %} &middot; {% endif %}{{ facts.genres|join:", " }}</p>{% endif %}
+      {% if franchises %}<p class="text-sm text-gray-400">{% trans "Part of" %} {% for f in franchises %}<a class="text-indigo-400 hover:underline" href="{% url 'public_franchise' target_user.username f.id %}">{{ f.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+      {% if holdings %}<p class="mt-1 flex flex-wrap gap-1">{% for form in holdings %}<span class="ml-os">{{ form }}</span>{% endfor %}</p>{% endif %}
+      {% if facts.synopsis %}<p class="mt-3 text-sm text-gray-300 max-w-3xl">{{ facts.synopsis }}</p>{% endif %}
+      {% if request.user == target_user and entry.item.media_type == "game" %}
+        <p class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <a class="ml-add" href="{{ entry.item|media_url }}">{% trans "Edit this game: track, records, playthroughs" %}</a>
+          {% include "app/components/game_hide.html" with item=entry.item hidden=entry.hidden %}
+        </p>
+      {% endif %}
+      {% for e in entries %}
+      <p class="mt-1 text-sm font-medium {{ e.status|status_color }}">{{ e.status }}{% if e.score is not None %} <span class="text-gray-300">&middot; {{ e.score|score_text:target_user }}</span>{% with src=e|source_tag:"score" %}{% if src %} <span class="text-xs text-gray-400">({{ src }})</span>{% endif %}{% endwith %}{% if request.user == target_user %} {% include "ledger/_why.html" with entry=e field="score" %}{% endif %}{% endif %}{% if e.progress %} <span class="text-gray-300">&middot; {{ e|shown_progress:user }}{% if media_type == "tv" or media_type == "anime" or media_type == "season" %} {% trans "episodes" %}{% elif media_type == "manga" %} {% trans "chapters" %}{% elif media_type == "book" or media_type == "comic" %} {% trans "pages" %}{% endif %}</span>{% endif %}{% if e.progress %}{% with src=e|source_tag:"progress" %}{% if src %} <span class="text-xs text-gray-400">({{ src }})</span>{% endif %}{% endwith %}{% if request.user == target_user %} {% include "ledger/_why.html" with entry=e field="progress" %}{% endif %}{% endif %}{% if entries|length > 1 %} <span class="text-gray-500">&middot; {% if forloop.first %}latest{% elif forloop.last %}first{% else %}entry {{ forloop.revcounter }}{% endif %}</span>{% endif %}</p>
+      {% if show_dates %}{% if e.start_date or e.end_date or e|rough_start or e|rough_end %}<dl class="ml-rec-fields mt-2">{% if e|rough_start %}<div><dt>{% trans "Started" %}</dt><dd>{{ e|rough_start }}</dd></div>{% elif e.start_date %}<div><dt>{% trans "Started" %}</dt><dd>{{ e.start_date|date:"Y-m-d" }}</dd></div>{% endif %}{% if e|rough_end %}<div><dt>{% trans "Ended" %}</dt><dd>{{ e|rough_end }}</dd></div>{% elif e.end_date %}<div><dt>{% trans "Ended" %}</dt><dd>{{ e.end_date|date:"Y-m-d" }}</dd></div>{% endif %}</dl>{% endif %}{% endif %}
+      {% if e.notes %}{% if spoiler %}<details class="mt-3"><summary class="cursor-pointer text-sm text-gray-400">{% trans "You have not finished this: show the notes anyway" %}</summary>{% endif %}<div class="mt-3 bg-[#2a2f35] rounded-xl p-4"><h2 class="font-semibold mb-2">{% trans "Notes" %}</h2><div class="ml-md">{{ e.notes|md }}</div></div>{% if spoiler %}</details>{% endif %}{% endif %}
+      {% endfor %}
+      {% if seasons %}
+        <section class="mt-4">
+          <h2 class="font-semibold mb-2">{% trans "Seasons" %}</h2>
+          {% for s in seasons %}
+            <div class="mb-2 text-sm">
+              <span class="font-medium">S{{ s.item.season_number }}</span>
+              <span class="{{ s.status|status_color }}">{{ s.status }}</span>
+              {% if s.score is not None %}<span class="text-gray-300">&middot; {{ s.score|score_text:target_user }}</span>{% endif %}
+              {% if s.notes %}{% if spoiler %}<details><summary class="cursor-pointer text-xs text-gray-400">{% trans "Possible spoilers" %}</summary>{% endif %}<div class="ml-md text-gray-300">{{ s.notes|md }}</div>{% if spoiler %}</details>{% endif %}{% endif %}
+            </div>
+          {% endfor %}
+        </section>
+      {% endif %}
+      {% title_extras entry.item target_user %}
+      {% if oses %}<p class="mt-2 flex flex-wrap gap-1">{% for o in oses %}<span class="ml-os">{{ o }}</span>{% endfor %}</p>{% endif %}
+      {% include "gameplay/_public_ranks.html" %}
+      <div class="mt-5 space-y-3">
+        {% for rec in records %}
+          <article class="ml-rec">
+            <header class="flex items-center gap-2"><span class="ml-rec-kind">{{ rec.get_kind_display }}</span><h3 class="font-semibold text-white mr-auto">{{ rec.title|default:"Untitled" }}</h3>{% if rec.happened_on and show_dates %}<time class="text-xs text-gray-500">{{ rec.happened_on|date:"Y-m-d" }}</time>{% endif %}</header>
+            {% if rec.fields %}<dl class="ml-rec-fields">{% for name, value in rec.fields %}{% if value %}<div><dt>{{ name }}</dt><dd>{% field_display name value %}</dd></div>{% endif %}{% endfor %}</dl>{% endif %}
+            {% if rec.text %}<div class="ml-md ml-rec-text">{{ rec.text|md }}</div>{% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% if guest_link %}
+    <p class="mt-6 text-sm text-gray-400">{% trans "Guest rating link, works for a week:" %} <input readonly value="{{ guest_link }}" onfocus="this.select()" aria-label="{% trans 'Guest rating link' %}" class="w-full max-w-xl rounded bg-[#39404b] px-3 py-1 text-white"></p>
+  {% endif %}
+  <form class="mt-6 flex flex-wrap gap-2 text-sm" x-data="{ home: '' }"
+        @submit.prevent="if (/^https?:\/\//.test(home)) location.href = home.replace(/\/+$/, '') + '/share?title=' + encodeURIComponent('{{ entry.item.title|escapejs }}')">
+    <input x-model="home" type="url" required placeholder="https://your-medialedger" aria-label="{% trans 'Your MediaLedger address' %}" class="rounded bg-[#39404b] px-3 py-1">
+    <button class="rounded bg-indigo-600 px-3 py-1">{% trans "Add to my list" %}</button>
+  </form>
+{% endblock content %}

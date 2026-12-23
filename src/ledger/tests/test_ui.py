@@ -46,6 +46,8 @@ class PageTests(TestCase):
     def setUp(self):
         """Create and log in a user."""
         self.user = get_user_model().objects.create_user("u", password="x")  # noqa: S106
+        self.user.nav_prefs = {"_empty": "show"}
+        self.user.save()
         self.client.force_login(self.user)
 
     def test_sidebar_groups(self):
@@ -54,16 +56,20 @@ class PageTests(TestCase):
         for label in (
             "Watch",
             "Play",
-            "Read",
+            "Visual books",
+            "Reading",
             "Listen",
+            "Sports",
             "Events",
-            "Video",
             "Collection",
         ):
             self.assertIn(f">{label}<", page)
         for sub in ("Diary", "Videos", "Matches", "Franchises", "Friends and plans"):
             self.assertIn(sub, page)
         self.assertNotIn("Browse comics and books", page)
+        for sub in ("Anime Shows", "Anime Movies", "Anime Seasons", "TV Seasons"):
+            self.assertIn(sub, page)
+        self.assertNotIn("Anime Specials", page)
 
     def test_my_pages_use_the_main_shell(self):
         """Friends, events and library are not settings pages any more."""

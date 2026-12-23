@@ -121,6 +121,19 @@
           </div>
         </div>
 
+        <label class="flex items-center gap-2 text-sm text-gray-200">
+          <input type="checkbox" name="notify_on_completion" {% if form.notify_on_completion.value %}checked{% endif %}>
+          {% trans "Notify when I finish something (a json:// URL above makes this a webhook)" %}
+        </label>
+        <label class="flex items-center gap-2 text-sm text-gray-200">
+          <input type="checkbox" name="weekly_digest" {% if form.weekly_digest.value %}checked{% endif %}>
+          {% trans "Send a weekly summary of my listening" %}
+        </label>
+        <label class="flex items-center gap-2 text-sm text-gray-200">
+          <input type="checkbox" name="evening_checkin" {% if form.evening_checkin.value %}checked{% endif %}>
+          {% trans "Ask me in the evening if I logged nothing today" %}
+        </label>
+
         <div class="pt-4 border-t border-gray-700 flex justify-between">
           <a href="{% url 'test_notification' %}"
              class="flex items-center px-4 py-2 bg-[#39404b] text-white rounded-md hover:bg-[#454d5a] transition-colors text-sm cursor-pointer">
@@ -133,6 +146,24 @@
             {% trans "Save Settings" %}
           </button>
         </div>
+      </form>
+    </div>
+
+    <div class="bg-[#2a2f35] rounded-lg p-6" id="catch-up">
+      <h2 class="text-xl font-semibold mb-2">{% trans "Weekly catch-up" %}</h2>
+      <p class="text-sm text-gray-400 mb-3">
+        {% trans "New and coming releases in franchises you follow, sent to the addresses above. The same choices shape the Catch up page." %}
+      </p>
+      <form method="post" action="{% url 'catch_up_settings' %}" class="space-y-3 text-sm">
+        {% csrf_token %}
+        {% for field in catch_up_form %}
+          <div class="flex flex-wrap items-center gap-3">
+            {{ field.label_tag }} {{ field }}
+          </div>
+        {% endfor %}
+        <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 cursor-pointer">
+          {% trans "Save catch-up" %}
+        </button>
       </form>
     </div>
 

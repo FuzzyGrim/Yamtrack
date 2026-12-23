@@ -18,6 +18,7 @@ class Event(models.Model):
 
     type = models.CharField(max_length=10, choices=Type.choices, default=Type.MATCH)
     title = models.CharField(max_length=200)
+    sport = models.CharField(max_length=40, blank=True, default="")
     competition = models.CharField(max_length=120, blank=True, default="")
     season = models.CharField(max_length=40, blank=True, default="")
     venue = models.CharField(max_length=200, blank=True, default="")
@@ -61,6 +62,8 @@ class Attendance(models.Model):
     status = models.CharField(max_length=10, choices=Status.choices)
     rating = models.DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)
     note = models.TextField(blank=True, default="")
+    moments = models.TextField(blank=True, default="")  # "12:34 goal", one a line
+    classic = models.BooleanField(default=False)
 
     class Meta:
         """Model options."""
@@ -68,5 +71,31 @@ class Attendance(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["user", "event"], name="sports_attendance_unique"
+            )
+        ]
+
+
+class Follow(models.Model):
+    """A competition or team whose fixtures one user wants."""
+
+    class Kind(models.TextChoices):
+        """What is followed."""
+
+        COMPETITION = "competition", "Competition"
+        TEAM = "team", "Team"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+    name = models.CharField(max_length=120)
+    sport = models.CharField(max_length=40, blank=True, default="")
+    sportsdb_id = models.CharField(max_length=12, blank=True, default="")
+
+    class Meta:
+        """Model options."""
+
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "kind", "name"], name="sports_follow_unique"
             )
         ]

@@ -1,0 +1,1 @@
+<button type="button" id="game-hide-{{ item.id }}" class="ml-add" hx-post="{% url 'game_hide' item.id %}" hx-swap="outerHTML" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' title="Hidden games stay on your list but are not shown publicly">{% if hidden %}Hidden from public pages: show{% else %}Public: hide this game{% endif %}</button>

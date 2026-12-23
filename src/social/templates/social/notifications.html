@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Notifications - MediaLedger{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">Notifications</h1>
+  <p class="text-sm mb-4"><a class="text-indigo-400 hover:underline" href="{% url 'ml_social' %}">Friends and plans</a></p>
+  <form method="post" class="mb-4">{% csrf_token %}<button class="bg-indigo-600 rounded px-3 py-1 text-sm">Mark all read</button></form>
+  <ul class="text-sm space-y-2">
+    {% for n in notifications %}
+      <li class="{% if n.read %}text-gray-400{% else %}font-semibold{% endif %}">{% if n.url %}<a class="hover:underline" href="{{ n.url }}">{{ n.text }}</a>{% else %}{{ n.text }}{% endif %} <span class="text-gray-500 text-xs">{{ n.created_at|date:"j M H:i" }}</span></li>
+    {% empty %}<li class="text-gray-400">Nothing yet.</li>{% endfor %}
+  </ul>
+{% endblock content %}

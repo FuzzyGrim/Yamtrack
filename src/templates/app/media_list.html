@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "app/visitor_base.html" %}
 {% load static %}
 {% load app_tags %}
 {% load i18n %}
@@ -12,10 +12,11 @@
   <h1 class="text-3xl font-bold mb-6">
     {% if request.user != target_user %}{{ target_user.username }}'s{% endif %}
     {{ media_type|media_type_readable_plural }}
+    {% if request.user == target_user %}{% if media_type == "season" %}{% include "app/components/add_button.html" with add_type="tv" %}{% else %}{% include "app/components/add_button.html" with add_type=media_type %}{% endif %}{% endif %}
   </h1>
   {% if fell_back_from %}<p class="mb-4 text-sm text-amber-300">{% blocktrans with status=fell_back_from %}Nothing is marked {{ status }}, so everything is shown.{% endblocktrans %}</p>{% endif %}
 
-  <div x-data="{ sort: '{{ current_sort }}', status: '{{ current_status }}', layout: '{{ current_layout }}', search: '{{ request.GET.search|default:'' }}', statusLabels: { {% for value, label in status_choices %} '{{ value }}': '{{ label }}' {% if not forloop.last %},{% endif %}  {% endfor %} }, sortLabels: { {% for value, label in sort_choices %} '{{ value }}': '{{ label }}' {% if not forloop.last %},{% endif %}  {% endfor %} } }">
+  <div x-data="{ sort: '{{ current_sort }}', status: '{{ current_status }}', layout: '{{ current_layout }}', search: '{{ request.GET.search|escapejs }}', statusLabels: { {% for value, label in status_choices %} '{{ value }}': '{{ label }}' {% if not forloop.last %},{% endif %}  {% endfor %} }, sortLabels: { {% for value, label in sort_choices %} '{{ value }}': '{{ label }}' {% if not forloop.last %},{% endif %}  {% endfor %} } }">
 
     <!-- Form to manage state -->
     <form id="filter-form" class="hidden">
@@ -23,6 +24,7 @@
       <input type="hidden" name="status" x-model="status">
       <input type="hidden" name="search" x-model="search">
       <input type="hidden" name="layout" x-model="layout">
+      {% for key, value in facet_active.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
     </form>
 
     <div class="flex flex-col md:flex-row gap-4 mb-6">
@@ -105,20 +107,44 @@
 
         <!-- Layout Toggle -->
         <div class="flex rounded-md overflow-hidden border border-gray-700">
-          <a :href="`{% url 'medialist' target_user.username media_type %}?${search ? 'search=' + search + '&' : ''}${status !== 'all' ? 'status=' + status + '&' : ''}${sort !== 'score' ? 'sort=' + sort + '&' : ''}layout=grid`"
+          <a :href="`{% url 'medialist' target_user.username media_type %}?${search ? 'search=' + search + '&' : ''}${status !== 'all' ? 'status=' + status + '&' : ''}${sort !== 'score' ? 'sort=' + sort + '&' : ''}{{ facet_query }}&layout=grid`"
              class="p-2 cursor-pointer"
              :class="layout === 'grid' ? 'bg-indigo-600 text-white' : 'bg-[#39404b] hover:bg-[#454d5a]'"
              title="{% trans 'Grid View' %}"
              @click="layout = 'grid'">{% include "app/icons/four-square.svg" with classes="w-5 h-5" %}</a>
-          <a :href="`{% url 'medialist' target_user.username media_type %}?${search ? 'search=' + search + '&' : ''}${status !== 'all' ? 'status=' + status + '&' : ''}${sort !== 'score' ? 'sort=' + sort + '&' : ''}layout=table`"
+          <a :href="`{% url 'medialist' target_user.username media_type %}?${search ? 'search=' + search + '&' : ''}${status !== 'all' ? 'status=' + status + '&' : ''}${sort !== 'score' ? 'sort=' + sort + '&' : ''}{{ facet_query }}&layout=table`"
              class="p-2 cursor-pointer"
              :class="layout === 'table' ? 'bg-indigo-600 text-white' : 'bg-[#39404b] hover:bg-[#454d5a]'"
-             title="{% trans 'Table View' %}"
-             @click="layout = 'table'">{% include "app/icons/table.svg" with classes="w-5 h-5" %}</a>
+             title="{% trans 'List View' %}"
+             @click="layout = 'table'">{% include "app/icons/list.svg" with classes="w-5 h-5" %}</a>
         </div>
       </div>
     </div>
 
+    {% include "app/components/status_tabs.html" %}
+    {% if can_select %}
+      <div class="ml-views">
+        {% for view in saved_views %}
+          <span><a href="{{ view.url }}">{{ view.name }}</a>
+            <button form="ml-view-delete" formaction="{% url 'ml_view_delete' view.id %}" aria-label="Delete the view {{ view.name }}">&times;</button></span>
+        {% endfor %}
+        <form method="post" action="{% url 'ml_view_save' %}" class="flex gap-2">{% csrf_token %}
+          <input type="hidden" name="media_type" value="{{ media_type }}">
+          <input type="hidden" name="sort" value="{{ current_sort }}" :value="sort">
+          <input type="hidden" name="status" value="{{ current_status }}" :value="status">
+          <input type="hidden" name="layout" value="{{ current_layout }}" :value="layout">
+          <input type="hidden" name="search" value="{{ request.GET.search }}" :value="search">
+          {% for key, value in facet_active.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+          <input name="name" required maxlength="60" placeholder="Name this view" aria-label="Name this view">
+          <button>Save view</button>
+        </form>
+        <form id="ml-view-delete" method="post">{% csrf_token %}</form>
+      </div>
+    {% endif %}
+    <div x-data="{ selecting: false }" :class="selecting && 'ml-selecting'" @keydown.escape.window="selecting = false">
+    {% if can_select and media_list %}
+      <button type="button" class="mb-3 px-4 py-2 bg-[#39404b] rounded-md text-sm cursor-pointer" @click="selecting = !selecting" :aria-pressed="selecting">Select</button>
+    {% endif %}
     {% if not media_list %}
       <div id="empty_list"
            class="flex flex-col items-center justify-center py-16 bg-[#2a2f35] rounded-lg">
@@ -126,7 +152,11 @@
           <div class="bg-[#39404b] rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
             {% include "app/icons/edit.svg" with classes="w-8 h-8 text-gray-400" %}
           </div>
-          <h3 class="text-xl font-semibold mb-2">{% blocktrans with media_type_label=media_type|media_type_readable %}No {{ media_type_label }} Tracked Yet{% endblocktrans %}</h3>
+          {% if request.GET.shelf or request.GET.audiobook or request.GET.category or request.GET.search %}
+            <h3 class="text-xl font-semibold mb-2">{% trans "Nothing matches this filter" %}</h3>
+          {% else %}
+            <h3 class="text-xl font-semibold mb-2">{% blocktrans with media_type_label=media_type|media_type_readable %}No {{ media_type_label }} Tracked Yet{% endblocktrans %}</h3>
+          {% endif %}
           {% if request.user == target_user %}
             <p class="text-gray-400 mb-6">
               {% blocktrans trimmed with media_type_plural=media_type|media_type_readable_plural past_verb=media_type|media_past_verb %}
@@ -143,30 +173,28 @@
     {% elif current_layout == "grid" %}
       <div class="media-grid ml-journal-grid">{% include "app/components/media_grid_items.html" %}</div>
     {% else %}
-      <div class="bg-[#2a2f35] p-4 rounded-lg overflow-hidden max-w-[calc(100svw-4rem)] overflow-x-scroll">
-        <table class="w-full bg-[#2a2f35]">
-          <thead class="text-left text-gray-400 text-sm">
-            <tr>
-              <th class="p-2 w-15"></th>
-              <th class="p-2 pe-8 w-2/5">{% trans "Title" %}</th>
-              <th class="p-2 text-center">{% trans "Score" %}</th>
-              {% if media_type != MediaTypes.MOVIE.value %}
-                <th class="p-2 text-center">{% trans "Progress" %}</th>
-              {% endif %}
-              {% if media_type == MediaTypes.TV.value %}
-                <th class="p-2 text-center">{% trans "Last Watched" %}</th>
-              {% endif %}
-              <th class="p-2 text-center">{% trans "Status" %}</th>
-              <th class="p-2 text-center">{% trans "Start Date" %}</th>
-              <th class="p-2 text-center">{% trans "End Date" %}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% include "app/components/media_table_items.html" %}
-          </tbody>
-        </table>
+      <div x-data="{ view: Object.assign({ hidden: [], dense: false }, JSON.parse(localStorage.getItem('mlList-{{ media_type }}') || '{}')),
+                     save() { localStorage.setItem('mlList-{{ media_type }}', JSON.stringify(this.view)) },
+                     toggle(c) { const h = this.view.hidden; h.includes(c) ? h.splice(h.indexOf(c), 1) : h.push(c); this.save() } }"
+           :class="[view.dense ? 'ml-dense' : '', ...view.hidden.map(c => 'ml-hide-' + c)]">
+        {% include "app/components/list_view_controls.html" %}
+        <div class="ml-list">{% include "app/components/media_row_items.html" %}</div>
       </div>
     {% endif %}
+
+    {% if can_select and media_list %}
+      <form id="ml-bulk-select" method="post" action="{% url 'ml_bulk' %}" class="ml-bulkbar" x-show="selecting" x-cloak>
+        {% csrf_token %}
+        <input type="hidden" name="source" value="list">
+        <select name="set_status" aria-label="New status"><option value="">Status: keep</option>{% for value, label in cell_statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+        <select name="set_rating" aria-label="New rating"><option value="">Rating: keep</option>{% for score, value, label in cell_ratings %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+        <select name="set_visibility" aria-label="Who can see them"><option value="">Visibility: keep</option><option value="private">Private</option><option value="friends">Friends</option><option value="public">Public</option></select>
+        <input name="set_tag" maxlength="40" placeholder="Add a tag" aria-label="Add a tag">
+        <button class="bg-indigo-600 rounded px-3 py-1">Preview changes</button>
+        <button type="button" class="ml-auto px-3 py-1 text-gray-400 hover:text-white cursor-pointer" @click="selecting = false">Cancel</button>
+      </form>
+    {% endif %}
+    </div>
 
     <div id="loading-indicator" class="htmx-indicator text-center pt-8">
       <div class="inline-flex justify-center items-center">
@@ -176,64 +204,3 @@
   </div>
 {% endblock content %}
 
-{% block sidebar_own_media %}
-  {% if request.user.is_authenticated %}{{ block.super }}{% endif %}
-{% endblock sidebar_own_media %}
-
-{% block sidebar_external_media_view %}
-  {% if target_user != request.user %}
-    <ul class="space-y-1 mb-6 {% if request.user.is_authenticated %}border-t border-[#2c3136] pt-4{% endif %}">
-      <li>
-        <span class="flex font-bold items-center space-x-3 px-4 py-2 rounded-md transition-colors duration-200 text-sm text-white">{% blocktrans with username=target_user.username %}{{ username }}'s Media:{% endblocktrans %}</span>
-      </li>
-      {% get_sidebar_media_types target_user as sidebar_media_types %}
-      {% for item in sidebar_media_types %}
-        <li>
-          <a href="{% url 'medialist' username=target_user.username media_type=item.media_type %}"
-             class="flex items-center space-x-3 px-4 py-2 rounded-md transition-colors duration-200 text-sm {% if media_type == item.media_type %}text-white bg-[#2c3136]{% else %}text-gray-400 hover:text-white hover:bg-[#23272b]{% endif %}">
-            {% icon item.media_type is_active=media_type|str_equals:item.media_type %}
-            <span>{{ item.display_name }}</span>
-          </a>
-        </li>
-      {% endfor %}
-    </ul>
-  {% endif %}
-{% endblock sidebar_external_media_view %}
-
-{% block sidebar_utilities %}
-  {% if request.user.is_authenticated %}{{ block.super }}{% endif %}
-{% endblock sidebar_utilities %}
-
-{% block sidebar_logout %}
-  {% if request.user.is_authenticated %}{{ block.super }}{% endif %}
-{% endblock sidebar_logout %}
-
-{% block anonymous_login %}
-  {% if not request.user.is_authenticated %}
-    <div class="p-4 border-t border-[#2c3136] mt-auto">
-      <div class="space-y-2">
-        <a href="{% url 'account_login' %}?next={{ request.path }}"
-           class="mt-4 p-3 rounded-lg w-full flex items-center justify-center gap-2 text-white duration-300 cursor-pointer bg-indigo-600 hover:bg-indigo-700 ">
-          <svg xmlns="http://www.w3.org/2000/svg"
-               width="18"
-               height="18"
-               viewBox="0 0 24 24"
-               fill="none"
-               stroke="currentColor"
-               stroke-width="2"
-               stroke-linecap="round"
-               stroke-linejoin="round">
-            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-            <polyline points="10 17 15 12 10 7"></polyline>
-            <line x1="15" x2="3" y1="12" y2="12"></line>
-          </svg>
-          {% trans "Sign In" %}
-        </a>
-      </div>
-    </div>
-  {% endif %}
-{% endblock anonymous_login %}
-
-{% block search_bar %}
-  {% if request.user.is_authenticated %}{{ block.super }}{% endif %}
-{% endblock search_bar %}

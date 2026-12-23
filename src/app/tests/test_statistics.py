@@ -839,6 +839,7 @@ class StatisticsTests(TestCase):
             qs.filter.return_value = qs
             qs.values_list.return_value.iterator.return_value = timestamps
             model = MagicMock()
+            model.__name__ = "HistoricalMovie"
             model.objects = qs
             return model
 
@@ -863,7 +864,10 @@ class StatisticsTests(TestCase):
             fake_model1 if name == "historicalmodel1" else fake_model2
         )
 
-        result = statistics.get_filtered_historical_data(start, end, self.user)
+        with patch.object(
+            statistics.journal_kind, "activity_only", side_effect=lambda _m, qs: qs
+        ):
+            result = statistics.get_filtered_historical_data(start, end, self.user)
 
         expected = [
             {"date": datetime.date(2025, 1, 5), "count": 2},

@@ -2,6 +2,7 @@
 {% load ledger_tags %}
 {% block title %}Diary{% endblock title %}
 {% block content %}
+  {% include "app/components/activity_tabs.html" %}
   <h1 class="text-3xl font-bold mb-2">Diary</h1>
   <div class="flex gap-4 mb-6 text-sm border-b border-[#2c3136]">
     <a href="?tab=reviews" class="pb-2 {% if tab != 'diary' %}text-white border-b-2 border-indigo-400{% else %}text-gray-400 hover:text-white{% endif %}">Reviews</a>

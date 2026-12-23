@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Friends and plans{% endblock title %}
 {% block content %}
-  <h1 class="text-2xl font-semibold mb-4">Events</h1>
+  <h1 class="text-2xl font-semibold mb-4">{% if sport %}{{ sport }}{% else %}Events{% endif %}</h1>
   {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
+  <p class="mb-3 text-sm">{% if classic %}<a class="hover:underline" href="{% url 'ml_events' %}">All events</a>{% else %}<a class="hover:underline" href="?classic=1">Classic shelf</a>{% endif %}</p>
   <div class="ml-scroll mb-6"><table class="ml-table text-sm">
     <thead><tr class="text-left text-gray-400"><th>When</th><th>Event</th><th>Type</th><th>Competition</th><th>Me</th></tr></thead>
     <tbody>
@@ -16,9 +17,25 @@
   <form method="post" action="{% url 'ml_event_add' %}" class="grid grid-cols-2 gap-2 text-sm max-w-xl">{% csrf_token %}
     <input name="title" placeholder="Title" class="bg-[#2c3136] rounded px-2 py-1">
     <select name="type" class="bg-[#2c3136] rounded px-2 py-1">{% for v, l in types %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
-    <input name="starts_at" placeholder="2026-12-20 19:30" class="bg-[#2c3136] rounded px-2 py-1"><input name="competition" placeholder="Competition" class="bg-[#2c3136] rounded px-2 py-1">
+    <input name="starts_at" placeholder="2026-12-20 19:30" class="bg-[#2c3136] rounded px-2 py-1"><input name="sport" placeholder="Sport" aria-label="Sport" class="bg-[#2c3136] rounded px-2 py-1"><input name="competition" placeholder="Competition" class="bg-[#2c3136] rounded px-2 py-1">
     <input name="season" placeholder="Season" class="bg-[#2c3136] rounded px-2 py-1"><input name="venue" placeholder="Venue" class="bg-[#2c3136] rounded px-2 py-1">
     <input name="participants" placeholder="Participants, comma separated" class="bg-[#2c3136] rounded px-2 py-1"><input name="result" placeholder="Result" class="bg-[#2c3136] rounded px-2 py-1">
     <button class="bg-indigo-600 rounded px-3 py-1">Add event</button>
+  </form>
+
+  <h2 class="font-medium mt-6 mb-2">Following</h2>
+  <p class="text-sm text-gray-400 mb-2">With the daily digest on, the next day's followed fixtures go to your notification addresses (<a class="hover:underline" href="{% url 'notifications' %}">Notifications</a>), without scores.</p>
+  <p class="text-sm text-gray-400 mb-2">Calendar feed: <a class="hover:underline" href="{% url 'apikeys_settings' %}#calendar">get the link under API keys</a></p>
+  <ul class="text-sm mb-2">
+    {% for f in follows %}
+      <li><form method="post" action="{% url 'ml_follow_remove' f.id %}">{% csrf_token %}{{ f.name }} ({{ f.get_kind_display }}) <button class="text-gray-400 hover:underline">Unfollow</button></form></li>
+    {% empty %}<li class="text-gray-400">Nothing followed.</li>{% endfor %}
+  </ul>
+  <form method="post" action="{% url 'ml_follow_add' %}" class="flex flex-wrap gap-2 text-sm">{% csrf_token %}
+    <select name="kind" aria-label="Kind" class="bg-[#2c3136] rounded px-2 py-1">{% for v, l in follow_kinds %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+    <input name="name" required placeholder="Competition or team" class="bg-[#2c3136] rounded px-2 py-1">
+    <input name="sportsdb_id" placeholder="TheSportsDB id (optional)" class="bg-[#2c3136] rounded px-2 py-1">
+    <input name="sport" placeholder="Sport (optional)" aria-label="Sport" class="bg-[#2c3136] rounded px-2 py-1">
+    <button class="bg-indigo-600 rounded px-3 py-1">Follow</button>
   </form>
 {% endblock content %}

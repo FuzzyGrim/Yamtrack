@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Subscriptions{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">Subscriptions</h1>
+  <p class="text-sm text-gray-400 mb-3">{% for currency, total in totals.items %}{{ total }} {{ currency }} a month{% if not forloop.last %}, {% endif %}{% empty %}No running costs recorded.{% endfor %}</p>
+  {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
+  <ul class="space-y-1 text-sm mb-4">
+    {% for s in rows %}<li class="flex flex-wrap gap-3 items-center"><span class="font-semibold">{{ s.name }}</span>
+      <span class="text-gray-400">{% if s.price is not None %}{{ s.price }} {{ s.currency }}, {{ s.get_period_display }}{% endif %}{% if s.renews_on %}, renews {{ s.renews_on|date:"j M Y" }}{% endif %}{% if s.ends_on %}, ends {{ s.ends_on|date:"j M Y" }}{% endif %}</span>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="id" value="{{ s.id }}"><button class="text-gray-400">Remove</button></form></li>
+    {% empty %}<li class="text-gray-400">No subscriptions yet. Add one below to see the monthly total and what is about to renew.</li>{% endfor %}
+  </ul>
+  <form method="post" class="flex flex-wrap gap-2 mb-6 text-sm">{% csrf_token %}<input type="hidden" name="action" value="add">
+    <input name="name" required placeholder="Game Pass" aria-label="Service" class="bg-[#2c3136] rounded px-2 py-1">
+    <input name="price" inputmode="decimal" placeholder="Price" aria-label="Price" class="bg-[#2c3136] rounded px-2 py-1 w-24">
+    <input name="currency" placeholder="EUR" maxlength="3" aria-label="Currency" class="bg-[#2c3136] rounded px-2 py-1 w-16">
+    <select name="period" aria-label="Period" class="bg-[#2c3136] rounded px-2 py-1"><option value="month">Monthly</option><option value="year">Yearly</option></select>
+    <label>Renews <input name="renews_on" type="date" class="bg-[#2c3136] rounded px-2 py-1"></label>
+    <label>Ends <input name="ends_on" type="date" class="bg-[#2c3136] rounded px-2 py-1"></label>
+    <button class="bg-indigo-600 rounded px-3 py-1">Add</button>
+  </form>
+  <h2 class="font-medium mb-2">Leaving in the next 60 days</h2>
+  <ul class="space-y-1 text-sm mb-4">
+    {% for e in leaving %}<li><a class="hover:underline" href="{% url 'ml_work' e.work_id %}">{{ e.work.title }}</a> <span class="text-gray-500">{{ e.store }}, {{ e.leaves_on|date:"j M Y" }}</span></li>{% empty %}<li class="text-gray-500">Nothing is leaving.</li>{% endfor %}
+  </ul>
+  {% if titles %}
+  <h2 class="font-medium mb-2">Leaving dates</h2>
+  <ul class="space-y-1 text-sm">
+    {% for e in titles %}<li><form method="post" class="flex flex-wrap gap-2 items-center">{% csrf_token %}<input type="hidden" name="action" value="leaves"><input type="hidden" name="id" value="{{ e.id }}">
+      <span class="w-64">{{ e.work.title }} <span class="text-gray-500">{{ e.store }}</span></span>
+      <input name="leaves_on" type="date" value="{{ e.leaves_on|date:'Y-m-d' }}" aria-label="Leaves on" class="bg-[#2c3136] rounded px-2 py-1"><button class="text-indigo-400">Save</button></form></li>{% endfor %}
+  </ul>
+  {% endif %}
+{% endblock content %}

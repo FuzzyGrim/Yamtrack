@@ -14,9 +14,20 @@ from django.utils.translation import ngettext
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from django_celery_beat.models import PeriodicTask
 
-from app.models import Item, MediaTypes
+from app import config
+from app.models import CHILD_TYPES, Item, MediaTypes, Status
 from app.providers import tmdb
-from users.forms import NotificationSettingsForm, PasswordChangeForm, UserUpdateForm
+from ledger import navigation
+from listens.models import Note, Take
+from social import privacy
+from users import preferences as preferences_registry
+from users import stylesheet
+from users.forms import (
+    CatchUpForm,
+    NotificationSettingsForm,
+    PasswordChangeForm,
+    UserUpdateForm,
+)
 from users.models import (
     WATCH_PROVIDER_REGION_UNSET,
     DateFormatChoices,
@@ -24,7 +35,9 @@ from users.models import (
     RatingScaleChoices,
     ThemeChoices,
     TimeFormatChoices,
+    TimeUnitChoices,
     WeekStartDayChoices,
+    WhoWatchedChoices,
 )
 
 logger = logging.getLogger(__name__)
@@ -84,6 +97,7 @@ def account(request):
         "user_form": user_form,
         "password_form": password_form,
         "themes": ThemeChoices.choices,
+        "css_presets": stylesheet.PRESETS,
         "rating_scales": RatingScaleChoices.choices,
         "sub_accounts": request.user.sub_accounts.order_by("username"),
         "switched": bool(request.session.get("main_account_id")),
@@ -114,6 +128,7 @@ def notifications(request):
         "users/notifications.html",
         {
             "form": form,
+            "catch_up_form": CatchUpForm(instance=request.user),
         },
     )
 
@@ -223,11 +238,30 @@ def test_notification(request):
     return redirect("notifications")
 
 
+def _source_choices(user):
+    """Return (media type, label, choices) for types with more than one source."""
+    rows = []
+    for media_type in MediaTypes.values:
+        if media_type in CHILD_TYPES:
+            continue
+        sources = config.get_sources(media_type)
+        if len(sources) < 2:  # noqa: PLR2004
+            continue
+        chosen = user.default_sources.get(media_type, "")
+        choices = [(s.value, s.label, s.value == chosen) for s in sources]
+        then = None
+        if len(sources) > 2:  # noqa: PLR2004  (with two, the other one is next)
+            second = user.default_sources.get(f"{media_type}_then", "")
+            then = [(s.value, s.label, s.value == second) for s in sources]
+        rows.append((media_type, MediaTypes(media_type).label, choices, then))
+    return rows
+
+
 @require_http_methods(["GET", "POST"])
 def preferences(request):
     """Render the preferences settings page."""
-    media_types = MediaTypes.values
-    media_types.remove(MediaTypes.EPISODE.value)
+    # seasons follow their show and episodes follow their season
+    media_types = [value for value in MediaTypes.values if value not in CHILD_TYPES]
     watch_provider_regions = tmdb.watch_provider_regions()
 
     if request.method == "GET":
@@ -236,11 +270,19 @@ def preferences(request):
             "users/preferences.html",
             {
                 "media_types": media_types,
+                "goal_rows": [(t, request.user.goals.get(t, "")) for t in media_types],
+                "media_groups": [
+                    (label, [t for t in media_types if navigation.CATEGORY[t] == key])
+                    for key, label in navigation.LABELS.items()
+                    if key in navigation.CATEGORY.values()
+                ],
                 "quick_watch_date_choices": QuickWatchDateChoices.choices,
                 "date_format_choices": DateFormatChoices.choices,
                 "time_format_choices": TimeFormatChoices.choices,
                 "week_start_day_choices": WeekStartDayChoices.choices,
+                "time_unit_choices": TimeUnitChoices.choices,
                 "watch_provider_choices": watch_provider_regions,
+                "source_choices": _source_choices(request.user),
             },
         )
 
@@ -250,41 +292,19 @@ def preferences(request):
         return redirect("preferences")
 
     # Process form submission
-    request.user.clickable_media_cards = "clickable_media_cards" in request.POST
-    request.user.obfuscate_unseen_episodes = "obfuscate_unseen_episodes" in request.POST
-    request.user.quick_watch_date = request.POST.get(
-        "quick_watch_date",
-        QuickWatchDateChoices.CURRENT_DATE,
-    )
-    request.user.progress_bar = "progress_bar" in request.POST
-    request.user.hide_completed_recommendations = (
-        "hide_completed_recommendations" in request.POST
-    )
-    request.user.hide_zero_rating = "hide_zero_rating" in request.POST
-    request.user.date_format = request.POST.get(
-        "date_format",
-        DateFormatChoices.ISO,
-    )
-    request.user.time_format = request.POST.get(
-        "time_format",
-        TimeFormatChoices.HOUR_24,
-    )
-    week_start_day = request.POST.get("week_start_day")
-    if week_start_day in WeekStartDayChoices.values:
-        request.user.week_start_day = week_start_day
+    preferences_registry.apply(request.user, request.POST)
     language = request.POST.get("language")
     if language in dict(settings.LANGUAGES):
         request.user.language = language
 
-    request.user.show_adult_titles = "show_adult_titles" in request.POST
-
     media_types_checked = request.POST.getlist("media_types_checkboxes")
 
     provider_region = request.POST.get("watch_provider_region", "")
-    if provider_region in [region[0] for region in watch_provider_regions]:
-        request.user.watch_provider_region = provider_region
-    else:
-        request.user.watch_provider_region = WATCH_PROVIDER_REGION_UNSET
+    if len(watch_provider_regions) > 1:  # keep it while TMDB cannot be reached
+        if provider_region in [region[0] for region in watch_provider_regions]:
+            request.user.watch_provider_region = provider_region
+        else:
+            request.user.watch_provider_region = WATCH_PROVIDER_REGION_UNSET
 
     # Update user preferences for each media type
     for media_type in media_types:
@@ -293,6 +313,14 @@ def preferences(request):
             f"{media_type}_enabled",
             media_type in media_types_checked,
         )
+    request.user.season_enabled = MediaTypes.TV.value in media_types_checked
+
+    chosen = {}
+    for media_type, _label, _choices, then in _source_choices(request.user):
+        chosen[media_type] = request.POST.get(f"source_{media_type}", "")
+        if then:
+            chosen[f"{media_type}_then"] = request.POST.get(f"then_{media_type}", "")
+    request.user.default_sources = {k: v for k, v in chosen.items() if v}
 
     # Save changes and redirect
     request.user.save()
@@ -315,10 +343,165 @@ def import_data(request):
     return render(request, "users/import_data.html", {"import_tasks": import_tasks})
 
 
+@require_http_methods(["GET", "POST"])
+def public_pages(request):
+    """Choose which public sections and fields strangers may see."""
+    user = request.user
+    if request.method == "POST":
+        if user.is_demo:
+            messages.error(request, _("This section is view-only for demo accounts."))
+        elif "publish_all" in request.POST:
+            count = Take.objects.filter(user=user).update(visibility="public")
+            count += Note.objects.filter(user=user).update(visibility="public")
+            messages.success(
+                request,
+                _("%(count)s music comments made public.") % {"count": count},
+            )
+        else:
+            shown = request.POST.getlist("show")
+            user.public_off = [k for k in privacy.PUBLIC_KEYS if k not in shown]
+            user.commentary_public = "commentary_public" in request.POST
+            user.bio = request.POST.get("bio", "").strip()[:300]
+            user.profile_links = request.POST.get("profile_links", "")[:1000]
+            user.save(
+                update_fields=[
+                    "public_off",
+                    "commentary_public",
+                    "bio",
+                    "profile_links",
+                ]
+            )
+            messages.success(request, _("Settings updated."))
+        return redirect("public_pages")
+
+    return render(
+        request,
+        "users/public_pages.html",
+        {
+            "groups": [
+                (_("Pages"), privacy.PUBLIC_SECTIONS),
+                (_("Details"), privacy.PUBLIC_FIELDS),
+            ],
+        },
+    )
+
+
 @require_GET
 def export_data(request):
     """Render the export data settings page."""
     return render(request, "users/export_data.html")
+
+
+@require_http_methods(["GET", "POST"])
+def nav_settings(request):
+    """Hide, rename and reorder the sidebar groups and entries."""
+    user = request.user
+    nodes = navigation.tree(user, user.get_enabled_media_types())
+    if request.method == "POST":
+        if user.is_demo:
+            messages.error(request, _("This section is view-only for demo accounts."))
+        elif request.POST.get("preset") in preferences_registry.PRESETS:
+            preferences_registry.apply_preset(user, request.POST["preset"])
+            messages.success(request, _("Settings updated."))
+        else:
+            user.nav_prefs = navigation.read_prefs(nodes, request.POST, user.nav_prefs)
+            user.save(update_fields=["nav_prefs"])
+            messages.success(request, _("Settings updated."))
+        return redirect("nav_settings")
+    shown = navigation.apply_prefs(nodes, user.nav_prefs, keep_hidden=True)
+    context = {
+        "rows": list(navigation.flat(shown)),
+        "empty_modes": navigation.EMPTY_MODES,
+        "empty_mode": (user.nav_prefs or {}).get(navigation.EMPTY_KEY, "public"),
+    }
+    return render(request, "users/nav_settings.html", context)
+
+
+@require_http_methods(["GET", "POST"])
+def list_settings(request):
+    """Choose what list pages hide, globally or per media type."""
+    user = request.user
+    media_types = user.get_enabled_media_types()
+
+    if request.method == "POST":
+        if user.is_demo:
+            messages.error(request, _("This section is view-only for demo accounts."))
+            return redirect("list_settings")
+        hidden = dict(user.hidden_statuses)
+        valid = set(Status.values)
+        hidden["*"] = [s for s in request.POST.getlist("hide_all") if s in valid]
+        for media_type in media_types:
+            if f"own_{media_type}" in request.POST:
+                hidden[media_type] = [
+                    s for s in request.POST.getlist(f"hide_{media_type}") if s in valid
+                ]
+            else:
+                hidden.pop(media_type, None)
+        user.hidden_statuses = hidden
+        offered = dict(user.offered_statuses)
+        for media_type in media_types:
+            posted = request.POST.getlist(f"offer_{media_type}")
+            picked = [s for s in posted if s in valid]
+            default = [value for value, _label in config.statuses_for(media_type)]
+            if picked and set(picked) != set(default):
+                offered[media_type] = picked
+            else:
+                offered.pop(media_type, None)
+        user.offered_statuses = offered
+        user.show_wants_in_menu = "show_wants_in_menu" in request.POST
+        user.hide_guessed_addons = "hide_guessed_addons" in request.POST
+        user.save(
+            update_fields=[
+                "hidden_statuses",
+                "offered_statuses",
+                "show_wants_in_menu",
+                "hide_guessed_addons",
+            ]
+        )
+        messages.success(request, _("Settings updated."))
+        return redirect("list_settings")
+
+    return render(
+        request,
+        "users/list_settings.html",
+        {
+            "all_statuses": Status.choices,
+            "hidden_all": user.hidden_statuses.get("*", []),
+            "types": [
+                {
+                    "value": media_type,
+                    "label": MediaTypes(media_type).label,
+                    "own": media_type in user.hidden_statuses,
+                    "hidden": user.hidden_statuses.get(media_type, []),
+                    "statuses": config.statuses_for(media_type, user),
+                    "offerable": [
+                        (value, label)
+                        for value, label in config.status_labels(media_type).items()
+                        # holdings, not statuses
+                        if value not in (Status.OWNED, Status.AVAILABLE)
+                    ],
+                    "offered": [
+                        value for value, _l in config.statuses_for(media_type, user)
+                    ],
+                }
+                for media_type in media_types
+            ],
+        },
+    )
+
+
+@require_POST
+def catch_up_settings(request):
+    """Save the weekly catch-up digest choices."""
+    form = CatchUpForm(request.POST, instance=request.user)
+    if form.is_valid():
+        form.save()
+        messages.success(request, _("Catch-up digest updated."))
+    else:
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, f"{error}")
+    return redirect("notifications")
 
 
 @require_GET
@@ -394,10 +577,14 @@ def update_jellyfin_webhook_events(request):
     request.user.jellyfin_mark_unplayed_enabled = (
         "jellyfin_mark_unplayed_enabled" in request.POST
     )
+    who = request.POST.get("jellyfin_who_watched", "")
+    if who in WhoWatchedChoices.values:
+        request.user.jellyfin_who_watched = who
     request.user.save(
         update_fields=[
             "jellyfin_mark_played_enabled",
             "jellyfin_mark_unplayed_enabled",
+            "jellyfin_who_watched",
         ],
     )
     messages.success(request, _("Jellyfin webhook settings updated successfully"))

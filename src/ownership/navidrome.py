@@ -1,7 +1,7 @@
 """Mirror the albums in a Navidrome server (Subsonic API) as Availability rows.
 
-Auth is Navidrome's API key (apiKey parameter). Never retried on an auth error:
-Navidrome locks out after 5 failures per 20 seconds.
+Login is the same as for covers: user and password. Never retried on an auth
+error: Navidrome locks out after 5 failures per 20 seconds.
 """
 
 import logging
@@ -12,6 +12,7 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 from catalog.models import Kind, Work
+from listens import covers
 from ownership.models import Availability
 
 logger = logging.getLogger(__name__)
@@ -31,10 +32,7 @@ def fetch_albums(get=requests.get):
                 "type": "alphabeticalByName",
                 "size": PAGE,
                 "offset": offset,
-                "apiKey": settings.NAVIDROME_API_KEY,
-                "v": "1.16.1",
-                "c": "MediaLedger",
-                "f": "json",
+                **covers.auth_params(),
             },
             timeout=settings.REQUEST_TIMEOUT,
         )

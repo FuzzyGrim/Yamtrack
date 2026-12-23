@@ -1,0 +1,8 @@
+<details class="rounded-lg bg-[#2c3136] p-4 text-sm" id="fit">
+  <summary class="font-medium">Mood and length{% if fit.moods %}: {{ fit.moods|join:", " }}{% endif %}</summary>
+  <form method="post" action="{% url 'ml_fit' work.id %}" class="flex flex-wrap gap-3 items-center mt-2">{% csrf_token %}
+    <label>Hours <input name="hours" inputmode="decimal" value="{{ fit_hours|default_if_none:'' }}" class="bg-[#23272b] rounded px-2 py-1 w-20"></label>
+    {% for value in moods %}<label class="flex items-center gap-1"><input type="checkbox" name="mood" value="{{ value }}" {% if value in fit.moods %}checked{% endif %}> {{ value }}</label>{% endfor %}
+    <button class="bg-indigo-600 rounded px-3 py-1">Save</button>
+  </form>
+</details>

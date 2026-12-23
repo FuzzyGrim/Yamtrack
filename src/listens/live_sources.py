@@ -1,6 +1,7 @@
 """Remote sources of what is playing: Navidrome's list and Jellyfin sessions."""
 
 import logging
+import time
 
 import requests
 from django.conf import settings
@@ -99,8 +100,8 @@ def _jellyfin_item(s):
         "sub": sub,
         "artist": artist,
         "album": item.get("Album") or "" if artist else "",
-        "source": s.get("DeviceName") or s.get("Client") or "Jellyfin",
-        "via": "Jellyfin" + (" (paused)" if play.get("IsPaused") else ""),
+        "source": s.get("DeviceName") or s.get("Client") or "Media server",
+        "via": "Media server" + (" (paused)" if play.get("IsPaused") else ""),
         "percent": percent,
         "total": round(total / secs) or None,
         "elapsed": round((play.get("PositionTicks") or 0) / secs),
@@ -115,6 +116,57 @@ def _jellyfin_item(s):
 def jellyfin_headers():
     """Return the auth header for the Jellyfin key used for reading sessions."""
     return {"Authorization": f'MediaBrowser Token="{settings.JELLYFIN_NOW_KEY}"'}
+
+
+_steam_seen = {}
+
+
+def steam_items(get=requests.get):
+    """Return the games the Steam ids in ML_STEAM_USERS are playing right now."""
+    ids = [
+        p.split(":")[0].strip() for p in settings.ML_STEAM_USERS.split(",") if ":" in p
+    ]
+    if not (ids and settings.STEAM_API_KEY):
+        return []
+    try:
+        reply = get(
+            "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/",
+            params={"key": settings.STEAM_API_KEY, "steamids": ",".join(ids)},
+            timeout=TIMEOUT,
+        )
+        reply.raise_for_status()
+        players = reply.json()["response"]["players"]
+    except (requests.RequestException, ValueError, KeyError):
+        logger.warning("Steam summaries unavailable")
+        return []
+    items, now = [], time.monotonic()
+    for p in players:
+        name, app_id = p.get("gameextrainfo"), p.get("gameid")
+        if not name:
+            _steam_seen.pop(p.get("steamid"), None)
+            continue
+        first = _steam_seen.setdefault(p["steamid"], (app_id, now))
+        if first[0] != app_id:
+            first = _steam_seen[p["steamid"]] = (app_id, now)
+        items.append(
+            {
+                "kind": "game",
+                "title": name,
+                "sub": p.get("personaname", ""),
+                "artist": "",
+                "album": "",
+                "source": "Steam",
+                "via": "",
+                "elapsed": int(now - first[1]),
+                "total": None,
+                "playing": True,
+                "owner": p["steamid"],
+                "art": f"https://cdn.cloudflare.steamstatic.com/steam/apps/{app_id}/header.jpg",
+                "track_id": None,
+                "key": f"steam {p['steamid']} {app_id}",
+            }
+        )
+    return items
 
 
 def jellyfin_items(get=requests.get):

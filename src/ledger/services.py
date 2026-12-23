@@ -1,21 +1,26 @@
 """Small write operations used by the views."""
 
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from django.utils import timezone
 
+from app import formatters
 from ledger.models import Experience, Opinion
 
 STEP = Decimal("0.5")
 
 
-def parse_rating(raw):
-    """Return a half-star rating from form text, or None when blank or invalid."""
-    try:
-        value = Decimal(str(raw).strip())
-    except (InvalidOperation, ValueError):
+def parse_rating(raw, scale=formatters.FIVE, current=None):
+    """Return a half-star rating from text typed on a scale, or None.
+
+    current is the rating already stored, kept when the input is unchanged.
+    """
+    stored = None if current is None else current * 2
+    score = formatters.typed_score(str(raw), scale, stored)
+    if score is None:
         return None
-    if not value.is_finite() or value < STEP or value > Decimal(5):
+    value = score / 2
+    if value < STEP:
         return None
     return (value / STEP).to_integral_value() * STEP
 

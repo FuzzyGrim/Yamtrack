@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load ledger_tags %}
+{% block title %}Compare with {{ friend.username }} - MediaLedger{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">You and {{ friend.username }}</h1>
+  <p class="text-sm mb-4"><a class="text-indigo-400 hover:underline" href="{% url 'ml_social' %}">Friends and plans</a></p>
+  <h2 class="font-semibold mb-2">You both want</h2>
+  <ul class="text-sm mb-6">{% for w in both_want %}<li><a class="text-indigo-400 hover:underline" href="{% url 'ml_work' w.id %}">{{ w.title }}</a></li>{% empty %}<li class="text-gray-400">Nothing in common yet.</li>{% endfor %}</ul>
+  <h2 class="font-semibold mb-2">You both rated{% if match is not None %} <span class="text-gray-400 text-sm">taste match {{ match }}%</span>{% endif %}</h2>
+  <ul class="text-sm">{% for work, mine, theirs in both_rated %}<li class="py-1"><a class="text-indigo-400 hover:underline" href="{% url 'ml_work' work.id %}">{{ work.title }}</a>: you <span class="text-amber-400">{{ mine|rating_stars:user }}</span> {{ friend.username }} <span class="text-amber-400">{{ theirs|rating_stars:user }}</span></li>{% empty %}<li class="text-gray-400">No shared ratings yet.</li>{% endfor %}</ul>
+{% endblock content %}

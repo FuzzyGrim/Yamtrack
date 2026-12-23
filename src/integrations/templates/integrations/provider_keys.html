@@ -1,0 +1,48 @@
+{% extends "users/base.html" %}
+{% load i18n %}
+
+{% block title %}
+  {% trans "Provider API keys" %} - MediaLedger
+{% endblock title %}
+
+{% block settings_content %}
+  <div class="bg-[#2a2f35] rounded-lg p-6">
+    <h2 class="text-xl font-semibold mb-2">{% trans "Provider API keys" %}</h2>
+    <p class="text-gray-400 mb-5 text-sm">
+      {% blocktrans trimmed %}
+        Saved keys are encrypted and never shown again. A key set in the environment wins over one saved here.
+      {% endblocktrans %}
+      <a href="{% url 'integrations' %}" class="text-indigo-400 underline">{% trans "Back to Integrations" %}</a>
+    </p>
+    <ul class="divide-y divide-[#39404b]">
+      {% for row in rows %}
+        <li class="py-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+            <label for="{{ row.name }}" class="text-sm font-medium">{{ row.title }} <code class="text-gray-500">{{ row.name }}</code></label>
+            <span class="text-xs {% if row.is_set %}text-green-400{% else %}text-gray-500{% endif %}">
+              {% if row.is_set %}
+                {% blocktrans with source=row.source %}Set ({{ source }}){% endblocktrans %}
+              {% else %}
+                {% trans "Not set" %}
+              {% endif %}
+            </span>
+          </div>
+          {% if row.locked %}
+            <p class="text-xs text-gray-500">{% trans "Set by the environment; change it there." %}</p>
+          {% else %}
+            <form method="post" class="flex flex-wrap gap-2">
+              {% csrf_token %}
+              <input type="hidden" name="name" value="{{ row.name }}">
+              <input type="password" id="{{ row.name }}" name="value" autocomplete="new-password"
+                     class="flex-1 min-w-0 py-2 px-3 bg-[#39404b] rounded-md text-sm text-gray-300">
+              <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm cursor-pointer">{% trans "Save" %}</button>
+              {% if row.saved %}
+                <button type="submit" name="remove" value="1" class="px-4 py-2 bg-[#39404b] rounded-md text-sm cursor-pointer">{% trans "Remove" %}</button>
+              {% endif %}
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endblock settings_content %}

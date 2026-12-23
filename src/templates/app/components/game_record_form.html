@@ -1,0 +1,18 @@
+<form class="ml-rec" id="rec-{{ rec.pk }}" hx-post="{% url 'game_record' rec.pk %}" hx-target="#rec-{{ rec.pk }}" hx-swap="outerHTML"
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' x-data="{ rows: {{ rec.fields|length }} }">
+  <div class="flex gap-2 mb-2">
+    <input name="title" value="{{ rec.title }}" placeholder="Title" class="ml-input flex-1">
+    <input type="date" name="happened_on" value="{{ rec.happened_on|date:'Y-m-d' }}" class="ml-input">
+  </div>
+  <div id="rows-{{ rec.pk }}" class="space-y-1 mb-2">
+    {% for name, value in rec.fields %}
+      <div class="flex gap-2"><input name="fname" value="{{ name }}" class="ml-input w-1/3"><input name="fvalue" value="{{ value }}" class="ml-input flex-1"></div>
+    {% endfor %}
+  </div>
+  <button type="button" class="ml-add mb-2" onclick="var r=document.getElementById('rows-{{ rec.pk }}');var d=document.createElement('div');d.className='flex gap-2';d.innerHTML='<input name=fname placeholder=Field class=&quot;ml-input w-1/3&quot;><input name=fvalue placeholder=Value class=&quot;ml-input flex-1&quot;>';r.appendChild(d)">+ field</button>
+  <textarea name="text" rows="8" placeholder="Markdown: **bold**, *italic*, - lists, # headings, [links](https://...)" class="ml-input w-full">{{ rec.text }}</textarea>
+  <div class="flex justify-end gap-2 mt-2">
+    <button type="button" class="ml-add" hx-get="{% url 'game_record' rec.pk %}" hx-target="#rec-{{ rec.pk }}" hx-swap="outerHTML">Cancel</button>
+    <button type="submit" class="ml-add on">Save</button>
+  </div>
+</form>

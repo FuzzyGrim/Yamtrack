@@ -1,7 +1,8 @@
 {% load app_tags %}
 
 {% for media in media_list %}
-  <div {% if forloop.last and media_list.has_next %} hx-get="{% url 'medialist' target_user.username media_type %}?page={{ media_list.next_page_number }}" hx-trigger="revealed threshold:200px" hx-swap="afterend" hx-include="#filter-form" hx-indicator="#loading-indicator" {% endif %}>
+  <div {% if can_select %}class="ml-pickable"{% endif %} {% if forloop.last and media_list.has_next %} hx-get="{% url 'medialist' target_user.username media_type %}?page={{ media_list.next_page_number }}" hx-trigger="revealed threshold:200px" hx-swap="afterend" hx-include="#filter-form" hx-indicator="#loading-indicator" {% endif %}>
+    {% if can_select %}<input type="checkbox" class="ml-pick" name="item" value="{{ media.item.id }}" form="ml-bulk-select" aria-label="Select {{ media.item.title }}">{% endif %}
     {% include "app/components/media_card.html" with media=media item=media.item title=media.item from_grid=True %}
   </div>
 {% endfor %}

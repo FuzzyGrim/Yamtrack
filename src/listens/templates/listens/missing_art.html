@@ -1,0 +1,18 @@
+{% extends base %}
+{% load listens_tags %}{% block title %}Missing artwork{% endblock title %}
+{% block content %}
+  {% include "listens/_nav.html" with tab="overview" section="history" %}
+  <h1 class="text-2xl font-semibold mb-5">Missing artwork</h1>
+  <div class="rounded-lg bg-[#2c3136] overflow-hidden">
+    <table class="w-full text-sm">
+      <tbody>
+        {% for r in releases %}
+          <tr class="border-t border-[#23272b] first:border-0 hover:bg-[#363c42]">
+            <td class="px-4 py-2 flex items-center gap-2">{% include "listens/_cover.html" with cover_id=r.pk label=r.title size="small" %}<a class="hover:underline" href="{% url 'ml_album_page' owner.username r.pk %}">{{ r.title }}</a></td>
+            <td class="px-2 text-gray-400">{% for a in r.artists.all %}{{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          </tr>
+        {% empty %}<tr><td class="px-4 py-3 text-gray-400">Every album has artwork.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock content %}

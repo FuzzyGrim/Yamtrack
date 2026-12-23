@@ -2,8 +2,8 @@ import logging
 
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import F, Q
-from django.http import Http404
+from django.db.models import F, OuterRef, Q, Subquery
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
@@ -11,8 +11,11 @@ from django.views.decorators.http import require_GET, require_POST
 from app import helpers
 from app.models import Item, MediaManager, MediaTypes
 from app.providers import services
+from ledger.models import SavedView
+from listens.models import Track
 from lists.forms import CustomListForm
-from lists.models import CustomList
+from lists.models import CustomList, CustomListItem, ListSong
+from social import privacy
 from users.models import ListDetailSortChoices, ListSortChoices, MediaStatusChoices
 
 logger = logging.getLogger(__name__)
@@ -31,6 +34,11 @@ def lists(request):
         sort_by,
         search=search_query,
     )
+    kind = request.GET.get("kind")
+    if kind in CustomList.Kind.values:
+        custom_lists = custom_lists.filter(kind=kind)
+    else:
+        kind = None
 
     items_per_page = 20
     paginator = Paginator(custom_lists, items_per_page)
@@ -66,8 +74,25 @@ def lists(request):
             "form": create_list_form,
             "current_sort": sort_by,
             "sort_choices": ListSortChoices.choices,
+            "kind": kind,
+            "kinds": CustomList.Kind.choices,
+            # a saved view is a live filter, so it works as a smart list
+            "smart_lists": SavedView.objects.filter(user=request.user),
         },
     )
+
+
+def _ranked(custom_list, items):
+    """Return (items, page size); a ranked list is ordered by its saved places."""
+    if not custom_list.ranked:
+        return items, 16
+    entry = CustomListItem.objects.filter(custom_list=custom_list, item=OuterRef("pk"))
+    ranked = custom_list.items.filter(pk__in=items.values("pk")).annotate(
+        place=Subquery(entry.values("position")[:1]),
+        number=Subquery(entry.values("list_item_id")[:1]),
+    )
+    # ponytail: one page up to 500, so the whole list can be dragged
+    return ranked.order_by(F("place").asc(nulls_last=True), "number"), 500
 
 
 @require_GET
@@ -81,6 +106,23 @@ def list_detail(request, list_id):
     if not custom_list.user_can_view(request.user):
         msg = _("List not found")
         raise Http404(msg)
+
+    if custom_list.kind == CustomList.Kind.MUSIC:
+        songs = custom_list.songs.select_related("track")
+        return render(
+            request,
+            "lists/playlist.html",
+            {
+                "custom_list": custom_list,
+                "songs": songs,
+                "form": CustomListForm(
+                    instance=custom_list,
+                    can_manage_collaborators=(
+                        custom_list.user_can_manage_collaborators(request.user)
+                    ),
+                ),
+            },
+        )
 
     # Get and process request parameters
     params = {
@@ -134,9 +176,10 @@ def list_detail(request, list_id):
     items = items.order_by(
         *sort_mapping.get(params["sort_by"], ["-customlistitem__date_added"]),
     )
+    items, per_page = _ranked(custom_list, items)
 
     # Paginate
-    paginator = Paginator(items, 16)
+    paginator = Paginator(items, per_page)
     items_page = paginator.get_page(params["page"])
 
     # If no status filter was applied, fetch media objects for paginated items only
@@ -153,10 +196,19 @@ def list_detail(request, list_id):
     for item in items_page:
         item.media = media_by_item_id.get(item.id)
 
+    if custom_list.collaborators.all():
+        privacy.list_people(custom_list, request.user, list(items_page))
+
     # Base context for both full and partial responses
     context = {
         "custom_list": custom_list,
         "items": items_page,
+        # a filtered view cannot be reordered: hidden rows would lose their place
+        "can_drag": custom_list.ranked
+        and custom_list.user_can_edit(request.user)
+        and not params["search_query"]
+        and params["media_type"] == "all"
+        and params["status_filter"] in (None, "", MediaStatusChoices.ALL),
         "has_next": items_page.has_next(),
         "next_page_number": items_page.next_page_number()
         if items_page.has_next()
@@ -183,6 +235,7 @@ def list_detail(request, list_id):
                 "media_types": MediaTypes.values,
                 "items_count": paginator.count,
                 "collaborators_count": custom_list.collaborators.count() + 1,
+                "share": privacy.list_form(request.user, custom_list),
             },
         )
         return render(request, "lists/list_detail.html", context)
@@ -278,7 +331,11 @@ def lists_modal(
             image=metadata["image"],
         )
 
-    custom_lists = CustomList.objects.get_user_lists_with_item(request.user, item)
+    custom_lists = [
+        x
+        for x in CustomList.objects.get_user_lists_with_item(request.user, item)
+        if getattr(x, "has_item", False) or x.accepts(item)
+    ]
 
     return render(
         request,
@@ -304,6 +361,8 @@ def list_item_toggle(request):
     if custom_list.remove_item(item):
         logger.info("%s removed from %s.", item, custom_list)
         has_item = False
+    elif not custom_list.accepts(item):
+        return HttpResponse(status=400)
     else:
         custom_list.add_item(item)
         logger.info("%s added to %s.", item, custom_list)
@@ -314,3 +373,40 @@ def list_item_toggle(request):
         "lists/components/list_item_button.html",
         {"custom_list": custom_list, "item": item, "has_item": has_item},
     )
+
+
+@require_POST
+def list_order(request, list_id):
+    """Save the order of a ranked list as item ids from first to last."""
+    custom_list = get_object_or_404(CustomList, id=list_id, ranked=True)
+    if not custom_list.user_can_edit(request.user):
+        raise Http404
+    ids = [int(i) for i in request.POST.getlist("ids") if i.isdigit()]
+    entries = {e.item_id: e for e in custom_list.customlistitem_set.all()}
+    changed = []
+    for place, item_id in enumerate(ids):
+        entry = entries.get(item_id)
+        if entry:
+            entry.position = place
+            changed.append(entry)
+    CustomListItem.objects.bulk_update(changed, ["position"])
+    return HttpResponse(status=204)
+
+
+@require_POST
+def list_song_toggle(request):
+    """Add a song to a music playlist, or take it off."""
+    track = get_object_or_404(Track, id=request.POST.get("track_id"), user=request.user)
+    custom_list = get_object_or_404(
+        CustomList.objects.filter(
+            Q(owner=request.user) | Q(collaborators=request.user),
+            id=request.POST.get("custom_list_id"),
+            kind=CustomList.Kind.MUSIC,
+        ).distinct()
+    )
+    removed, _details = ListSong.objects.filter(
+        custom_list=custom_list, track=track
+    ).delete()
+    if not removed:
+        ListSong.objects.create(custom_list=custom_list, track=track)
+    return helpers.redirect_back(request)

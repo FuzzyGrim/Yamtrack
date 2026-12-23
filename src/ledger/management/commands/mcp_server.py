@@ -1,10 +1,12 @@
 """Run the MCP server on stdin and stdout for one local user."""
 
+import os
 import sys
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 
+from apikeys import access
 from ledger import mcp_rpc
 
 
@@ -28,4 +30,8 @@ class Command(BaseCommand):
             sys.stdout.write(text + "\n")
             sys.stdout.flush()
 
-        mcp_rpc.serve(user, sys.stdin, out)
+        try:
+            key = access.resolve(user, os.environ.get(access.TOKEN_ENV))
+        except access.AccessError as e:
+            raise CommandError(str(e), returncode=5) from e
+        mcp_rpc.serve(user, sys.stdin, out, key)

@@ -9,7 +9,6 @@ from drf_spectacular.utils import (
     PolymorphicProxySerializer,
     extend_schema,
 )
-from rest_framework import views as drf_views
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
@@ -62,6 +61,7 @@ from api.schemas import (
     TooManyRequestsResponse,
     history_id_param,
 )
+from api.scopes import LibraryView
 from api.serializers import (
     UPDATE_MEDIA_SERIALIZERS,
     ApiMessageResponseSerializer,
@@ -77,6 +77,7 @@ from app import details, tracking
 from app.forms import EpisodeForm
 from app.models import BasicMedia, Item, MediaTypes, Sources
 from app.providers import services
+from integrations.models import Removed
 from users.models import MediaStatusChoices
 
 from .scoped import (
@@ -90,7 +91,7 @@ from .scoped import (
 
 
 # /api/v1/media/
-class MediaListView(drf_views.APIView):
+class MediaListView(LibraryView):
     """List media view."""
 
     serializer_class = PaginatedMediaSerializer
@@ -186,7 +187,7 @@ class MediaListView(drf_views.APIView):
 
 
 # /api/v1/media/[media_type]/
-class MediaTypeListView(drf_views.APIView):
+class MediaTypeListView(LibraryView):
     """List media by type view."""
 
     serializer_class = PaginatedMediaSerializer
@@ -383,7 +384,7 @@ class MediaTypeListView(drf_views.APIView):
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/
-class MediaDetailView(drf_views.APIView):
+class MediaDetailView(LibraryView):
     """Media view."""
 
     serializer_class = CompleteMediaSerializer
@@ -416,7 +417,9 @@ class MediaDetailView(drf_views.APIView):
             raise ApiError(msg, HTTP.NOT_FOUND)
 
         for media in user_medias:
+            item = media.item
             media.delete()
+            Removed.remember(user, item)
 
         return Response(
             status=HTTP.NO_CONTENT,
@@ -569,7 +572,7 @@ class MediaChangesHistoryView(ChangesHistoryView, scope=MEDIA):
 
 
 # /api/v1/changes_history/[media_type]/[history_id]
-class MediaTypeChangesHistoryDetailView(drf_views.APIView):
+class MediaTypeChangesHistoryDetailView(LibraryView):
     """Changes history record view."""
 
     serializer_class = ChangesHistoryEntrySerializer
@@ -649,7 +652,7 @@ class MediaListDetailView(ItemListDetailView, scope=MEDIA):
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/recommendations/
-class MediaRecommendationsView(drf_views.APIView):
+class MediaRecommendationsView(LibraryView):
     """Media recommendations view."""
 
     serializer_class = RelatedResponseSerializer
@@ -688,7 +691,7 @@ class MediaRecommendationsView(drf_views.APIView):
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/seasons/
-class MediaSeasonsView(drf_views.APIView):
+class MediaSeasonsView(LibraryView):
     """Media seasons view."""
 
     serializer_class = PaginatedMediaSerializer
@@ -826,7 +829,7 @@ class MediaSeasonsView(drf_views.APIView):
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/sync/
-class MediaSyncView(drf_views.APIView):
+class MediaSyncView(LibraryView):
     """Sync media view."""
 
     serializer_class = ApiMessageResponseSerializer

@@ -61,6 +61,8 @@ query ($id: Int, $type: MediaType) {
         siteUrl
         title {
             userPreferred
+            english
+            native
         }
         coverImage {
             extraLarge
@@ -267,6 +269,20 @@ def get_media(media_id, media_type):
     return graphql_request(media_query, variables)["Media"]
 
 
+def episodes_by_mal_id(mal_id):
+    """Return the planned episode count of a MAL anime, or None.
+
+    MyAnimeList leaves it empty for some airing shows that AniList knows.
+    """
+    query = "query ($id: Int) { Media(idMal: $id, type: ANIME) { episodes } }"
+    try:
+        found = graphql_request(query, {"id": int(mal_id)})
+        return found["Media"]["episodes"] or None
+    except (requests.RequestException, services.ProviderAPIError, KeyError, TypeError):
+        logger.info("No AniList episode count for MAL %s", mal_id)
+        return None
+
+
 def get_base_metadata(response, media_id, media_type):
     """Return the metadata shared by anime and manga."""
     return {
@@ -275,6 +291,10 @@ def get_base_metadata(response, media_id, media_type):
         "source_url": response["siteUrl"],
         "media_type": media_type,
         "title": response["title"]["userPreferred"],
+        "alt_titles": {
+            "en": response["title"].get("english"),
+            "original": response["title"].get("native"),
+        },
         "image": get_image_url(response),
         "synopsis": get_synopsis(response),
         "genres": response["genres"] or None,

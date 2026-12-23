@@ -1,0 +1,7 @@
+{% load app_tags %}
+{# Star, time and repeats, in the order the Journal cards use. #}
+<div class="ml-facts">
+  {% if media.score|show_media_score:user %}<span class="ml-fact ml-fact-star">{% include "app/icons/star.svg" with classes="w-3.5 h-3.5 text-yellow-400 fill-current" %}{{ media.score|rating_display:user }}</span>{% endif %}
+  {% if media|show_progress %}<span class="ml-fact">{% include "app/icons/clock.svg" with classes="w-3.5 h-3.5" %}{{ media|shown_progress:user }}{% if media.max_progress %} / {{ media.max_progress }}{% endif %}</span>{% endif %}
+  {% if media.repeats > 1 %}<span class="ml-fact">{% include "app/icons/repeat.svg" with classes="w-3.5 h-3.5" %}{{ media.repeats }}</span>{% endif %}
+</div>

@@ -1,0 +1,19 @@
+{% load app_tags %}
+<div id="lib-{{ e.pk|default:'w' }}{{ e.work.id }}" class="ml-lib-tile group relative {% if e.hidden %}opacity-40{% endif %}">
+  {% if public %}<div class="block">{% else %}<a href="{% url 'ml_work' e.work.id %}" class="block">{% endif %}
+    {% if e.work.cover %}
+      <img loading="lazy" src="{{ e.work.cover }}" alt="{{ e.work.title }}" class="w-full object-cover rounded-md bg-[#2c3136] ring-1 ring-white/5 group-hover:ring-indigo-500/40 transition">
+    {% else %}
+      <div class="w-full rounded-md bg-[#2c3136] flex items-center justify-center text-xs text-gray-500 p-2 text-center">{{ e.work.title }}</div>
+    {% endif %}
+    <div class="mt-1.5 ml-lib-name font-medium text-white" title="{{ e.work.title }}">{{ e.work.title }}</div>
+    <div class="mt-0.5 flex flex-wrap gap-1 uppercase">{% for s in e.store_list %}<span class="ml-os">{{ s }}</span>{% empty %}<span class="ml-os">{{ e.stores|default:e.store }}</span>{% endfor %}</div>
+  {% if public %}</div>{% else %}</a>{% endif %}
+  {% if not public and e.work.item %}
+    <a href="{{ e.work.item|media_url }}" class="ml-lib-game" title="Open the game page">game</a>
+  {% endif %}
+  {% if not public and e.pk %}
+    <button type="button" class="ml-icon-btn ml-lib-hide bg-black/60 opacity-0 group-hover:opacity-100 focus:opacity-100" title="{% if e.hidden %}Show on public pages{% else %}Hide from public pages{% endif %}"
+            hx-post="{% url 'ml_library_hide' e.pk %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-target="#lib-{{ e.pk }}" hx-swap="outerHTML">{% if e.hidden %}show{% else %}hide{% endif %}</button>
+  {% endif %}
+</div>

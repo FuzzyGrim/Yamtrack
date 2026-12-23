@@ -2,12 +2,37 @@
 {% block title %}Connections{% endblock title %}
 {% block content %}
   {% include "listens/_nav.html" %}
-  <section class="mm-panel"><h2>Live sources</h2>
-    <p class="text-sm text-gray-300 mb-2">Point a player at this server as its ListenBrainz endpoint and it records history and shows what is playing. Use your API token from Settings.</p>
-    <p class="text-sm"><code class="mm-chip">{{ endpoint }}</code> (Navidrome: <code class="mm-chip">ND_LISTENBRAINZ_BASEURL</code>; Jellyfin: ListenBrainz plugin; scrobblers: custom ListenBrainz URL)</p>
-    <p class="text-sm mt-2">Playing now: {% if playing %}{{ playing.artist }} - {{ playing.track }}{% else %}nothing reported{% endif %}.
-      Navidrome library link: {{ navidrome|yesno:"on,off" }}. Last.fm sync: {{ lastfm|yesno:"on,off" }}. ListenBrainz sync: {{ listenbrainz|yesno:"on,off" }}.</p>
-    <p class="text-sm mt-2 text-gray-400">Other readers of now playing can GET <code class="mm-chip">/1/user/{{ user.username }}/playing-now</code> with the same token.</p>
+  <section class="mm-panel"><h2>Services</h2>
+    <div class="ml-conn-grid">
+      {% for s in services %}
+        <div class="ml-conn-card">
+          <div class="ml-conn-name"><span class="ml-now-dot {% if not s.on %}paused{% endif %}"></span>{{ s.name }}</div>
+          <div class="ml-conn-state">{% if s.on %}Connected{% else %}Not connected{% endif %}</div>
+          <div class="ml-conn-detail">{{ s.detail }}{% if s.last %}. Last listen {{ s.last|date:"Y-m-d H:i" }}{% endif %}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="mm-panel"><h2>Sending plays on</h2>
+    <div class="ml-conn-grid">
+      {% for o in outgoing %}
+        <div class="ml-conn-card">
+          <div class="ml-conn-name"><span class="ml-now-dot {% if not o.on %}paused{% endif %}"></span>{{ o.name }}</div>
+          <div class="ml-conn-state">{% if o.on %}Scrobbling{% else %}Off{% endif %}</div>
+          <div class="ml-conn-detail">{{ o.sent }} sent, {{ o.waiting }} waiting, {{ o.failed }} given up{% if o.error %}. Last problem: {{ o.error }}{% endif %}</div>
+        </div>
+      {% endfor %}
+    </div>
+    <p class="text-xs text-gray-500 mt-2">Only new plays are sent. Players that already scrobble a service themselves are skipped for that service.</p>
+    {% if can_connect_lastfm %}
+      <form method="post" action="{% url 'ml_lastfm_connect' %}" class="mt-2">
+        {% csrf_token %}
+        <button type="submit" class="px-3 py-1 rounded bg-indigo-600 text-sm">Connect Last.fm</button>
+      </form>
+    {% endif %}
+  </section>
+  <section class="mm-panel"><h2>Playing now</h2>
+    {% for p in playing %}<p class="text-sm">{{ p.title }} <span class="text-gray-400">{{ p.source }}{% if not p.playing %}, paused{% endif %}</span></p>{% empty %}<p class="text-sm text-gray-500">Nothing reported.</p>{% endfor %}
   </section>
   <section class="mm-panel"><h2>What each source has sent</h2>
     <table class="mm-tracks">
@@ -17,8 +42,23 @@
     </table>
     <p class="text-xs text-gray-500 mt-2">The same listen seen by two sources is stored once and counted under both.</p>
   </section>
-  <section class="mm-panel"><h2>Playing now sources</h2>
-    <p class="text-sm text-gray-300">Navidrome (Feishin on the PC, Symfonium or any Subsonic app on the phone): {{ navidrome|yesno:"connected,not connected" }}. Jellyfin sessions (episodes, films, music): {{ jellyfin|yesno:"connected,not connected" }}. Players that send ListenBrainz playing_now (Lumae and scrobblers) appear on their own. Each player shows separately, with its name.</p>
-    <p class="text-sm mt-2">History file imports are on the <a class="text-indigo-300 hover:underline" href="{% url 'ml_import_music' user.username %}">Import</a> page.</p>
+  <section class="mm-panel"><h2>Other ways in and out</h2>
+    <ul class="text-sm space-y-1">
+      <li><a class="text-indigo-300 hover:underline" href="{% url 'import_data' %}">Import data</a>: history from another site or a file, once or on a schedule.</li>
+      <li><a class="text-indigo-300 hover:underline" href="{% url 'integrations' %}">Integrations</a>: media server webhooks that report what you play.</li>
+      <li><a class="text-indigo-300 hover:underline" href="{% url 'apikeys_settings' %}">API keys</a>: keys this server uses to ask providers, and tokens apps use to reach you.</li>
+      <li><a class="text-indigo-300 hover:underline" href="{% url 'notifications' %}">Notifications</a>: alerts and webhooks sent out.</li>
+    </ul>
+  </section>
+  <section class="mm-panel"><h2>Feeds for other apps</h2>
+    <p class="text-sm text-gray-300">Make a calendar feed key on the API keys page, then give it to:</p>
+    <p class="text-sm mt-1">Radarr custom list <code class="mm-chip">/feeds/KEY/radarr.json</code>, Sonarr <code class="mm-chip">/feeds/KEY/sonarr.json</code>, Stremio <code class="mm-chip">/feeds/KEY/stremio/manifest.json</code>.</p>
+  </section>
+  <section class="mm-panel"><h2>Add a source</h2>
+    <p class="text-sm text-gray-300 mb-2">Point a player at this server as its ListenBrainz endpoint. Use your API token from Settings.</p>
+    <p class="text-sm"><code class="mm-chip">{{ endpoint }}</code> (music server: its ListenBrainz base URL setting; scrobblers: custom ListenBrainz URL)</p>
+    <p class="text-sm mt-2 text-gray-400">Other readers of now playing can GET <code class="mm-chip">/1/user/{{ user.username }}/playing-now</code> with the same token.</p>
+    <p class="text-sm mt-3 text-gray-300">Games: POST JSON <code class="mm-chip">{"title": "...", "source": "my tool", "details": "...", "image": "https://..."}</code> to <code class="mm-chip">/ml/games/playing</code> with <code class="mm-chip">Authorization: Token ...</code> every 30 seconds; send <code class="mm-chip">{"stopped": true, "source": "my tool"}</code> to clear. <code class="mm-chip">tools/ml-game-watcher.py</code> reports a running game by its process or forwards Discord Rich Presence.</p>
+    <p class="text-sm mt-2">History file imports are on the <a class="text-indigo-300 hover:underline" href="{% url 'ml_import_music' owner.username|default:user.username %}">Import</a> page.</p>
   </section>
 {% endblock content %}

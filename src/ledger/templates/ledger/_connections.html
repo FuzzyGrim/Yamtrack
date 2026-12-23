@@ -1,0 +1,17 @@
+{% if addons %}
+  <section class="rounded-lg bg-[#2c3136] p-4 mb-4" id="addons">
+    <h2 class="font-medium mb-2">Add-ons and editions</h2>
+    <ul class="text-sm space-y-1">
+      {% for r in addons %}<li><a class="hover:underline" href="{% url 'ml_work' r.from_work.id %}">{{ r.from_work.title }}</a>{% if r.status == "suggested" %} <span class="text-gray-500">waiting for review</span>{% endif %}</li>{% endfor %}
+    </ul>
+  </section>
+{% endif %}
+{% if relations or franchise_works %}
+  <section class="rounded-lg bg-[#2c3136] p-4 mb-4" id="relations">
+    <h2 class="font-medium mb-2">Connections</h2>
+    <ul class="text-sm space-y-1">
+      {% for r in relations %}<li>{{ r.get_type_display }}: <a class="hover:underline" href="{% url 'ml_work' r.to_work.id %}">{{ r.to_work.title }}</a></li>{% endfor %}
+      {% for m in franchise_works %}<li>{{ m.franchise.name }}: <a class="hover:underline" href="{% url 'ml_work' m.work.id %}">{{ m.work.title }}</a></li>{% endfor %}
+    </ul>
+  </section>
+{% endif %}

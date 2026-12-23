@@ -1,5 +1,6 @@
 from collections import defaultdict
 from datetime import timedelta
+from functools import partial
 
 from django.apps import apps
 from django.db.models import Q
@@ -7,8 +8,8 @@ from django.utils import formats, timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext, pgettext, pgettext_lazy
 
-from app import config, helpers
-from app.models import MediaTypes, Status
+from app import config, helpers, journal_kind
+from app.models import DATE_PRECISIONS, MediaTypes, Status
 from app.templatetags import app_tags
 
 # Status phrases per activity ("watch", "read" or "play", see config), written
@@ -235,6 +236,9 @@ def build_journal_entries(index_page, user):
                 "item": info["item"],
                 "changes": changes,
                 "accent": _entry_accent(changes),
+                "kind": journal_kind.classify(
+                    changes, record.history_type == "+", media_type
+                ),
             },
         )
     return entries
@@ -586,7 +590,17 @@ def format_description(field_name, old_value, new_value, media_type=None, user=N
         new_value = app_tags.datetime_format(new_value, user)
         old_value = app_tags.datetime_format(old_value, user)
 
+    if field_name in {"start_precision", "date_precision"}:
+        which = (
+            pgettext("history", "Start date")
+            if field_name == "start_precision"
+            else pgettext("history", "End date")
+        )
+        how = dict(DATE_PRECISIONS)[new_value or ""]
+        return f"{which}: {how}"
+
     activity = config.get_activity(media_type) if media_type else None
+    rated = partial(app_tags.score_text, user=user)
 
     # If old_value is None, treat it as an initial setting
     if old_value is None:
@@ -597,7 +611,7 @@ def format_description(field_name, old_value, new_value, media_type=None, user=N
                 return str(INITIAL_STATUS_DESCRIPTIONS[new_value][activity])
 
         if field_name == "score":
-            return pgettext("history", "Rated %(score)s/10") % {"score": new_value}
+            return pgettext("history", "Rated %(score)s") % {"score": rated(new_value)}
 
         if field_name == "progress" and media_type:
             if media_type == MediaTypes.GAME.value:
@@ -640,10 +654,11 @@ def format_description(field_name, old_value, new_value, media_type=None, user=N
 
     if field_name == "score":
         if old_value == 0:
-            return pgettext("history", "Rated %(score)s/10") % {"score": new_value}
+            return pgettext("history", "Rated %(score)s") % {"score": rated(new_value)}
+        same_unit = getattr(user, "rating_scale", None) in (None, "10", "10d")
         return pgettext("history", "Changed rating from %(old)s to %(new)s") % {
-            "old": old_value,
-            "new": new_value,
+            "old": old_value if same_unit else rated(old_value),
+            "new": new_value if same_unit else rated(new_value),
         }
 
     if field_name == "progress":

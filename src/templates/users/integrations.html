@@ -14,7 +14,24 @@
   {% absolute_app_url plex_webhook_path as plex_webhook_url %}
   {% url 'emby_webhook' request.user.token as emby_webhook_path %}
   {% absolute_app_url emby_webhook_path as emby_webhook_url %}
+  {% url 'kodi_webhook' request.user.token as kodi_webhook_path %}
   <div class="space-y-6">
+    <a href="{% url 'sync_settings' %}" class="block bg-[#2a2f35] rounded-lg p-6 hover:bg-[#313842]">
+      <h2 class="text-xl font-semibold">{% trans "Write back to other services" %}</h2>
+      <p class="text-gray-400 text-sm mt-1">{% trans "Jellyfin, Trakt, Simkl, AniList, Last.fm and Navidrome. All off until you choose." %}</p>
+    </a>
+    <div class="bg-[#2a2f35] rounded-lg p-6">
+      <h2 class="text-xl font-semibold">{% trans "Kodi" %}</h2>
+      <p class="text-gray-400 text-sm mt-1 mb-2">{% trans "Point a Kodi webhook add-on here. It takes the same JSON as the Jellyfin webhook (Play and Stop)." %}</p>
+      <input readonly type="text" value="{% absolute_app_url kodi_webhook_path %}" aria-label="{% trans 'Kodi webhook address' %}"
+             class="w-full rounded-md bg-[#39404b] px-3 py-2 text-sm font-mono text-gray-300">
+    </div>
+    {% if user.is_superuser %}
+      <a href="{% url 'provider_keys' %}" class="block bg-[#2a2f35] rounded-lg p-6 hover:bg-[#313842]">
+        <h2 class="text-xl font-semibold">{% trans "Provider API keys" %}</h2>
+        <p class="text-gray-400 text-sm mt-1">{% trans "Set the keys for TMDB, Steam, ComicVine and the other providers." %}</p>
+      </a>
+    {% endif %}
     <div class="bg-[#2a2f35] rounded-lg p-6">
       <div class="flex items-center mb-4">
         {% include "app/icons/padlock.svg" with classes="w-6 h-6 text-indigo-400 mr-3" %}
@@ -22,8 +39,10 @@
       </div>
       <p class="text-gray-400 mb-5 text-sm">
         {% blocktrans trimmed %}
-          This token is used to authenticate webhook requests from your media servers.
+          This token only opens the webhook addresses below. It cannot read or change anything through the API.
         {% endblocktrans %}
+        <a class="text-indigo-400 hover:underline"
+           href="{% url 'apikeys_settings' %}">{% trans "For apps and scripts, create a scoped API key." %}</a>
       </p>
       <div class="bg-[#39404b] p-2 rounded-md mb-4">
         <div class="flex items-center gap-2">
@@ -162,6 +181,15 @@
                     </div>
                   </label>
                 </div>
+                <label class="block p-3 bg-[#39404b] rounded-md text-sm text-gray-200">
+                  {% trans "When something finishes and you have household profiles" %}
+                  <select name="jellyfin_who_watched" class="mt-1 block w-full rounded-md bg-[#2a2f35] px-2 py-1 text-white">
+                    <option value="off" {% if user.jellyfin_who_watched == "off" %}selected{% endif %}>{% trans "Just record it for me" %}</option>
+                    <option value="ask" {% if user.jellyfin_who_watched == "ask" %}selected{% endif %}>{% trans "Record it for me, then ask who else watched" %}</option>
+                    <option value="hold" {% if user.jellyfin_who_watched == "hold" %}selected{% endif %}>{% trans "Record nothing until I say who watched" %}</option>
+                  </select>
+                  <a class="mt-1 inline-block text-xs text-indigo-300 hover:underline" href="{% url 'who_watched' %}">{% trans "Open the waiting questions" %}</a>
+                </label>
                 <div class="pt-1">
                   <button type="submit"
                           class="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors text-sm cursor-pointer">

@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends base %}
 {% load listens_tags %}{% load app_tags %}
 {% block title %}Commentary{% endblock title %}
 {% block content %}
@@ -16,47 +16,84 @@
       <option value="album" {% if s == "album" %}selected{% endif %}>Albums</option>
       <option value="artist" {% if s == "artist" %}selected{% endif %}>Artists</option>
     </select>
-    <input type="search" name="q" value="{{ q }}" placeholder="Find something to comment on">
+    {% if not readonly %}<input type="search" name="q" value="{{ q }}" placeholder="Find something to comment on">{% endif %}
     <button class="mm-btn">Find</button>
   </form>
   {% if q %}
     <section class="mm-panel"><h2>Comment on</h2>
-      {% for a in found.0 %}<a class="mm-chip" href="{% url 'ml_artist_page' user.username a.pk %}">Artist: {{ a.name }}</a>{% endfor %}
-      {% for r in found.1 %}<a class="mm-chip" href="{% url 'ml_album_page' user.username r.pk %}">Album: {{ r.title }}</a>{% endfor %}
-      {% for t in found.2 %}<a class="mm-chip" href="{% url 'ml_track_page' user.username t.pk %}">Song: {{ t.title }} ({{ t.artist_text }})</a>{% endfor %}
+      {% for a in found.0 %}<a class="mm-chip" href="{% url 'ml_artist_page' owner.username|default:user.username a.pk %}">Artist: {{ a.name }}</a>{% endfor %}
+      {% for r in found.1 %}<a class="mm-chip" href="{% url 'ml_album_page' owner.username|default:user.username r.pk %}">Album: {{ r.title }}</a>{% endfor %}
+      {% for t in found.2 %}<a class="mm-chip" href="{% url 'ml_track_page' owner.username|default:user.username t.pk %}">Song: {{ t.title }} ({{ t.artist_text }})</a>{% endfor %}
       {% if not found.0 and not found.1 and not found.2 %}<p class="text-sm text-gray-500">Nothing in your history matches.</p>{% endif %}
     </section>
   {% endif %}
+  <div class="ml-take-grid">
   {% for item in items %}
-    <div class="mm-row" style="align-items: flex-start">
+    <div class="mm-row ml-take-card" id="feed-{% if item.take %}take-{{ item.take.pk }}{% else %}note-{{ item.note.pk }}{% endif %}" style="align-items: flex-start" x-data="{ shareOpen: false, editOpen: false, showSpoilers: false, story: false }">
+      {% include "listens/_cover.html" with cover_id=item.cover label=item.label size="take" %}
       {% if item.take %}
         {% with t=item.take %}
           <div class="mm-main">
-            <span class="mm-chip">{{ t.kind }}</span>
-            {% if t.artist %}<a class="mm-title" style="display:inline" href="{% url 'ml_artist_page' user.username t.artist_id %}">{{ t.artist.name }}</a>
-            {% elif t.release %}<a class="mm-title" style="display:inline" href="{% url 'ml_album_page' user.username t.release_id %}">{{ t.release.title }}</a>
-            {% else %}<a class="mm-title" style="display:inline" href="{% url 'ml_track_page' user.username t.track_id %}">{{ t.track.title }}</a> <span class="text-gray-400 text-sm">{% artist_links t.track.artist_text %}</span>{% endif %}
+            <span class="mm-chip ml-take-kind">{{ t.kind }}</span>
+            {% if t.artist %}<a class="mm-title" style="display:block" href="{% url 'ml_artist_page' owner.username|default:user.username t.artist_id %}">{{ t.artist.name }}</a>
+            {% elif t.release %}<a class="mm-title" style="display:block" href="{% url 'ml_album_page' owner.username|default:user.username t.release_id %}">{{ t.release.title }}</a>
+            {% else %}<a class="mm-title" style="display:block" href="{% url 'ml_track_page' owner.username|default:user.username t.track_id %}">{{ t.track.title }}</a> <span class="block text-gray-400 text-sm">{% artist_links t.track.artist_text %}</span>{% endif %}
             <div class="mm-facts">
-              {% if t.rating is not None %}<span class="mm-stars">{{ t.rating|rating_display:user }}</span>{% endif %}
+              {% if t.rating is not None and not readonly or t.rating is not None and show_ratings %}<span class="mm-stars">{{ t.rating|rating_display:owner }}</span>{% endif %}
+              <span title="Times you listened to it">{{ item.plays }} listen{{ item.plays|pluralize }}</span>
               {% if t.loved %}<span>loved</span>{% endif %}
               {% for tag in t.tags %}<span>#{{ tag }}</span>{% endfor %}
               <span>{{ t.updated_at|date:"Y-m-d" }}</span>
             </div>
             {% if t.text %}<p class="text-sm mt-1" style="white-space: pre-wrap">{{ t.text }}</p>{% endif %}
+            {% if not readonly %}<div x-show="editOpen" x-cloak class="mt-2">{% include "listens/_take.html" with kind=t.kind subject=t.subject take=t %}</div>{% endif %}
           </div>
+          {% if not readonly %}
+          <div class="ml-take-tools">
+            <button type="button" class="ml-icon-btn" title="Make a share card" aria-label="Make a share card" @click="shareOpen = true">{% include "app/icons/image.svg" with classes="w-4 h-4" %}</button>
+            <button type="button" class="ml-icon-btn" title="Edit this take" aria-label="Edit this take" @click="editOpen = !editOpen">{% include "app/icons/edit.svg" with classes="w-4 h-4" %}</button>
+            <button type="button" class="ml-icon-btn ml-take-del" title="Delete this take" aria-label="Delete this take"
+                    hx-delete="{% url 'ml_take_remove' owner.username|default:user.username t.pk %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                    hx-confirm="Delete this take?" hx-target="#feed-take-{{ t.pk }}" hx-swap="outerHTML">{% include "app/icons/trashcan.svg" with classes="w-4 h-4" %}</button>
+          </div>
+          {% url 'ml_take_share' owner.username|default:user.username t.pk as share_url %}
+          {% include "app/components/share_modal.html" with share_url=share_url notes=t.text %}
+          {% endif %}
         {% endwith %}
       {% else %}
         {% with n=item.note %}
           <div class="mm-main">
-            <span class="mm-chip mm-react">{% if n.reaction %}{{ n.reaction }}{% else %}note{% endif %}</span>
-            <a class="mm-title" style="display:inline" href="{% url 'ml_track_page' user.username n.track_id %}">{{ n.track.title }}</a> <span class="text-gray-400 text-sm">{% artist_links n.track.artist_text %}</span>
+            <span class="mm-chip mm-react ml-take-kind">{% if n.reaction %}{{ n.reaction }}{% else %}note{% endif %}</span>
+            <a class="mm-title" style="display:block" href="{% url 'ml_track_page' owner.username|default:user.username n.track_id %}">{{ n.track.title }}</a> <span class="block text-gray-400 text-sm">{% artist_links n.track.artist_text %}</span>
             {% if n.text %}<p class="text-sm mt-1">{{ n.text }}</p>{% endif %}
-            <div class="mm-facts"><span>{{ n.created_at|date:"Y-m-d H:i" }}</span></div>
+            <div class="mm-facts"><span>{{ item.plays }} listen{{ item.plays|pluralize }}</span><span>{{ n.created_at|date:"Y-m-d H:i" }}</span></div>
+            {% if not readonly %}<form x-show="editOpen" x-cloak method="post" action="{% url 'ml_note_edit' owner.username|default:user.username n.pk %}" class="mm-form space-y-2 mt-2">{% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <select name="reaction">
+                <option value="">No reaction</option>
+                {% for key, label in reactions.items %}<option value="{{ key }}" {% if n.reaction == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+              <textarea name="text" maxlength="500" placeholder="Your note">{{ n.text }}</textarea>
+              <select name="visibility" title="Who can read this" aria-label="Who can read this"><option value="private">Only me</option><option value="public"{% if n.visibility == "public" %} selected{% endif %}>Public</option></select>
+              <button class="mm-btn">Save</button>
+            </form>{% endif %}
           </div>
+          {% if not readonly %}
+          <div class="ml-take-tools">
+            <button type="button" class="ml-icon-btn" title="Make a share card" aria-label="Make a share card" @click="shareOpen = true">{% include "app/icons/image.svg" with classes="w-4 h-4" %}</button>
+            <button type="button" class="ml-icon-btn" title="Edit this comment" aria-label="Edit this comment" @click="editOpen = !editOpen">{% include "app/icons/edit.svg" with classes="w-4 h-4" %}</button>
+            <button type="button" class="ml-icon-btn ml-take-del" title="Delete this comment" aria-label="Delete this comment"
+                    hx-delete="{% url 'ml_note_remove' owner.username|default:user.username n.pk %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                    hx-confirm="Delete this comment?" hx-target="#feed-note-{{ n.pk }}" hx-swap="outerHTML">{% include "app/icons/trashcan.svg" with classes="w-4 h-4" %}</button>
+          </div>
+          {% url 'ml_note_share' owner.username|default:user.username n.pk as share_url %}
+          {% include "app/components/share_modal.html" with share_url=share_url notes=n.text %}
+          {% endif %}
         {% endwith %}
       {% endif %}
     </div>
   {% empty %}
-    <p class="text-sm text-gray-400">Nothing yet. Open any artist, album or song from History and write a take, or react to a recent listen.</p>
+    <p class="text-sm text-gray-400">{% if readonly %}No public commentary yet.{% else %}Nothing yet. Open any artist, album or song from History and write a take, or react to a recent listen.{% endif %}</p>
   {% endfor %}
+  </div>
 {% endblock content %}

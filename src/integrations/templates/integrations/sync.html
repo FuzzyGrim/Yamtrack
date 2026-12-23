@@ -1,0 +1,49 @@
+{% extends "users/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Write back" %} - MediaLedger{% endblock title %}
+
+{% block settings_content %}
+  <div class="space-y-6">
+    <form method="post" class="bg-[#2a2f35] rounded-lg p-6 space-y-3">
+      {% csrf_token %}
+      <h2 class="text-xl font-semibold">{% trans "Write back to other services" %}</h2>
+      <p class="text-sm text-gray-400">{% trans "Everything is off until you tick it. Only new watches are sent; bulk imports are not sent back." %}</p>
+      <label class="flex gap-2"><input type="checkbox" name="jellyfin_push" {% if prefs.jellyfin_push %}checked{% endif %}> {% trans "Mark as played in Jellyfin (movies and episodes)" %}</label>
+      <label class="flex gap-2"><input type="checkbox" name="trakt_push" {% if prefs.trakt_push %}checked{% endif %}> {% trans "Add to Trakt history" %} {% if "trakt" not in connected %}<span class="text-amber-400 text-sm">{% trans "connect below first" %}</span>{% endif %}</label>
+      <label class="flex gap-2"><input type="checkbox" name="simkl_push" {% if prefs.simkl_push %}checked{% endif %}> {% trans "Add to Simkl history" %} {% if "simkl" not in connected %}<span class="text-amber-400 text-sm">{% trans "connect below first" %}</span>{% endif %}</label>
+      <label class="flex gap-2"><input type="checkbox" name="anilist_push" {% if prefs.anilist_push %}checked{% endif %}> {% trans "Update anime progress and score on AniList" %} {% if "anilist" not in connected %}<span class="text-amber-400 text-sm">{% trans "connect below first" %}</span>{% endif %}</label>
+      <label class="flex gap-2"><input type="checkbox" name="lastfm_love" {% if prefs.lastfm_love %}checked{% endif %}> {% trans "Love songs on Last.fm when you love them here" %}</label>
+      <label class="block">{% trans "Loved songs with Navidrome" %}
+        <select name="navidrome_loved" class="ml-2 rounded-md bg-[#39404b] px-2 py-1 text-white">
+          {% for value, label in loved_choices %}
+            <option value="{{ value }}" {% if value == prefs.navidrome_loved %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 text-white cursor-pointer">{% trans "Save" %}</button>
+      <p class="text-sm text-gray-400">{% trans "Not available: MyAnimeList, Kitsu, Steam, Goodreads, StoryGraph, IMDb, Letterboxd and HowLongToBeat cannot be written to from here. Use the export files." %}</p>
+    </form>
+
+    <div class="bg-[#2a2f35] rounded-lg p-6 flex flex-wrap gap-3">
+      <form method="post" action="{% url 'trakt_oauth' %}">{% csrf_token %}
+        <input type="hidden" name="push" value="1"><input type="hidden" name="mode" value="new">
+        <input type="hidden" name="frequency" value="once"><input type="hidden" name="time" value="">
+        <button class="rounded-md bg-[#39404b] px-3 py-2 cursor-pointer">{% trans "Connect Trakt" %}</button>
+      </form>
+      <form method="post" action="{% url 'simkl_oauth' %}">{% csrf_token %}
+        <input type="hidden" name="push" value="1"><input type="hidden" name="mode" value="new">
+        <input type="hidden" name="frequency" value="once"><input type="hidden" name="time" value="">
+        <button class="rounded-md bg-[#39404b] px-3 py-2 cursor-pointer">{% trans "Connect Simkl" %}</button>
+      </form>
+      <form method="post" action="{% url 'import_anilist_oauth' %}">{% csrf_token %}
+        <input type="hidden" name="push" value="1"><input type="hidden" name="mode" value="new">
+        <input type="hidden" name="frequency" value="once"><input type="hidden" name="time" value="">
+        <button class="rounded-md bg-[#39404b] px-3 py-2 cursor-pointer">{% trans "Connect AniList" %}</button>
+      </form>
+    </div>
+
+    {% if navidrome %}{% include "integrations/_sync_navidrome.html" %}{% endif %}
+    {% if franchises %}{% include "integrations/_sync_franchises.html" %}{% endif %}
+  </div>
+{% endblock settings_content %}

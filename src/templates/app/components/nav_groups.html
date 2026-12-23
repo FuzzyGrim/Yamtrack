@@ -1,0 +1,12 @@
+{% for g in nav_groups %}
+  <details class="mb-1 group/nav" {% if g.open %}open{% endif %}>
+    <summary class="flex items-center space-x-3 px-4 py-2 rounded-md text-sm cursor-pointer select-none list-none text-gray-300 hover:text-white hover:bg-[#23272b]">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 {% if g.open %}text-indigo-400{% endif %}">{{ g.icon|safe }}</svg>
+      <span class="flex-1 font-medium">{{ g.label }}</span>
+      <svg class="w-3 h-3 text-gray-500 transition-transform group-open/nav:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m9 6 6 6-6 6"/></svg>
+    </summary>
+    <ul class="ml-5 pl-4 border-l border-[#2c3136] space-y-0.5 mt-1">
+      {% include "app/components/nav_items.html" with items=g.children %}
+    </ul>
+  </details>
+{% endfor %}

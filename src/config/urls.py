@@ -18,7 +18,9 @@ from django.views.i18n import JavaScriptCatalog
 from health_check.views import HealthCheckView
 from redis.asyncio import Redis as RedisClient
 
+from listens import lastfm as listens_lastfm
 from listens import views as listens_views
+from webapi import entity_views
 
 last_modified_date = timezone.now()
 
@@ -33,13 +35,22 @@ urlpatterns = [
         name="javascript-catalog",
     ),
     path("1/", include("listens.urls")),
+    path("apis/listenbrainz/1/", include("listens.urls")),
+    path("apis/listenbrainz/", include("listens.urls")),
+    path("2.0/", listens_lastfm.api, name="lastfm_api"),
+    path("apis/web/v1/user/", include("apikeys.urls")),
+    path("apis/web/v1/", include("webapi.urls")),
+    path("image/<str:image_id>/<str:filename>", entity_views.image),
+    path("settings/api-keys/", include("apikeys.web_urls")),
     path("", include("listens.web_urls")),
     path("api/v1/homepage/summary", listens_views.homepage_summary),
     path("ml/social/", include("social.urls")),
+    path("", include("social.public_urls")),
     path("ml/events/", include("sports.urls")),
     path("ml/", include("ledger.urls")),
     path("ml/", include("relations.urls")),
     path("ml/play/", include("gameplay.urls")),
+    path("ml/plugins/", include("plugins.urls")),
     path("", include("app.urls")),
     path("", include("integrations.urls")),
     path("", include("users.urls")),
@@ -53,13 +64,19 @@ urlpatterns = [
                 checks=[
                     "health_check.Cache",
                     "health_check.Database",
-                    (
-                        "health_check.contrib.redis.Redis",
-                        {
-                            "client_factory": lambda: RedisClient.from_url(
-                                settings.REDIS_URL
+                    *(
+                        [
+                            (
+                                "health_check.contrib.redis.Redis",
+                                {
+                                    "client_factory": lambda: RedisClient.from_url(
+                                        settings.REDIS_URL
+                                    )
+                                },
                             )
-                        },
+                        ]
+                        if settings.REDIS_URL
+                        else []
                     ),
                 ]
             )

@@ -1,7 +1,11 @@
+import requests
 from django.conf import settings
 from django.contrib.auth import get_user_model, login
+from django.http import HttpResponseBadRequest
 from django.shortcuts import render
 from django.utils import translation
+from django.utils.datastructures import MultiValueDictKeyError
+from django.utils.translation import gettext_lazy as _
 
 from app.providers import services
 
@@ -65,6 +69,13 @@ class ProviderAPIErrorMiddleware:
 
     def process_exception(self, request, exception):
         """Handle exceptions raised during request processing."""
+        if isinstance(exception, requests.RequestException):
+            return render(
+                request,
+                "500.html",
+                {"error_message": _("A metadata provider could not be reached.")},
+                status=502,
+            )
         if isinstance(exception, services.ProviderAPIError):
             return render(
                 request,
@@ -76,3 +87,45 @@ class ProviderAPIErrorMiddleware:
                 status=500,
             )
         return None
+
+
+class BadInputMiddleware:
+    """Answer 400, not 500, when a form arrives without one of its fields."""
+
+    def __init__(self, get_response):
+        """Initialize the middleware."""
+        self.get_response = get_response
+
+    def __call__(self, request):
+        """Pass the request on."""
+        return self.get_response(request)
+
+    def process_exception(self, request, exception):  # noqa: ARG002
+        """Turn a missing field into a bad request."""
+        if isinstance(exception, MultiValueDictKeyError):
+            return HttpResponseBadRequest(_("Missing field: %s") % exception.args[0])
+        return None
+
+
+class SecurityHeadersMiddleware:
+    """Add a small CSP, and mark cookies Secure when the request came over https.
+
+    Plain http stays usable, so a home-network address can still sign in.
+    """
+
+    def __init__(self, get_response):
+        """Initialize the middleware."""
+        self.get_response = get_response
+
+    def __call__(self, request):
+        """Add the headers on the way out."""
+        response = self.get_response(request)
+        response.setdefault(
+            "Content-Security-Policy",
+            "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+        )
+        if request.is_secure():
+            for name in (settings.CSRF_COOKIE_NAME, settings.SESSION_COOKIE_NAME):
+                if name in response.cookies:
+                    response.cookies[name]["secure"] = True
+        return response

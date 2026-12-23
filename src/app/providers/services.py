@@ -25,6 +25,7 @@ from app.providers import (
 )
 
 logger = logging.getLogger(__name__)
+MAX_RETRY_WAIT = 60  # seconds; longer than this and the request just fails
 
 
 def get_redis_client():
@@ -36,14 +37,25 @@ def get_redis_client():
     return Redis.from_url(settings.REDIS_URL)
 
 
-redis_db = get_redis_client()
 bucket_key = f"{settings.REDIS_PREFIX}_api" if settings.REDIS_PREFIX else "api"
 
-session = LimiterSession(
-    per_second=5,
-    bucket_class=RedisBucket,
-    bucket_kwargs={"redis": redis_db, "bucket_key": bucket_key},
-)
+
+def get_session():
+    """Return the shared rate limited session.
+
+    Without Redis (REDIS_URL="") the limits are counted in memory, which is
+    enough for the one process of a single-container install.
+    """
+    if not settings.REDIS_URL:
+        return LimiterSession(per_second=5)
+    return LimiterSession(
+        per_second=5,
+        bucket_class=RedisBucket,
+        bucket_kwargs={"redis": get_redis_client(), "bucket_key": bucket_key},
+    )
+
+
+session = get_session()
 
 session.mount("http://", HTTPAdapter(max_retries=3))
 session.mount("https://", HTTPAdapter(max_retries=3))
@@ -205,8 +217,11 @@ def api_request(
         status_code = error_resp.status_code
 
         # handle rate limiting
+        seconds_to_wait = 0
         if status_code == requests.codes.too_many_requests:
             seconds_to_wait = int(error_resp.headers.get("Retry-After", 5))
+        # A provider asking for hours must fail the request, not hold the page.
+        if 0 < seconds_to_wait <= MAX_RETRY_WAIT:
             logger.warning("Rate limited, waiting %s seconds", seconds_to_wait)
             time.sleep(seconds_to_wait + 3)
             logger.info("Retrying request")

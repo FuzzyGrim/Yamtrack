@@ -1,0 +1,13 @@
+[Unit]
+Description=Report running games to MediaLedger "Playing now"
+After=network-online.target
+
+[Service]
+# ML_URL and ML_TOKEN live here, readable by you only.
+EnvironmentFile=%h/.config/medialedger/watcher.env
+ExecStart=/usr/bin/env python3 %h/.local/share/medialedger/ml-game-watcher.py --auto --no-ipc
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

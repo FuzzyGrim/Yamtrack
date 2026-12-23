@@ -82,9 +82,9 @@ class Setting(TestCase):
         self.user = get_user_model().objects.create_user("u", password="p")  # noqa: S106
         self.client.force_login(self.user)
 
-    def test_default_is_five_stars(self):
-        """New users see five stars with halves."""
-        self.assertEqual(self.user.rating_scale, "5")
+    def test_default_is_ten_with_decimals(self):
+        """New users rate out of 10 with decimals."""
+        self.assertEqual(self.user.rating_scale, "10d")
 
     def test_choose_a_scale(self):
         """Posting a known scale saves it; an unknown one does not."""
@@ -97,6 +97,7 @@ class Setting(TestCase):
 
     def test_filter_uses_the_users_scale(self):
         """The same stored score reads differently per scale."""
+        self.user.rating_scale = "5"
         tpl = Template("{% load app_tags %}{{ score|rating_display:user }}")
         self.assertEqual(tpl.render(Context({"score": 9, "user": self.user})), "4.5")
         self.user.rating_scale = "100"

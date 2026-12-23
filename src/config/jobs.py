@@ -80,6 +80,9 @@ def _run(task_id, job, args, kwargs):
     try:
         _record(task_id, job.name, "STARTED")
         try:
+            from integrations import provider_keys  # noqa: PLC0415
+
+            provider_keys.apply()
             result = job.fn(*args, **kwargs)
         except Exception as exc:
             logger.exception("Job %s failed", job.name)
@@ -172,6 +175,29 @@ def cleanup_task_results():
     return TaskResult.objects.filter(date_done__lt=cutoff).delete()[0]
 
 
+def _optional_schedule():
+    """Return the optional jobs whose settings all have a value right now."""
+    return {
+        name: {"task": task, "schedule": every}
+        for name, (needs, task, every) in settings.OPTIONAL_JOBS.items()
+        if all(getattr(settings, need) for need in needs)
+    }
+
+
+def _refresh_keys(scheduled):
+    """Apply provider keys and follow the optional jobs they switch on or off."""
+    from django_celery_beat.models import PeriodicTask  # noqa: PLC0415
+
+    from integrations import provider_keys  # noqa: PLC0415
+
+    provider_keys.apply()
+    wanted = set(_optional_schedule())
+    if wanted != scheduled:
+        _sync_static_schedule()
+        PeriodicTask.objects.filter(name__in=scheduled - wanted).update(enabled=False)
+    return wanted
+
+
 def _sync_static_schedule():
     """Make sure the built-in schedule exists as PeriodicTask rows."""
     from django_celery_beat.models import (  # noqa: PLC0415
@@ -180,7 +206,7 @@ def _sync_static_schedule():
         PeriodicTask,
     )
 
-    for name, entry in settings.JOBS_SCHEDULE.items():
+    for name, entry in {**settings.JOBS_SCHEDULE, **_optional_schedule()}.items():
         schedule = entry["schedule"]
         if isinstance(schedule, (int, float)):
             interval, _ = IntervalSchedule.objects.get_or_create(
@@ -232,9 +258,11 @@ def _scheduler_loop():
 
     started_at = timezone.now()
     _sync_static_schedule()
+    scheduled = set(_optional_schedule())
     while True:
         time.sleep(SCHEDULER_TICK)
         try:
+            scheduled = _refresh_keys(scheduled)
             _fire_due(started_at)
         except Exception:
             logger.exception("Scheduler pass failed")
@@ -270,6 +298,8 @@ def start():
         "relations.tasks",
         "ledger.tasks",
         "listens.tasks",
+        "sports.tasks",
+        "social.tasks",
     ):
         importlib.import_module(module)
     _ensure_worker()

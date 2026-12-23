@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Alias rules" %}{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">{% trans "Alias rules" %}</h1>
+  <p class="text-sm text-gray-400 mb-3">{% trans "A rule sends every listen under one name to an artist. An artist already listed under that name is merged in, which cannot be undone." %}</p>
+  {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
+  <form method="post" class="flex flex-wrap gap-2 mb-4 text-sm">{% csrf_token %}
+    <input name="name" required placeholder="{% trans 'This name' %}" aria-label="{% trans 'This name' %}" class="bg-[#2c3136] rounded px-2 py-1">
+    <input name="artist" required list="artists" placeholder="{% trans 'is this artist' %}" aria-label="{% trans 'is this artist' %}" class="bg-[#2c3136] rounded px-2 py-1">
+    <datalist id="artists">{% for a in names %}<option value="{{ a.name }}">{% endfor %}</datalist>
+    <button class="bg-indigo-600 rounded px-3 py-1">{% trans "Add rule" %}</button>
+  </form>
+  <ul class="space-y-1 text-sm">
+    {% for a in artists %}
+      <li class="flex flex-wrap items-center gap-2"><span class="font-semibold">{{ a.name }}</span>
+        {% for alias in a.aliases %}
+          <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="remove" value="{{ a.id }}"><input type="hidden" name="name" value="{{ alias }}">
+            <button class="rounded bg-[#2a2f35] px-2 py-0.5" aria-label="{% trans 'Remove' %} {{ alias }}">{{ alias }} &times;</button></form>
+        {% endfor %}
+      </li>
+    {% empty %}<li class="text-gray-400">{% trans "No rules yet." %}</li>{% endfor %}
+  </ul>
+{% endblock content %}

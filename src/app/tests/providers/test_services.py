@@ -91,6 +91,22 @@ class ServicesTests(TestCase):
 
         self.assertEqual(result, {"data": "retry_success"})
 
+    @patch("app.providers.services.time.sleep")
+    def test_long_rate_limit_fails_instead_of_sleeping(self, sleep):
+        """A provider asking for hours must not hold the request."""
+        response = MagicMock(status_code=429, headers={"Retry-After": "9379"})
+        response.raise_for_status.side_effect = requests.exceptions.HTTPError(
+            response=response
+        )
+
+        with (
+            patch.object(services.session, "get", return_value=response),
+            self.assertRaises(requests.exceptions.HTTPError),
+        ):
+            services.api_request("TEST", "GET", "https://example.com/api")
+
+        sleep.assert_not_called()
+
     @patch("app.providers.igdb.cache.delete")
     def test_handle_error_igdb_unauthorized(
         self,

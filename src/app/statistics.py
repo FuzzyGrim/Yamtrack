@@ -14,7 +14,7 @@ from django.utils.dateparse import parse_date
 from django.utils.dates import WEEKDAYS, WEEKDAYS_ABBR
 from django.utils.translation import npgettext
 
-from app import config
+from app import config, journal_kind
 from app.models import TV, BasicMedia, Episode, MediaManager, MediaTypes, Season, Status
 from app.templatetags import app_tags
 from users.models import WeekStartDayChoices
@@ -282,6 +282,34 @@ def _top_rated_group_key(media_type, media):
     kept separate since they represent distinct ratings.
     """
     return (media_type, media.item_id)
+
+
+def get_episode_ratings(user, start_date, end_date, top=8):
+    """Return how many episodes you rated in the range, their average and the best."""
+    from app.models import Episode  # noqa: PLC0415
+
+    rated = Episode.objects.filter(
+        related_season__user=user, score__isnull=False
+    ).select_related("item")
+    if start_date is not None or end_date is not None:
+        rated = rated.filter(end_date__range=(start_date, end_date))
+    scores = list(rated.values_list("score", flat=True))
+    if not scores:
+        return None
+    best = rated.order_by("-score", "-end_date")[:top]
+    return {
+        "count": len(scores),
+        "average": round(sum(float(s) for s in scores) / len(scores), 1),
+        "best": [
+            {
+                "title": (
+                    f"{e.item.title} S{e.item.season_number}E{e.item.episode_number}"
+                ),
+                "score": float(e.score),
+            }
+            for e in best
+        ],
+    }
 
 
 def get_score_distribution(user_media):
@@ -615,6 +643,27 @@ def get_level(count):
     return 4
 
 
+def listens_per_day(user, start_date, end_date, local_tz):
+    """Return (date, count) pairs of music listens, so the heatmap includes music."""
+    from django.db.models import Count  # noqa: PLC0415
+    from django.db.models.functions import TruncDate  # noqa: PLC0415
+
+    from listens.models import Listen  # noqa: PLC0415
+
+    qs = Listen.objects.filter(user=user, deleted_at=None)
+    if start_date:
+        qs = qs.filter(listened_at__gte=start_date)
+    if end_date:
+        qs = qs.filter(listened_at__lte=end_date)
+    rows = (
+        qs.annotate(day=TruncDate("listened_at", tzinfo=local_tz))
+        .order_by()
+        .values("day")
+        .annotate(n=Count("id"))
+    )
+    return [(row["day"], row["n"]) for row in rows]
+
+
 def get_filtered_historical_data(start_date, end_date, user):
     """Return [{"date": datetime.date, "count": int}]."""
     historical_models = BasicMedia.objects.get_historical_models()
@@ -625,7 +674,9 @@ def get_filtered_historical_data(start_date, end_date, user):
     for model_name in historical_models:
         model = apps.get_model("app", model_name)
 
-        qs = model.objects.filter(history_user_id=user)
+        qs = journal_kind.activity_only(
+            model, model.objects.filter(history_user_id=user)
+        )
 
         if start_date:
             qs = qs.filter(history_date__gte=start_date)
@@ -637,6 +688,9 @@ def get_filtered_historical_data(start_date, end_date, user):
             aware_ts = timezone.localtime(ts, local_tz)
 
             day_buckets[aware_ts.date()] += 1
+
+    for day, count in listens_per_day(user, start_date, end_date, local_tz):
+        day_buckets[day] += count
 
     combined_data = [
         {"date": day, "count": count} for day, count in day_buckets.items()

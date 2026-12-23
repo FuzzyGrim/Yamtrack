@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Creators" %}{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">{% trans "Creators" %}</h1>
+  <form class="mb-3"><input name="q" value="{{ q }}" placeholder="{% trans 'Search creators' %}" aria-label="{% trans 'Search creators' %}" class="bg-[#2c3136] rounded px-2 py-1 text-sm"></form>
+  <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-1 text-sm">
+    {% for r in rows %}<li class="flex justify-between gap-3 rounded bg-[#2a2f35] px-3 py-2"><a class="truncate hover:underline" href="{% url 'ml_creator' r.shown %}">{{ r.shown }}</a><span class="text-gray-400">{{ r.works }}</span></li>
+    {% empty %}<li class="text-gray-400">{% trans "Nobody yet. Names are collected when you open a title page." %}</li>{% endfor %}
+  </ul>
+{% endblock content %}

@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import tempfile
@@ -13,10 +14,11 @@ import zipfile
 from datetime import timedelta
 from pathlib import Path
 
+import requests
 from django.conf import settings
 from django.utils import timezone
 
-from ledger import backup
+from ledger import backup, crypto
 from ledger.models import BackupRun
 
 PARTS = {"db", "exports", "vault"}
@@ -51,6 +53,10 @@ def load_jobs(path=None):
         if unknown or not job.get("where") or not job.get("name"):
             msg = f"Bad backup job: {job.get('name')} {sorted(unknown)}"
             raise ValueError(msg)
+        url = job.get("upload_url")
+        if url and not (url.startswith("https://") and job.get("encrypt")):
+            msg = f"Backup job {job['name']}: upload needs https and encrypt = true"
+            raise ValueError(msg)
     return jobs
 
 
@@ -62,12 +68,28 @@ def _sha256(path):
     return digest.hexdigest()
 
 
+def _sidecar(path):
+    return path.with_name(f"{path.name}.sha256")
+
+
 def restore_test(path):
     """Open a backup the way a restore would. Returns (ok, detail)."""
     path = Path(path)
-    sidecar = path.with_suffix(".zip.sha256")
+    sidecar = _sidecar(path)
     if sidecar.exists() and sidecar.read_text().split()[0] != _sha256(path):
         return False, "checksum does not match"
+    if path.suffix != ".enc":
+        return _check_zip(path)
+    with tempfile.TemporaryDirectory() as tmp:
+        plain = Path(tmp) / "backup.zip"
+        try:
+            crypto.decrypt_file(path, plain, settings.ML_BACKUP_PASSPHRASE)
+        except ValueError as e:
+            return False, str(e)
+        return _check_zip(plain)
+
+
+def _check_zip(path):
     with zipfile.ZipFile(path) as archive:
         bad = archive.testzip()
         if bad:
@@ -98,6 +120,72 @@ def restore_test(path):
     return True, f"{len(checked)} members read"
 
 
+def _copy(job, target):
+    """Put the zip and its checksum in the second folder and prune it too."""
+    dest = Path(job["copy_to"])
+    if job.get("copy_require_mountpoint") and not os.path.ismount(dest):
+        msg = f"{dest} is not a mount point"
+        raise OSError(msg)
+    dest.mkdir(parents=True, exist_ok=True)
+    for path in (target, _sidecar(target)):
+        shutil.copy2(path, dest / path.name)
+    if _sha256(dest / target.name) != _sha256(target):
+        msg = f"copy in {dest} does not match"
+        raise OSError(msg)
+    keep = job.get("copy_keep", job.get("keep"))
+    keep = settings.ML_BACKUP_KEEP if keep is None else keep
+    _prune(dest, "*.zip.enc" if target.suffix == ".enc" else "*.zip", keep)
+
+
+def _prune(folder, pattern, keep):
+    old = sorted(folder.glob(f"medialedger-{pattern}"))[:-keep] if keep else []
+    for path in old:
+        path.unlink()
+        _sidecar(path).unlink(missing_ok=True)
+
+
+def _encrypt(job, target):
+    """Replace the zip with its encrypted form and prune old encrypted ones."""
+    sealed = target.with_name(f"{target.name}.enc")
+    try:
+        crypto.encrypt_file(target, sealed, settings.ML_BACKUP_PASSPHRASE)
+    finally:
+        target.unlink()  # never leave a plain copy where an encrypted one was asked
+    keep = job.get("keep")
+    _prune(
+        target.parent,
+        "*.zip.enc",
+        settings.ML_BACKUP_KEEP if keep is None else keep,
+    )
+    return sealed
+
+
+def _upload(job, target):
+    """PUT the backup and its checksum to a WebDAV folder, then check the size."""
+    # ponytail: old remote copies are not pruned; the server's own rules do that
+    auth = None
+    if job.get("upload_user"):
+        auth = (job["upload_user"], settings.ML_BACKUP_UPLOAD_PASSWORD)
+    base = job["upload_url"].rstrip("/")
+    for path in (target, _sidecar(target)):
+        with path.open("rb") as handle:
+            reply = requests.put(
+                f"{base}/{path.name}",
+                data=handle,
+                auth=auth,
+                timeout=HOOK_TIMEOUT,
+                allow_redirects=False,
+            )
+        if reply.status_code not in (200, 201, 204):
+            msg = f"upload answered {reply.status_code}"
+            raise OSError(msg)
+    head = requests.head(f"{base}/{target.name}", auth=auth, timeout=60)
+    head.raise_for_status()
+    if int(head.headers.get("Content-Length", -1)) != target.stat().st_size:
+        msg = "the uploaded copy has a different size"
+        raise OSError(msg)
+
+
 def run_job(job):
     """Run one job and record it. Never raises: a failure is stored on the run."""
     start = time.monotonic()
@@ -107,19 +195,31 @@ def run_job(job):
         if job.get("require_mountpoint") and not os.path.ismount(where):
             msg = f"{where} is not a mount point"
             raise OSError(msg)  # noqa: TRY301
-        target = backup.make_backup(where, job.get("keep"), tuple(job["what"]))
-        target.with_suffix(".zip.sha256").write_text(
-            f"{_sha256(target)}  {target.name}\n"
-        )
+        encrypt = job.get("encrypt")
+        if encrypt and not settings.ML_BACKUP_PASSPHRASE:
+            msg = "ML_BACKUP_PASSPHRASE is not set"
+            raise ValueError(msg)  # noqa: TRY301
+        # an encrypted job must not prune the plain zips of another job
+        keep = 0 if encrypt else job.get("keep")
+        target = backup.make_backup(where, keep, tuple(job["what"]))
+        if encrypt:
+            target = _encrypt(job, target)
+        _sidecar(target).write_text(f"{_sha256(target)}  {target.name}\n")
         run.path, run.size, run.ok = str(target), target.stat().st_size, True
         if job.get("verify", True):
             run.verified, run.detail = restore_test(target)
             run.ok = run.verified
+        if run.ok and job.get("copy_to"):
+            _copy(job, target)
+            run.detail = f"{run.detail}; copied to {job['copy_to']}"
+        if run.ok and job.get("upload_url"):
+            _upload(job, target)
+            run.detail = f"{run.detail}; uploaded"
         if run.ok and job.get("after"):
             run.ok, note = _hook(job["after"], path=target, name=job["name"])
             run.detail = f"{run.detail}; after: {note}"
     except (OSError, ValueError, zipfile.BadZipFile, sqlite3.Error) as e:
-        run.detail = f"{type(e).__name__}: {e}"
+        run.ok, run.detail = False, f"{type(e).__name__}: {e}"
     run.seconds = round(time.monotonic() - start, 2)
     run.save()
     if not run.ok and job.get("on_failure"):

@@ -4,7 +4,6 @@ from drf_spectacular.utils import (
     OpenApiResponse,
     extend_schema,
 )
-from rest_framework import views as drf_views
 from rest_framework.response import Response
 
 from api.examples import (
@@ -32,6 +31,7 @@ from api.schemas import (
     NotFoundResponse,
     TooManyRequestsResponse,
 )
+from api.scopes import LibraryView
 from api.serializers import (
     ApiMessageResponseSerializer,
     CompleteMediaSerializer,
@@ -54,7 +54,7 @@ from .scoped import (
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/
-class MediaSeasonDetailView(drf_views.APIView):
+class MediaSeasonDetailView(LibraryView):
     """Season view."""
 
     serializer_class = CompleteMediaSerializer
@@ -247,7 +247,7 @@ class MediaSeasonChangesHistoryView(ChangesHistoryView, scope=SEASON):
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/episodes/
-class MediaSeasonEpisodesView(drf_views.APIView):
+class MediaSeasonEpisodesView(LibraryView):
     """Season episodes view."""
 
     serializer_class = PaginatedEpisodesSerializer
@@ -345,7 +345,7 @@ class MediaSeasonListDetailView(ItemListDetailView, scope=SEASON):
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/sync/
-class MediaSeasonSyncView(drf_views.APIView):
+class MediaSeasonSyncView(LibraryView):
     """Sync season."""
 
     serializer_class = ApiMessageResponseSerializer

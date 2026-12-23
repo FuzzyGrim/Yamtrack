@@ -51,6 +51,13 @@ def _experience(user, subject_kwargs, ref, started, ended):
     return exp, created
 
 
+def _follow(user, ref, started, ended):
+    """Keep a copied experience on the dates the tracker entry has now."""
+    Experience.objects.filter(user=user, source="yamtrack", source_ref=ref).update(
+        started_at=started, ended_at=ended
+    )
+
+
 def run():
     """Fill Progress, Opinion and Experience from Yamtrack rows. Returns counts."""
     counts = {"progress": 0, "opinion": 0, "experience": 0}
@@ -66,11 +73,13 @@ def run():
             )
             counts["progress"] += 1
             counts["opinion"] += _standing(media.user, {"work": work}, media)
+            ref = f"{model.__name__}:{media.pk}"
+            _follow(media.user, ref, media.start_date, media.end_date)
             if media.status == "Completed" and media.end_date:
                 _, created = _experience(
                     media.user,
                     {"work": work},
-                    f"{model.__name__}:{media.pk}",
+                    ref,
                     media.start_date,
                     media.end_date,
                 )
@@ -83,6 +92,7 @@ def run():
         "item", "item__part", "related_season__user"
     ):
         part = getattr(ep.item, "part", None)
+        _follow(ep.related_season.user, f"Episode:{ep.pk}", None, ep.end_date)
         if part is None or not ep.end_date:
             continue
         exp, created = _experience(

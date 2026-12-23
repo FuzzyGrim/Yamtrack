@@ -1,0 +1,11 @@
+{% load i18n %}
+{% if request.user.is_authenticated and not public %}
+  {% url 'journal_overview' as overview_url %}{% url 'journal' as feed_url %}{% url 'ml_diary' as diary_url %}{% url 'statistics' as stats_url %}{% url 'on_this_day' as day_url %}
+  <nav class="flex flex-wrap gap-4 mb-4 text-sm border-b border-[#2c3136]" aria-label="{% trans 'Your activity' %}">
+    <a class="pb-2 {% if request.path == overview_url %}text-white border-b-2 border-indigo-400{% else %}text-gray-400 hover:text-white{% endif %}" href="{{ overview_url }}">{% trans "Overview" %}</a>
+    <a class="pb-2 {% if request.path == feed_url %}text-white border-b-2 border-indigo-400{% else %}text-gray-400 hover:text-white{% endif %}" href="{{ feed_url }}">{% trans "Timeline" %}</a>
+    <a class="pb-2 {% if request.path == diary_url %}text-white border-b-2 border-indigo-400{% else %}text-gray-400 hover:text-white{% endif %}" href="{{ diary_url }}">{% trans "Diary" %}</a>
+    <a class="pb-2 {% if request.path == stats_url %}text-white border-b-2 border-indigo-400{% else %}text-gray-400 hover:text-white{% endif %}" href="{{ stats_url }}">{% trans "Stats" %}</a>
+    <a class="pb-2 {% if request.path == day_url %}text-white border-b-2 border-indigo-400{% else %}text-gray-400 hover:text-white{% endif %}" href="{{ day_url }}">{% trans "On this day" %}</a>
+  </nav>
+{% endif %}

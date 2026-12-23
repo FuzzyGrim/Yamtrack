@@ -34,6 +34,34 @@ class GameplayTests(TestCase):
         self.user = get_user_model().objects.create_user("g", password="p")  # noqa: S106
         self.work = Work.objects.create(kind=Kind.GAME, title="Warframe")
 
+    def test_hand_made_achievements(self):
+        """Add, edit and delete by hand; an import of the same name leaves it alone."""
+        self.client.force_login(self.user)
+        post = {"work": self.work.pk, "name": "First", "unlocked_on": "2025-01-02"}
+        self.client.post(reverse("gp_achievement_add"), post)
+        row = Achievement.objects.get()
+        achievements.achievements(self.user, self.work, [{"name": "First"}], "file")
+        row.refresh_from_db()
+        self.assertEqual((row.source, row.unlocked_at.year), ("manual", 2025))
+        url = reverse("gp_achievement_edit", args=[row.pk])
+        self.client.post(url, {"name": "Second", "image": "javascript:alert(1)"})
+        self.assertEqual(Achievement.objects.get(pk=row.pk).name, "First")
+        self.client.post(url, {"name": "Second"})
+        self.assertEqual(Achievement.objects.get(pk=row.pk).name, "Second")
+        other = get_user_model().objects.create_user("o", password="p")  # noqa: S106
+        self.client.force_login(other)
+        self.assertEqual(self.client.post(url, {"delete": "1"}).status_code, 404)
+        self.client.force_login(self.user)
+        imported = Achievement.objects.get(source="file")
+        self.assertEqual(
+            self.client.post(
+                reverse("gp_achievement_edit", args=[imported.pk]), {"delete": "1"}
+            ).status_code,
+            404,
+        )
+        self.client.post(url, {"delete": "1"})
+        self.assertFalse(Achievement.objects.filter(source="manual").exists())
+
     def test_warframe_profile(self):
         """Identity, mastery snapshot and totals are stored; repeat adds no copy."""
         day = date(2026, 12, 14)

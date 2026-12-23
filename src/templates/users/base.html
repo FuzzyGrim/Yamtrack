@@ -10,38 +10,89 @@
     </div>
     <div class="flex flex-col md:flex-row gap-8">
       <div class="md:w-64 shrink-0">
-        <div class="bg-[#2a2f35] rounded-lg overflow-hidden sticky top-20">
-          <nav class="p-2 space-y-1">
+        <div class="bg-[#2a2f35] rounded-lg overflow-hidden sticky top-20"
+             x-data="settingsSearch()">
+          <div class="p-2">
+            <input type="search" x-model="q" @focus="load()" @input="load()" @keydown.enter.prevent="go(hits[0])"
+                   placeholder="{% trans 'Find a setting' %}" aria-label="{% trans 'Find a setting' %}"
+                   class="w-full rounded-md bg-[#39404b] px-3 py-2 text-sm text-white border border-gray-600 focus:border-indigo-500">
+          </div>
+          <ul class="px-2 pb-2 max-h-64 overflow-y-auto" x-show="hits.length" x-cloak>
+            <template x-for="hit in hits">
+              <li>
+                <a :href="hit.url" @click.prevent="go(hit)" class="block rounded-md px-2 py-1 text-sm text-gray-200 hover:bg-[#313842]">
+                  <span x-text="hit.label"></span><span class="block text-xs text-gray-500" x-text="hit.page"></span>
+                </a>
+              </li>
+            </template>
+          </ul>
+          <nav class="p-2 pt-0 space-y-1"
+               x-ref="nav"
+               x-effect="const find = q.trim().toLowerCase(); const named = index; $el.querySelectorAll('a').forEach(a => a.classList.toggle('hidden', !(a.textContent + ' ' + (a.dataset.words || '')).toLowerCase().includes(find) && !named.some(e => e.path === a.pathname && e.text.includes(find))))">
             {% url 'account' as account_url %}
-            <a href="{{ account_url }}"
+            <a href="{{ account_url }}" data-words="password email username avatar two factor"
                class="w-full flex items-center space-x-3 px-2 py-2 rounded-md transition-colors text-left border-l-2 cursor-pointer text-sm {% if request.path == account_url %}bg-[#39404b] text-white border-indigo-500{% else %}text-gray-400 border-transparent hover:bg-[#313842] hover:text-white{% endif %}">
               {% include "app/icons/person.svg" with classes="w-5 h-5" %}
               <span>{% trans "Account" %}</span>
             </a>
 
             {% url 'preferences' as preferences_url %}
-            <a href="{{ preferences_url }}"
+            <a href="{{ preferences_url }}" data-words="theme language rating scale time date region"
                class="w-full flex items-center space-x-3 px-2 py-2 rounded-md transition-colors text-left border-l-2 cursor-pointer text-sm {% if request.path == preferences_url %}bg-[#39404b] text-white border-indigo-500{% else %}text-gray-400 border-transparent hover:bg-[#313842] hover:text-white{% endif %}">
               {% include "app/icons/vertical-sliders.svg" with classes="w-5 h-5" %}
               <span>{% trans "Preferences" %}</span>
             </a>
 
+            {% url 'nav_settings' as nav_settings_url %}
+            <a href="{{ nav_settings_url }}" data-words="menu sidebar hide order"
+               class="w-full flex items-center space-x-3 px-2 py-2 rounded-md transition-colors text-left border-l-2 cursor-pointer text-sm {% if request.path == nav_settings_url %}bg-[#39404b] text-white border-indigo-500{% else %}text-gray-400 border-transparent hover:bg-[#313842] hover:text-white{% endif %}">
+              {% include "app/icons/list.svg" with classes="w-5 h-5" %}
+              <span>{% trans "Sidebar" %}</span>
+            </a>
+
+            {% url 'list_settings' as list_settings_url %}
+            <a href="{{ list_settings_url }}" data-words="sort columns views status"
+               class="w-full flex items-center space-x-3 px-2 py-2 rounded-md transition-colors text-left border-l-2 cursor-pointer text-sm {% if request.path == list_settings_url %}bg-[#39404b] text-white border-indigo-500{% else %}text-gray-400 border-transparent hover:bg-[#313842] hover:text-white{% endif %}">
+              {% include "app/icons/list.svg" with classes="w-5 h-5" %}
+              <span>{% trans "Lists" %}</span>
+            </a>
+
+            {% url 'public_pages' as public_pages_url %}
+            <a href="{{ public_pages_url }}" data-words="privacy profile bio links share commentary publish"
+               class="w-full flex items-center space-x-3 px-2 py-2 rounded-md transition-colors text-left border-l-2 cursor-pointer text-sm {% if request.path == public_pages_url %}bg-[#39404b] text-white border-indigo-500{% else %}text-gray-400 border-transparent hover:bg-[#313842] hover:text-white{% endif %}">
+              {% include "app/icons/shield-alert.svg" with classes="w-5 h-5" %}
+              <span>{% trans "Public pages" %}</span>
+            </a>
+
             {% url 'notifications' as notifications_url %}
-            <a href="{{ notifications_url }}"
+            <a href="{{ notifications_url }}" data-words="apprise webhook digest alerts"
                class="w-full flex items-center space-x-3 px-2 py-2 rounded-md transition-colors text-left border-l-2 cursor-pointer text-sm {% if request.path == notifications_url %}bg-[#39404b] text-white border-indigo-500{% else %}text-gray-400 border-transparent hover:bg-[#313842] hover:text-white{% endif %}">
               {% include "app/icons/bell.svg" with classes="w-5 h-5" %}
               <span>{% trans "Notifications" %}</span>
             </a>
 
             {% url 'integrations' as integrations_url %}
-            <a href="{{ integrations_url }}"
+            <a href="{{ integrations_url }}" data-words="jellyfin plex emby webhook kodi"
                class="w-full flex items-center space-x-3 px-2 py-2 rounded-md transition-colors text-left border-l-2 cursor-pointer text-sm {% if request.path == integrations_url %}bg-[#39404b] text-white border-indigo-500{% else %}text-gray-400 border-transparent hover:bg-[#313842] hover:text-white{% endif %}">
               {% include "app/icons/database.svg" with classes="w-5 h-5" %}
               <span>{% trans "Integrations" %}</span>
             </a>
 
+            {% url 'apikeys_settings' as apikeys_url %}
+            <a href="{{ apikeys_url }}" data-words="token key scope api"
+               class="w-full flex items-center space-x-3 px-2 py-2 rounded-md transition-colors text-left border-l-2 cursor-pointer text-sm {% if request.path == apikeys_url %}bg-[#39404b] text-white border-indigo-500{% else %}text-gray-400 border-transparent hover:bg-[#313842] hover:text-white{% endif %}">
+              {% include "app/icons/padlock.svg" with classes="w-5 h-5" %}
+              <span>{% trans "API keys" %}</span>
+            </a>
+
+            <a href="{% url 'ml_connections' user.username %}" data-words="scrobble lastfm listenbrainz navidrome services"
+               class="w-full flex items-center space-x-3 px-2 py-2 rounded-md transition-colors text-left border-l-2 cursor-pointer text-sm text-gray-400 border-transparent hover:bg-[#313842] hover:text-white">
+              {% include "app/icons/database.svg" with classes="w-5 h-5" %}
+              <span>{% trans "Connections" %}</span>
+            </a>
+
             {% url 'import_data' as import_url %}
-            <a href="{{ import_url }}"
+            <a href="{{ import_url }}" data-words="trakt simkl mal anilist csv imdb steam goodreads"
                class="w-full flex items-center space-x-3 px-2 py-2 rounded-md transition-colors text-left border-l-2 cursor-pointer text-sm {% if request.path == import_url %}bg-[#39404b] text-white border-indigo-500{% else %}text-gray-400 border-transparent hover:bg-[#313842] hover:text-white{% endif %}">
               {% include "app/icons/import.svg" with classes="w-5 h-5" %}
               <span>{% trans "Import Data" %}</span>
@@ -79,10 +130,71 @@
       </div>
 
       <!-- min-w-0 prevents flex item overflow, happens when creating periodic import for Simkl -->
-      <div class="flex-1 min-w-0">
+      <div class="flex-1 min-w-0" id="ml-settings">
         {% block settings_content %}
         {% endblock settings_content %}
       </div>
     </div>
   </div>
+  <script>
+    // The index is read from the settings pages themselves, so a new setting is findable without a list to maintain.
+    function settingsSearch() {
+      const tidy = (el) => {
+        const copy = el.cloneNode(true);
+        copy.querySelectorAll("select, option, svg, input, textarea").forEach((n) => n.remove());
+        return copy.textContent.replace(/\s+/g, " ").trim();
+      };
+      const settings = (doc) => [...doc.querySelectorAll("#ml-settings :is(h2, h3, h4, legend, summary, label, .font-medium, button[type=submit])")]
+        .map((el) => ({ el, label: tidy(el) }))
+        .filter((s) => s.label.length > 2 && s.label.length < 80);
+      const show = (label) => {
+        const found = settings(document).find((s) => s.label === label);
+        if (!found) return;
+        found.el.scrollIntoView({ block: "center" });
+        found.el.animate([{ background: "#4f46e5" }, { background: "transparent" }], 2000);
+      };
+      return {
+        q: "",
+        index: [],
+        loading: false,
+        init() {
+          const wanted = new URLSearchParams(location.search).get("find");
+          if (wanted) setTimeout(() => show(wanted), 100);
+        },
+        async load() {
+          if (this.loading) return;
+          this.loading = true;
+          const pages = await Promise.all([...this.$refs.nav.querySelectorAll("a")].map(async (a) => {
+            try {
+              const html = await (await fetch(a.href, { credentials: "same-origin" })).text();
+              const doc = new DOMParser().parseFromString(html, "text/html");
+              return settings(doc).map(({ el, label }) => {
+                const next = el.parentElement.nextElementSibling;
+                return {
+                  label,
+                  page: a.textContent.trim(),
+                  path: a.pathname,
+                  url: a.pathname + "?find=" + encodeURIComponent(label),
+                  text: (label + " " + (next && next.tagName === "P" ? next.textContent : "")).toLowerCase(),
+                };
+              });
+            } catch {
+              return [];
+            }
+          }));
+          const seen = new Set();
+          this.index = pages.flat().filter((e) => !seen.has(e.url) && seen.add(e.url));
+        },
+        get hits() {
+          const find = this.q.trim().toLowerCase();
+          return find.length < 2 ? [] : this.index.filter((e) => e.text.includes(find)).slice(0, 30);
+        },
+        go(hit) {
+          if (!hit) return;
+          if (hit.path !== location.pathname) location.assign(hit.url);
+          else show(hit.label);
+        },
+      };
+    }
+  </script>
 {% endblock content %}

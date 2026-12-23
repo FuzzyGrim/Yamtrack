@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-3">Courses</h1>
+  {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
+  <form method="post" class="flex gap-2 mb-4 text-sm">{% csrf_token %}
+    <input name="title" required aria-label="Course title" placeholder="Course title" class="bg-[#2c3136] rounded px-2 py-1 w-80">
+    <button class="bg-indigo-600 rounded px-3 py-1">Add course</button>
+  </form>
+  <ul class="space-y-1 text-sm">
+    {% for p in rows %}<li><a class="hover:underline" href="{% url 'ml_work' p.work.id %}">{{ p.work.title }}</a> <span class="text-gray-500">{{ p.status }}</span></li>{% empty %}<li class="text-gray-500">No courses yet.</li>{% endfor %}
+  </ul>
+{% endblock content %}

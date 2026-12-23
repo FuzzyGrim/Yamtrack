@@ -21,7 +21,7 @@ from django.db.models import (
     UniqueConstraint,
     Window,
 )
-from django.db.models.functions import Coalesce, Lower, RowNumber
+from django.db.models.functions import Cast, Coalesce, Lower, RowNumber
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
@@ -69,6 +69,10 @@ class MediaTypes(models.TextChoices):
     BOARDGAME = "boardgame", _("Boardgame")
 
 
+# Parts of a show rather than sections of their own.
+CHILD_TYPES = (MediaTypes.SEASON.value, MediaTypes.EPISODE.value)
+
+
 class Item(CalendarTriggerMixin, models.Model):
     """Model to store basic information about media items."""
 
@@ -84,9 +88,19 @@ class Item(CalendarTriggerMixin, models.Model):
         default=MediaTypes.MOVIE.value,
     )
     title = models.TextField()
+    # A name the owner chose; it wins over whatever a sync or import brings.
+    custom_title = models.TextField(blank=True, default="")
     image = models.URLField()  # if add default, custom media entry will show the value
+    # A cover the owner chose; like custom_title it wins over any sync.
+    custom_image = models.URLField(blank=True, default="")
     season_number = models.PositiveIntegerField(null=True, blank=True)
     episode_number = models.PositiveIntegerField(null=True, blank=True)
+    # Games: the systems it runs on as ",windows,linux," (see app/platforms.py)
+    oses = models.CharField(max_length=120, blank=True, default="")
+    # Anime: provider format (Anime, Movie, OVA ...), see app/anime_format.py
+    format = models.CharField(max_length=30, blank=True, default="")
+    # Titles in other languages from the provider: {"en": ..., "original": ...}
+    alt_titles = models.JSONField(blank=True, default=dict)
 
     class Meta:
         """Meta options for the model."""
@@ -173,6 +187,17 @@ class Item(CalendarTriggerMixin, models.Model):
                 name += f"E{self.episode_number}"
         return name
 
+    def save(self, *args, **kwargs):
+        """Keep a chosen name and cover over the provider's."""
+        for chosen, shown in (("custom_title", "title"), ("custom_image", "image")):
+            value = getattr(self, chosen)
+            if value and getattr(self, shown) != value:
+                setattr(self, shown, value)
+                fields = kwargs.get("update_fields")
+                if fields is not None:
+                    kwargs["update_fields"] = {*fields, shown}
+        super().save(*args, **kwargs)
+
     @classmethod
     def generate_manual_id(cls):
         """Generate a new ID for manual items.
@@ -219,6 +244,24 @@ class Item(CalendarTriggerMixin, models.Model):
             events.tasks.reload_calendar.delay(items_to_process=items_to_process)
         else:
             events.tasks.reload_calendar(items_to_process=items_to_process)
+
+
+def _released(model):
+    """Release date of an entry: the work's own, else its first calendar event."""
+    kind = model.__name__.lower()
+    rows = events.models.Event.objects.filter(
+        item__source=OuterRef("item__source"),
+        item__media_id=OuterRef("item__media_id"),
+        item__media_type="season" if kind == "tv" else kind,
+        datetime__year__lt=9999,  # the "date unknown" sentinel
+    )
+    if kind == "season":
+        rows = rows.filter(item__season_number=OuterRef("item__season_number"))
+    first = rows.order_by("datetime").values("datetime")[:1]
+    return Coalesce(
+        "item__work__first_release_date",
+        Cast(Subquery(first), models.DateField()),
+    )
 
 
 class MediaManager(models.Manager):
@@ -296,6 +339,12 @@ class MediaManager(models.Manager):
 
     def _sort_media_list(self, queryset, sort_filter, media_type=None):
         """Sort media list using SQL sorting with annotations for calculated fields."""
+        if sort_filter in ("date_added", "release_date"):
+            newest = F("created_at")
+            if sort_filter == "release_date":
+                queryset = queryset.annotate(released=_released(queryset.model))
+                newest = F("released")
+            return queryset.order_by(newest.desc(nulls_last=True), Lower("item__title"))
         if media_type == MediaTypes.TV.value:
             return self._sort_tv_media_list(queryset, sort_filter)
         if media_type == MediaTypes.SEASON.value:
@@ -958,6 +1007,13 @@ NO_END_STATUSES = frozenset(
 )
 
 
+DATE_PRECISIONS = (
+    ("", _("Exact date")),
+    ("year", _("About (year only)")),
+    ("unknown", _("Date unknown")),
+)
+
+
 class UserMessageLevel(models.TextChoices):
     """Choices for persistent user messages."""
 
@@ -1010,6 +1066,7 @@ class Media(models.Model):
         excluded_fields=[
             "item",
             "progressed_at",
+            "show_parts",  # a display choice, not tracking history
             "user",
             "related_tv",
             "created_at",
@@ -1039,6 +1096,14 @@ class Media(models.Model):
     )
     start_date = models.DateTimeField(null=True, blank=True)
     end_date = models.DateTimeField(null=True, blank=True)
+    # "" is an exact date; "year" keeps 1 July of a remembered year in that date.
+    # date_precision describes end_date, start_precision describes start_date.
+    date_precision = models.CharField(
+        max_length=7, blank=True, default="", choices=DATE_PRECISIONS
+    )
+    start_precision = models.CharField(
+        max_length=7, blank=True, default="", choices=DATE_PRECISIONS
+    )
     notes = models.TextField(blank=True, default="")
 
     class Meta:
@@ -1060,6 +1125,13 @@ class Media(models.Model):
             self.process_status()
             if self.status in NO_END_STATUSES:
                 self.end_date = None
+
+        # a date that was filled in since is no longer unknown
+        # (precision first: on TV and seasons the dates are computed properties)
+        if self.start_precision == "unknown" and self.start_date:
+            self.start_precision = ""
+        if self.date_precision == "unknown" and self.end_date:
+            self.date_precision = ""
 
         super().save(*args, **kwargs)
 
@@ -1093,8 +1165,11 @@ class Media(models.Model):
                 if self.progress == max_progress:
                     self.status = Status.COMPLETED.value
 
-                    now = timezone.now().replace(second=0, microsecond=0)
-                    self.end_date = now
+                    # a form that asks "today?" and got no is not a finish today
+                    if getattr(self, "watched_today", None) is not False:
+                        now = timezone.now().replace(second=0, microsecond=0)
+                        self.end_date = now
+                        self.date_precision = ""
 
     def process_status(self):
         """Update fields depending on the status of the media."""
@@ -1148,7 +1223,19 @@ class BasicMedia(Media):
 class TV(Media):
     """Model for TV shows."""
 
+    class Commentary(models.TextChoices):
+        """Which takes the show page lists under the show."""
+
+        OFF = "", _("Off")
+        SEASON = "season", _("Season commentary")
+        EPISODE = "episode", _("Season and episode commentary")
+
+    commentary_view = models.CharField(
+        max_length=8, blank=True, default="", choices=Commentary
+    )
+
     tracker = FieldTracker()
+    show_parts = models.BooleanField(default=False)  # show per-part ratings
 
     class Meta:
         """Meta options for the model."""
@@ -1330,6 +1417,7 @@ class TV(Media):
             season_metadata = tv_with_seasons_metadata[
                 f"season/{season_instance.item.season_number}"
             ]
+            season_instance.watched_today = getattr(self, "watched_today", None)
             episodes_to_create.extend(
                 season_instance.get_remaining_eps(
                     season_metadata,
@@ -1535,6 +1623,7 @@ class Season(Media):
         on_delete=models.CASCADE,
         related_name="seasons",
     )
+    show_parts = models.BooleanField(default=False)  # show per-part ratings
 
     tracker = FieldTracker()
 
@@ -1773,7 +1862,7 @@ class Season(Media):
         else:
             logger.info("No more episodes to watch.")
 
-    def watch(self, episode_number, end_date, notes=""):
+    def watch(self, episode_number, end_date, notes="", score=None):
         """Create or add a repeat to an episode of the season, and return it."""
         item = self.get_episode_item(episode_number)
 
@@ -1782,6 +1871,7 @@ class Season(Media):
             item=item,
             end_date=end_date,
             notes=notes,
+            score=score,
         )
         logger.info(
             "%s created successfully.",
@@ -1815,6 +1905,10 @@ class Season(Media):
         remaining_count = episodes.count() - 1
 
         episode.delete()
+        if not remaining_count:
+            from integrations.models import Removed  # noqa: PLC0415
+
+            Removed.remember(self.user, item)
         logger.info(
             "Deleted %s S%02dE%02d (%d remaining instances)",
             self.item.title,
@@ -1899,8 +1993,13 @@ class Season(Media):
 
             item = self.get_episode_item(episode["episode_number"], season_metadata)
 
-            # Resolve end_date based on user preference
+            # Resolve end_date based on what the form said, else the preference
             end_date = self.user.resolve_watch_date(now, episode.get("air_date"))
+            today = getattr(self, "watched_today", None)
+            if today:
+                end_date = now
+            elif today is False and end_date == now:
+                end_date = None
 
             episode_db = Episode(
                 related_season=self,
@@ -1967,6 +2066,13 @@ class Episode(models.Model):
     )
     end_date = models.DateTimeField(null=True, blank=True)
     notes = models.TextField(blank=True, default="")
+    score = models.DecimalField(
+        null=True,
+        blank=True,
+        max_digits=3,
+        decimal_places=1,
+        validators=[MinValueValidator(0), MaxValueValidator(10)],
+    )
 
     class Meta:
         """Meta options for the model."""
@@ -2086,6 +2192,7 @@ class Anime(Media):
     """Model for anime."""
 
     tracker = FieldTracker()
+    show_parts = models.BooleanField(default=False)  # show per-part ratings
 
 
 class Movie(Media):
@@ -2098,6 +2205,8 @@ class Game(Media):
     """Model for games."""
 
     tracker = FieldTracker()
+    # Hidden games stay on your list but never show on your public pages.
+    hidden = models.BooleanField(default=False)
 
     @property
     def formatted_progress(self):
@@ -2107,6 +2216,7 @@ class Game(Media):
     def increase_progress(self):
         """Increase the progress of the media by 30 minutes."""
         self.progress += 30
+        self._change_reason = "live"
         self.save()
         logger.info("Changed playtime of %s to %s", self, self.formatted_progress)
 
@@ -2133,3 +2243,161 @@ class BoardGame(Media):
     """Model for board games."""
 
     tracker = FieldTracker()
+
+
+class GameRecord(models.Model):
+    """A free-form, editable block of data about one game: a playthrough, a review, ...
+
+    `text` is Markdown. `fields` is an ordered list of [name, value] pairs the user
+    edits freely (PC specs, OS settings, account stats, run facts).
+    """
+
+    class Kind(models.TextChoices):
+        """What a record holds."""
+
+        PLAYTHROUGH = "playthrough", _("Playthrough")
+        REVIEW = "review", _("Comment or review")
+        SYSTEM = "system", _("System data")
+        ACCOUNT = "account", _("Account data")
+        NOTE = "note", _("Note")
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="records")
+    kind = models.CharField(max_length=12, choices=Kind, default=Kind.NOTE)
+    title = models.CharField(max_length=200, blank=True)
+    text = models.TextField(blank=True)
+    fields = models.JSONField(default=list, blank=True)
+    happened_on = models.DateField(null=True, blank=True)
+    source = models.CharField(max_length=40, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        """Newest first."""
+
+        ordering = ["-happened_on", "-updated_at"]
+        indexes = [models.Index(fields=["user", "item", "kind"])]
+
+    def __str__(self):
+        """Return the kind and title."""
+        return f"{self.kind}: {self.title or self.item}"
+
+
+class Attachment(models.Model):
+    """A quote or screenshot kept on a title; content_type is set for images."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="+")
+    text = models.TextField(blank=True, default="")
+    # ponytail: in the database so backups carry it; files on disk if it grows large
+    image = models.BinaryField(null=True, blank=True)
+    content_type = models.CharField(max_length=20, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        """Oldest first, as added."""
+
+        ordering = ["created_at", "pk"]
+
+    def __str__(self):
+        """Return the text or the item."""
+        return self.text[:50] or str(self.item)
+
+
+class AnimeLink(models.Model):
+    """One anime entry placed under another: as a season or as a special episode."""
+
+    class Kind(models.TextChoices):
+        """How the child belongs to the parent."""
+
+        SEASON = "season", _("Season")
+        MOVIE = "movie", _("Movie")
+        SPECIAL = "special", _("Special episode (S00)")
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    child = models.ForeignKey(
+        Item, on_delete=models.CASCADE, related_name="anime_parent_links"
+    )
+    parent = models.ForeignKey(
+        Item, on_delete=models.CASCADE, related_name="anime_child_links"
+    )
+    kind = models.CharField(max_length=8, choices=Kind, default=Kind.SEASON)
+    number = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        """One parent per entry and user, ordered by number."""
+
+        ordering = ["kind", "number", "child__title"]  # movie, season, special
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "child"], name="anime_link_one_parent"
+            ),
+        ]
+
+    def __str__(self):
+        """Return child, kind and parent."""
+        return f"{self.child} is {self.kind} of {self.parent}"
+
+
+class AnimeEpisode(models.Model):
+    """Your rating and comment on one episode of an anime entry."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    item = models.ForeignKey(Item, on_delete=models.CASCADE)
+    number = models.PositiveIntegerField()
+    score = models.DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)
+    notes = models.TextField(blank=True, default="")
+
+    class Meta:
+        """One record per episode and user."""
+
+        ordering = ["number"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "item", "number"], name="app_animeepisode_one"
+            )
+        ]
+
+    def __str__(self):
+        """Name the episode."""
+        return f"{self.item} E{self.number}"
+
+
+class TitleNote(models.Model):
+    """Your pace tag and content warnings for one title."""
+
+    PACES = (("slow", _("Slow")), ("medium", _("Medium")), ("fast", _("Fast")))
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="+")
+    pace = models.CharField(max_length=6, blank=True, default="", choices=PACES)
+    warnings = models.CharField(max_length=300, blank=True, default="")
+
+    class Meta:
+        """One note per user and title."""
+
+        constraints = [
+            UniqueConstraint(fields=["user", "item"], name="title_note_unique"),
+        ]
+
+    def __str__(self):
+        """Return pace and warnings."""
+        return f"{self.pace} {self.warnings}".strip()
+
+
+class ViewPrefs(models.Model):
+    """Display choices that are off until you turn them on."""
+
+    LANGUAGES = (("", _("As tracked")), ("en", "English"), ("original", _("Original")))
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="view_prefs"
+    )
+    content_warnings = models.BooleanField(default=False)
+    title_language = models.CharField(
+        max_length=8, blank=True, default="", choices=LANGUAGES
+    )
+
+    def __str__(self):
+        """Return the owner."""
+        return str(self.user)

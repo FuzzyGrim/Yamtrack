@@ -1,0 +1,20 @@
+{% extends "app/visitor_base.html" %}
+{% block title %}{{ custom_list.name }} - MediaLedger{% endblock title %}
+{% block extra_head %}
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="{{ custom_list.name }} by {{ owner.username }}">
+  {% if preview %}<meta property="og:image" content="{{ preview }}">{% endif %}
+  {% if has_feed %}<link rel="alternate" type="application/atom+xml" href="{% url 'ml_list_feed' owner.username custom_list.id %}" title="{{ custom_list.name }}">{% endif %}
+{% endblock extra_head %}
+{% block content %}
+  <h1 class="text-2xl font-semibold">{{ custom_list.name }}</h1>
+  <p class="text-sm text-gray-400 mb-4">by <a href="{% url 'ml_shared' owner.username %}">{{ owner.username }}</a>. {% if show_notes %}{{ custom_list.description }}{% endif %}</p>
+  <ol class="space-y-2">
+    {% for item in items %}
+      <li id="item-{{ item.id }}" class="flex gap-3 items-center bg-[#2a2f35] rounded-xl p-2">
+        <img src="{{ item.image }}" alt="" loading="lazy" class="w-12 aspect-2/3 object-cover rounded">
+        <div><span>{{ item }}</span>{% include "social/_people.html" with people=item.people %}</div>
+      </li>
+    {% empty %}<li class="text-gray-400">Empty list.</li>{% endfor %}
+  </ol>
+{% endblock content %}

@@ -1,0 +1,4 @@
+{% load app_tags %}
+<ul class="text-xs text-gray-400 mt-1">
+  {% for p in people %}<li>{{ p.user }}: {{ p.status }}{% if p.score is not None %}, {{ p.score|score_text:user }}{% endif %}</li>{% endfor %}
+</ul>

@@ -1,0 +1,15 @@
+{% load app_tags %}
+<article class="ml-rec" id="rec-{{ rec.pk }}" data-kind="{{ rec.kind }}">
+  <header class="flex items-center gap-2">
+    <span class="ml-rec-kind">{{ rec.get_kind_display }}</span>
+    <h3 class="font-semibold text-white mr-auto">{{ rec.title|default:"Untitled" }}</h3>
+    {% if rec.happened_on %}<time class="text-xs text-gray-500">{{ rec.happened_on|date:"Y-m-d" }}</time>{% endif %}
+    <button class="ml-icon-btn" title="Edit" hx-get="{% url 'game_record' rec.pk %}?edit=1" hx-target="#rec-{{ rec.pk }}" hx-swap="outerHTML">&#9998;</button>
+    <button class="ml-icon-btn" title="Delete" hx-delete="{% url 'game_record' rec.pk %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+            hx-confirm="Delete this record?" hx-target="#rec-{{ rec.pk }}" hx-swap="outerHTML">&times;</button>
+  </header>
+  {% if rec.fields %}
+    <dl class="ml-rec-fields">{% for name, value in rec.fields %}<div><dt>{{ name }}</dt><dd>{% field_display name value %}</dd></div>{% endfor %}</dl>
+  {% endif %}
+  {% if rec.text %}<div class="ml-md ml-rec-text">{{ rec.text|md }}</div>{% endif %}
+</article>

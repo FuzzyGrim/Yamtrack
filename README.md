@@ -20,28 +20,56 @@
   <a href="https://medialedger.darthdemono.com/"><img src="https://img.shields.io/badge/-Docs-%23323330.svg?style=for-the-badge&logoColor=white&logo=readthedocs" alt="Documentation"></a>
 </p>
 
-**One self-hosted tracker for everything you watch, play, read and listen to: movies, shows, anime, games, books, comics, board games and music in a single journal, with ratings, reviews, progress, links between works and a listen history.** Movies, shows, anime, games, books, comics and music in one place: what you finished, what you thought of it and how it connects to other things, with no account anywhere else. Ownership and availability are tracked too, but as extras beside the ledger, not instead of it.
+MediaLedger is a self-hosted journal for films, shows, anime, manga, games, books, comics, board games and music. It keeps what you finished, what you thought of it and where you can find it again, on your own machine.
 
-It supports
+**[Documentation](https://medialedger.darthdemono.com/)** · **[Recommended stack](https://medialedger.darthdemono.com/stack/)** · **[Connections](https://medialedger.darthdemono.com/connections/)** · **[Changelog](CHANGELOG.md)**
 
-- movies, TV shows, anime, manga, games, books, comics and board games, with status, score, progress, repeats, dates and notes
-- entries where every viewing, play or read is its own record, with half-star ratings and Markdown reviews that can hide spoilers
-- **game statuses beyond Planning**: Backlog (owned, not started) and Wishlist
-- **your own listening history**: a ListenBrainz-compatible endpoint for Navidrome, imports from ListenBrainz, Spotify, Last.fm and Koito, artist pages and a yearly Rewind
-- **ownership kept apart from availability**: a game you bought on a store, a film on your Jellyfin server and a title in a subscription are three different things
-- Steam imports that record what you own without filling your Planning list with games you never started
-- links between works: prequels, sequels, TMDB collections and Wikidata franchises, with the source of each link kept
-- per-season and per-episode tracking for TV, custom entries and personal lists
-- a release calendar with an iCalendar feed, and release notifications through Apprise
-- several users, password login, OIDC and social sign-in, and API tokens
-- Jellyfin, Plex and Emby integration, and imports from Trakt, Simkl, MyAnimeList, AniList, Kitsu, IMDb and Goodreads
-- ownership from store libraries (Steam, Epic, or any CSV or JSON list), physical copies, and a tool to merge duplicate titles
-- exact JSONL export and import, readable Markdown export, and daily backups you can restore
-- SQLite or PostgreSQL, one container plus Redis, about 150 MiB of memory when idle
+![Home with what is playing now and recent activity](docs/assets/screenshots/home.webp)
 
-**[Documentation](https://medialedger.darthdemono.com/)** · **[Your ledger](https://medialedger.darthdemono.com/ledger/)** · **[Setup](https://medialedger.darthdemono.com/setup/)** · **[Code reference](https://medialedger.darthdemono.com/reference/)** · **[Changelog](CHANGELOG.md)**
+## Screenshots
 
-## Installation
+The account in these is a demo account. The covers come from the public sources, and the comments are real public reviews from Steam, TMDB and AniList, quoted with their handles.
+
+| ![A film page with art, scores and a comment](docs/assets/screenshots/title.webp) | ![A game page with platforms and the store it is held on](docs/assets/screenshots/game.webp) |
+|---|---|
+| ![The game library](docs/assets/screenshots/library-games.webp) | ![The anime list](docs/assets/screenshots/library-anime.webp) |
+| ![Music statistics](docs/assets/screenshots/music.webp) | ![Albums with ratings](docs/assets/screenshots/albums.webp) |
+| ![The journal](docs/assets/screenshots/journal.webp) | ![A public profile](docs/assets/screenshots/public.webp) |
+| ![Import sources](docs/assets/screenshots/import.webp) | ![Connections and what each source has sent](docs/assets/screenshots/connections.webp) |
+
+<p align="center">
+  <img src="docs/assets/screenshots/mobile-home.webp" width="260" alt="Home on a phone">
+  <img src="docs/assets/screenshots/mobile-title.webp" width="260" alt="A film page on a phone">
+</p>
+
+## What it does
+
+- Status, score, progress, repeats, dates and notes for every kind of title, with each viewing, play or read kept as its own entry
+- Half-star ratings and Markdown reviews that can hide spoilers
+- Your own listening history, fed by a ListenBrainz or Last.fm style endpoint, with artist, album and song pages and a yearly Rewind
+- A playing now card for music, video and games
+- Ownership kept apart from availability: a game bought on a store, a film on your Jellyfin server and a title in a subscription are three different things
+- Per-season and per-episode tracking, links between works, a release calendar and notifications
+- Several users, OIDC and social sign-in, scoped API keys and public profiles you can trim
+- Imports you can preview and undo, exact JSONL and readable Markdown export, daily backups
+
+## Recommended stack
+
+| Part | What it does here |
+|---|---|
+| Docker | Runs MediaLedger and Redis |
+| Navidrome | Holds the music and sends every play in |
+| Jellyfin | Holds films and shows, shows what is playing and reports what you finished |
+| Lumae | The phone music player. It can read history over the Koito API, not yet tried with the app itself |
+| Heroic Games Launcher | Runs the games on Linux. A small watcher reports them for live playtime |
+
+How to set each one up: [Recommended stack](docs/stack.md).
+
+## Connections
+
+MyAnimeList, IMDb, Last.fm, ListenBrainz, Trakt, Simkl, AniList, Steam and more. What can be imported, what is pulled on a schedule and what is written back differs per service, so there is [one table for all of it](docs/connections.md).
+
+## Quick start
 
 The image is published for `linux/amd64` and `linux/arm64`. Save the compose file and start it:
 
@@ -56,13 +84,13 @@ Open <http://localhost:8000>, create an account, and the first user can add medi
 ```sh
 docker run -d --name medialedger -p 8000:8000 -v ./db:/medialedger/db \
   -e SECRET=change-me -e REDIS_URL=redis://redis-host:6379 \
-  ghcr.io/darthdemono/medialedger:0.10.0
+  ghcr.io/darthdemono/medialedger:0.11.0
 ```
 
 Every image is signed with Sigstore and carries build provenance. Check it with
 
 ```sh
-cosign verify ghcr.io/darthdemono/medialedger:0.10.0 \
+cosign verify ghcr.io/darthdemono/medialedger:0.11.0 \
   --certificate-identity-regexp 'https://github.com/darthdemono/MediaLedger/.github/workflows/docker-image.yml@refs/tags/v.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
@@ -75,34 +103,12 @@ Settings are environment variables, described in [docs/env-variables.md](docs/en
 | `JELLYFIN_URL`, `JELLYFIN_API_KEY` | Mirror a Jellyfin server as availability every six hours |
 | `ML_STEAM_OWNERSHIP` | Record Steam games as owned and keep never-played ones out of Planning (default on) |
 
-## Screenshots
-
-![A title page with ownership, review, log, relations and details](Screenshots/item.png)
-
-| ![Music: top artists, tracks and albums](Screenshots/music.png) | ![Games with Backlog and Wishlist statuses](Screenshots/games.png) |
-|---|---|
-| ![The game library under Settings](Screenshots/library.png) | ![Export, import and sync](Screenshots/data.png) |
-
-![The sign-in page](Screenshots/login.png)
-
-## Planned
-
-Not built yet, in rough order:
-
-- a native listening history with ListenBrainz-compatible submission, to replace a separate scrobble server
-- anime handled as show, season and episode with an ID crosswalk between MyAnimeList, AniList and TMDB
-- books, comics, albums, podcasts and courses in the ledger, not only movies, shows and games
-- a Letterboxd-style theme and a first-run walkthrough
-- imports straight into the catalog from TMDB and TVDB, and richer lists and search
-- GOG and Amazon library importers, and a Navidrome mirror once music lands
-- a re-importable round trip for the classic lists, and one-click restore from the web page
-
 ## Develop
 
 ```sh
 uv sync --locked
 uv run ruff check src && uv run ruff format --check src
-uv run src/manage.py test app users integrations lists events api catalog ledger ownership relations --parallel
+uv run src/manage.py test app users integrations lists events api catalog ledger ownership relations listens gameplay social sports plugins webapi apikeys config --parallel
 ```
 
 The code reference is generated with Doxygen (`doxygen Doxyfile`) and published with the guide. See [CONTRIBUTING.md](CONTRIBUTING.md), and [docs/project/best-practices.md](docs/project/best-practices.md) for the quality and security practices and where each is met. The few upstream files this project edits are listed in [docs/project/fork-patches.md](docs/project/fork-patches.md).

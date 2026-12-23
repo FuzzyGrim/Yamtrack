@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block extra_head %}
+  {{ form.media.css }}
+{% endblock extra_head %}
+
+{% block title %}
+  {{ custom_list }} - MediaLedger
+{% endblock title %}
+
+{% block content %}
+  <div class="flex items-center justify-between mb-6" x-data="{ showModal: false }">
+    <div>
+      <h1 class="text-3xl font-bold mb-2">{{ custom_list.name }}</h1>
+      <p class="text-sm text-gray-400">{% trans "Music playlist" %} &bull; {{ songs|length }} {% trans "songs" %}</p>
+    </div>
+    <button @click="showModal = true" class="px-4 py-2 bg-[#39404b] hover:bg-[#454d5a] rounded-md text-sm cursor-pointer">{% trans "Edit List" %}</button>
+    {% include "lists/components/list_form.html" %}
+  </div>
+  <ol class="space-y-2">
+    {% for s in songs %}
+      <li class="flex items-center gap-3 bg-[#2a2f35] rounded-lg p-3 text-sm">
+        <span class="text-gray-500 w-8 text-right">{{ forloop.counter }}</span>
+        <a class="flex-1 min-w-0 hover:underline" href="{% url 'ml_track_page' s.track.user.username s.track.pk %}">{{ s.track.title }} <span class="text-gray-400">{{ s.track.artist_text }}</span></a>
+        {% if s.track.user == user %}
+          <form method="post" action="{% url 'list_song_toggle' %}?next={{ request.path }}">{% csrf_token %}
+            <input type="hidden" name="track_id" value="{{ s.track.pk }}">
+            <input type="hidden" name="custom_list_id" value="{{ custom_list.pk }}">
+            <button class="ml-add">{% trans "Remove" %}</button>
+          </form>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="text-gray-500 text-sm">{% trans "No songs yet. Add one from any song page." %}</li>
+    {% endfor %}
+  </ol>
+{% endblock content %}

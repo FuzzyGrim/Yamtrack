@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% load ledger_tags %}
+{% load app_tags ledger_tags %}
 {% block title %}{{ work.title }}{% endblock title %}
 {% block content %}
-  <div class="flex gap-6">
+  {% if work.cover %}<div class="ml-work-backdrop ml-work-backdrop-blur" style="background-image: url('{{ work.cover }}')" aria-hidden="true"></div>{% endif %}
+  <div class="flex gap-6 ml-work-cols">
     {% if work.cover %}<img src="{{ work.cover }}" alt="" class="w-40 rounded-lg self-start">{% endif %}
     <div class="flex-1 space-y-4">
       <div>
@@ -11,30 +12,21 @@
           {{ work.get_kind_display }}{% for f in work.facets %} &middot; {{ f }}{% endfor %}
           {% if work.first_release_date %} &middot; {{ work.first_release_date|date:"Y" }}{% endif %}
         </p>
+        {% include "ledger/_actions.html" with base="" plan="#where" %}
         {% if standing and standing.rating %}<p class="text-amber-400 text-xl">{{ standing.rating|rating_stars:user }}</p>{% endif %}
         {% include "ledger/_where.html" %}
       </div>
 
-      {% if experiences or progress %}
-        <section class="rounded-lg bg-[#2c3136] p-4" id="status">
-          <h2 class="font-medium mb-1">Status</h2>
-          {% for p in progress %}<p>{{ p.status }} ({{ p.mode }}{% if p.amount %}, {{ p.amount }}{% endif %})</p>{% endfor %}
-          {% if experiences %}<p class="text-sm text-gray-400">Logged {{ experiences|length }} time{{ experiences|length|pluralize }}, last {{ experiences.0.ended_at|date:"d-m-Y" }}.</p>{% endif %}
-        </section>
-      {% endif %}
-
-      {% if ownership.chips %}
-        <section class="rounded-lg bg-[#2c3136] p-4" id="ownership">
-          <h2 class="font-medium mb-2">Ownership</h2>
-          <div class="flex flex-wrap gap-2">
-            {% for chip in ownership.chips %}<span class="rounded-full bg-[#23272b] px-3 py-1 text-sm">{{ chip.label }} <span class="text-gray-400">{{ chip.detail }}</span></span>{% endfor %}
-          </div>
-        </section>
-      {% endif %}
-
+      {# Availability #}
+      {% include "ledger/_holdings.html" %}
       <section class="rounded-lg bg-[#2c3136] p-4" id="physical">
+        {% for c in cost_rows %}<p class="text-sm mb-2">Paid {{ c.price }} {{ c.currency }} for {{ c.hours }} h{% if c.per_hour is not None %}, {{ c.per_hour }} {{ c.currency }} an hour{% endif %}</p>{% endfor %}
         <h2 class="font-medium mb-2">Physical copies</h2>
-        <ul class="text-sm mb-2">{% for p in possessions %}<li>{{ p.form }}{% if p.location %}, {{ p.location }}{% endif %}{% if p.condition %}, {{ p.condition }}{% endif %}{% if p.price %}, {{ p.price }} {{ p.currency }}{% endif %}</li>{% empty %}<li class="text-gray-400">None recorded.</li>{% endfor %}</ul>
+        <ul class="text-sm mb-2">{% for p in possessions %}<li>{{ p.form }}{% if p.location %}, {{ p.location }}{% endif %}{% if p.condition %}, {{ p.condition }}{% endif %}{% if p.price %}, {{ p.price }} {{ p.currency }}{% endif %}
+          <form method="post" action="{% url 'ml_lend' p.id %}" class="inline-flex gap-1 ml-2">{% csrf_token %}
+            <input name="lent_to" value="{{ p.lent_to }}" placeholder="Lent to" aria-label="Lent to" class="bg-[#2c3136] rounded px-2 py-0.5 w-28">
+            <button class="text-indigo-300 hover:underline">Save</button>
+          </form></li>{% empty %}<li class="text-gray-400">None recorded.</li>{% endfor %}</ul>
         <form method="post" action="{% url 'ml_add_possession' work.id %}" class="flex flex-wrap gap-2 text-sm">
           {% csrf_token %}
           <input name="form" placeholder="disc, cartridge, book" required class="bg-[#23272b] rounded px-2 py-1">
@@ -47,6 +39,7 @@
         </form>
       </section>
 
+      {# Your words first #}
       <section class="rounded-lg bg-[#2c3136] p-4" id="review">
         <h2 class="font-medium mb-2">Your review</h2>
         {% if standing and standing.review_md %}
@@ -56,8 +49,9 @@
         {% for o in entries %}<div class="mt-2 border-t border-[#3a4046] pt-2 text-sm"><span class="text-amber-400">{{ o.rating|rating_stars:user }}</span> {{ o.review_md|review }}</div>{% endfor %}
         <form method="post" action="{% url 'ml_rate' work.id %}" class="mt-3 space-y-2">
           {% csrf_token %}
-          <input name="rating" value="{{ standing.rating|default:'' }}" placeholder="0.5 to 5" class="bg-[#23272b] rounded px-2 py-1 w-28">
+          <input name="rating" value="{{ standing.rating|opinion_input:user }}" placeholder="{{ user|rating_hint }}" class="bg-[#23272b] rounded px-2 py-1 w-28">
           <textarea name="review" rows="3" class="bg-[#23272b] rounded px-2 py-1 w-full" placeholder="Markdown review">{{ standing.review_md }}</textarea>
+          <label class="text-sm block">Tags <input name="tags" value="{{ standing.tags|join:', ' }}" placeholder="comfort, rewatch" class="bg-[#23272b] rounded px-2 py-1 w-64"></label>
           <label class="text-sm"><input type="checkbox" name="spoiler" {% if standing.spoiler %}checked{% endif %}> Spoiler</label>
           <button class="bg-indigo-600 rounded px-3 py-1">Save</button>
         </form>
@@ -65,34 +59,58 @@
         {% thread work %}
       </section>
 
+      {% include "ledger/_fit.html" %}
+
+      {% include "social/_visibility.html" %}
+
+      {# Connections #}
+      {% include "ledger/_connections.html" %}
+      {% include "relations/_work_links.html" %}
+
+      {# History #}
       <section class="rounded-lg bg-[#2c3136] p-4" id="log">
         <h2 class="font-medium mb-2">Log</h2>
         <form method="post" action="{% url 'ml_log' work.id %}" class="flex flex-wrap gap-2 items-center">
           {% csrf_token %}
           <input name="when" placeholder="2026-12-13 20:00 (now)" class="bg-[#23272b] rounded px-2 py-1">
-          <input name="rating" placeholder="rating" class="bg-[#23272b] rounded px-2 py-1 w-24">
+          <input name="rating" placeholder="{{ user|rating_hint }}" class="bg-[#23272b] rounded px-2 py-1 w-24">
           <input name="review" placeholder="short note" class="bg-[#23272b] rounded px-2 py-1 flex-1">
           <button class="bg-indigo-600 rounded px-3 py-1">Log</button>
         </form>
+        {% if history %}
+          <h3 class="font-medium mt-4 text-sm text-gray-400">History</h3>
+          <ul class="text-sm">{% for h in history %}<li class="py-1"><span class="text-gray-500">{{ h.date|date:"d-m-Y" }}</span> {% for c in h.changes %}{{ c.description }}{% if not forloop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ul>
+        {% endif %}
       </section>
 
-      {% if play %}{% include "gameplay/_panel.html" %}{% endif %}
+      {% if work.kind != "game" %}
+      <section class="rounded-lg bg-[#2c3136] p-4 text-sm" id="editions">
+        <h2 class="font-medium mb-2">Editions</h2>
+        <ul class="mb-2">{% for e in editions %}<li class="py-1">{{ e.title|default:e.number }}{% if e.release_date %}, {{ e.release_date|date:"Y" }}{% endif %}
+          {% if not e.item_id %}<form method="post" action="{% url 'ml_edition' work.id %}" class="inline">{% csrf_token %}<input type="hidden" name="remove" value="{{ e.id }}"><button class="text-gray-400">Remove</button></form>{% endif %}</li>
+          {% empty %}<li class="text-gray-400">No editions recorded.</li>{% endfor %}</ul>
+        <form method="post" action="{% url 'ml_edition' work.id %}" class="flex flex-wrap gap-2">{% csrf_token %}
+          <input name="title" required placeholder="Extended cut, audiobook, deluxe" aria-label="Edition name" class="bg-[#23272b] rounded px-2 py-1">
+          <input name="released" type="date" aria-label="Release date" class="bg-[#23272b] rounded px-2 py-1">
+          <button class="bg-indigo-600 rounded px-3 py-1">Add</button>
+        </form>
+      </section>
+      {% endif %}
 
-      {% include "relations/_work_links.html" %}
-      {% include "catalog/_facets.html" %}
-
-      {% if relations or franchise_works %}
-        <section class="rounded-lg bg-[#2c3136] p-4" id="relations">
-          <h2 class="font-medium mb-2">Relations</h2>
-          <ul class="text-sm space-y-1">
-            {% for r in relations %}<li>{{ r.get_type_display }}: <a class="hover:underline" href="{% url 'ml_work' r.to_work.id %}">{{ r.to_work.title }}</a></li>{% endfor %}
-            {% for m in franchise_works %}<li>{{ m.franchise.name }}: <a class="hover:underline" href="{% url 'ml_work' m.work.id %}">{{ m.work.title }}</a></li>{% endfor %}
-          </ul>
+      {% if experiences or progress %}
+      <section class="rounded-lg bg-[#2c3136] p-4" id="status">
+          <h2 class="font-medium mb-1">Status</h2>
+          {% for p in progress %}<p>{{ p.status }} ({{ p.mode }}{% if p.amount %}, {{ p.amount }}{% endif %})</p>{% endfor %}
+          {% if experiences %}<p class="text-sm text-gray-400">Logged {{ experiences|length }} time{{ experiences|length|pluralize }}, last {{ experiences.0.ended_at|date:"d-m-Y" }}.</p>{% endif %}
         </section>
       {% endif %}
 
+      {% if play %}{% include "gameplay/_panel.html" %}{% endif %}
+      {% include "catalog/_facets.html" %}
+
       <section class="rounded-lg bg-[#2c3136] p-4" id="details">
         <h2 class="font-medium mb-2">Details</h2>
+        {% if omdb %}<form method="post" action="{% url 'ml_omdb' work.id %}">{% csrf_token %}<button class="text-sm text-indigo-400">Fetch ratings from OMDb</button></form>{% endif %}
         <p class="text-sm text-gray-400">{% for i in ids %}{{ i }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
         <ul class="text-sm">{% for c in claims %}<li>{% if c.user_locked %}&#128274; {% endif %}{{ c.field }}: {{ c.value }} <span class="text-gray-500">({{ c.source }})</span></li>{% endfor %}</ul>
       </section>

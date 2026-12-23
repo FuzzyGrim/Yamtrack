@@ -3,14 +3,17 @@
 {% block content %}
   <h1 class="text-3xl font-bold mb-4">Videos</h1>
   <form method="post" action="{% url 'ml_add_video' %}" class="flex gap-2 mb-6 text-sm">{% csrf_token %}
-    <input name="url" placeholder="YouTube link" class="bg-[#2c3136] rounded px-2 py-1 w-80"><button class="bg-indigo-600 rounded px-3 py-1">Add video</button>
+    <input name="url" placeholder="YouTube, Vimeo or Twitch video, or a YouTube playlist or channel" aria-label="Video link" class="bg-[#2c3136] rounded px-2 py-1 w-80"><button class="bg-indigo-600 rounded px-3 py-1">Add</button>
+  </form>
+  <form method="post" action="{% url 'ml_watch_history' %}" enctype="multipart/form-data" class="flex flex-wrap gap-2 mb-6 text-sm">{% csrf_token %}
+    <label>Google Takeout watch-history.json <input type="file" name="file" accept=".json" required></label><button class="bg-indigo-600 rounded px-3 py-1">Import history</button>
   </form>
   {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
   <ul class="space-y-2 text-sm">
     {% for p in rows %}
       <li class="flex gap-3 items-center">{% if p.work.cover %}<img class="w-20 aspect-video object-cover rounded bg-[#3e454d]" loading="lazy" src="{{ p.work.cover }}" alt="">{% else %}<div class="w-16 aspect-[2/3] rounded bg-[#3e454d]"></div>{% endif %}
         <div><a class="font-semibold hover:text-indigo-400" href="{% url 'ml_work' p.work.id %}">{{ p.work.title }}</a>
-          <div class="text-gray-500">{% if p.channel %}{{ p.channel }}, {% endif %}{{ p.status }}</div></div></li>
+          <div class="text-gray-500">{% if p.channel %}{{ p.channel }}, {% endif %}{% if p.playlist %}{{ p.playlist }}, {% endif %}{{ p.status }}</div></div></li>
     {% empty %}<li class="text-gray-500">No videos yet.</li>{% endfor %}
   </ul>
 {% endblock content %}

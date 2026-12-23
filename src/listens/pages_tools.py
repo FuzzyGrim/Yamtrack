@@ -2,7 +2,7 @@
 
 import requests
 from django.conf import settings
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_not_required, login_required
 from django.core.cache import cache
 from django.db.models import Count, Max
 from django.http import Http404, HttpResponse, HttpResponseRedirect
@@ -10,7 +10,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.html import escape
 
-from listens import covers, live
+from listens import covers, live, outbox, reader
+from listens.accounts import sync_user
 from listens.models import Listen, ListenSource, Release
 from listens.reactions import REACTIONS
 from listens.views import _own
@@ -71,6 +72,59 @@ def now_art(request, kind, ident):
     return response
 
 
+def _last(sources, name):
+    """Return the newest listen time a source has sent, or None."""
+    row = next((s for s in sources if s["source"] == name), None)
+    return row["last"] if row else None
+
+
+def _services(sources, playing):
+    """List every service MediaLedger talks to, with a state and a plain detail."""
+    games = [p for p in playing if p["kind"] == "game"]
+    steam = bool(settings.ML_STEAM_USERS)
+    jf_on = bool(settings.JELLYFIN_URL and settings.JELLYFIN_NOW_KEY)
+    rows = [
+        (
+            "Navidrome",
+            covers.configured(),
+            "Library link, live players and play history"
+            + (", read from its database" if settings.ML_NAVIDROME_DB else ""),
+            _last(sources, "navidrome"),
+        ),
+        ("Jellyfin", jf_on, "Video and music sessions playing now", None),
+        (
+            "Koito",
+            bool(_last(sources, "koito")),
+            "History imported from its database",
+            _last(sources, "koito"),
+        ),
+        (
+            "ML service on this PC",
+            bool(games),
+            (
+                f"Reporting {games[0]['title']}"
+                if games
+                else "No game running right now"
+            ),
+            None,
+        ),
+        ("Steam", steam, "Games playing now", None),
+        (
+            "Last.fm",
+            bool(settings.LASTFM_API_KEY and settings.LASTFM_USER),
+            "Hourly history sync",
+            _last(sources, "lastfm"),
+        ),
+        (
+            "ListenBrainz",
+            bool(settings.LISTENBRAINZ_TOKEN and settings.LISTENBRAINZ_USER),
+            "History sync and relay",
+            _last(sources, "listenbrainz"),
+        ),
+    ]
+    return [{"name": n, "on": on, "detail": d, "last": last} for n, on, d, last in rows]
+
+
 @login_required
 def connections(request, username):
     """Where listens come from, what each source has sent, and how to add more."""
@@ -81,19 +135,18 @@ def connections(request, username):
         .annotate(n=Count("id"), last=Max("listen__listened_at"))
         .order_by("-last")
     )
+    playing = live.items(request.user)
     return render(
         request,
         "listens/connections.html",
         {
             "sources": sources,
             "endpoint": request.build_absolute_uri("/1/").rstrip("/"),
-            "lastfm": bool(settings.LASTFM_API_KEY and settings.LASTFM_USER),
-            "listenbrainz": bool(
-                settings.LISTENBRAINZ_TOKEN and settings.LISTENBRAINZ_USER
-            ),
-            "navidrome": covers.configured(),
-            "jellyfin": bool(settings.JELLYFIN_URL and settings.JELLYFIN_NOW_KEY),
-            "playing": live.items(request.user),
+            "services": _services(sources, playing),
+            "outgoing": outbox.summary(request.user),
+            "can_connect_lastfm": request.user.is_superuser
+            or request.user == sync_user(),
+            "playing": playing,
             "now": timezone.now(),
             "section": "connections",
             "tab": "connections",
@@ -101,11 +154,13 @@ def connections(request, username):
     )
 
 
-@login_required
+@login_not_required
 def cover(request, username, pk):
     """Album art: stored URL, else Navidrome through this server, else a placeholder."""
-    _own(request, username)
-    release = get_object_or_404(Release, pk=pk, user=request.user)
+    page = reader.context(request, username)
+    release = get_object_or_404(Release, pk=pk, user=page["owner"])
+    reader.not_hidden(request, page, release)
+    covers.borrow(release)
     if release.cover_url:
         return HttpResponseRedirect(release.cover_url)
     miss = f"ml-cover-miss-{release.pk}"

@@ -10,6 +10,11 @@ ADDON_WORDS = re.compile(
     r"starter pack|supporter pack|bonus content|upgrade|deluxe upgrade)\b",
     re.IGNORECASE,
 )
+EDITION_WORDS = re.compile(
+    r"\b(extended|director'?s cut|remaster(ed)?|special edition|collector'?s|"
+    r"anniversary|definitive|deluxe|expanded|ultimate|complete edition)\b",
+    re.IGNORECASE,
+)
 SPLIT = re.compile(r"\s-\s|:\s|\s\(")
 
 
@@ -24,13 +29,24 @@ def parent_for(title, titles):
     best = None
     for other in titles:
         o = other.lower()
-        if o != low and low.startswith(o) and (best is None or len(o) > len(best)):
+        whole = low.startswith(o) and not low[len(o) : len(o) + 1].isalnum()
+        if o != low and whole and (best is None or len(o) > len(best)):
             best = other
     if best is None:
         head = SPLIT.split(title)[0].strip()
         if head and head.lower() != low and head in titles:
             best = head
     return best
+
+
+def addon_works(*, accepted_only=False):
+    """Return every work linked as an add-on of another, unless rejected."""
+    links = Relation.objects.filter(type=Relation.Type.ADDON).exclude(
+        status=Relation.Status.REJECTED
+    )
+    if accepted_only:
+        links = links.filter(status=Relation.Status.ACCEPTED)
+    return Work.objects.filter(id__in=links.values("from_work_id"))
 
 
 def addon_ids(works):
@@ -43,17 +59,26 @@ def addon_ids(works):
 
 
 def link(works, *, apply=False):
-    """Link add-on-looking games to their base game; return (linked, unmatched).
+    """Propose a base work for add-on and edition titles; return (linked, unmatched).
 
-    Only games whose title reads like an add-on are touched, and only when a base
-    game with a matching title exists in the same set. Safe to repeat.
+    Games are matched on add-on words, other kinds on edition words, and only
+    against a title of the same kind in the same set. Each guess waits in the
+    review queue. Safe to repeat.
     """
-    games = [w for w in works if w.kind == Kind.GAME]
-    by_title = {w.title: w for w in games}
+    works = list(works)
+    by_kind = {}
+    for w in works:
+        by_kind.setdefault(w.kind, {})[w.title] = w
     linked, unmatched = [], []
-    for work in games:
-        if not looks_like_addon(work.title):
+    for work in works:
+        guess = (
+            looks_like_addon(work.title)
+            if work.kind == Kind.GAME
+            else bool(EDITION_WORDS.search(work.title))
+        )
+        if not guess:
             continue
+        by_title = by_kind[work.kind]
         parent = parent_for(work.title, set(by_title))
         if parent is None:
             unmatched.append(work.title)
@@ -64,7 +89,11 @@ def link(works, *, apply=False):
                 from_work=work,
                 to_work=by_title[parent],
                 type=Relation.Type.ADDON,
-                defaults={"source": "title-match", "confidence": 0.7},
+                defaults={
+                    "source": "title-match",
+                    "confidence": 0.7,
+                    "status": Relation.Status.SUGGESTED,
+                },
             )
     return linked, unmatched
 

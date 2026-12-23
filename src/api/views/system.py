@@ -34,11 +34,14 @@ class HealthView(drf_views.APIView):
     checks = [
         "health_check.Cache",
         "health_check.Database",
-        (
-            "health_check.contrib.redis.Redis",
-            {"client_factory": lambda: RedisClient.from_url(settings.REDIS_URL)},
-        ),
     ]
+    if settings.REDIS_URL:
+        checks.append(
+            (
+                "health_check.contrib.redis.Redis",
+                {"client_factory": lambda: RedisClient.from_url(settings.REDIS_URL)},
+            )
+        )
 
     def get_checks(self):
         """Return instantiated health checks using the installed library."""

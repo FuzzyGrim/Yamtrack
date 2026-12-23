@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n app_tags %}
+
+{% block title %}{% trans "Import report" %} - MediaLedger{% endblock title %}
+
+{% block content %}
+  <h1 class="text-3xl font-bold mb-2">{{ run.source }}</h1>
+  <p class="text-gray-400 mb-4">
+    {{ run.created_at }}
+    {% if run.dry_run %}. {% trans "This was a preview, nothing was saved." %}{% elif run.undone_at %}. {% trans "This import was undone." %}{% endif %}
+  </p>
+  <div class="flex flex-wrap gap-4 mb-6 text-sm">
+    <a class="text-indigo-400 hover:underline" href="{% url 'import_runs' %}">{% trans "All imports" %}</a>
+    {% if not run.dry_run and not run.undone_at %}
+      <a class="text-indigo-400 hover:underline" href="{% url 'import_triage' %}?run={{ run.pk }}">{% trans "Rate and date these" %}</a>
+      <form method="post" action="{% url 'import_undo' run.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="rounded-md bg-red-700 px-3 py-1 text-white cursor-pointer">{% trans "Undo this import" %}</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% trans "Failed" as failed_label %}
+  {% trans "Unsure" as unsure_label %}
+  <h2 class="text-xl font-semibold mb-2">{{ failed_label }} ({{ failed|length }})</h2>
+  <ul class="mb-6 space-y-1 text-sm">
+    {% for line, term in failed %}
+      <li>{{ line }} <a class="text-indigo-400 hover:underline" href="{{ search_url }}?media_type=movie&q={{ term|urlencode }}">{% trans "Find and add" %}</a></li>
+    {% endfor %}
+  </ul>
+  <h2 class="text-xl font-semibold mb-2">{{ unsure_label }} ({{ unsure|length }})</h2>
+  <ul class="mb-6 space-y-1 text-sm">
+    {% for line, term in unsure %}
+      <li>{{ line }} <a class="text-indigo-400 hover:underline" href="{{ search_url }}?media_type=movie&q={{ term|urlencode }}">{% trans "Find and add" %}</a></li>
+    {% endfor %}
+  </ul>
+
+  <h2 class="text-xl font-semibold mb-2">{% trans "Added" %} ({{ added|length }})</h2>
+  <ul class="mb-6 space-y-1 text-sm">
+    {% for row in added %}
+      <li class="flex gap-3">
+        {% if row.media %}
+          <a class="hover:underline" href="{% entry_url row.media.item %}">{{ row.title }}</a>
+          <form method="post" action="{% url 'import_remove' run.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="model" value="{{ row.model }}">
+            <input type="hidden" name="pk" value="{{ row.pk }}">
+            <button type="submit" class="text-red-400 hover:underline cursor-pointer">{% trans "Wrong, remove" %}</button>
+          </form>
+        {% else %}
+          <span>{{ row.title }}</span>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  <h2 class="text-xl font-semibold mb-2">{% trans "Changed" %} ({{ changed|length }})</h2>
+  <ul class="space-y-1 text-sm">
+    {% for row in changed %}
+      <li>{% if row.media %}<a class="hover:underline" href="{% entry_url row.media.item %}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+{% endblock content %}

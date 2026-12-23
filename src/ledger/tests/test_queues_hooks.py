@@ -4,13 +4,16 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from app.models import TV, Item, Status
 from catalog.models import Kind, Work
+from events.models import Event
 from ledger import policy, queues
 from ledger.models import Progress
 from ownership.models import Availability, Possession
@@ -66,6 +69,29 @@ class QueueTests(TestCase):
         Progress.objects.create(user=self.user, work=seen, status="Planning")
         got = queues.catch_up(self.user, today=today)
         self.assertEqual([w.title for w in got], ["New"])
+
+    def test_new_episodes_of_tracked_shows(self):
+        """Aired, unwatched episodes of a tracked show are listed once per season."""
+        item = {"media_id": "1", "source": "tmdb", "title": "Show", "image": "x"}
+        season = Item.objects.create(media_type="season", season_number=2, **item)
+        with mock.patch("events.tasks.reload_calendar.delay"):
+            TV.objects.create(
+                user=self.user,
+                item=Item.objects.create(media_type="tv", **item),
+                status=Status.PLANNING.value,
+            )
+        now = timezone.now()
+        for number, days in ((1, -3), (2, 1), (3, 400)):
+            Event.objects.create(
+                item=season, content_number=number, datetime=now + timedelta(days=days)
+            )
+        rows = queues.new_episodes(self.user)
+        self.assertEqual([r["episodes"] for r in rows], [[1, 2]])
+        self.assertContains(self._page(), "S2 E1, E2")
+
+    def _page(self):
+        self.client.force_login(self.user)
+        return self.client.get(reverse("ml_catch_up"))
 
     def test_pages_and_sidebar(self):
         """Pages load; the sidebar shows Franchises with an icon and no Browse link."""

@@ -62,6 +62,27 @@
           </div>
         </div>
 
+        <div x-data="{ preset(css) { document.getElementById('{{ user_form.public_css.id_for_label }}').value = css } }">
+          <label for="{{ user_form.public_css.id_for_label }}"
+                 class="block text-sm font-medium mb-2 text-gray-300">{% trans "Public page stylesheet" %}</label>
+          <p class="mb-2 flex flex-wrap gap-2 text-sm">
+            <span class="text-gray-400">{% trans "Start from:" %}</span>
+            {% for name, css in css_presets %}
+              <button type="button" data-css="{{ css }}" @click="preset($el.dataset.css)" class="rounded bg-[#39404b] px-2 py-1">{{ name }}</button>
+            {% endfor %}
+          </p>
+          <textarea id="{{ user_form.public_css.id_for_label }}"
+                    name="{{ user_form.public_css.html_name }}"
+                    rows="6"
+                    maxlength="10000"
+                    spellcheck="false"
+                    class="w-full py-2 px-3 bg-[#39404b] rounded-md text-white text-sm font-mono border {% if user_form.public_css.errors %}border-red-500{% else %}border-gray-600{% endif %}">{{ user_form.public_css.value|default:"" }}</textarea>
+          <p class="mt-1 text-xs text-gray-400">{% trans "Optional colours, fonts and spacing for your public pages only. No @ rules, quotes or external files." %}</p>
+          {% if user_form.public_css.errors %}
+            <p class="mt-1 text-sm text-red-400">{{ user_form.public_css.errors.0 }}</p>
+          {% endif %}
+        </div>
+
         <div class="pt-2">
           <button type="submit"
                   class="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors text-sm cursor-pointer">

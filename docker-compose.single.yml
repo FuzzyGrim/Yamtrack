@@ -1,0 +1,13 @@
+# One container: SQLite, cache on disk, no Redis, no config file.
+services:
+  medialedger:
+    container_name: medialedger
+    image: ghcr.io/darthdemono/medialedger:latest
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Berlin
+      - REDIS_URL=
+    volumes:
+      - ./db:/medialedger/db
+    ports:
+      - "8000:8000"

@@ -1,0 +1,6 @@
+Noto Sans (NotoSans-Regular.ttf, NotoSans-Bold.ttf, NotoSans-ExtraBold.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+NotoSansCJK-SemiBold-subset.otf is a subset (kana, JIS X 0208 kanji, KS X 1001 hangul,
+Latin) of Noto Sans CJK JP at weight 600, same licence, Copyright 2014-2021 Adobe.
+Used to draw the downloadable share card (app/share_card.py).

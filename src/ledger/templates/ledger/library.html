@@ -1,24 +1,41 @@
-{% extends "base.html" %}
+{% extends "app/visitor_base.html" %}
 {% block title %}Library{% endblock title %}
 {% block content %}
   <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
     <div>
-      <h1 class="text-2xl font-semibold tracking-tight">Library</h1>
-      <p class="mt-1 text-sm text-gray-400">What you have now. {{ total }} entries. Not a list of what you play.</p>
+      <h1 class="text-2xl font-semibold tracking-tight">Library
+        {% if not public %}
+          <details class="relative inline-block align-middle">
+            <summary class="ml-add-title list-none" aria-label="Add a game you own" title="Add a game you own">+</summary>
+            <div class="absolute left-0 z-20 mt-2 w-72 rounded-md border border-gray-700 bg-[#39404b] p-3 shadow-lg text-sm font-normal">
+              <form method="post" action="{% url 'ml_library_add' %}" class="space-y-2">
+                {% csrf_token %}
+                <input name="title" required maxlength="255" placeholder="Game title" aria-label="Game title" class="w-full rounded-md bg-[#2a2f35] px-3 py-2 text-white">
+                <input name="store" list="lib-stores" maxlength="40" placeholder="Store (manual)" aria-label="Store" class="w-full rounded-md bg-[#2a2f35] px-3 py-2 text-white">
+                <datalist id="lib-stores">{% for s in stores %}<option value="{{ s }}">{% endfor %}</datalist>
+                <button class="rounded-md bg-indigo-600 px-3 py-2 text-white cursor-pointer">Add</button>
+              </form>
+              <a class="mt-2 block text-gray-300 hover:text-white hover:underline" href="{% url 'ml_import_library' %}">Import a store library</a>
+            </div>
+          </details>
+        {% endif %}
+      </h1>
+      <p class="mt-1 text-sm text-gray-400">{% if public %}{{ target_user.username }}'s library. {{ total }} entries.{% else %}What you have now. {{ total }} entries. Not a list of what you play. Hide entries or a whole store from your public pages with the buttons below.{% endif %}</p>
     </div>
-    <form method="get" class="flex gap-2 text-sm">
+    <form method="get" class="flex flex-wrap gap-2 text-sm">
       {% if store %}<input type="hidden" name="store" value="{{ store }}">{% endif %}
       <select name="kind" class="bg-[#1d2125] border border-[#2c3136] rounded-md px-2 py-1.5">
         <option value="">All kinds</option>
         {% for k in kinds %}<option value="{{ k }}" {% if k == kind %}selected{% endif %}>{{ k }}</option>{% endfor %}
       </select>
       <input name="q" value="{{ q }}" placeholder="Search the library" class="bg-[#1d2125] border border-[#2c3136] rounded-md px-3 py-1.5 w-56">
-      <select name="filter" class="bg-[#1d2125] border border-[#2c3136] rounded-md px-2 py-1.5">
+      {% if not public %}      <select name="filter" class="bg-[#1d2125] border border-[#2c3136] rounded-md px-2 py-1.5">
         <option value="">Everything</option>
         <option value="unplayed" {% if mode == "unplayed" %}selected{% endif %}>Never played</option>
         <option value="subscription" {% if mode == "subscription" %}selected{% endif %}>Subscription only</option>
         <option value="addons" {% if mode == "addons" %}selected{% endif %}>Add-ons only ({{ n_addons }})</option>
       </select>
+      {% endif %}
       <button class="bg-[#2c3136] hover:bg-[#363c43] rounded-md px-3 py-1.5">Apply</button>
     </form>
   </div>
@@ -29,25 +46,17 @@
       <a href="?store={{ s }}&q={{ q|urlencode }}&filter={{ mode }}" class="px-3 py-1.5 rounded-md border {% if s == store %}border-slate-300 text-white{% else %}border-[#2c3136] hover:border-slate-500{% endif %}">{{ s }} {{ n }}</a>
     {% endfor %}
   </div>
-  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
-    {% for e in rows %}
-      <a href="{% url 'ml_work' e.work.id %}" class="group block bg-[#1d2125] border border-[#2c3136] hover:border-slate-500 rounded-md overflow-hidden">
-        {% if e.work.cover %}
-          <img loading="lazy" src="{{ e.work.cover }}" alt="{{ e.work.title }}" class="w-full aspect-[3/4] object-cover bg-[#2c3136]">
-        {% else %}
-          <div class="w-full aspect-[3/4] bg-[#2c3136] flex items-center justify-center text-xs text-gray-500 p-2 text-center">{{ e.work.title }}</div>
-        {% endif %}
-        <div class="p-2.5">
-          <div class="text-sm font-medium text-white line-clamp-1" title="{{ e.work.title }}">{{ e.work.title }}</div>
-          <div class="ml-card-meta mt-2 flex items-center justify-between gap-2">
-            <span class="uppercase">{{ e.store }}</span>
-            <span class="text-gray-400">{{ e.get_kind_display }}</span>
-          </div>
-        </div>
-      </a>
-    {% empty %}
+  {% if not public and store %}
+    <form method="post" action="{% url 'ml_library_hide_store' %}" class="mb-4 flex gap-2 text-sm">
+      {% csrf_token %}<input type="hidden" name="store" value="{{ store }}">
+      <button name="action" value="hide" class="px-3 py-1.5 rounded-md bg-[#2c3136] hover:bg-[#363c43]">Hide all {{ store }} from public pages</button>
+      <button name="action" value="show" class="px-3 py-1.5 rounded-md bg-[#2c3136] hover:bg-[#363c43]">Show all {{ store }}</button>
+    </form>
+  {% endif %}
+  <div class="ml-lib-grid">
+    {% for e in rows %}{% include "ledger/_lib_tile.html" %}{% empty %}
       <p class="col-span-full py-4 text-gray-400">Nothing here.</p>
     {% endfor %}
   </div>
-  <p class="mt-6 text-sm"><a class="text-indigo-400 hover:underline" href="{% url 'ml_import_library' %}">Import a store library</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_duplicates' %}">Find duplicates</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_rip_queue' %}">Rip queue</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_catch_up' %}">Catch up</a></p>
+  {% if not public %}<p class="mt-6 text-sm"><a class="text-indigo-400 hover:underline" href="{% url 'ml_import_library' %}">Import a store library</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_duplicates' %}">Find duplicates</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_rip_queue' %}">Rip queue</a> &middot; <a class="text-indigo-400 hover:underline" href="{% url 'ml_catch_up' %}">Catch up</a></p>{% endif %}
 {% endblock content %}

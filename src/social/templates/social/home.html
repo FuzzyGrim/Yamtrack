@@ -3,6 +3,10 @@
 {% block content %}
   <h1 class="text-2xl font-semibold mb-4">Friends and plans</h1>
   {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
+  <p class="text-sm flex gap-4">
+    <a class="text-indigo-400 hover:underline" href="{% url 'ml_friends_feed' %}">Friends feed</a>
+    <a class="text-indigo-400 hover:underline" href="{% url 'ml_notifications' %}">Notifications{% if unread %} ({{ unread }}){% endif %}</a>
+  </p>
   <h2 class="font-semibold mt-4 mb-2">Friends</h2>
   <ul class="text-sm mb-3">
     {% for f in friends %}<li>{{ f.from_user.username }} and {{ f.to_user.username }}</li>{% empty %}<li class="text-gray-400">No friends yet.</li>{% endfor %}
@@ -12,6 +16,24 @@
   {% endfor %}
   <form method="post" action="{% url 'ml_friend_request' %}" class="flex gap-2 text-sm mb-6">{% csrf_token %}
     <input name="username" placeholder="Username" class="bg-[#2c3136] rounded px-2 py-1"><button class="bg-indigo-600 rounded px-3 py-1">Send request</button>
+  </form>
+  <h2 class="font-semibold mb-2">Shared with me</h2>
+  <ul class="text-sm mb-6">
+    {% for u in others %}<li><a class="text-indigo-400 hover:underline" href="{% url 'ml_shared' u.username %}">{{ u.username }}</a>, <a class="text-indigo-400 hover:underline" href="{% url 'ml_compare' u.username %}">compare</a></li>{% empty %}<li class="text-gray-400">Friends show up here.</li>{% endfor %}
+    <li><a class="text-indigo-400 hover:underline" href="{% url 'ml_shared' user.username %}">My shared page</a>{% if has_feed %}, <a class="text-indigo-400 hover:underline" href="{% url 'ml_feed' user.username %}">my public Atom feed</a>{% endif %}</li>
+  </ul>
+  <h2 class="font-semibold mb-2">Friend groups</h2>
+  {% for g in groups %}
+    <div class="text-sm mb-3">
+      <p class="font-medium">{{ g.name }}</p>
+      <ul>{% for m in g.members.all %}<li>{{ m.username }}
+        <form method="post" action="{% url 'ml_groups' %}" class="inline">{% csrf_token %}<input type="hidden" name="group" value="{{ g.id }}"><input type="hidden" name="username" value="{{ m.username }}"><button name="action" value="remove" class="text-gray-400">Remove</button></form></li>{% empty %}<li class="text-gray-400">Nobody yet.</li>{% endfor %}</ul>
+      <form method="post" action="{% url 'ml_groups' %}" class="flex gap-2">{% csrf_token %}<input type="hidden" name="group" value="{{ g.id }}">
+        <input name="username" placeholder="Friend's username" aria-label="Friend's username" class="bg-[#2c3136] rounded px-2 py-1"><button name="action" value="add" class="bg-indigo-600 rounded px-3 py-1">Add</button><button name="action" value="delete" class="text-red-400">Delete group</button></form>
+    </div>
+  {% endfor %}
+  <form method="post" action="{% url 'ml_groups' %}" class="flex gap-2 text-sm mb-6">{% csrf_token %}
+    <input name="name" placeholder="Group name" aria-label="Group name" class="bg-[#2c3136] rounded px-2 py-1"><button name="action" value="create" class="bg-indigo-600 rounded px-3 py-1">New group</button>
   </form>
   <h2 class="font-semibold mb-2">Shared plans</h2>
   <ul class="text-sm mb-3">

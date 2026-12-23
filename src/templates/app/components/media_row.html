@@ -1,0 +1,44 @@
+{% load app_tags i18n %}
+{# List row, in the style of a game-list site: cover, title, comment, big score, status, date. #}
+{% with user=target_user|default:user %}{% shown_title item title as title %}
+<div class="ml-row-card group" data-status="{{ media.status }}" x-data="{ trackOpen: false, listsOpen: false, historyOpen: false, shareOpen: false, showSpoilers: false, story: false }">
+  {% if rank %}<span class="ml-row-rank">{{ rank }}</span>{% endif %}
+  <a href="{% entry_url item %}" class="ml-row-cover">
+    <img alt="{{ title }}" class="lazyload{% if media_type == 'game' %} ml-cover-game{% endif %}" data-src="{{ item.image }}" src="{{ IMG_NONE }}">
+  </a>
+  <div class="ml-row-main">
+    <a href="{% entry_url item %}" title="{{ title }}" class="ml-row-title">{{ title }}</a>
+    <div class="ml-card-sub">
+      {% if item.release_year %}<span>{{ item.release_year }}</span>{% endif %}
+      <span>{{ item.source|source_readable }}</span>
+      {% if media|show_progress %}<span class="ml-col-progress">{{ media|shown_progress:user }}{% if media.max_progress %} / {{ media.max_progress }}{% endif %}</span>{% endif %}
+      {% if media.repeats > 1 %}<span>x{{ media.repeats }}</span>{% endif %}
+      {% for tag in media.tags %}<span class="ml-os">{{ tag }}</span>{% endfor %}
+      {% if media.warnings %}<span class="text-amber-400">{% trans "Warnings" %}: {{ media.warnings }}</span>{% endif %}
+    </div>
+    {% if media.held %}<div class="mt-1 text-xs text-gray-400 ml-held">Held: {{ media.held|join:", " }}</div>{% endif %}
+    <div class="ml-col-comment">{% include "app/components/media_snippet.html" %}</div>
+    {% if media.facts %}<dl class="ml-rec-fields">{% for name, value in media.facts %}<div><dt>{{ name }}</dt><dd>{% field_display name value %}</dd></div>{% endfor %}</dl>{% endif %}
+  </div>
+  <div class="ml-row-side">
+    {% if media.score|show_media_score:user %}<div class="ml-row-score {% if media.score >= 8 %}hi{% elif media.score >= 6 %}mid{% else %}lo{% endif %}">{{ media.score|rating_display:user }}</div>{% endif %}
+    {% if media.status %}<div class="ml-row-status {{ media.status|status_color }}">{{ media.status|status_for:item.media_type }}</div>{% endif %}
+    {% if media.hide_dates %}{% elif media|rough_date %}<time class="ml-card-date">{{ media|rough_date }}</time>{% elif media.end_date or media.start_date %}<time class="ml-card-date">{% if media.end_date is not None %}{% trans "Finished" %} {{ media.end_date|date_format:user }}{% else %}{% trans "Started" %} {{ media.start_date|date_format:user }}{% endif %}</time>{% endif %}
+  </div>
+  {% if can_select %}
+    <div class="ml-cell">
+      <select name="value" aria-label="Status of {{ item.title }}" hx-post="{% url 'ml_cell' %}" hx-trigger="change" hx-swap="none"
+              hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-vals='{"item": "{{ item.id }}", "field": "status"}'>
+        {% for value, label in cell_statuses %}<option value="{{ value }}" {% if value == media.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <select name="value" aria-label="Rating of {{ item.title }}" hx-post="{% url 'ml_cell' %}" hx-trigger="change" hx-swap="none"
+              hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-vals='{"item": "{{ item.id }}", "field": "rating"}'>
+        <option value="">Rate</option>
+        {% for score, value, label in cell_ratings %}<option value="{{ value }}" {% if score == media.score %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+  {% endif %}
+  {% if request.user == user and not preview %}<div class="ml-row-actions">{% include "app/components/media_card_actions.html" with has_cells=can_select %}</div>{% endif %}
+  {% if request.user == target_user|default:user %}{% include "app/components/media_card_modals.html" %}{% endif %}
+</div>
+{% endwith %}

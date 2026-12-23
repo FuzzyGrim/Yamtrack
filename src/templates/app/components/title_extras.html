@@ -1,0 +1,100 @@
+{% load i18n app_tags %}
+{% if item %}
+  {% if credits %}
+    <p class="my-3 flex flex-wrap gap-2 text-sm">{% for c in credits %}<a class="px-3 py-1 rounded-full bg-[#2a2f35] text-indigo-300 hover:text-white" href="{% url 'ml_creator' c.name %}">{{ c.name }} <span class="text-gray-400">{{ c.role }}</span></a>{% endfor %}</p>
+  {% endif %}
+  {% if story %}
+    <section class="my-4">
+      <h2 class="font-semibold mb-2">{% trans "Same story as" %}</h2>
+      <ul class="flex flex-wrap gap-2 text-sm">
+        {% for r in story %}
+          <li class="rounded bg-[#2a2f35] px-3 py-1"><span class="text-gray-400">{{ r.label }}</span>
+            {% if r.url %}<a class="text-indigo-300 hover:underline" href="{{ r.url }}">{{ r.work.title }}</a>{% else %}{{ r.work.title }}{% endif %}
+            {% if r.listens is not None %}<span class="text-gray-400">{{ r.listens }} listen{{ r.listens|pluralize }}</span>{% endif %}
+            {% if r.tracks %}<ol class="text-xs text-gray-400">{% for t in r.tracks %}<li>{{ t.track }} ({{ t.n }})</li>{% endfor %}</ol>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+  {% if playing %}
+    <section class="my-4 text-sm">
+      <h2 class="font-semibold mb-2">{{ playing.label }} <span class="text-gray-400 font-normal">{{ playing.count }} listen{{ playing.count|pluralize }}</span></h2>
+      <ol class="max-w-xl">{% for t in playing.tracks %}<li class="flex justify-between gap-3"><span class="truncate">{{ t.artist }} - {{ t.track }}</span><span class="text-gray-400">{{ t.n }}</span></li>{% endfor %}</ol>
+    </section>
+  {% endif %}
+  {% if ratings %}
+    <section class="my-4">
+      <h2 class="font-semibold mb-2">{% trans "Episode ratings" %}</h2>
+      {% if ratings.curve %}
+        <svg viewBox="-20 -5 630 140" class="w-full max-w-3xl" role="img" aria-label="{% trans 'Rating curve across episodes' %}">
+          {% for m in ratings.curve.marks %}<line x1="{{ m.x }}" x2="{{ m.x }}" y1="0" y2="120" stroke="#4b5563" stroke-dasharray="3 3"/><text x="{{ m.x }}" y="132" fill="#9ca3af" font-size="10">S{{ m.season }}</text>{% endfor %}
+          <polyline points="{{ ratings.curve.points }}" fill="none" stroke="#818cf8" stroke-width="2"/>
+        </svg>
+      {% endif %}
+      <div class="overflow-x-auto">
+        <table class="text-xs border-separate">
+          <thead><tr><th></th>{% for n in ratings.numbers %}<th class="font-normal text-gray-400">{{ n }}</th>{% endfor %}<th class="font-normal text-gray-400 px-2">{% trans "Average" %}</th></tr></thead>
+          <tbody>
+            {% for row in ratings.heat %}
+              <tr><th class="pr-2 text-gray-400">S{{ row.season }}</th>
+                {% for c in row.cells %}<td class="w-8 h-7 text-center rounded" {% if c.score is not None %}style="background:hsl({{ c.hue }},55%,30%)" title="S{{ row.season }}E{{ c.number }}"{% endif %}>{% if c.score is not None %}{{ c.score|score_text:owner }}{% endif %}</td>{% endfor %}
+                <td class="text-center">{{ row.average|score_text:owner }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+  {% if note %}
+    <section class="my-4 text-sm">
+      {% if prefs.content_warnings and note.warnings %}<p class="text-amber-400 mb-2">{% trans "Content warnings" %}: {{ note.warnings }}</p>{% endif %}
+      <details>
+        <summary class="cursor-pointer text-indigo-300">{% trans "Pace, warnings and title language" %}{% if note.pace %} <span class="ml-os">{{ note.get_pace_display }}</span>{% endif %}</summary>
+        <form method="post" action="{% url 'ml_title_note' %}" class="flex flex-wrap gap-2 mt-2">{% csrf_token %}
+          <input type="hidden" name="item_id" value="{{ item.id }}">
+          <select name="pace" aria-label="{% trans 'Pace' %}" class="bg-[#2c3136] rounded px-2 py-1">
+            <option value="">{% trans "No pace tag" %}</option>
+            {% for value, label in paces %}<option value="{{ value }}" {% if note.pace == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          {% if prefs.content_warnings %}<input name="warnings" value="{{ note.warnings }}" maxlength="300" aria-label="{% trans 'Content warnings' %}" placeholder="{% trans 'Content warnings' %}" class="bg-[#2c3136] rounded px-2 py-1 flex-1">{% endif %}
+          <button class="bg-indigo-600 rounded px-3 py-1">{% trans "Save" %}</button>
+        </form>
+        <form method="post" action="{% url 'ml_view_prefs' %}" class="flex flex-wrap items-center gap-2 mt-2">{% csrf_token %}
+          <label>{% trans "Titles" %}
+            <select name="title_language" class="bg-[#2c3136] rounded px-2 py-1">
+              {% for value, label in languages %}<option value="{{ value }}" {% if prefs.title_language == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="flex items-center gap-1"><input type="checkbox" name="content_warnings" {% if prefs.content_warnings %}checked{% endif %}> {% trans "Show content warnings" %}</label>
+          <button class="bg-[#39404b] rounded px-3 py-1">{% trans "Apply" %}</button>
+        </form>
+      </details>
+    </section>
+  {% endif %}
+  {% if attachments or own %}
+    <section class="my-4 text-sm">
+      {% if attachments %}<h2 class="font-semibold mb-2">{% trans "Quotes and screenshots" %}</h2>{% endif %}
+      <ul class="flex flex-wrap gap-3 items-start">
+        {% for a in attachments %}
+          <li class="rounded-lg bg-[#2a2f35] p-3 max-w-sm">
+            {% if a.content_type|slice:":5" == "audio" %}<audio controls preload="none" src="{% url 'ml_attachment' a.id %}"></audio>{% if a.text %}<p class="text-gray-400 mt-1">{{ a.text }}</p>{% endif %}
+            {% elif a.content_type %}<a href="{% url 'ml_attachment' a.id %}"><img src="{% url 'ml_attachment' a.id %}" alt="{{ a.text|default:'Screenshot' }}" loading="lazy" class="rounded max-h-48"></a>{% if a.text %}<p class="text-gray-400 mt-1">{{ a.text }}</p>{% endif %}
+            {% else %}<blockquote class="italic whitespace-pre-line">{{ a.text }}</blockquote>{% endif %}
+            {% if own %}<form method="post" action="{% url 'ml_attachment_delete' a.id %}">{% csrf_token %}<button class="text-gray-400 hover:underline">{% trans "Delete" %}</button></form>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      {% if own %}
+        <details class="mt-2">
+          <summary class="cursor-pointer text-indigo-300">{% trans "Add a quote, screenshot or voice note" %}</summary>
+          <form method="post" action="{% url 'ml_attach' item.id %}" enctype="multipart/form-data" class="flex flex-col gap-2 mt-2 max-w-md">{% csrf_token %}
+            <textarea name="text" rows="2" maxlength="2000" aria-label="{% trans 'Quote or caption' %}" placeholder="{% trans 'Quote or caption' %}" class="bg-[#2c3136] rounded px-2 py-1"></textarea>
+            <input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif,audio/*" aria-label="{% trans 'Screenshot or voice note, up to 5 MB' %}">
+            <button class="bg-indigo-600 rounded px-3 py-1 self-start">{% trans "Save" %}</button>
+          </form>
+        </details>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endif %}

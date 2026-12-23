@@ -1,0 +1,38 @@
+/* Design tokens: one name per colour. Theme values mirror themes.css. */
+:root {
+  --ml-bg: #212529;
+  --ml-surface: #2a2f35;
+  --ml-raised: #39404b;
+  --ml-accent: #4f46e5;
+  --ml-radius: 0.75rem;
+}
+html[data-theme="amoled"] {
+  --ml-bg: #000000;
+  --ml-surface: #0c0c0d;
+  --ml-raised: #17181a;
+  --ml-accent: #6366f1;
+}
+html[data-theme="letterboxd"] {
+  --ml-bg: #14181c;
+  --ml-surface: #1c232b;
+  --ml-raised: #2c3640;
+  --ml-accent: #00b050;
+}
+html[data-theme="nord"] {
+  --ml-bg: #2e3440;
+  --ml-surface: #3b4252;
+  --ml-raised: #434c5e;
+  --ml-accent: #5e81ac;
+}
+html[data-theme="midnight"] {
+  --ml-bg: #0f1220;
+  --ml-surface: #171b2e;
+  --ml-raised: #222844;
+  --ml-accent: #7c3aed;
+}
+html[data-theme="mocha"] {
+  --ml-bg: #1e1a17;
+  --ml-surface: #2a2420;
+  --ml-raised: #3a322c;
+  --ml-accent: #c2763c;
+}

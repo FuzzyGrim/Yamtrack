@@ -43,7 +43,7 @@
         <div class="space-y-4">
           <div class="mb-4 flex items-center justify-between gap-4">
             <div>
-              <h3 class="text-lg font-semibold text-white">{{ media_type|media_type_readable_plural }}</h3>
+              <h3 class="text-lg font-semibold text-white">{% if media_type == 'season' %}{% trans "TV Shows" %}{% else %}{{ media_type|media_type_readable_plural }}{% endif %}</h3>
             </div>
           </div>
 

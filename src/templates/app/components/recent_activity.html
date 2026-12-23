@@ -1,0 +1,29 @@
+{% load app_tags i18n %}
+{# Home: the latest rows of the activity read model. #}
+<section class="ml-recent" aria-labelledby="recent-activity">
+  <div class="flex items-center justify-between gap-3 mb-3">
+    <h2 id="recent-activity" class="text-xl font-semibold">{% trans "Recent activity" %}</h2>
+    <a class="text-sm text-indigo-400 hover:underline" href="{% url 'journal' %}">{% trans "Full journal" %}</a>
+  </div>
+  <ul class="space-y-1">
+    {% for day in recent_days %}
+      {% for entry in day.entries %}
+        <li class="bg-[#2a2f35] rounded-lg px-4 py-2 text-sm">
+          <div class="flex items-baseline justify-between gap-3">
+            {% if entry.music %}
+              <a class="font-semibold hover:text-indigo-400" href="{% url 'ml_music' user.username %}">{% blocktrans count n=entry.music.count %}Listened to {{ n }} track{% plural %}Listened to {{ n }} tracks{% endblocktrans %}</a>
+            {% elif entry.event %}
+              <a class="font-semibold hover:text-indigo-400" href="{{ entry.event.url }}">{{ entry.event.title }}</a>
+            {% else %}
+              <a class="font-semibold hover:text-indigo-400" href="{{ entry.item|media_url }}">{{ entry.item }}</a>
+            {% endif %}
+            <span class="shrink-0 text-xs text-gray-500">{{ day.label }}</span>
+          </div>
+          {% if entry.event %}<p class="text-gray-300">{{ entry.event.text }}{% if entry.event.words %}: {{ entry.event.words }}{% endif %}</p>{% endif %}
+          {% for change in entry.changes %}<p class="text-gray-300">{{ change.description }}</p>{% endfor %}
+          {% for note in entry.music.notes %}<p class="text-gray-300">{{ note.track.title }}: {{ note.reaction }} {{ note.text }}</p>{% endfor %}
+        </li>
+      {% endfor %}
+    {% endfor %}
+  </ul>
+</section>

@@ -42,7 +42,7 @@ class HtmxActions(TestCase):
         resp = self.client.post(
             reverse("ml_want_remove", args=[self.work.id]), HTTP_HX_REQUEST="true"
         )
-        self.assertContains(resp, ">Plan<")
+        self.assertContains(resp, "Add to wants")
 
     def test_plain_post_still_redirects(self):
         """Without htmx the action redirects as before."""

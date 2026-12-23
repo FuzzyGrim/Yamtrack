@@ -1,14 +1,20 @@
 import math
+from datetime import datetime
+from decimal import Decimal, InvalidOperation
 
 from django import forms
 from django.conf import settings
 from django.forms.models import model_to_dict
+from django.utils import timezone
 from django.utils.text import format_lazy
+from django.utils.timezone import get_current_timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from app import config
+from app import config, formatters
 from app.models import (
+    CHILD_TYPES,
+    DATE_PRECISIONS,
     NO_END_STATUSES,
     TV,
     Anime,
@@ -188,7 +194,7 @@ class ManualItemForm(forms.ModelForm):
             cleaned_data["image"] = settings.IMG_NONE
 
         # Title not required for season/episode
-        if media_type in [MediaTypes.SEASON.value, MediaTypes.EPISODE.value]:
+        if media_type in CHILD_TYPES:
             if media_type == MediaTypes.SEASON.value:
                 parent = cleaned_data.get("parent_tv")
                 if not parent:
@@ -241,6 +247,43 @@ class ManualItemForm(forms.ModelForm):
         return instance
 
 
+def use_scale(form, scale):
+    """Show and ask the score of a form on the user's rating scale."""
+    if not formatters.converts(scale) or "score" not in form.fields:
+        return
+    stored = form.initial.get("score")
+    if stored is not None:
+        form.initial["score"] = formatters.display(stored, scale)
+    widget = forms.TextInput(attrs={"placeholder": "- + ++"})
+    if scale != formatters.THUMBS:
+        top = formatters.top(scale)
+        step = 1 if scale == formatters.HUNDRED else 0.5
+        widget = forms.NumberInput(
+            attrs={"min": 0, "max": top, "step": step, "placeholder": f"0-{top}"}
+        )
+    form.fields["score"].widget = widget
+    form.score_scale = scale
+
+
+def stored_score(data, stored=None):
+    """Turn a score typed on a scale (named by score_scale) back into 0 to 10.
+
+    An unchanged value keeps the stored number, so saving a form never rounds it.
+    """
+    scale, raw = data.get("score_scale"), data.get("score")
+    if not raw or not formatters.converts(scale):
+        return data
+    data = data.copy()
+    if stored is not None and raw == formatters.display(stored, scale):
+        data["score"] = str(stored)
+        return data
+    try:
+        data["score"] = str(formatters.to_stored(raw, scale).quantize(Decimal("0.1")))
+    except (ValueError, InvalidOperation):
+        data["score"] = "-1"  # rejected by the field, so the user sees an error
+    return data
+
+
 class MediaForm(forms.ModelForm):
     """Base form for all media types."""
 
@@ -249,18 +292,110 @@ class MediaForm(forms.ModelForm):
     source = forms.CharField(widget=forms.HiddenInput(), required=True)
     media_id = forms.CharField(widget=forms.HiddenInput(), required=True)
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         """Offer only the statuses that make sense for this media type."""
         super().__init__(*args, **kwargs)
         media_type = getattr(getattr(self.instance, "item", None), "media_type", None)
         if media_type is None and self.data:
             media_type = self.data.get("media_type")
+        if user is None and getattr(self.instance, "user_id", None):
+            user = self.instance.user
+        if "end_date" in self.fields:
+            self._add_precision()
         if media_type and "status" in self.fields:
-            choices = config.statuses_for(media_type)
+            choices = config.statuses_for(media_type, user)
+            if self.is_bound:
+                # a narrowed menu must not break imports or API writes
+                defaults = config.statuses_for(media_type)
+                choices = [*choices, *(c for c in defaults if c not in choices)]
             current = self.instance.status if self.instance.pk else None
             if current and current not in {value for value, _label in choices}:
                 choices = [*choices, (current, dict(Status.choices)[current])]
             self.fields["status"].choices = choices
+
+    def _add_precision(self):
+        """Offer "about a year" and "date unknown" next to each date."""
+        order = []
+        for date, field, year_field, label, year_label in self._date_fields():
+            self.fields[field] = forms.ChoiceField(
+                required=False, label=label, choices=DATE_PRECISIONS
+            )
+            self.fields[year_field] = forms.IntegerField(
+                required=False, min_value=1900, max_value=2100, label=year_label
+            )
+            precision = getattr(self.instance, field)
+            self.initial[field] = precision
+            if precision == "year" and (value := getattr(self.instance, date)):
+                self.initial[year_field] = timezone.localtime(value).year
+            order += [date, field, year_field]
+        first = next(name for name in self.fields if name in order)
+        names = list(self.fields)
+        at = names.index(first)
+        rest = [name for name in names if name not in order]
+        self.order_fields([*rest[:at], *order, *rest[at:]])
+
+    def _date_fields(self):
+        """Return the date fields of this form with their precision fields."""
+        rows = (
+            (
+                "start_date",
+                "start_precision",
+                "about_start_year",
+                _("How exact is the start date"),
+                _("About which start year"),
+            ),
+            (
+                "end_date",
+                "date_precision",
+                "about_year",
+                _("How exact is the end date"),
+                _("About which end year"),
+            ),
+        )
+        return [row for row in rows if row[0] in self.fields]
+
+    def _clean_precision(self, data):
+        """Turn "about 2023" and "date unknown" into stored values."""
+        for date, field, year_field, *_labels in self._date_fields():
+            value = data.get(date)
+            year = data.get(year_field)
+            source = field
+            # one "unknown" from before the split covered both dates
+            if (
+                field == "start_precision"
+                and self.add_prefix(field) not in self.data
+                and self.data.get(self.add_prefix("date_precision")) == "unknown"
+            ):
+                source = "date_precision"
+            if self.add_prefix(source) not in self.data and not year:
+                if value != getattr(self.instance, date):
+                    setattr(self.instance, field, "")
+                continue
+            precision = self.data.get(self.add_prefix(source)) or (
+                "year" if year else ""
+            )
+            if precision == "unknown":
+                data[date] = None
+            elif precision == "year":
+                year = year or (value and timezone.localtime(value).year)
+                if not year:
+                    self.add_error(year_field, gettext("Give the year."))
+                    continue
+                data[date] = datetime(year, 7, 1, 12, tzinfo=get_current_timezone())
+            setattr(self.instance, field, precision)
+        self._order_rough_dates(data)
+
+    def _order_rough_dates(self, data):
+        """Keep a rough date on the right side of an exact one of the same year."""
+        start, end = data.get("start_date"), data.get("end_date")
+        if not (start and end and start > end):
+            return
+        if timezone.localtime(start).year > timezone.localtime(end).year:
+            return
+        if self.instance.start_precision == "year":
+            data["start_date"] = end
+        elif self.instance.date_precision == "year":
+            data["end_date"] = start
 
     class Meta:
         """Define fields and input types."""
@@ -286,10 +421,12 @@ class MediaForm(forms.ModelForm):
                 attrs={"min": 0, "max": 10, "step": 0.1, "placeholder": "0-10"},
             ),
             "progress": forms.NumberInput(attrs={"min": 0}),
-            "start_date": forms.DateTimeInput(attrs={"type": "datetime-local"})
+            "start_date": forms.DateTimeInput(
+                attrs={"type": "datetime-local", "step": 1}
+            )
             if settings.TRACK_TIME
             else forms.DateInput(attrs={"type": "date"}),
-            "end_date": forms.DateTimeInput(attrs={"type": "datetime-local"})
+            "end_date": forms.DateTimeInput(attrs={"type": "datetime-local", "step": 1})
             if settings.TRACK_TIME
             else forms.DateInput(attrs={"type": "date"}),
             "notes": forms.Textarea(
@@ -300,9 +437,12 @@ class MediaForm(forms.ModelForm):
     def clean(self):
         """Validate that the end date is not before the start date."""
         cleaned_data = super().clean()
+        if "date_precision" in self.fields:
+            self._clean_precision(cleaned_data)
         start_date = cleaned_data.get("start_date")
         end_date = cleaned_data.get("end_date")
         if cleaned_data.get("status") in NO_END_STATUSES:
+            self.instance.date_precision = ""
             # Nothing has finished, so a leftover end date is dropped, not judged.
             cleaned_data["end_date"] = None
             return cleaned_data
@@ -336,6 +476,11 @@ class AnimeForm(MediaForm):
         """Bind form to model."""
 
         model = Anime
+        fields = [*MediaForm.Meta.fields, "show_parts"]
+        labels = {
+            **MediaForm.Meta.labels,
+            "show_parts": _("Show season or episode ratings"),
+        }
 
 
 class MovieForm(MediaForm):
@@ -424,7 +569,8 @@ class TvForm(MediaForm):
         """Bind form to model."""
 
         model = TV
-        fields = ["score", "status", "notes"]
+        fields = ["score", "status", "notes", "show_parts"]
+        labels = {**MediaForm.Meta.labels, "show_parts": _("Show season ratings")}
 
 
 class SeasonForm(MediaForm):
@@ -440,7 +586,9 @@ class SeasonForm(MediaForm):
             "score",
             "status",
             "notes",
+            "show_parts",
         ]
+        labels = {**MediaForm.Meta.labels, "show_parts": _("Show episode ratings")}
 
 
 class EpisodeForm(forms.ModelForm):
@@ -450,7 +598,7 @@ class EpisodeForm(forms.ModelForm):
         """Bind form to model."""
 
         model = Episode
-        fields = ("end_date", "notes")
+        fields = ("end_date", "notes", "score")
         widgets = {
             "end_date": forms.DateInput(attrs={"type": "date"}),
         }
@@ -461,7 +609,7 @@ class EpisodeForm(forms.ModelForm):
 
         if settings.TRACK_TIME:
             self.fields["end_date"].widget = forms.DateTimeInput(
-                attrs={"type": "datetime-local"},
+                attrs={"type": "datetime-local", "step": 1},
             )
         else:
             self.fields["end_date"].widget = forms.DateInput(

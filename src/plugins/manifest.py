@@ -7,6 +7,7 @@ from pathlib import Path
 ID = re.compile(r"^[a-z][a-z0-9_-]{1,40}$")
 VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 FIELD = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
+HOST = re.compile(r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$")
 LIMITS = {
     "cpu_seconds": (1, 120, 20),
     "memory_mb": (16, 1024, 256),
@@ -34,9 +35,13 @@ class Manifest:
         if not ID.match(self.id) or not VERSION.match(self.version):
             msg = "id or version is invalid"
             raise ManifestError(msg)
+        self.description = str(raw.get("description") or "")[:300]
         perms = raw.get("permissions") or {}
         self.network = list(perms.get("network") or [])
         self.credentials = list(perms.get("credentials") or [])
+        if not all(isinstance(h, str) and HOST.match(h) for h in self.network):
+            msg = "network entries must be host names"
+            raise ManifestError(msg)
         if not all(FIELD.match(f) for f in self.credentials):
             msg = "credential field names are invalid"
             raise ManifestError(msg)

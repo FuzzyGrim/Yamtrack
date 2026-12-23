@@ -13,6 +13,7 @@ from app.providers.igdb import ExternalGameSource, external_game
 from catalog.backfill import work_for_item
 from integrations.imports import helpers
 from integrations.imports.helpers import MediaImportError, MediaImportUnexpectedError
+from ownership import addons
 from ownership.models import Entitlement
 
 logger = logging.getLogger(__name__)
@@ -77,6 +78,8 @@ class SteamImporter:
             {MediaTypes.GAME.value: ["progress", "progressed_at", "status"]},
             self.user,
         )
+
+        addons.link(addons.user_works(self.user), apply=True)
 
         created_games = len(self.bulk_media[MediaTypes.GAME.value])
         updated_games = len(self.bulk_media_updates[MediaTypes.GAME.value])

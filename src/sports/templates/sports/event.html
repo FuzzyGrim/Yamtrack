@@ -5,10 +5,16 @@
   {% for m in messages %}<p class="mb-2 text-sm text-red-400">{{ m }}</p>{% endfor %}
   <p class="text-sm text-gray-400 mb-3">{{ event.get_type_display }}, {{ event.starts_at|date:"Y-m-d H:i" }}{% if event.venue %}, {{ event.venue }}{% endif %}{% if event.competition %}, {{ event.competition }} {{ event.season }}{% endif %}</p>
   {% if event.participants %}<p class="text-sm mb-2">{{ event.participants|join:" vs " }}</p>{% endif %}
-  {% if event.result %}<p class="text-sm mb-4">Result: {{ event.result }}</p>{% endif %}
-  <form method="post" action="{% url 'ml_event_attend' event.id %}" class="flex gap-2 text-sm">{% csrf_token %}
+  {% if event.result %}
+    {% if seen %}<p class="text-sm mb-4">Result: {{ event.result }}</p>
+    {% else %}<details class="text-sm mb-4"><summary>Show the result (spoiler)</summary>{{ event.result }}</details>{% endif %}
+  {% endif %}
+  <form method="post" action="{% url 'ml_event_attend' event.id %}" class="flex flex-wrap gap-2 text-sm">{% csrf_token %}
     <select name="status" class="bg-[#2c3136] rounded px-2 py-1">{% for v, l in statuses %}<option value="{{ v }}" {% if mine and mine.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
     <input name="rating" placeholder="Rating 0.5-5" value="{{ mine.rating|default:'' }}" class="bg-[#2c3136] rounded px-2 py-1">
-    <input name="note" placeholder="Note" value="{{ mine.note|default:'' }}" class="bg-[#2c3136] rounded px-2 py-1"><button class="bg-indigo-600 rounded px-3 py-1">Save</button>
+    <input name="note" placeholder="Note" value="{{ mine.note|default:'' }}" class="bg-[#2c3136] rounded px-2 py-1">
+    <textarea name="moments" rows="3" aria-label="Key moments" placeholder="Key moments, one a line: 12:34 goal" class="bg-[#2c3136] rounded px-2 py-1">{{ mine.moments }}</textarea>
+    <label><input type="checkbox" name="classic" {% if mine.classic %}checked{% endif %}> Classic</label>
+    <button class="bg-indigo-600 rounded px-3 py-1">Save</button>
   </form>
 {% endblock content %}

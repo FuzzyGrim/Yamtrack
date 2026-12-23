@@ -1,6 +1,23 @@
 from django.urls import path, register_converter
 
-from app import converters, views
+from app import (
+    alias_rules,
+    anime_episodes,
+    anime_links,
+    attachments,
+    commentary,
+    converters,
+    entry_edit,
+    extras,
+    game_records,
+    posters,
+    public,
+    seasonal,
+    title_notes,
+    views,
+)
+from listens import views as listen_views
+from social import guest
 
 register_converter(converters.MediaTypeChecker, "media_type")
 register_converter(converters.SourceChecker, "source")
@@ -8,8 +25,92 @@ register_converter(converters.SourceChecker, "source")
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("attach/<int:item_id>/", attachments.add, name="ml_attach"),
+    path("attachment/<int:pk>/", attachments.show, name="ml_attachment"),
+    path(
+        "attachment/<int:pk>/delete/",
+        attachments.delete,
+        name="ml_attachment_delete",
+    ),
+    path("alias-rules/", alias_rules.page, name="ml_alias_rules"),
     path("<str:username>/<media_type:media_type>", views.media_list, name="medialist"),
     path("search", views.media_search, name="search"),
+    path("public-os", views.set_public_os, name="set_public_os"),
+    path("robots.txt", public.robots_txt, name="robots"),
+    path("poster/<str:token>", posters.poster, name="poster"),
+    path("today/", extras.on_this_day, name="on_this_day"),
+    path("unplayed/", extras.unplayed, name="unplayed"),
+    path("data-health/", extras.data_health, name="data_health"),
+    path("health/instance/", extras.instance_health, name="instance_health"),
+    path("next/random/", extras.random_pick, name="random_pick"),
+    path("pull-list/", extras.pull_list, name="pull_list"),
+    path("rate-again/", extras.rerate, name="rerate"),
+    path("tiers/", extras.tiers, name="tiers"),
+    path("together/", extras.together, name="together"),
+    path("share", extras.share_target, name="share_target"),
+    path("scan/", extras.scan, name="scan"),
+    path("watched-today", extras.watched_today, name="watched_today"),
+    path("arr/<str:media_type>/<str:media_id>", extras.arr_status, name="arr_status"),
+    path("u/<str:username>/pick", extras.public_pick, name="public_pick"),
+    path("u/<str:username>/wishlist", guest.wishlist, name="public_wishlist"),
+    path("rate/<str:token>", guest.rate, name="guest_rate"),
+    path(
+        "u/<str:username>/franchise/<int:franchise_id>",
+        public.franchise,
+        name="public_franchise",
+    ),
+    path(
+        "feeds/<str:token>/stremio/manifest.json",
+        extras.stremio_manifest,
+        name="stremio_manifest",
+    ),
+    path(
+        "feeds/<str:token>/stremio/catalog/<str:kind>/planning.json",
+        extras.stremio_catalog,
+        name="stremio_catalog",
+    ),
+    path("feeds/<str:token>/<str:app>.json", extras.arr_list, name="arr_list"),
+    path(
+        "u/<str:username>/feed/<str:media_type>.xml",
+        extras.media_feed,
+        name="media_feed",
+    ),
+    path(
+        "u/<str:username>/feed/artist/<int:pk>.xml",
+        extras.artist_feed,
+        name="artist_feed",
+    ),
+    path("u/<str:username>/now.json", extras.now_json, name="now_json"),
+    path("u/<str:username>/currently.svg", extras.currently_svg, name="currently_svg"),
+    path("sitemap.xml", public.sitemap_xml, name="sitemap"),
+    path("u/<str:username>/", public.home, name="public_home"),
+    path("u/<str:username>/music", listen_views.music, name="public_music"),
+    path("u/<str:username>/llms.txt", public.llms_txt, name="public_llms"),
+    path("u/<str:username>/journal", public.journal, name="public_journal"),
+    path("u/<str:username>/library", public.library, name="public_library"),
+    path("game-data/<int:item_id>/", game_records.panel, name="game_panel"),
+    path("game-data/<int:item_id>/hide", game_records.hide, name="game_hide"),
+    path("anime-episodes/<int:item_id>/", anime_episodes.panel, name="anime_episodes"),
+    path(
+        "anime-episodes/<int:item_id>/save",
+        anime_episodes.save,
+        name="anime_episode_save",
+    ),
+    path("anime-link/<int:item_id>/", anime_links.panel, name="anime_panel"),
+    path("show-commentary/<int:tv_id>", commentary.panel, name="show_commentary"),
+    path("anime-link/<int:item_id>/set", anime_links.link, name="anime_link"),
+    path("anime-link/<int:item_id>/clear", anime_links.unlink, name="anime_unlink"),
+    path(
+        "game-data/<int:item_id>/add/<str:kind>",
+        game_records.add,
+        name="game_record_add",
+    ),
+    path(
+        "game-data/<int:item_id>/import",
+        game_records.import_file,
+        name="game_record_import",
+    ),
+    path("game-data/record/<int:pk>/", game_records.record, name="game_record"),
     path(
         "details/<source:source>/<media_type:media_type>/<str:media_id>/<str:title>",
         views.media_details,
@@ -25,6 +126,9 @@ urlpatterns = [
         views.update_media_score,
         name="update_media_score",
     ),
+    # Below update-score/game/<id>, which this pattern would otherwise swallow.
+    path("<str:username>/game/<int:item_id>", public.game, name="public_game"),
+    path("<str:username>/title/<int:item_id>", public.game, name="public_title"),
     path(
         "details/sync/<source:source>/<media_type:media_type>/<str:media_id>",
         views.sync_metadata,
@@ -78,7 +182,23 @@ urlpatterns = [
         views.delete_history_record,
         name="delete_history_record",
     ),
+    path(
+        "media/share/<str:media_type>/<int:instance_id>.png",
+        views.share_card,
+        name="share_card",
+    ),
+    path(
+        "media/notes/<str:media_type>/<int:instance_id>/clear/",
+        views.clear_media_notes,
+        name="clear_media_notes",
+    ),
     path("create", views.create_entry, name="create_entry"),
+    path("entry/note", title_notes.save, name="ml_title_note"),
+    path("entry/view-prefs", title_notes.set_prefs, name="ml_view_prefs"),
+    path("season/", seasonal.chart, name="seasonal"),
+    path("season/<int:year>/<str:season>", seasonal.chart, name="seasonal"),
+    path("entry/rename", entry_edit.rename, name="ml_item_rename"),
+    path("entry/merge", entry_edit.merge_entry, name="ml_item_merge"),
     path("search/parent_tv", views.search_parent_tv, name="search_parent_tv"),
     path(
         "search/parent_season",
@@ -86,6 +206,8 @@ urlpatterns = [
         name="search_parent_season",
     ),
     path("statistics", views.statistics, name="statistics"),
-    path("journal", views.journal, name="journal"),
+    path("journal", views.journal_overview, name="journal_overview"),
+    # The old timeline of edits and watched items; kept, just not in the menu.
+    path("journal/feed", views.journal, name="journal"),
     path("serviceworker.js", views.service_worker, name="service_worker"),
 ]

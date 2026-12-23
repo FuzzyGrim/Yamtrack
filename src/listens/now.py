@@ -9,6 +9,7 @@ from listens.models import NowPlaying
 GRACE = timedelta(seconds=60)
 UNKNOWN_LENGTH = timedelta(minutes=8)
 MAX_MS = 86_400_000
+GAME_HEARTBEAT = 90  # a game source must resend this often
 
 
 def _label(info, client):
@@ -62,10 +63,14 @@ def active(user):
     return [
         row
         for row in rows
-        if now
-        <= row.started_at
-        + (timedelta(milliseconds=row.track_ms) if row.track_ms else UNKNOWN_LENGTH)
-        + GRACE
+        if (
+            (now - row.updated_at).total_seconds() < GAME_HEARTBEAT
+            if row.client == "game"
+            else now
+            <= row.started_at
+            + (timedelta(milliseconds=row.track_ms) if row.track_ms else UNKNOWN_LENGTH)
+            + GRACE
+        )
     ]
 
 

@@ -4,7 +4,7 @@
 {% load i18n %}
 
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}" class="scheme-dark bg-[#212529]" data-theme="{% if user.is_authenticated %}{{ user.theme }}{% else %}dark{% endif %}">
+<html lang="{{ LANGUAGE_CODE }}" class="scheme-dark bg-[#212529]" data-theme="{% if user.is_authenticated %}{{ user.theme }}{% else %}amoled{% endif %}"{% if user.low_data %} data-lowdata{% endif %}>
   <head>
     {# Required meta tags #}
     <meta charset="UTF-8">
@@ -32,9 +32,12 @@
           href="{% static 'css/themes.css' %}{% get_static_file_mtime 'css/themes.css' %}">
     <link rel="stylesheet"
           href="{% static 'css/medialedger.css' %}{% get_static_file_mtime 'css/medialedger.css' %}">
+    <link rel="stylesheet"
+          href="{% static 'css/tokens.css' %}{% get_static_file_mtime 'css/tokens.css' %}">
 
     <script src="{% static 'js/libraries/htmx-2.0.4.min.js' %}"></script>
     <script defer src="{% static 'js/libraries/alpinejs-3.14.9.min.js' %}"></script>
+    {% if user.low_data %}<script>window.lazySizesConfig = { init: false };</script>{% endif %}
     <script src="{% static 'js/libraries/lazysizes-5.3.2.min.js' %}" async></script>
     <script src="{% url 'javascript-catalog' %}?language={{ LANGUAGE_CODE }}"></script>
 
@@ -64,7 +67,9 @@
     {% block body %}
       {# Main container for the layout #}
       <div class="flex min-h-screen bg-[#212529] text-gray-100"
-           x-data="{ isMobileMenuOpen: false }">
+           x-data="{ isMobileMenuOpen: false, rail: localStorage.getItem('mlRail') === '1' }"
+           x-init="$watch('rail', on => localStorage.setItem('mlRail', on ? '1' : ''))"
+           :class="{ 'ml-rail': rail }">
 
         {# Mobile menu overlay #}
         <div x-show="isMobileMenuOpen"
@@ -72,7 +77,8 @@
              @click="isMobileMenuOpen = false"></div>
 
         {# Sidebar #}
-        <aside class="fixed top-0 left-0 z-40 h-screen w-64 bg-[#1a1d20] transform transition-transform duration-300 ease-in-out border-r border-[#2c3136] -translate-x-full lg:translate-x-0 lg:sticky flex flex-col"
+        <aside @click="const s = $event.target.closest('summary'); if (rail && s && window.innerWidth >= 1024) { $event.preventDefault(); rail = false; s.parentElement.open = true }"
+               class="ml-side fixed top-0 left-0 z-40 h-screen w-64 bg-[#1a1d20] transform transition-transform duration-300 ease-in-out border-r border-[#2c3136] -translate-x-full lg:translate-x-0 lg:sticky flex flex-col"
                :class="isMobileMenuOpen ? 'translate-x-0' : ''">
           <div class="h-16 flex items-center px-6 gap-3">
             <img src="{% static 'img/medialedger-logo.png' %}" alt="" class="w-8 h-8 rounded-md">
@@ -90,21 +96,8 @@
                 </li>
               </ul>
               {% if target_user is None or target_user == request.user %}
-                {% sidebar_groups user request.path as nav_groups %}
-                {% for g in nav_groups %}
-                  <details class="mb-1 group/nav" {% if g.open %}open{% endif %}>
-                    <summary class="flex items-center space-x-3 px-4 py-2 rounded-md text-sm cursor-pointer select-none list-none text-gray-300 hover:text-white hover:bg-[#23272b]">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 {% if g.open %}text-indigo-400{% endif %}">{{ g.icon|safe }}</svg>
-                      <span class="flex-1 font-medium">{{ g.label }}</span>
-                      <svg class="w-3 h-3 text-gray-500 transition-transform group-open/nav:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m9 6 6 6-6 6"/></svg>
-                    </summary>
-                    <ul class="ml-5 pl-4 border-l border-[#2c3136] space-y-0.5 mt-1">
-                      {% for item in g.items %}
-                        <li><a href="{{ item.url }}" class="block px-3 py-1.5 rounded-md text-sm transition-colors duration-200 {% if item.active %}text-white bg-[#2c3136]{% else %}text-gray-400 hover:text-white hover:bg-[#23272b]{% endif %}">{{ item.label }}</a></li>
-                      {% endfor %}
-                    </ul>
-                  </details>
-                {% endfor %}
+                {% sidebar_groups user request.path request.GET as nav_groups %}
+                {% include "app/components/nav_groups.html" %}
               {% endif %}
             {% endblock sidebar_own_media %}
 
@@ -219,6 +212,14 @@
 
           {% block anonymous_login %}
           {% endblock anonymous_login %}
+
+          {# Last in the sidebar so it does not shift the order of the buttons above the fold. #}
+            <button type="button"
+                    class="ml-rail-toggle"
+                    @click="rail = !rail"
+                    :aria-expanded="(!rail).toString()"
+                    aria-label="{% trans 'Collapse or expand the sidebar' %}"
+                    x-text="rail ? '»' : '«'">«</button>
         </aside>
 
         {# Main content #}
@@ -229,10 +230,14 @@
               <div class="flex items-center justify-between lg:justify-center h-16">
                 {# Mobile: sidebar toggle button #}
                 <button @click="isMobileMenuOpen = !isMobileMenuOpen"
+                        aria-label="{% trans 'Menu' %}"
                         class="lg:hidden pe-3 text-gray-400 hover:text-white transition-colors duration-200">
                   {% include "app/icons/hamburger.svg" with classes="w-6 h-6" %}
 
                 </button>
+                {% if not user.is_authenticated %}
+                  <a href="{% if target_user %}{% url 'public_home' target_user.username %}{% else %}/{% endif %}" class="lg:hidden me-auto font-bold text-white truncate">MediaLedger{% if target_user %} &middot; {{ target_user.username }}{% endif %}</a>
+                {% endif %}
 
                 {# Define search type from current media type (if it exists) or last search type #}
                 {% if media_type == MediaTypes.SEASON.value %}
@@ -257,6 +262,7 @@
                                  :placeholder="getPlaceholder()"
                                  class="w-full py-2 pl-10 pr-4 text-sm text-gray-300 bg-[#272c31] rounded-l-md focus:outline-none focus:ring-2 focus:ring-[#4a9eff] focus:ring-inset placeholder-gray-500">
                           <button type="submit"
+                                  aria-label="{% trans 'Search' %}"
                                   class="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors duration-200 focus:outline-none cursor-pointer">
                             {% include "app/icons/magnifying-glass.svg" with classes="w-5 h-5" %}
 
@@ -300,13 +306,31 @@
 
           <main class="flex-1 relative bg-[#212529]">
             <div class="container mx-auto px-8 py-12">
-              {% block content %}
-              {% endblock content %}
+              {% block content_wrap %}
+                {% block content %}
+                {% endblock content %}
+              {% endblock content_wrap %}
             </div>
           </main>
         </div>
       </div>
     {% endblock body %}
+
+    {% if user.is_authenticated %}
+      <nav class="ml-bottombar" aria-label="{% trans 'Quick navigation' %}">
+        <a href="{% url 'home' %}" {% if request.path == "/" %}aria-current="page"{% endif %}>{% include "app/icons/house.svg" with classes="w-5 h-5" %}<span>{% trans "Home" %}</span></a>
+        <a href="{% url 'search' %}" onclick="const i = document.getElementById('global-search'); if (i) { event.preventDefault(); window.scrollTo(0, 0); i.focus() }">{% include "app/icons/magnifying-glass.svg" with classes="w-5 h-5" %}<span>{% trans "Search" %}</span></a>
+        <a href="{% url 'create_entry' %}">{% include "app/icons/circle-plus.svg" with classes="w-5 h-5" %}<span>{% trans "Add" %}</span></a>
+        <a href="{% url 'journal_overview' %}">{% include "app/icons/history.svg" with classes="w-5 h-5" %}<span>{% trans "Journal" %}</span></a>
+        <a href="{% url 'public_home' user.username %}">{% include "users/components/avatar.html" with who=user size="w-5 h-5" %}<span>{% trans "Profile" %}</span></a>
+      </nav>
+    {% elif target_user %}
+      <nav class="ml-bottombar" aria-label="{% trans 'Quick navigation' %}">
+        <a href="{% url 'public_home' target_user.username %}">{% include "app/icons/house.svg" with classes="w-5 h-5" %}<span>{% trans "Home" %}</span></a>
+        <a href="{% url 'public_journal' target_user.username %}">{% include "app/icons/history.svg" with classes="w-5 h-5" %}<span>{% trans "Journal" %}</span></a>
+        <a href="{% url 'account_login' %}?next={{ request.path }}">{% include "app/icons/circle-plus.svg" with classes="w-5 h-5" %}<span>{% trans "Sign in" %}</span></a>
+      </nav>
+    {% endif %}
 
     <div class="fixed top-24 right-0 left-0 {% block messages_sidebar_offset %}lg:left-64{% endblock messages_sidebar_offset %} z-50 flex justify-center pointer-events-none">
       <div id="messages-list"
@@ -319,6 +343,8 @@
 
     {% block js %}
     {% endblock js %}
+
+    {% if user.is_authenticated %}<script src="{% static 'js/offline-queue.js' %}"></script>{% endif %}
 
     <script>
       if ('serviceWorker' in navigator) {
@@ -337,5 +363,6 @@
     <script src="{% static 'js/mediaStatusDateHandler.js' %}{% get_static_file_mtime 'js/mediaStatusDateHandler.js' %}"></script>
     <script src="{% static 'js/searchShortcut.js' %}{% get_static_file_mtime 'js/searchShortcut.js' %}"></script>
     <script src="{% static 'js/ml-feedback.js' %}{% get_static_file_mtime 'js/ml-feedback.js' %}"></script>
+    <script src="{% static 'js/ml-mermaid.js' %}{% get_static_file_mtime 'js/ml-mermaid.js' %}"></script>
   </body>
 </html>

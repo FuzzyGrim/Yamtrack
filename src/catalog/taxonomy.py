@@ -1,6 +1,7 @@
 """Book taxonomy: from research papers and academic works to story books."""
 
 ORDER = (
+    ("Fanfic", ("fan fiction", "fanfiction", "fanfic", "archive of our own")),
     ("Research paper", ("research paper", "journal article", "preprint", "arxiv")),
     ("Textbook", ("textbook", "course book", "study guide")),
     ("Academic", ("academic", "monograph", "scholarly", "university press")),
@@ -13,6 +14,8 @@ ORDER = (
     ("Fiction", ("fiction", "novel", "fantasy", "mystery", "romance", "thriller")),
 )
 OTHER = "Other"
+# Categories the sidebar shows together as academic reading.
+ACADEMIC = ("Research paper", "Academic", "Textbook")
 
 
 def classify(subjects):

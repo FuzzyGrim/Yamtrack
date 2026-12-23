@@ -1,7 +1,10 @@
 """Shared catalog: Work, Edition, Part, ExternalId and field provenance."""
 
 # ruff: noqa: DJ008
+from django.conf import settings
 from django.db import models
+
+from catalog import taxonomy
 
 
 class Kind(models.TextChoices):
@@ -16,6 +19,7 @@ class Kind(models.TextChoices):
     PODCAST = "podcast", "Podcast"
     VIDEO = "video", "Video"
     COURSE = "course", "Course"
+    OTHER = "other", "Other"
 
 
 class Work(models.Model):
@@ -157,6 +161,51 @@ class FieldClaim(models.Model):
         ]
 
 
+class Credit(models.Model):
+    """Who made a work: director, studio, author, artist."""
+
+    work = models.ForeignKey(Work, on_delete=models.CASCADE, related_name="credits")
+    name = models.CharField(max_length=200)
+    key = models.CharField(max_length=200, db_index=True)
+    role = models.CharField(max_length=20)
+
+    class Meta:
+        """One row per work, person and role."""
+
+        ordering = ["role", "name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["work", "key", "role"], name="catalog_credit_unique"
+            ),
+        ]
+
+    def __str__(self):
+        """Return name and role."""
+        return f"{self.name} ({self.role})"
+
+
+class CreatorFollow(models.Model):
+    """A creator whose new releases a user wants to hear about."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    name = models.CharField(max_length=200)
+    key = models.CharField(max_length=200)
+
+    class Meta:
+        """One follow per person."""
+
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "key"], name="catalog_follow_unique"
+            )
+        ]
+
+    def __str__(self):
+        """Return the name."""
+        return self.name
+
+
 class BookDetail(models.Model):
     """Typed facts about a book work."""
 
@@ -167,6 +216,12 @@ class BookDetail(models.Model):
     pages = models.PositiveIntegerField(null=True, blank=True)
     narrator = models.CharField(max_length=200, blank=True, default="")
     audiobook = models.BooleanField(default=False)
+    category = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        choices=[(name, name) for name in taxonomy.names()],
+    )
 
 
 class ComicDetail(models.Model):
@@ -175,9 +230,9 @@ class ComicDetail(models.Model):
     class Origin(models.TextChoices):
         """Country or tradition."""
 
-        MANGA = "manga", "Manga (Japan)"
-        MANHWA = "manhwa", "Manhwa (Korea)"
-        MANHUA = "manhua", "Manhua (China)"
+        MANGA = "manga", "Manga"
+        MANHWA = "manhwa", "Manhwa"
+        MANHUA = "manhua", "Manhua"
         WESTERN = "western", "Western comic"
         BD = "bd", "Bande dessinee"
         OTHER = "other", "Other"
@@ -231,3 +286,27 @@ class ComicDetail(models.Model):
     )
     colour = models.BooleanField(null=True, blank=True)
     authors = models.TextField(blank=True, default="")
+
+
+class BoardGameDetail(models.Model):
+    """Typed facts about a board game work."""
+
+    work = models.OneToOneField(
+        Work, on_delete=models.CASCADE, related_name="boardgame"
+    )
+    min_players = models.PositiveSmallIntegerField(null=True, blank=True)
+    max_players = models.PositiveSmallIntegerField(null=True, blank=True)
+    minutes = models.PositiveIntegerField(null=True, blank=True)
+    min_age = models.PositiveSmallIntegerField(null=True, blank=True)
+    designers = models.CharField(max_length=500, blank=True, default="")
+
+
+class VisualNovelDetail(models.Model):
+    """Typed facts about a visual novel work."""
+
+    work = models.OneToOneField(
+        Work, on_delete=models.CASCADE, related_name="visual_novel"
+    )
+    vndb_id = models.CharField(max_length=12, blank=True, default="")
+    minutes = models.PositiveIntegerField(null=True, blank=True)
+    developers = models.CharField(max_length=500, blank=True, default="")

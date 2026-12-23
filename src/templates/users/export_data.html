@@ -15,11 +15,23 @@
     <p class="text-gray-400 mb-5 text-sm">{% trans "Back up your data or export it for use with other services." %}</p>
     <p class="text-sm text-gray-400 mb-4">{% trans "Your export will include all your media items." %}</p>
     <form method="get" action="{% url 'export_csv' %}">
-      {% csrf_token %}
       <button class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors text-sm cursor-pointer">
         {% trans "Export as CSV" %}
       </button>
+      <button name="yamtrack" value="1" class="px-4 py-2 bg-[#39404b] text-white rounded-md hover:bg-[#454d5a] transition-colors text-sm cursor-pointer">
+        {% trans "Export as Yamtrack compatible CSV" %}
+      </button>
     </form>
+    <p class="text-xs text-gray-400 mt-2">{% trans "The Yamtrack file turns Backlog, Wishlist, Owned and Available into Planning, Endless and Active into In progress, Lapsed into Paused and Retired into Completed." %}</p>
+    <p class="text-sm mt-4"><a class="text-indigo-400 hover:underline" href="{% url 'export_service' 'full' %}">{% trans "Full export (zip of CSV files)" %}</a>: {% trans "watches, listens, holdings, comments, lists, plans, events and reviews." %}</p>
+    <p class="text-sm text-gray-400 mt-5 mb-2">{% trans "For other services:" %}</p>
+    <ul class="text-sm space-y-1">
+      <li><a class="text-indigo-400 hover:underline" href="{% url 'export_service' 'letterboxd' %}">{% trans "Letterboxd (films, CSV)" %}</a></li>
+      <li><a class="text-indigo-400 hover:underline" href="{% url 'export_service' 'goodreads' %}">{% trans "Goodreads (books, CSV)" %}</a></li>
+      <li><a class="text-indigo-400 hover:underline" href="{% url 'export_service' 'simkl' %}">{% trans "Simkl (films, shows and anime, CSV)" %}</a></li>
+      <li><a class="text-indigo-400 hover:underline" href="{% url 'export_service' 'mal-anime' %}">{% trans "MyAnimeList / AniList (anime, XML)" %}</a></li>
+      <li><a class="text-indigo-400 hover:underline" href="{% url 'export_service' 'mal-manga' %}">{% trans "MyAnimeList / AniList (manga, XML)" %}</a></li>
+    </ul>
   </div>
   {% include "ledger/_settings_export.html" %}
 {% endblock settings_content %}

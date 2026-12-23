@@ -1,0 +1,41 @@
+{% load i18n app_tags %}
+<section class="mb-8" id="anime-episodes">
+  <h2 class="text-xl font-bold mb-4">{% trans "Episodes" %}</h2>
+  <ul class="space-y-2">
+    {% for e in rows %}
+      <li class="bg-[#2a2f35] rounded-lg p-3 text-sm">
+        <div class="flex flex-wrap items-baseline gap-x-3">
+          <span class="font-semibold">E{{ e.number }}</span>
+          <span class="flex-1 min-w-0">{{ e.title }}</span>
+          <span class="text-xs text-gray-500">{{ e.aired }}</span>
+          {% if e.watched %}<span class="text-xs text-emerald-400">{% trans "Watched" %}</span>{% endif %}
+          {% if e.mine.score is not None %}<span class="text-amber-300 font-semibold">{{ e.mine.score|score_text:user }}</span>{% endif %}
+        </div>
+        {% if e.overview %}
+          <div class="flex gap-3 mt-2">
+            {% if e.image %}<img class="w-32 h-18 object-cover rounded shrink-0" loading="lazy" src="{{ e.image }}" alt="">{% endif %}
+            <p class="text-xs text-gray-400 line-clamp-3">{{ e.overview }}</p>
+          </div>
+        {% endif %}
+        {% if e.mine.notes %}<div class="ml-md text-gray-300 mt-1">{{ e.mine.notes|md }}</div>{% endif %}
+        <details class="mt-1">
+          <summary class="text-xs text-indigo-300 cursor-pointer">{% trans "Rate or comment" %}</summary>
+          <form class="flex flex-col gap-2 mt-2" hx-post="{% url 'anime_episode_save' item.id %}" hx-target="#anime-episodes" hx-swap="outerHTML" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+            <input type="hidden" name="number" value="{{ e.number }}">
+            <input type="hidden" name="page" value="{{ page }}">
+            {% if score_scale %}<input type="hidden" name="score_scale" value="{{ score_scale }}">{% endif %}
+            <input name="score" inputmode="decimal" value="{{ e.shown }}" placeholder="{% trans 'Score' %}" aria-label="{% trans 'Score' %}" class="bg-[#39404b] rounded-md px-2 py-1 w-28">
+            <textarea name="notes" rows="3" aria-label="{% trans 'Notes' %}" class="bg-[#39404b] rounded-md px-2 py-1">{{ e.mine.notes|default:"" }}</textarea>
+            <button class="ml-add self-start">{% trans "Save" %}</button>
+          </form>
+        </details>
+      </li>
+    {% empty %}
+      <li class="text-gray-500 text-sm">{% trans "No episode count is known for this entry yet." %}</li>
+    {% endfor %}
+  </ul>
+  <div class="flex gap-4 mt-3 text-sm">
+    {% if page > 1 %}<button type="button" class="ml-add" hx-get="{% url 'anime_episodes' item.id %}?page={{ page|add:'-1' }}" hx-target="#anime-episodes" hx-swap="outerHTML">{% trans "Previous 100" %}</button>{% endif %}
+    {% if has_next %}<button type="button" class="ml-add" hx-get="{% url 'anime_episodes' item.id %}?page={{ page|add:'1' }}" hx-target="#anime-episodes" hx-swap="outerHTML">{% trans "Next 100" %}</button>{% endif %}
+  </div>
+</section>

@@ -6,7 +6,6 @@ from drf_spectacular.utils import (
     PolymorphicProxySerializer,
     extend_schema,
 )
-from rest_framework import views as drf_views
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
@@ -43,6 +42,7 @@ from api.schemas import (
     NotFoundResponse,
     list_path_param,
 )
+from api.scopes import LibraryView
 from api.serializers import (
     CompleteEpisodeSerializer,
     CompleteMediaSerializer,
@@ -64,7 +64,7 @@ from .seasons import MediaSeasonDetailView
 
 
 # /api/v1/lists/
-class ListsView(drf_views.APIView):
+class ListsView(LibraryView):
     """Lists view."""
 
     serializer_class = PaginatedListsResponseSerializer
@@ -134,7 +134,7 @@ class ListsView(drf_views.APIView):
 
 
 # /api/v1/lists/[list_id]/
-class ListDetailView(drf_views.APIView):
+class ListDetailView(LibraryView):
     """List detail view."""
 
     serializer_class = ListSerializer
@@ -276,7 +276,7 @@ class ListDetailView(drf_views.APIView):
 
 
 # /api/v1/lists/[list_id]/items/
-class ListItemsView(drf_views.APIView):
+class ListItemsView(LibraryView):
     """List items view."""
 
     serializer_class = PaginatedMediaSerializer
@@ -348,7 +348,7 @@ class ListItemsView(drf_views.APIView):
 
 
 # /api/v1/lists/[list_id]/items/[list_item_id]/
-class ListItemView(drf_views.APIView):
+class ListItemView(LibraryView):
     """List item detail view."""
 
     serializer_class = PaginatedMediaSerializer

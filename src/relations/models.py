@@ -95,6 +95,9 @@ class FranchiseMembership(models.Model):
         "catalog.Work", on_delete=models.CASCADE, related_name="franchises"
     )
     source = models.CharField(max_length=40, default="manual")
+    # watch order: place in the story and in the recommended order
+    story_order = models.PositiveIntegerField(null=True, blank=True)
+    rec_order = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         """Model options."""

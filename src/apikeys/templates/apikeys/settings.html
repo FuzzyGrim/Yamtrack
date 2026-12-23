@@ -1,0 +1,102 @@
+{% extends "users/base.html" %}
+{% load i18n %}
+
+{% block title %}
+  {% trans "API keys" %} - MediaLedger
+{% endblock title %}
+
+{% block settings_content %}
+  <div class="space-y-6">
+    <div class="bg-[#2a2f35] rounded-lg p-6" id="calendar">
+      <h2 class="text-xl font-semibold mb-2">{% trans "Calendar feeds" %}</h2>
+      <p class="text-gray-400 mb-4 text-sm">
+        {% trans "Links for calendar apps. Their key only reads your release and plan calendars. A new link stops the old one." %}
+      </p>
+      {% if calendar_feeds %}
+        <div class="bg-[#39404b] p-4 rounded-lg mb-4 text-sm space-y-2">
+          <p>{% trans "Copy these links now. They will not be shown again." %}</p>
+          {% for label, url in calendar_feeds %}
+            <p>{{ label }}: <code class="break-all">{{ url }}</code></p>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <form method="post" action="{% url 'apikeys_calendar' %}" class="flex gap-3 text-sm">
+        {% csrf_token %}
+        <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 cursor-pointer">
+          {% if has_calendar_key %}{% trans "Regenerate links" %}{% else %}{% trans "Create links" %}{% endif %}
+        </button>
+        {% if has_calendar_key %}
+          <button type="submit" name="action" value="revoke" class="text-red-400 hover:text-red-300 cursor-pointer">{% trans "Revoke links" %}</button>
+        {% endif %}
+      </form>
+    </div>
+    <div class="bg-[#2a2f35] rounded-lg p-6">
+      <h2 class="text-xl font-semibold mb-2">{% trans "API keys" %}</h2>
+      <p class="text-gray-400 mb-5 text-sm">
+        {% trans "Keys let scrobblers and scripts call MediaLedger with only the scopes you pick. A key is shown once, when it is created." %}
+      </p>
+      <p class="text-gray-400 mb-5 text-sm">
+        {% trans "Scrobblers: ListenBrainz URL /apis/listenbrainz/ with a key as token, or Last.fm (custom server) URL /2.0/ with your username and a key as password." %}
+      </p>
+
+      {% if once %}
+        <div class="bg-[#39404b] p-4 rounded-lg mb-6">
+          <p class="text-sm mb-2">{% trans "Copy this key now. It will not be shown again." %}</p>
+          <code class="break-all text-sm">{{ once }}</code>
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'apikeys_settings' %}" class="space-y-3 mb-6">
+        {% csrf_token %}
+        <input type="text" name="name" maxlength="80" required placeholder="{% trans 'Key name' %}"
+               class="w-full bg-[#39404b] rounded-md px-3 py-2 text-sm">
+        <div class="flex flex-wrap gap-4 text-sm">
+          {% for scope in scope_choices %}
+            <label class="flex items-center gap-2">
+              <input type="checkbox" name="scopes" value="{{ scope }}"{% if scope in default_scopes %} checked{% endif %}>
+              {{ scope }}
+            </label>
+          {% endfor %}
+        </div>
+        <button type="submit"
+                class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors text-sm cursor-pointer">
+          {% trans "Create key" %}
+        </button>
+      </form>
+
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-gray-400">
+            <th class="py-2">{% trans "Name" %}</th>
+            <th>{% trans "Key id" %}</th>
+            <th>{% trans "Scopes" %}</th>
+            <th>{% trans "Last used" %}</th>
+            <th>{% trans "Status" %}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for key in keys %}
+            <tr class="border-t border-[#39404b]">
+              <td class="py-2">{{ key.name }}</td>
+              <td><code>{{ key.key_id }}</code></td>
+              <td>{{ key.scopes|join:", " }}</td>
+              <td>{{ key.last_used_at|default:"-" }}</td>
+              <td>{% if key.is_active %}{% trans "Active" %}{% else %}{% trans "Inactive" %}{% endif %}</td>
+              <td>
+                {% if key.revoked_at is None %}
+                  <form method="post" action="{% url 'apikeys_revoke' key.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="text-red-400 hover:text-red-300 cursor-pointer">{% trans "Revoke" %}</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="py-3 text-gray-400">{% trans "No API keys yet." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock settings_content %}

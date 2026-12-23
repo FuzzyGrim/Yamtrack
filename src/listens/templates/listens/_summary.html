@@ -2,7 +2,7 @@
   <div class="bg-[#2a2f35] rounded-lg p-6 mb-8">
     <div class="flex items-center justify-between mb-4">
       <h2 class="text-xl font-semibold">Music</h2>
-      <a class="text-sm text-indigo-400 hover:underline" href="{% url 'ml_music' user.username %}?period=all">Open music</a>
+      <a class="text-sm text-indigo-400 hover:underline" href="{% url 'ml_music' owner.username|default:user.username %}?period=all">Open music</a>
     </div>
     <div class="grid grid-cols-3 gap-4 mb-4">
       <div><p class="text-2xl font-bold">{{ music.listens }}</p><p class="text-sm text-gray-400">Listens</p></div>

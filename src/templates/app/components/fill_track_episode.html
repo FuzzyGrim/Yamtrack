@@ -88,7 +88,6 @@
                 const iso = new Date(Date.now() + offsetMs - new Date().getTimezoneOffset() * 60000).toISOString();
                 return this.trackTime ? iso.slice(0, 16) : iso.slice(0, 10);
               },
-              init() { this.inputDateTime = this.localNow(); }
             }">
         {% csrf_token %}
         <input type="hidden" name="media_id" value="{{ media.media_id }}">
@@ -109,6 +108,25 @@
                  @focus="if (!pointerOnPickerIcon) { $el.showPicker?.() }"
                  @click="pointerOnPickerIcon = false"
                  x-model="inputDateTime">
+        </div>
+        <label class="flex items-center gap-2 mt-2 text-sm text-gray-300">
+          <input type="checkbox" class="accent-indigo-500"
+                 @change="inputDateTime = $event.target.checked ? localNow() : ''">
+          {% trans "I watched it today" %}
+        </label>
+
+        <div class="mt-4">
+          <label class="block text-sm font-medium text-gray-300 mb-2"
+                 for="episode-score-{{ episode.episode_number }}">{% trans "Rating" %}</label>
+          <input class="w-full p-3 bg-[#343a40] rounded-md text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-[#4a9eff]"
+                 id="episode-score-{{ episode.episode_number }}"
+                 type="{% if user.rating_scale == 'thumbs' %}text{% else %}number{% endif %}"
+                 name="score"
+                 min="0"
+                 max="{{ user.rating_scale|score_top }}"
+                 step="0.1"
+                 placeholder="{% if user.rating_scale == 'thumbs' %}- + ++{% else %}0 - {{ user.rating_scale|score_top }}{% endif %}">
+          <input type="hidden" name="score_scale" value="{{ user.rating_scale }}">
         </div>
 
         <div class="mt-4">

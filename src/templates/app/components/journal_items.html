@@ -10,24 +10,20 @@
     </div>
   {% endif %}
   {% for entry in day.entries %}
-    {% if entry.music %}
-    <article id="journal-music-{{ entry.id }}" data-journal-entry-day="{{ day.day_iso }}"
-             class="relative flex gap-4 bg-[#2a2f35] rounded-xl p-4 ring-1 ring-white/5">
-      <div class="min-w-0 flex-1">
-        <a href="{% url 'ml_music' user.username %}" class="font-semibold text-white hover:text-indigo-400">{% blocktrans count n=entry.music.count %}Listened to {{ n }} track{% plural %}Listened to {{ n }} tracks{% endblocktrans %}</a>
-        <span class="mt-1 flex items-center gap-1.5 text-xs font-medium text-pink-400"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>{% trans "Music" %}</span>
-        <ul class="mt-2 text-sm text-gray-300 space-y-0.5">
-          {% for a in entry.music.albums %}<li>{{ a.artist }}{% if a.release %}, <span class="text-gray-400">{{ a.release }}</span>{% endif %} <span class="text-gray-500">x{{ a.n }}</span></li>{% endfor %}
-          {% if entry.music.more %}<li class="text-gray-500">{% blocktrans with n=entry.music.more %}and {{ n }} more{% endblocktrans %}</li>{% endif %}
-        </ul>
-      </div>
-    </article>
+    {% if entry.event %}
+      <article class="bg-[#2a2f35] rounded-xl p-3 ring-1 ring-white/5 text-sm">
+        <a href="{{ entry.event.url }}" class="font-semibold text-white hover:text-indigo-400">{{ entry.event.title }}</a>
+        <p class="text-gray-400">{{ entry.event.text }}</p>
+        {% if entry.event.words %}<p class="mt-1 text-gray-200">{{ entry.event.words }}</p>{% endif %}
+      </article>
+    {% elif entry.music %}
+      {% include "app/components/journal_music.html" %}
     {% else %}
     <article id="journal-{{ entry.media_type }}-{{ entry.id }}"
              data-journal-entry-day="{{ day.day_iso }}"
              x-data="{ confirmOpen: false }"
-             class="group relative flex gap-4 bg-[#2a2f35] rounded-xl p-3 ring-1 ring-white/5 hover:ring-indigo-500/40 hover:bg-[#30363d] transition-all duration-200">
-      <a href="{{ entry.item|media_url }}" class="relative shrink-0">
+             class="group relative flex gap-4 bg-[#2a2f35] rounded-xl p-3 ring-1 ring-white/5 hover:ring-indigo-500/40 hover:bg-[#30363d] transition-all duration-200 {% if entry.kind == 'edit' %}ml-entry-edit{% endif %}">
+      <a href="{{ entry.item|media_url }}" class="relative shrink-0 self-start">
         <img alt="{{ entry.item.title }}"
              class="lazyload w-30 aspect-2/3 rounded-lg object-cover bg-[#3e454d] shadow-md group-hover:opacity-90 transition-opacity"
              data-src="{{ entry.item.image }}"
@@ -41,13 +37,13 @@
           <button type="button"
                   @click="confirmOpen = true"
                   aria-label="{% trans 'Delete activity' %}"
-                  class="shrink-0 -mt-0.5 -me-0.5 p-1 rounded-md text-gray-500 hover:text-red-400 hover:bg-red-400/10 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all duration-200 cursor-pointer">
+                  class="ml-icon-btn opacity-0 group-hover:opacity-100 focus:opacity-100">
             {% include "app/icons/trashcan.svg" with classes="w-4 h-4" %}
           </button>
         </div>
-        <span class="mt-1 inline-flex items-center gap-1.5 text-xs font-medium {{ entry.media_type|media_color }}">
-          <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-          {{ entry.media_type|media_type_readable }}
+        <span class="mt-1 inline-flex items-center gap-2 text-xs font-medium {{ entry.media_type|media_color }}">
+          <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>{{ entry.media_type|media_type_readable }}</span>
+          {% include "app/components/journal_kind.html" with kind=entry.kind %}
         </span>
         {% for change in entry.changes %}<p class="mt-1 text-sm text-gray-200">{{ change.description }}</p>{% endfor %}
         <time class="mt-auto self-end pt-2 text-xs text-gray-500"

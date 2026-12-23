@@ -2,6 +2,7 @@
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 class Listen(models.Model):
@@ -39,6 +40,31 @@ class Listen(models.Model):
         return f"{self.artist} - {self.track}"
 
 
+class Outbound(models.Model):
+    """One listen waiting to be sent on to an outside service, or already sent."""
+
+    listen = models.ForeignKey(Listen, on_delete=models.CASCADE, related_name="+")
+    service = models.CharField(max_length=20)
+    tries = models.PositiveSmallIntegerField(default=0)
+    next_try = models.DateTimeField(default=timezone.now)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    error = models.CharField(max_length=200, blank=True, default="")
+
+    class Meta:
+        """A listen goes to each service once."""
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["listen", "service"], name="listens_outbound_once"
+            )
+        ]
+        indexes = [models.Index(fields=["service", "sent_at", "next_try"])]
+
+    def __str__(self):
+        """Name the service and the listen."""
+        return f"{self.service}: {self.listen_id}"
+
+
 class ListenSource(models.Model):
     """Where a listen was seen. (source, source_ref) is unique."""
 
@@ -67,6 +93,10 @@ class Artist(models.Model):
     name = models.TextField()
     key = models.CharField(max_length=300)
     mbid = models.CharField(max_length=36, blank=True, default="")
+    aliases = models.JSONField(default=list, blank=True)
+    # Other keys later scrobbles match this row by (aliases and merged rows).
+    extra_keys = models.JSONField(default=list, blank=True)
+    image_url = models.TextField(blank=True, default="")
 
     class Meta:
         """One row per folded name and user."""
@@ -92,6 +122,11 @@ class Release(models.Model):
     nav_id = models.CharField(max_length=64, blank=True, default="")
     cover_url = models.TextField(blank=True, default="")
     cover_tried = models.BooleanField(default=False)
+    aliases = models.JSONField(default=list, blank=True)
+    extra_keys = models.JSONField(default=list, blank=True)
+    primary_artist = models.ForeignKey(
+        Artist, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     work = models.ForeignKey(
         "catalog.Work", null=True, blank=True, on_delete=models.SET_NULL
     )
@@ -126,6 +161,11 @@ class Track(models.Model):
     )
     mbid = models.CharField(max_length=36, blank=True, default="")
     duration_ms = models.PositiveIntegerField(null=True, blank=True)
+    aliases = models.JSONField(default=list, blank=True)
+    extra_keys = models.JSONField(default=list, blank=True)
+    primary_artist = models.ForeignKey(
+        Artist, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
 
     class Meta:
         """One row per name key and user."""

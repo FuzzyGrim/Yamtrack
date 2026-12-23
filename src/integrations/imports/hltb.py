@@ -77,7 +77,9 @@ class HowLongToBeatImporter:
             try:
                 self._process_first_pass(row, media_id_counts, media_id_titles)
             except Exception as error:
-                error_msg = _("Error processing entry: %(row)s") % {"row": row}
+                error_msg = _("Error processing entry: %(row)s") % {
+                    "row": helpers.row_label(row)
+                }
                 raise MediaImportUnexpectedError(error_msg) from error
 
         # Second pass: add non-duplicates to bulk_media
@@ -85,7 +87,9 @@ class HowLongToBeatImporter:
             try:
                 self._process_second_pass(row, media_id_counts)
             except Exception as error:
-                error_msg = _("Error processing entry: %(row)s") % {"row": row}
+                error_msg = _("Error processing entry: %(row)s") % {
+                    "row": helpers.row_label(row)
+                }
                 raise MediaImportUnexpectedError(error_msg) from error
 
         # Add consolidated warnings for duplicates

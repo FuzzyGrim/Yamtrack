@@ -1,0 +1,14 @@
+<form method="post" action="{% if a %}{% url 'gp_achievement_edit' a.pk %}{% else %}{% url 'gp_achievement_add' %}{% endif %}" class="flex flex-wrap gap-2 mt-2 text-sm">{% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% if games is not None %}
+    <select name="work" required aria-label="Game" class="bg-[#23272b] rounded px-2 py-1 max-w-full"><option value="">Game</option>{% for g in games %}<option value="{{ g.pk }}">{{ g.title }}</option>{% endfor %}</select>
+  {% elif not a %}
+    <input type="hidden" name="work" value="{{ work_id }}">
+  {% endif %}
+  <input name="name" required maxlength="200" value="{{ a.name }}" placeholder="Achievement name" aria-label="Achievement name" class="bg-[#23272b] rounded px-2 py-1">
+  <input name="description" value="{{ a.description }}" placeholder="Description" aria-label="Description" class="bg-[#23272b] rounded px-2 py-1 grow">
+  <input name="unlocked_on" type="date" value="{{ a.unlocked_at|date:'Y-m-d' }}" aria-label="Unlocked on (optional)" title="Unlocked on (optional)" class="bg-[#23272b] rounded px-2 py-1 scheme-dark">
+  <input name="image" type="url" maxlength="500" value="{{ a.image }}" placeholder="Image address (optional)" aria-label="Image address" class="bg-[#23272b] rounded px-2 py-1 grow">
+  <button class="bg-indigo-600 rounded px-3 py-1">{% if a %}Save{% else %}Add achievement{% endif %}</button>
+  {% if a %}<button name="delete" value="1" formnovalidate onclick="return confirm('Delete this achievement?')" class="bg-red-700 rounded px-3 py-1">Delete</button>{% endif %}
+</form>

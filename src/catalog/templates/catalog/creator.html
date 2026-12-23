@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ name }}{% endblock title %}
+{% block content %}
+  <p class="text-sm text-gray-400"><a class="hover:underline" href="{% url 'ml_creators' %}">{% trans "Creators" %}</a></p>
+  <h1 class="text-2xl font-semibold mb-2">{{ name }}</h1>
+  <form method="post" action="{% url 'ml_follow_creator' name %}" class="mb-3 text-sm">{% csrf_token %}
+    <button class="ml-add">{% if followed %}{% trans "Following, click to stop" %}{% else %}{% trans "Follow for new releases" %}{% endif %}</button>
+    <a class="ml-2 text-indigo-400 hover:underline" href="{% url 'ml_radar' %}">{% trans "Release radar" %}</a>
+  </form>
+  {% if artist %}<p class="mb-3 text-sm"><a class="text-indigo-300 hover:underline" href="{% url 'ml_artist_page' user.username artist.id %}">{% trans "Music by this artist" %}</a></p>{% endif %}
+  {% for group, works in groups %}
+    <h2 class="font-semibold mt-4 mb-2">{{ group.1 }} <span class="text-gray-400 font-normal">{{ group.0 }}</span></h2>
+    <div class="flex flex-wrap gap-3">{% for w in works %}{% include "relations/_poster.html" %}{% endfor %}</div>
+  {% endfor %}
+{% endblock content %}

@@ -2,6 +2,8 @@
 
 from collections import OrderedDict
 
+from django.db.models import Count
+
 from catalog.models import Kind
 from ledger.models import Experience, Opinion, Progress
 from relations.models import Relation
@@ -62,6 +64,24 @@ def diary(user, limit=PAGE * 2):
     return months
 
 
+def podcasts(user):
+    """Return the user's podcasts with status and how often each was logged."""
+    rows = list(
+        Progress.objects.filter(user=user, work__kind=Kind.PODCAST)
+        .select_related("work")
+        .order_by("work__title")
+    )
+    logged = dict(
+        Experience.objects.filter(user=user, work__kind=Kind.PODCAST)
+        .values_list("work_id")
+        .annotate(n=Count("id"))
+        .order_by()
+    )
+    for row in rows:
+        row.logs = logged.get(row.work_id, 0)
+    return rows
+
+
 def videos(user):
     """Return the user's videos with status and channel name, by channel."""
     rows = list(
@@ -69,12 +89,13 @@ def videos(user):
         .select_related("work")
         .order_by("work__title")
     )
-    channels = {
-        r.to_work_id: r.from_work.title
-        for r in Relation.objects.filter(
-            type="contains", to_work__in=[p.work_id for p in rows]
-        ).select_related("from_work")
-    }
+    channels, playlists = {}, {}
+    for r in Relation.objects.filter(
+        type="contains", to_work__in=[p.work_id for p in rows]
+    ).select_related("from_work"):
+        is_list = "playlist" in (r.from_work.facets or [])
+        (playlists if is_list else channels)[r.to_work_id] = r.from_work.title
     for row in rows:
         row.channel = channels.get(row.work_id, "")
+        row.playlist = playlists.get(row.work_id, "")
     return sorted(rows, key=lambda r: (r.channel, r.work.title))

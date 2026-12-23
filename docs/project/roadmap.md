@@ -12,7 +12,7 @@ What the project intends to do over the next year, in order, and what it will no
 
 ## Next, in order
 
-1. **Gaps from the plan check.** The UnENVerse one-click connector, OMDb, provider priority, Plex, Emby, Audiobookshelf and Komga mirrors, off-site backup targets and a CI performance gate (see the traceability page).
+1. **Gaps from the plan check.** The UnENVerse one-click connector, OMDb, Plex, Emby, Audiobookshelf and Komga mirrors, remote encrypted backup targets and a CI performance gate (see the traceability page).
 2. **Project health.** A second maintainer and a second reviewer, per-file licence headers, a reproducible container build, and coverage above 90 percent for new apps.
 
 ## Will not do

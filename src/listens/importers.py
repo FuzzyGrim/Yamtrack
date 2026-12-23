@@ -101,6 +101,7 @@ def import_koito(user, records):
     counts = {"read": 0, "new": 0, "merged": 0, "skipped": 0}
     for row in records:
         counts["read"] += 1
+        row.pop("owner", None)
         _, created = record(user, row.pop("source", "koito"), **row)
         counts["new" if created else "merged"] += 1
     return counts

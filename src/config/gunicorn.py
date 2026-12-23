@@ -11,6 +11,16 @@ accesslog = "-"
 errorlog = "-"
 
 
+def on_starting(server):  # noqa: ARG001
+    """Keep calendar feed keys out of the access and error logs."""
+    import logging  # noqa: PLC0415
+
+    from apikeys.redact import RedactKeys  # noqa: PLC0415
+
+    for name in ("gunicorn.access", "gunicorn.error"):
+        logging.getLogger(name).addFilter(RedactKeys())
+
+
 def post_fork(server, worker):  # noqa: ARG001
     """Start the background job threads in the worker process."""
     from config import jobs  # noqa: PLC0415

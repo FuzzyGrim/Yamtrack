@@ -1,0 +1,56 @@
+{% load app_tags i18n %}
+{# Small icon buttons at the right edge of a card or row. Shown on hover, always on touch. #}
+<div class="ml-actions">
+  {% if item.media_type == MediaTypes.EPISODE.value %}
+    <button type="button" class="ml-act ml-act-track" title="{% trans 'Track' %}" @click="trackOpen = true">{% if media %}{% include "app/icons/eye.svg" with classes="w-4 h-4" %}{% else %}{% include "app/icons/eye-closed.svg" with classes="w-4 h-4" %}{% endif %}</button>
+  {% else %}
+    <button type="button" class="ml-act ml-act-track" title="{% trans 'Add to tracker' %}"
+            hx-get="{% media_view_url 'track_modal' item %}"
+            hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}", "instance_id": "{{ media.id }}"}'
+            hx-target="#{% component_id 'track' item media.id %}" hx-trigger="click once"
+            @click="trackOpen = true">{% include "app/icons/edit.svg" with classes="w-4 h-4" %}</button>
+  {% endif %}
+  {% if item.media_type == MediaTypes.MOVIE.value and not media.id %}
+    <button type="button" class="ml-act" title="{% trans 'Watched today' %}" aria-label="{% trans 'Watched today' %}"
+            hx-post="{% url 'watched_today' %}" hx-swap="none" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+            hx-vals='{"source": "{{ item.source }}", "media_id": "{{ item.media_id }}"}'
+            hx-on::after-request="if (event.detail.successful) this.disabled = true">{% include "app/icons/eye.svg" with classes="w-4 h-4" %}</button>
+  {% endif %}
+  {% if media.id and media.status == "In progress" and item.media_type != MediaTypes.TV.value and item.media_type != MediaTypes.MOVIE.value %}
+    <button type="button" class="ml-act" title="{% trans 'Add one' %}" aria-label="{% trans 'Add one' %}"
+            hx-post="{% url 'progress_edit' item.media_type media.id %}" hx-swap="none" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+            hx-vals='{"operation": "increase"}'
+            hx-on::after-request="if (event.detail.successful) location.reload()">{% include "app/icons/circle-plus.svg" with classes="w-4 h-4" %}</button>
+  {% endif %}
+  {% if media.id and item.media_type != MediaTypes.EPISODE.value and not has_cells %}
+    <label class="ml-act ml-act-rate relative" title="{% trans 'Rate' %}">
+      {% include "app/icons/star.svg" with classes="w-4 h-4" %}
+      <select name="value" aria-label="{% trans 'Rate' %} {{ item.title }}" class="absolute inset-0 opacity-0 cursor-pointer"
+              hx-post="{% url 'ml_cell' %}" hx-trigger="change" hx-swap="none" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+              hx-vals='{"item": "{{ media.item_id }}", "field": "rating"}'>
+        <option value="">{% trans "Rate" %}</option>
+        {% rating_choices request.user as ratings %}
+        {% for score, value, label in ratings %}<option value="{{ value }}" {% if score == media.score %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+  {% endif %}
+  <button type="button" class="ml-act ml-act-lists" title="{% trans 'Add to custom lists' %}"
+          hx-get="{% media_view_url 'lists_modal' item %}"
+          hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}"}'
+          hx-target="#{% component_id 'lists' item %}" hx-trigger="click once"
+          @click="listsOpen = true">{% include "app/icons/list-add.svg" with classes="w-4 h-4" %}</button>
+  {% if item.media_type == MediaTypes.GAME.value and media %}
+    <button type="button" class="ml-act" title="{% trans 'Hide or show on your public pages' %}" hx-post="{% url 'game_hide' media.item_id %}" hx-swap="none" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>{% include "app/icons/eye-closed.svg" with classes="w-4 h-4" %}</button>
+  {% endif %}
+  {% if item.media_type == MediaTypes.GAME.value and item.work %}
+    <a class="ml-act ml-act-lib" title="{% trans 'Open in your library' %}" href="{% url 'ml_work' item.work.id %}">{% include "app/icons/book-open.svg" with classes="w-4 h-4" %}</a>
+  {% endif %}
+  {% if media and media.id and item.media_type != MediaTypes.EPISODE.value %}
+    <button type="button" class="ml-act ml-act-share" title="{% trans 'Make a share card' %}" @click="shareOpen = true">{% include "app/icons/image.svg" with classes="w-4 h-4" %}</button>
+  {% endif %}
+  <button type="button" class="ml-act ml-act-history" title="{% trans 'View your activity history' %}"
+          hx-get="{% media_view_url 'history_modal' item %}"
+          hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}"}'
+          hx-target="#{% component_id 'history' item %}" hx-trigger="click once"
+          @click="historyOpen = true">{% include "app/icons/history.svg" with classes="w-4 h-4" %}</button>
+</div>

@@ -1,0 +1,21 @@
+{% load i18n app_tags %}
+{% if ranks %}
+  <section class="mb-8 mt-4">
+    <h2 class="font-semibold mb-2">{% trans "Multiplayer" %}</h2>
+    <div class="space-y-2">
+      {% for work, identities in ranks.items %}
+        <article class="ml-rec">
+          <h3 class="font-semibold text-white">{% if work.item_id %}<a class="hover:underline" href="{% url 'public_title' target_user.username work.item_id %}">{{ work.title }}</a>{% else %}{{ work.title }}{% endif %}</h3>
+          {% for i in identities %}
+            <dl class="ml-rec-fields">
+              <div><dt>{{ i.identity.platform|default:_("Name") }}</dt><dd><span class="ml-fv-handle">@{{ i.identity.handle }}</span></dd></div>
+              {% if i.identity.player_id %}<div><dt>{% trans "Player ID" %}</dt><dd>{{ i.identity.player_id }}</dd></div>{% endif %}
+              {% if i.identity.region %}<div><dt>{% trans "Region" %}</dt><dd>{{ i.identity.region }}</dd></div>{% endif %}
+              {% for s in i.ranks %}{% if s.rank is not None or s.level is not None or s.value is not None %}<div><dt>{{ s.label }}{% if s.season %} ({{ s.season }}){% endif %}</dt><dd><span class="ml-fv-rank">{% if s.rank is not None %}{{ s.rank }}{% elif s.level is not None %}{{ s.level }}{% else %}{{ s.value }}{% endif %}</span></dd></div>{% endif %}{% endfor %}
+            </dl>
+          {% endfor %}
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}

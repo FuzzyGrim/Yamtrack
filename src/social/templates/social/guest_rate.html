@@ -1,0 +1,22 @@
+{% extends "app/visitor_base.html" %}
+{% load i18n app_tags %}
+{% block title %}{{ item.title }}{% endblock title %}
+{% block content %}
+  <div class="max-w-sm mx-auto text-center">
+    <img src="{{ item.image }}" alt="" class="w-40 aspect-2/3 rounded-lg mx-auto object-cover">
+    <h1 class="text-2xl font-bold mt-3">{{ item.title }}</h1>
+    {% if sent %}
+      <p class="mt-4">{% trans "Thanks, your score is in." %}</p>
+    {% else %}
+      <p class="text-gray-400 text-sm">{% blocktrans with name=host.username %}{{ name }} asks what you thought.{% endblocktrans %}</p>
+      <form method="post" class="mt-4 space-y-3">
+        {% csrf_token %}
+        <input name="name" required maxlength="40" placeholder="{% trans 'Your name' %}" aria-label="{% trans 'Your name' %}" class="w-full rounded bg-[#39404b] px-3 py-2">
+        <select name="score" required aria-label="{% trans 'Score' %}" class="w-full rounded bg-[#39404b] px-3 py-2">
+          {% for n in scores %}<option value="{{ n }}" {% if n == 7 or n == 6 and host.rating_scale == "thumbs" %}selected{% endif %}>{{ n|score_text:host }}</option>{% endfor %}
+        </select>
+        <button class="w-full rounded bg-indigo-600 px-3 py-2">{% trans "Send" %}</button>
+      </form>
+    {% endif %}
+  </div>
+{% endblock content %}

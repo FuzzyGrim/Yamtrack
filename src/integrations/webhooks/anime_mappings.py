@@ -49,11 +49,33 @@ def get_mal_id_from_tvdb(
     episode_number,
 ):
     """Find a MAL ID from AniBridge's TVDB-based anime mappings."""
-    return _get_mal_mapping(
-        mapping_data,
-        f"tvdb_show:{tvdb_id}:s{season_number}",
-        episode_number,
-    )
+    descriptor = f"tvdb_show:{tvdb_id}:s{season_number}"
+    found = _get_mal_mapping(mapping_data, descriptor, episode_number)
+    if found[0] or not season_number:
+        return found
+    return _continue_numbering(mapping_data.get(descriptor, {}), episode_number)
+
+
+AHEAD = 3  # episodes an airing show may run ahead of the mapping file
+
+
+def _continue_numbering(targets, episode_number):
+    """Carry on a season's only MAL entry past the end of its listed range.
+
+    The mapping lags behind airing shows, so episode 12 can be missing from a
+    1-11 range. A season split over several MAL entries is left alone.
+    """
+    mal = [(d, r) for d, r in targets.items() if _parse_mal_descriptor(d) is not None]
+    if len(mal) != 1 or len(mal[0][1]) != 1:
+        return None, None
+    ((source_range, target_range),) = mal[0][1].items()
+    start, end = _parse_episode_range(source_range)
+    if end is None or "|" in target_range or "," in target_range:
+        return None, None
+    if not end < episode_number <= end + AHEAD:
+        return None, None
+    target_start, _ = _parse_episode_range(target_range)
+    return _parse_mal_descriptor(mal[0][0]), target_start + episode_number - start
 
 
 def get_mal_id_from_tmdb_movie(mapping_data, tmdb_movie_id):

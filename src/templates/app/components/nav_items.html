@@ -1,0 +1,16 @@
+{% for item in items %}
+  <li>
+    {% if item.children %}
+      <details {% if item.open or item.active %}open{% endif %}>
+        <summary class="block px-3 py-1.5 rounded-md text-sm cursor-pointer {% if item.active %}text-white bg-[#2c3136]{% else %}text-gray-400 hover:text-white hover:bg-[#23272b]{% endif %}">
+          {% if item.url %}<a href="{{ item.url }}">{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}
+        </summary>
+        <ul class="ml-3 pl-3 border-l border-[#2c3136] space-y-0.5">
+          {% include "app/components/nav_items.html" with items=item.children %}
+        </ul>
+      </details>
+    {% else %}
+      <a href="{{ item.url }}" class="block px-3 py-1.5 rounded-md text-sm transition-colors duration-200 {% if item.active %}text-white bg-[#2c3136]{% else %}text-gray-400 hover:text-white hover:bg-[#23272b]{% endif %}">{{ item.label }}</a>
+    {% endif %}
+  </li>
+{% endfor %}

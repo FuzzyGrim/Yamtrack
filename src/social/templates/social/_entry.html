@@ -1,0 +1,22 @@
+{% load ledger_tags %}
+<article class="flex gap-4 bg-[#2a2f35] rounded-xl p-3 mb-3">
+  {% if e.work.cover %}<img src="{{ e.work.cover }}" alt="" loading="lazy" class="w-20 aspect-2/3 object-cover rounded-lg self-start">{% endif %}
+  <div class="min-w-0">
+    <a class="font-semibold hover:text-indigo-400" href="{% url 'ml_shared_work' e.owner.username e.work.id %}{% if link_key %}?k={{ link_key }}{% endif %}">{{ e.work.title }}</a>
+    <p class="text-xs text-gray-400">{% if show_owner %}{{ e.owner.username }}, {% endif %}{{ e.work.get_kind_display }}{% if e.status %}, {{ e.status }}{% endif %}</p>
+    {% if e.rating %}<p class="text-amber-400">{{ e.rating|rating_stars:user }}</p>{% endif %}
+    {% if e.review %}
+      {% if e.spoiler %}<details><summary>Spoiler, click to show</summary>{{ e.review|review }}</details>
+      {% else %}<div class="text-sm space-y-2">{{ e.review|review }}</div>{% endif %}
+    {% endif %}
+    {% if request.user.is_authenticated and request.user != e.owner %}
+      <form method="post" action="{% url 'ml_react' e.owner.username e.work.id %}" class="flex gap-3 text-xs mt-1">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% if link_key %}<input type="hidden" name="k" value="{{ link_key }}">{% endif %}
+        {% for value, label, count, mine in e.reactions %}<button name="kind" value="{{ value }}" class="{% if mine %}text-indigo-400 font-semibold{% else %}text-gray-400{% endif %}" aria-pressed="{% if mine %}true{% else %}false{% endif %}">{{ label }}{% if count %} {{ count }}{% endif %}</button>{% endfor %}
+      </form>
+    {% else %}
+      <p class="text-xs text-gray-400 mt-1">{% for value, label, count, mine in e.reactions %}{% if count %}<span class="mr-3">{{ label }} {{ count }}</span>{% endif %}{% endfor %}</p>
+    {% endif %}
+  </div>
+</article>

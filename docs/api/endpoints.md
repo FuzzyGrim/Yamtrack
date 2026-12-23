@@ -6,6 +6,40 @@
 !!! warning
     This page is still a WIP
 
+- [x] `/api/v1/catch-up/`
+    - [x] GET: Unseen releases in followed franchises
+- [x] `/api/v1/diary/`
+    - [x] GET: Dated entries with rating and review
+- [x] `/api/v1/exports/{name}/`
+    - [x] GET: Download csv, jsonl, letterboxd, goodreads, mal-anime or mal-manga
+- [x] `/api/v1/library/possessions/`
+    - [x] GET: List copies
+    - [x] POST: Add a copy
+- [x] `/api/v1/library/possessions/{possession_id}/`
+    - [x] PATCH: Change or dispose of a copy
+    - [x] DELETE: Delete a copy
+- [x] `/api/v1/plugins/`
+    - [x] GET: Installed plugins and approvals
+- [x] `/api/v1/rip-queue/`
+    - [x] GET: Owned discs not on a server
+- [x] `/api/v1/sports/events/`
+    - [x] GET: Events, or followed ones with `?followed=1`
+    - [x] POST: Add an event
+- [x] `/api/v1/videos/`
+    - [x] GET: Videos with channel and playlist
+- [x] `/api/v1/wants/`
+    - [x] GET: Open wants
+    - [x] POST: Add a want
+- [x] `/api/v1/wants/{work_id}/`
+    - [x] DELETE: Remove a want
+- [x] `/api/v1/works/`
+    - [x] GET: Search works by title and kind
+- [x] `/api/v1/works/{work_id}/`
+    - [x] GET: One work with external ids and your status and rating
+- [x] `/api/v1/works/{work_id}/log/`
+    - [x] POST: Log a viewing, play or read
+- [x] `/api/v1/works/{work_id}/rating/`
+    - [x] PUT: Set the overall rating and review
 - [x] `/api/v1/calendar/`
     - [x] GET: List upcoming calendar events
 - [x] `/api/v1/calendar/update/`

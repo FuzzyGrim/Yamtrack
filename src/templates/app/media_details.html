@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load app_tags %}
+{% load app_tags ledger_tags title_tags %}
 {% load humanize %}
 {% load i18n %}
 
@@ -14,6 +14,9 @@
   {% trans "Show less" as show_less_label %}
   {% trans "Read more" as read_more_label %}
   <div x-data="{ tab: 'overview' }">
+    {% with art=media.backdrop|default:media.image %}
+      {% if art and art != IMG_NONE %}<div class="ml-work-backdrop{% if not media.backdrop %} ml-work-backdrop-blur{% endif %}" style="background-image: url('{{ art }}')" aria-hidden="true"></div>{% endif %}
+    {% endwith %}
     {# Top section #}
     <div class="flex flex-col md:flex-row gap-8 md:gap-10 mb-12 md:mb-8">
       {# Poster #}
@@ -33,7 +36,7 @@
                   hx-trigger="click"
                   @click="trackOpen = true">
             {% if user_medias %}
-              {{ current_instance.status|media_status_readable }}
+              {{ current_instance.status|status_for:media_type }}
             {% else %}
               {% trans "Add to tracker" %}
             {% endif %}
@@ -140,7 +143,14 @@
             </div>
           </div>
         {% else %}
-          <h1 class="text-3xl font-bold mb-4 text-center md:text-start">{{ media.title }}</h1>
+          <h1 class="text-3xl font-bold mb-4 text-center md:text-start">{% shown_title current_instance.item media.title %}</h1>
+        {% endif %}
+
+        {# Action bar and standing line #}
+        {% if work %}
+          {% url 'ml_work' work.id as work_url %}
+          {% include "ledger/_actions.html" with base=work_url plan="#where" %}
+          <div class="mb-4">{% include "ledger/_where.html" %}</div>
         {% endif %}
 
         {# Genres #}
@@ -166,6 +176,10 @@
 
         </div>
 
+        {% if user.is_superuser and media.source == "tmdb" %}{% if media.media_type == "movie" or media.media_type == "tv" %}
+          <div class="mb-4" hx-get="{% url 'arr_status' media.media_type media.media_id %}" hx-trigger="load" hx-swap="outerHTML"></div>
+        {% endif %}{% endif %}
+
         {# Source score #}
         <div class="flex flex-wrap gap-4">
           {% if media.score_count is not None %}
@@ -174,7 +188,7 @@
               <div class="flex items-center justify-center">
                 {% include "app/icons/star.svg" with classes="w-5 h-5 mr-1.5 text-yellow-400 fill-yellow-400" %}
                 {% if media.score is not None %}
-                  <span class="text-lg font-bold text-white">{{ media.score }}</span><span class="text-gray-400 ml-0.5 text-sm">/10</span>
+                  <span class="text-lg font-bold text-white">{{ media.score|score_text:user }}</span>
                 {% else %}
                   <span class="text-lg font-bold text-gray-400">-</span>
                 {% endif %}
@@ -187,7 +201,8 @@
 
           {# User score #}
           {% if user_medias %}
-            <div x-data="{ showRatingPopup: false, rating: {{ current_instance.score|default:'null' }}, hoverRating: null, isHovering: false }"
+            {% if current_instance.score is not None %}{% with src=current_instance|source_tag:"score" %}{% if src %}<span class="text-xs text-gray-400 self-center">{% trans "Rating source" %}: {{ src }}</span>{% endif %}{% endwith %}<span class="self-center">{% include "ledger/_why.html" with entry=current_instance field="score" %}</span>{% endif %}
+            <div x-data="{ showRatingPopup: false, rating: {{ current_instance.score|default:'null' }}, hoverRating: null, isHovering: false, shown(r) { const s = '{{ user.rating_scale }}'; if (s === '5') return r / 2; if (s === '100') return Math.round(r * 10); if (s === 'thumbs') return r < 4 ? '-' : r < 8 ? '+' : '++'; return r; } }"
                  class="relative">
               <!-- Rating display -->
               <div @click="showRatingPopup = !showRatingPopup"
@@ -197,8 +212,8 @@
                   {% include "app/icons/star.svg" with classes="w-5 h-5 mr-1.5 text-yellow-400 fill-yellow-400" %}
                   <template x-if="rating">
                     <div class="flex items-baseline">
-                      <span class="text-lg font-bold text-white" x-text="rating"></span>
-                      <span class="text-gray-400 ml-0.5 text-sm">/10</span>
+                      <span class="text-lg font-bold text-white" x-text="shown(rating)"></span>
+                      <span class="text-gray-400 ml-0.5 text-sm">{% if user.rating_scale == '5' %}/5{% elif user.rating_scale == '100' %}/100{% elif user.rating_scale != 'thumbs' %}/10{% endif %}</span>
                     </div>
                   </template>
                   <template x-if="!rating">
@@ -228,11 +243,21 @@
                         <div :class="{ 'text-yellow-400': {{ rating_value }} <= (isHovering ? hoverRating : rating), 'text-gray-600': {{ rating_value }} > (isHovering ? hoverRating : rating) }">
                           {% include "app/icons/star.svg" with classes="w-5 h-5 hover:scale-110 transition-transform" %}
                         </div>
-                        <span class="text-xs mt-1 text-gray-400">{{ rating_value }}</span>
+                        <span class="text-xs mt-1 text-gray-400">{{ rating_value|rating_display:user }}</span>
                       </button>
                     {% endfor %}
                   {% endwith %}
                 </div>
+                <input name="score"
+                       type="{% if user.rating_scale == 'thumbs' %}text{% else %}number{% endif %}"
+                       min="0" max="{{ user.rating_scale|score_top }}" step="0.1"
+                       placeholder="{{ user|rating_hint }}" aria-label="{% trans "Exact score" %}"
+                       class="mt-2 w-full rounded bg-[#39404b] px-2 py-1 text-sm text-white"
+                       hx-post="{% url 'update_media_score' media_type current_instance.id %}"
+                       hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                       hx-vals='{"score_scale": "{{ user.rating_scale }}"}'
+                       hx-trigger="change" hx-swap="none"
+                       @htmx:after-request="if ($event.detail.successful) rating = JSON.parse($event.detail.xhr.responseText).score">
               </div>
             </div>
           {% endif %}
@@ -249,19 +274,29 @@
       {# Sidebar #}
       <div class="w-full md:w-1/4 md:max-w-62.5 mx-auto lg:mx-0">
         {# Your History #}
-        {% if current_instance.start_date or current_instance.end_date or current_instance.notes or current_instance.progress and media.media_type != MediaTypes.MOVIE.value %}
+        {% if current_instance.start_date or current_instance.end_date or current_instance|rough_start or current_instance|rough_end or current_instance.progress and media.media_type != MediaTypes.MOVIE.value %}
           <h2 class="text-xl font-bold mb-4">{% trans "Your History" %}</h2>
 
           <div class="bg-[#2a2f35] p-4 rounded-lg mb-6 text-center md:text-start">
             <div class="@container flex flex-col gap-y-1">
-              {% if current_instance.start_date %}
+              {% if current_instance|rough_start %}
+                <div class="flex justify-between text-sm">
+                  <span class="text-gray-400">{% trans "Started" %}:</span>
+                  <span class="text-gray-200">{{ current_instance|rough_start }}</span>
+                </div>
+              {% elif current_instance.start_date %}
                 <div class="flex @max-[210px]:flex-col justify-between text-sm">
                   <span class="text-gray-400">{% trans "Started" %}:</span>
                   <span class="text-gray-200">{{ current_instance.start_date|datetime_format:user }}</span>
                 </div>
               {% endif %}
 
-              {% if current_instance.end_date %}
+              {% if current_instance|rough_end %}
+                <div class="flex justify-between text-sm">
+                  <span class="text-gray-400">{% trans "Ended" %}:</span>
+                  <span class="text-gray-200">{{ current_instance|rough_end }}</span>
+                </div>
+              {% elif current_instance.end_date %}
                 <div class="flex @max-[210px]:flex-col justify-between text-sm">
                   <span class="text-gray-400">{% trans "Ended" %}:</span>
                   <span class="text-gray-200">{{ current_instance.end_date|datetime_format:user }}</span>
@@ -272,32 +307,15 @@
                 <div class="flex @max-[210px]:flex-col justify-between text-sm">
                   <span class="text-gray-400">{% trans "Progress" %}:</span>
                   <span class="text-gray-200">
-                    {{ current_instance.formatted_progress }}
+                    {{ current_instance|shown_progress:user }}
                     {% if current_instance.max_progress %}/ {{ current_instance.max_progress }}{% endif %}
+                    {% with src=current_instance|source_tag:"progress" %}{% if src %}<span class="text-xs text-gray-400">({{ src }})</span>{% endif %}{% endwith %}
+                    {% include "ledger/_why.html" with entry=current_instance field="progress" %}
                   </span>
                 </div>
               {% endif %}
             </div>
 
-            {# Your notes #}
-            {% if current_instance.notes %}
-              <div class="{% if current_instance.start_date or current_instance.end_date or media_type != MediaTypes.MOVIE.value %}mt-3 pt-3 border-t border-white/5{% endif %} text-start"
-                   x-data="{ isExpanded: false, isClamped: false, checkClamp() { const element = this.$refs.notesText; this.isClamped = element.scrollHeight > element.clientHeight; } }"
-                   x-init="$nextTick(() => checkClamp())">
-                <div class="flex items-center mb-1">
-                  {% include "app/icons/page-empty.svg" with classes="w-3.5 h-3.5 mr-1.5 text-yellow-400 shrink-0" %}
-                  <span class="text-xs font-semibold text-gray-400 uppercase">{% trans "Your notes" %}</span>
-                </div>
-                <p x-ref="notesText"
-                   :class="isExpanded ? '' : 'line-clamp-3'"
-                   class="text-sm text-gray-300 italic">"{{ current_instance.notes|linebreaksbr }}"</p>
-                <button x-show="isClamped"
-                        @click="isExpanded = !isExpanded"
-                        class="text-indigo-400 hover:text-indigo-300 text-xs mt-1 focus:outline-none transition-colors cursor-pointer">
-                  <span x-text="isExpanded ? '{{ show_less_label|escapejs }}' : '{{ read_more_label|escapejs }}'"></span>
-                </button>
-              </div>
-            {% endif %}
           </div>
         {% endif %}
 
@@ -420,6 +438,69 @@
         {# Section filter links (mobile: directly above the tab content) #}
         {% include "app/components/media_section_tabs.html" with extra_classes="md:hidden mb-6" %}
 
+        {% if current_instance.item %}{% title_extras current_instance.item user %}{% elif work.item %}{% title_extras work.item user %}{% endif %}
+
+        {# Availability #}
+        {% if ownership.chips %}<div class="mb-6">{% include "ledger/_holdings.html" %}</div>{% endif %}
+        {# Streaming providers #}
+        {% if media_type == MediaTypes.MOVIE.value or media_type == MediaTypes.TV.value %}
+          {% if watch_provider_region == "UNSET" or watch_providers %}
+            <section class="mb-8" x-show="tab === 'overview' || tab === 'streaming'">
+              <h2 class="text-xl font-bold mb-4">{% trans "Streaming" %}</h2>
+              {% if watch_provider_region == "UNSET" %}
+                {% url 'preferences' as preferences_url %}
+                {# Translators: In "Watch provider region is not configured. Set a region or disable this feature in preferences.", this is the linked text. #}
+                {% trans "preferences" as link_label %}
+                {% with html_class="text-indigo-400 hover:text-indigo-300 hover:underline" %}
+                  {% inline_link preferences_url html_class link_label as preferences_link %}
+                  {% blocktrans trimmed %}
+                    Watch provider region is not configured. Set a region or disable this feature in {{ preferences_link }}.
+                  {% endblocktrans %}
+                {% endwith %}
+              {% else %}
+                <div class="flex flex-wrap gap-3">
+                  {% for provider in watch_providers %}
+                    <div class="flex items-center gap-x-3 bg-[#2a2f35] rounded-lg p-2 pr-4">
+                      <img class="w-10 rounded-md"
+                           src="{{ provider.image }}"
+                           alt="{{ provider.provider_name }}" />
+                      <span class="text-sm font-medium text-gray-200">{{ provider.provider_name }}</span>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </section>
+          {% endif %}
+        {% endif %}
+
+            {% if current_instance.show_parts %}
+              <div class="bg-[#2a2f35] p-4 rounded-lg mb-3 text-start">{% include "app/components/media_parts.html" with media=current_instance %}</div>
+            {% endif %}
+            {# Your words first #}
+            {% if current_instance.notes %}
+              <div class="bg-[#2a2f35] p-4 rounded-lg mb-3 text-start"
+                   x-data="{ isExpanded: false, isClamped: false, checkClamp() { const element = this.$refs.notesText; this.isClamped = element.scrollHeight > element.clientHeight; } }"
+                   x-init="$nextTick(() => checkClamp())">
+                <div class="flex items-center mb-1">
+                  {% include "app/icons/page-empty.svg" with classes="w-3.5 h-3.5 mr-1.5 text-yellow-400 shrink-0" %}
+                  <span class="text-xs font-semibold text-gray-400 uppercase">{% trans "Your notes" %}</span>
+                </div>
+                <p x-ref="notesText"
+                   :class="isExpanded ? '' : 'line-clamp-3'"
+                   class="text-sm text-gray-300 ml-md">{{ current_instance.notes|md }}</p>
+                <button x-show="isClamped"
+                        @click="isExpanded = !isExpanded"
+                        class="text-indigo-400 hover:text-indigo-300 text-xs mt-1 focus:outline-none transition-colors cursor-pointer">
+                  <span x-text="isExpanded ? '{{ show_less_label|escapejs }}' : '{{ read_more_label|escapejs }}'"></span>
+                </button>
+              </div>
+            {% endif %}
+        {% if work %}
+          <section class="mb-8" x-show="tab === 'overview'">{% thread work %}</section>
+          {# Connections #}
+          {% include "ledger/_connections.html" %}
+        {% endif %}
+
         {% if media.cast %}
           <section class="mb-8" x-show="tab === 'overview' || tab === 'cast'">
             <h2 class="text-xl font-bold mb-4">{% trans "Cast" %}</h2>
@@ -442,6 +523,10 @@
           </section>
         {% endif %}
 
+        {% if anime_item %}
+          <div hx-get="{% url 'anime_episodes' anime_item.id %}" hx-trigger="load" hx-swap="outerHTML"></div>
+          <div hx-get="{% url 'anime_panel' anime_item.id %}" hx-trigger="load" hx-swap="outerHTML"></div>
+        {% endif %}
         {# Related Media #}
         {% if media.related %}
           {% for name, related_items in media.related.items %}
@@ -449,7 +534,7 @@
               <section class="mb-8"
                        x-show="tab === 'overview' || tab === 'related-{{ forloop.counter }}'">
                 <h2 class="text-xl font-bold mb-4">{{ name|related_section_label }}</h2>
-                <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
+                <div class="media-grid ml-journal-grid">
                   {% for result in related_items %}
                     {# Set active to highlight the current movie in a collection. Avoid TV media, since seasons have same ID as the parent show #}
                     {% if media_type == MediaTypes.MOVIE.value %}
@@ -464,7 +549,29 @@
           {% endfor %}
         {% endif %}
 
+        {% if media_type == MediaTypes.TV.value and current_instance %}
+          <div hx-get="{% url 'show_commentary' current_instance.id %}" hx-trigger="load" hx-swap="outerHTML"></div>
+        {% endif %}
+
         {# Repeats #}
+        {% if media_type == MediaTypes.GAME.value and current_instance.item.work %}
+          <p class="mb-3 text-sm"><a class="px-3 py-1 rounded-full bg-[#2a2f35] text-indigo-300 hover:text-white hover:bg-[#30363d]" href="{% url 'ml_work' current_instance.item.work.id %}">{% trans "Open in your library" %}</a></p>
+        {% endif %}
+        {% if media_type == MediaTypes.GAME.value and current_instance %}
+          <p class="mb-3">{% include "app/components/game_hide.html" with item=current_instance.item hidden=current_instance.hidden %}
+            <a class="ml-add ml-2" href="{% url 'public_game' user.username current_instance.item.id %}">{% trans "View public page" %}</a></p>
+          {% with play=current_instance|game_play %}
+            <section class="mb-6 bg-[#2a2f35] rounded-lg p-4 text-sm">
+              <h2 class="font-bold mb-2">{% trans "Play time" %}</h2>
+              <p class="text-gray-300">{% trans "Last 7 days" %}: {{ play.week|played_time:user }} &middot; {% trans "Last 30 days" %}: {{ play.month|played_time:user }} &middot; {% trans "Total" %}: {{ current_instance|shown_progress:user }}</p>
+              {% for b in play.days %}
+                <div class="flex justify-between mt-1 text-gray-400"><span>{{ b.day|date:"Y-m-d" }}</span><span>{{ b.minutes|played_time:user }}</span></div>
+              {% empty %}<p class="mt-1 text-xs text-gray-500">{% trans "No dated play yet. Days appear when the total is updated." %}</p>{% endfor %}
+            </section>
+          {% endwith %}
+          <div class="mb-6" hx-get="{% url 'game_panel' current_instance.item.id %}" hx-trigger="load" hx-swap="outerHTML"></div>
+        {% endif %}
+
         {% if user_medias|length > 1 %}
           <section class="mb-8" x-show="tab === 'overview' || tab === 'repeats'">
             <h2 class="text-xl font-bold mb-4">{% blocktrans with repeats=user_medias|length|add:"-1" %}Repeats ({{ repeats }}){% endblocktrans %}</h2>
@@ -475,13 +582,13 @@
                     <div class="flex items-center gap-x-1.5 min-w-0 text-sm">
                       {% if user_media.score %}
                         {% include "app/icons/star.svg" with classes="w-4 h-4 text-yellow-400 fill-yellow-400 shrink-0" %}
-                        <span class="font-medium text-gray-200">{{ user_media.score }}</span>
+                        <span class="font-medium text-gray-200">{{ user_media.score|score_text:user }}</span>
                       {% else %}
                         {% include "app/icons/star.svg" with classes="w-4 h-4 text-gray-500 fill-gray-500 shrink-0" %}
                         <span class="text-gray-400">–</span>
                       {% endif %}
                       <span class="text-gray-500">·</span>
-                      <span class="text-gray-300 truncate">{{ user_media.status|media_status_readable }}</span>
+                      <span class="text-gray-300 truncate">{{ user_media.status|status_for:media_type }}</span>
                     </div>
 
                     <div x-data="{ trackOpen: false }" class="shrink-0">
@@ -508,14 +615,19 @@
 
                   {% if media.media_type != MediaTypes.MOVIE.value %}
                     <p class="text-xs text-gray-400 mt-1">
-                      {{ user_media.formatted_progress }}
+                      {{ user_media|shown_progress:user }}
                       {% if media.media_type != MediaTypes.GAME.value %}
                         {{ media_type|unit_for_count:user_media.progress|lower }}
                       {% endif %}
                     </p>
                   {% endif %}
 
-                  {% if user_media.start_date or user_media.end_date %}
+                  {% if user_media|rough_start or user_media|rough_end %}
+                    <p class="text-xs text-gray-400 mt-0.5">
+                      {% if user_media|rough_start %}{% trans "Started" %}: {{ user_media|rough_start }}{% elif user_media.start_date %}{% trans "Started" %} {{ user_media.start_date|datetime_format:user }}{% endif %}
+                      {% if user_media|rough_end %}· {% trans "Finished" %}: {{ user_media|rough_end }}{% elif user_media.end_date %}· {% trans "Finished" %} {{ user_media.end_date|datetime_format:user }}{% endif %}
+                    </p>
+                  {% elif user_media.start_date or user_media.end_date %}
                     <p class="text-xs text-gray-400 mt-0.5">
                       {% if user_media.start_date and user_media.end_date %}
                         {{ user_media.start_date|datetime_format:user }} – {{ user_media.end_date|datetime_format:user }}
@@ -655,6 +767,11 @@
                           {% endif %}
                           {% if episode.history|length > 1 %}• {% blocktrans with watch_count=episode.history|length %}Watched {{ watch_count }} times{% endblocktrans %}{% endif %}
                         </p>
+                        {% with watch=episode.history.0 %}
+                          {% if watch.score is not None %}<p class="text-xs text-amber-300 mt-1 px-4">{% trans "Rating" %}: {{ watch.score|floatformat:"-1"|score_text:user }}</p>{% endif %}
+                          {% if watch.notes %}<p class="text-xs text-gray-300 italic mt-1 px-4">{{ watch.notes|linebreaksbr }}</p>{% endif %}
+                          {% if watch.score is not None or watch.notes %}<p class="text-xs mt-1 px-4"><a class="ml-add" href="{% url 'share_card' 'episode' watch.id %}?download=1">{% trans "Download card" %}</a></p>{% endif %}
+                        {% endwith %}
                       {% endif %}
                     </div>
                   </div>
@@ -662,37 +779,6 @@
               {% endfor %}
             </div>
           </div>
-        {% endif %}
-
-        {# Streaming providers #}
-        {% if media_type == MediaTypes.MOVIE.value or media_type == MediaTypes.TV.value %}
-          {% if watch_provider_region == "UNSET" or watch_providers %}
-            <section class="mb-8" x-show="tab === 'overview' || tab === 'streaming'">
-              <h2 class="text-xl font-bold mb-4">{% trans "Streaming" %}</h2>
-              {% if watch_provider_region == "UNSET" %}
-                {% url 'preferences' as preferences_url %}
-                {# Translators: In "Watch provider region is not configured. Set a region or disable this feature in preferences.", this is the linked text. #}
-                {% trans "preferences" as link_label %}
-                {% with html_class="text-indigo-400 hover:text-indigo-300 hover:underline" %}
-                  {% inline_link preferences_url html_class link_label as preferences_link %}
-                  {% blocktrans trimmed %}
-                    Watch provider region is not configured. Set a region or disable this feature in {{ preferences_link }}.
-                  {% endblocktrans %}
-                {% endwith %}
-              {% else %}
-                <div class="flex flex-wrap gap-3">
-                  {% for provider in watch_providers %}
-                    <div class="flex items-center gap-x-3 bg-[#2a2f35] rounded-lg p-2 pr-4">
-                      <img class="w-10 rounded-md"
-                           src="{{ provider.image }}"
-                           alt="{{ provider.provider_name }}" />
-                      <span class="text-sm font-medium text-gray-200">{{ provider.provider_name }}</span>
-                    </div>
-                  {% endfor %}
-                </div>
-              {% endif %}
-            </section>
-          {% endif %}
         {% endif %}
 
         {# Time to Beat #}

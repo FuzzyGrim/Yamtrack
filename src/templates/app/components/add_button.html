@@ -1,0 +1,13 @@
+{% load app_tags i18n %}
+{# The "+" of a library: search for a title of this type, or add it by hand. #}
+<div class="relative inline-block align-middle" x-data="{ add: false }">
+  <button type="button" class="ml-add-title" aria-label="{% trans 'Add' %} {{ add_type|media_type_readable }}" title="{% trans 'Add' %} {{ add_type|media_type_readable }}" @click="add = !add; $nextTick(() => $refs.q.focus())">+</button>
+  <div x-cloak x-show="add" @click.outside="add = false" @keydown.escape="add = false" class="absolute left-0 z-20 mt-2 w-72 rounded-md border border-gray-700 bg-[#39404b] p-3 shadow-lg text-sm font-normal">
+    <form method="get" action="{% url 'search' %}" class="flex gap-2">
+      <input type="hidden" name="media_type" value="{{ add_type }}">
+      <input x-ref="q" type="search" name="q" required placeholder="{% trans 'Title' %}" aria-label="{% trans 'Title' %}" class="min-w-0 flex-1 rounded-md bg-[#2a2f35] px-3 py-2 text-white">
+      <button class="rounded-md bg-indigo-600 px-3 py-2 text-white cursor-pointer">{% trans "Search" %}</button>
+    </form>
+    <a class="mt-2 block text-gray-300 hover:text-white hover:underline" href="{% url 'create_entry' %}?media_type={{ add_type }}">{% trans "Add by hand" %}</a>
+  </div>
+</div>

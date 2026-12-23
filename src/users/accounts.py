@@ -50,6 +50,25 @@ def set_rating_scale(request):
     return redirect("account")
 
 
+def avatar_bytes(upload):
+    """Return the upload cropped square as a small JPEG, or raise ValueError."""
+    try:
+        image = Image.open(upload)
+        image.load()
+        image = image.convert("RGB")
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as e:
+        msg = "That file is not an image I can read."
+        raise ValueError(msg) from e
+    side = min(image.size)
+    left, top = (image.width - side) // 2, (image.height - side) // 2
+    image = image.crop((left, top, left + side, top + side)).resize(
+        (AVATAR_PX, AVATAR_PX)
+    )
+    out = io.BytesIO()
+    image.save(out, "JPEG", quality=85)
+    return out.getvalue()
+
+
 @require_POST
 def upload_avatar(request):
     """Store a profile photo, cropped square and shrunk to a small JPEG."""
@@ -61,20 +80,10 @@ def upload_avatar(request):
         return redirect("account")
     else:
         try:
-            image = Image.open(upload)
-            image.load()
-            image = image.convert("RGB")
-        except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-            messages.error(request, "That file is not an image I can read.")
+            request.user.avatar = avatar_bytes(upload)
+        except ValueError as e:
+            messages.error(request, str(e))
             return redirect("account")
-        side = min(image.size)
-        left, top = (image.width - side) // 2, (image.height - side) // 2
-        image = image.crop((left, top, left + side, top + side)).resize(
-            (AVATAR_PX, AVATAR_PX)
-        )
-        out = io.BytesIO()
-        image.save(out, "JPEG", quality=85)
-        request.user.avatar = out.getvalue()
     request.user.save(update_fields=["avatar"])
     messages.success(request, "Profile photo updated.")
     return redirect("account")
@@ -97,6 +106,7 @@ def add_sub_account(request):
     """Create an account below yours. It has its own library, and you can switch in."""
     model = get_user_model()
     name = request.POST.get("username", "").strip()
+    # no password: a household profile, reachable only by switching into it
     password = request.POST.get("password", "")
     if request.user.is_demo:
         messages.error(request, "Not available for the demo account.")
@@ -104,12 +114,13 @@ def add_sub_account(request):
         messages.error(request, "Pick a username that is not taken.")
     else:
         try:
-            validate_password(password)
+            if password:
+                validate_password(password)
         except ValidationError as e:
             messages.error(request, " ".join(e.messages))
         else:
             model.objects.create_user(
-                username=name, password=password, parent=request.user
+                username=name, password=password or None, parent=request.user
             )
             messages.success(request, f"Account {name} added.")
     return redirect("account")

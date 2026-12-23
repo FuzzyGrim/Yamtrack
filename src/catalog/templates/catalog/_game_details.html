@@ -1,0 +1,30 @@
+<details class="rounded-lg bg-[#2c3136] p-4 text-sm" id="board-game" {% if work.boardgame or work.item.media_type == "boardgame" %}open{% endif %}>
+  <summary class="font-medium">Board game details</summary>
+  {% with b=work.boardgame %}
+  <form method="post" action="{% url 'ml_facets' work.id %}" class="flex flex-wrap gap-2 mt-2">{% csrf_token %}<input type="hidden" name="detail" value="boardgame">
+    <input name="min_players" inputmode="numeric" value="{{ b.min_players|default_if_none:'' }}" placeholder="Min players" aria-label="Minimum players" class="bg-[#23272b] rounded px-2 py-1 w-28">
+    <input name="max_players" inputmode="numeric" value="{{ b.max_players|default_if_none:'' }}" placeholder="Max players" aria-label="Maximum players" class="bg-[#23272b] rounded px-2 py-1 w-28">
+    <input name="minutes" inputmode="numeric" value="{{ b.minutes|default_if_none:'' }}" placeholder="Minutes" aria-label="Playing time in minutes" class="bg-[#23272b] rounded px-2 py-1 w-24">
+    <input name="min_age" inputmode="numeric" value="{{ b.min_age|default_if_none:'' }}" placeholder="Min age" aria-label="Minimum age" class="bg-[#23272b] rounded px-2 py-1 w-24">
+    <input name="designers" value="{{ b.designers }}" placeholder="Designers" aria-label="Designers" class="bg-[#23272b] rounded px-2 py-1">
+    <button class="bg-indigo-600 rounded px-3 py-1">Save</button>
+  </form>
+  {% endwith %}
+  {% if work.item.media_type == "boardgame" %}
+  <form method="post" action="{% url 'ml_facets' work.id %}" class="mt-2">{% csrf_token %}<input type="hidden" name="detail" value="fill_boardgame"><button class="text-indigo-400">Fill from BoardGameGeek</button></form>
+  {% endif %}
+</details>
+<details class="rounded-lg bg-[#2c3136] p-4 text-sm" id="visual-novel" {% if work.visual_novel %}open{% endif %}>
+  <summary class="font-medium">Visual novel details</summary>
+  {% with v=work.visual_novel %}
+  <form method="post" action="{% url 'ml_facets' work.id %}" class="flex flex-wrap gap-2 mt-2">{% csrf_token %}<input type="hidden" name="detail" value="visual_novel">
+    <input name="minutes" inputmode="numeric" value="{{ v.minutes|default_if_none:'' }}" placeholder="Length in minutes" aria-label="Length in minutes" class="bg-[#23272b] rounded px-2 py-1 w-40">
+    <input name="developers" value="{{ v.developers }}" placeholder="Developers" aria-label="Developers" class="bg-[#23272b] rounded px-2 py-1">
+    <button class="bg-indigo-600 rounded px-3 py-1">Save</button>
+  </form>
+  <form method="post" action="{% url 'ml_facets' work.id %}" class="flex flex-wrap gap-2 mt-2">{% csrf_token %}<input type="hidden" name="detail" value="fill_visual_novel">
+    <input name="vndb_id" value="{{ v.vndb_id }}" placeholder="VNDB id (optional)" aria-label="VNDB id" class="bg-[#23272b] rounded px-2 py-1 w-40">
+    <button class="text-indigo-400">Fill from VNDB</button>
+  </form>
+  {% endwith %}
+</details>

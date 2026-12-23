@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Achievements{% endblock title %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">Achievements</h1>
+  <p class="text-sm text-gray-400 mb-3">{{ unlocked }} of {{ total }} unlocked. Add them here, or fetch and import them on a game's page.</p>
+  <details class="text-sm mb-3"><summary class="cursor-pointer text-indigo-400">Add an achievement by hand</summary>{% include "gameplay/_achievement_form.html" with next="table" %}</details>
+  <div class="overflow-x-auto">
+    <table class="ml-table text-sm">
+      <thead><tr><th>Game</th><th>Achievement</th><th>Source</th><th>Rarity</th><th>Unlocked</th></tr></thead>
+      <tbody>
+        {% for a in page %}
+          <tr class="{% if not a.unlocked_at and a.source != 'manual' %}text-gray-500{% endif %}"><td><a class="hover:underline" href="{% url 'ml_work' a.work_id %}">{{ a.work.title }}</a></td><td>{% if a.image %}<img src="{{ a.image }}" alt="" loading="lazy" class="inline size-6 rounded object-cover mr-1">{% endif %}{{ a.name }}{% if a.source == "manual" %} <a class="text-indigo-400 hover:underline" href="{% url 'ml_work' a.work_id %}#achievements">Edit</a>{% endif %}</td><td>{{ a.source }}</td><td>{% if a.rarity is not None %}{{ a.rarity }}%{% endif %}</td><td>{{ a.unlocked_at|date:"j M Y" }}</td></tr>
+        {% empty %}<tr><td colspan="5" class="text-gray-500">No achievements yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page.has_other_pages %}<p class="text-sm mt-3">{% if page.has_previous %}<a class="text-indigo-400" href="?page={{ page.previous_page_number }}">Previous</a> {% endif %}Page {{ page.number }} of {{ page.paginator.num_pages }}{% if page.has_next %} <a class="text-indigo-400" href="?page={{ page.next_page_number }}">Next</a>{% endif %}</p>{% endif %}
+{% endblock content %}

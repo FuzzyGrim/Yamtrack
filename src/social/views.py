@@ -3,17 +3,27 @@
 import json
 
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import AnonymousUser
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from catalog.models import Work
 from ownership import standing
-from social import access, wants
-from social.models import Comment, Friendship, SharedPlan
+from social import access, privacy, wants
+from social.models import (
+    Comment,
+    FriendGroup,
+    Friendship,
+    Notification,
+    PlanRsvp,
+    SharedPlan,
+)
 
 
 def _try(request, call, *args, **kwargs):
@@ -35,8 +45,24 @@ def home(request):
         "friends": friends.select_related("from_user", "to_user"),
         "incoming": Friendship.objects.filter(to_user=user, status="pending"),
         "plans": access.plans_for(user),
+        "has_feed": bool(privacy.visible_fields(user, AnonymousUser())),
+        "unread": Notification.objects.filter(user=user, read=False).count(),
+        "groups": FriendGroup.objects.filter(owner=user).prefetch_related("members"),
+        "others": get_user_model()
+        .objects.filter(pk__in=access.friend_ids(user))
+        .order_by("username"),
     }
     return render(request, "social/home.html", context)
+
+
+@login_required
+def notifications(request):
+    """List what others did that concerns me; a post marks it all read."""
+    mine = Notification.objects.filter(user=request.user)
+    if request.method == "POST":
+        mine.filter(read=False).update(read=True)
+        return redirect("ml_notifications")
+    return render(request, "social/notifications.html", {"notifications": mine[:100]})
 
 
 @login_required
@@ -74,7 +100,9 @@ def plan_detail(request, plan_id):
         return redirect("ml_social")
     context = {
         "plan": plan,
-        "items": plan.items.select_related("work", "added_by"),
+        "items": access.ranked_items(plan),
+        "rsvps": plan.rsvps.select_related("user").order_by("user__username"),
+        "answers": PlanRsvp.Answer.choices,
         "members": plan.members.select_related("user"),
         "is_owner": plan.owner_id == request.user.id,
     }
@@ -107,8 +135,53 @@ def plan_item(request, plan_id):
     if request.POST.get("done"):
         plan.items.filter(pk=request.POST["done"]).update(done=True)
     else:
-        work = get_object_or_404(Work, pk=request.POST.get("work", 0))
-        access.add_item(request.user, plan, work, request.POST.get("note", "")[:200])
+        raw = request.POST.get("work", "")
+        work = get_object_or_404(Work, pk=raw if raw.isdecimal() else 0)
+        item = access.add_item(
+            request.user, plan, work, request.POST.get("note", "")[:200]
+        )
+        try:
+            day = parse_date(request.POST.get("planned_for", ""))
+        except ValueError:
+            day = None
+        if day:
+            plan.items.filter(pk=item.pk).update(planned_for=day)
+    return redirect("ml_plan", plan_id)
+
+
+@login_required
+@require_POST
+def plan_rsvp(request, plan_id):
+    """Say whether I am in."""
+    _try(
+        request,
+        access.set_rsvp,
+        request.user,
+        plan_id,
+        request.POST.get("answer", ""),
+    )
+    return redirect("ml_plan", plan_id)
+
+
+@login_required
+@require_POST
+def plan_vote(request, plan_id):
+    """Vote for a work, or take the vote back."""
+    item_id = request.POST.get("item", "")
+    if item_id.isdigit():
+        _try(request, access.toggle_vote, request.user, plan_id, item_id)
+    return redirect("ml_plan", plan_id)
+
+
+@login_required
+@require_POST
+def plan_together(request, plan_id):
+    """Log the work for everyone who is in."""
+    item_id = request.POST.get("item", "")
+    if item_id.isdigit():
+        count = _try(request, access.log_together, request.user, plan_id, item_id)
+        if count:
+            messages.success(request, f"Logged for {count} people.")
     return redirect("ml_plan", plan_id)
 
 
@@ -124,6 +197,9 @@ def work_comments(request, work_id):
             ).first()
         body = request.POST.get("body", "").strip()
         if body:
+            audience, group = privacy.parse_choice(
+                request.POST.get("visibility", "private")
+            )
             _try(
                 request,
                 access.add_comment,
@@ -131,7 +207,8 @@ def work_comments(request, work_id):
                 work,
                 body,
                 parent=parent,
-                visibility=request.POST.get("visibility", "private"),
+                visibility=audience,
+                group_id=group,
                 spoiler=bool(request.POST.get("spoiler")),
             )
         target = request.POST.get("next", "")
@@ -139,7 +216,15 @@ def work_comments(request, work_id):
             return redirect(target)
         return redirect("ml_comments", work_id)
     comments = access.visible_comments(request.user, work).select_related("author")
-    return render(request, "social/comments.html", {"work": work, "comments": comments})
+    return render(
+        request,
+        "social/comments.html",
+        {
+            "work": work,
+            "comments": comments,
+            "audiences": privacy.comment_choices(request.user),
+        },
+    )
 
 
 @login_required

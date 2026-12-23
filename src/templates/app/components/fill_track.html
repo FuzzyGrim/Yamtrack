@@ -20,13 +20,14 @@
     {{ form.source }}
     {{ form.media_id }}
     {{ form.season_number }}
+    {% if form.score_scale %}<input type="hidden" name="score_scale" value="{{ form.score_scale }}">{% endif %}
 
     {% with total_fields=form.fields|length %}
       {% if total_fields > 8 %}<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">{% endif %}
 
         {% for field in form %}
-          {% if field.name != 'notes' and field.name != 'instance_id' and field.name != 'media_type' and field.name != 'source' and field.name != 'media_id' and field.name != 'season_number' %}
-            <div class="mb-5 {% if field.name == 'status' and total_fields|divisibleby:2 %}sm:col-span-2{% endif %}">
+          {% if field.name != 'notes' and field.name != 'instance_id' and field.name != 'media_type' and field.name != 'source' and field.name != 'media_id' and field.name != 'season_number' and field.name != 'show_parts' %}
+            <div class="mb-5 {% if field.name == 'status' and total_fields|divisibleby:2 or field.name == 'start_date' or field.name == 'end_date' %}sm:col-span-2{% endif %}">
               <label class="block text-sm font-medium mb-1 text-gray-300"
                      for="{{ field.id_for_label }}">{{ field.label }}</label>
               <div class="relative">
@@ -49,6 +50,13 @@
                       {% include "app/icons/chevron-down.svg" with classes="w-3.5 h-3.5" %}
                     </button>
                   </div>
+                {% elif field.name == "start_date" or field.name == "end_date" %}
+                  <div class="flex items-center gap-2">
+                    {{ field|add_class:"w-full min-w-0 p-2 bg-[#39404b] rounded-md text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-[#4a9eff]" }}
+                    <button type="button" title="{% trans 'Clear this date' %}" aria-label="{% trans 'Clear this date' %}"
+                            class="shrink-0 px-3 py-2 rounded-md bg-[#39404b] border border-gray-600 text-gray-300 hover:text-white hover:bg-[#434b57] cursor-pointer"
+                            onclick="const i = document.getElementById('{{ field.id_for_label }}'); i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true}));">&times;</button>
+                  </div>
                 {% else %}
                   {{ field|add_class:"w-full p-2 bg-[#39404b] rounded-md text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-[#4a9eff]" }}
                 {% endif %}
@@ -60,6 +68,25 @@
         {% if total_fields > 8 %}</div>{% endif %}
     {% endwith %}
 
+    {# nothing is dated unless this is ticked or a date is typed #}
+    <input type="hidden" name="ask_today" value="1">
+    <label class="flex items-center gap-2 mb-5 text-sm text-gray-300">
+      <input type="checkbox" name="watched_today" value="1" class="accent-indigo-500">
+      {% with kind=form.media_type.value %}
+        {% if kind == "game" or kind == "boardgame" %}
+          {% trans "I played it today" %}
+        {% elif kind == "book" or kind == "manga" or kind == "comic" %}
+          {% trans "I read it today" %}
+        {% else %}
+          {% trans "I watched it today" %}
+        {% endif %}
+      {% endwith %}
+    </label>
+
+    {% if form.show_parts %}
+      <label class="flex items-center gap-2 mb-5 text-sm text-gray-300">{{ form.show_parts }} {{ form.show_parts.label }}</label>
+    {% endif %}
+
     {% if form.notes %}
       <div class="mb-5">
         <label class="block text-sm font-medium mb-1 text-gray-300"
@@ -67,6 +94,8 @@
         {{ form.notes|add_class:"w-full p-2 bg-[#39404b] rounded-md text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-[#4a9eff]" }}
       </div>
     {% endif %}
+
+    {% include "app/components/title_fields.html" with x=extras %}
 
     <div class="flex flex-row-reverse justify-between mt-6">
       <button type="submit"
@@ -85,4 +114,27 @@
               {% if not media %}disabled{% endif %}>{% trans "Delete" %}</button>
     </div>
   </form>
+  {% if media %}
+    <details class="mt-4 text-sm text-gray-300">
+      <summary class="cursor-pointer hover:text-white">{% trans "Name and duplicates" %}</summary>
+      <form method="post" action="{% url 'ml_item_rename' %}?next={{ return_url|urlencode }}" class="mt-3 flex gap-2">
+        {% csrf_token %}
+        <input type="hidden" name="item_id" value="{{ media.item.pk }}">
+        <input name="title" value="{{ media.item.title }}" aria-label="{% trans 'Name' %}" class="min-w-0 flex-1 p-2 bg-[#39404b] rounded-md text-white border border-gray-600">
+        <button class="shrink-0 px-3 py-2 rounded-md bg-indigo-600 text-white cursor-pointer">{% trans "Rename" %}</button>
+      </form>
+      {% if duplicates %}
+        <form method="post" action="{% url 'ml_item_merge' %}?next={{ return_url|urlencode }}" class="mt-3 flex gap-2"
+              onsubmit="return confirm('{% trans "Merge this entry into the chosen title? This cannot be undone." %}')">
+          {% csrf_token %}
+          <input type="hidden" name="item_id" value="{{ media.item.pk }}">
+          <select name="target" required aria-label="{% trans 'Merge into' %}" class="min-w-0 flex-1 p-2 bg-[#39404b] rounded-md text-white border border-gray-600">
+            <option value="">{% trans "Merge into" %}</option>
+            {% for other in duplicates %}<option value="{{ other.pk }}">{{ other.title }}</option>{% endfor %}
+          </select>
+          <button class="shrink-0 px-3 py-2 rounded-md bg-red-700 text-white cursor-pointer">{% trans "Merge" %}</button>
+        </form>
+      {% endif %}
+    </details>
+  {% endif %}
 </div>

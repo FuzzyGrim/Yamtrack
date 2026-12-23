@@ -52,7 +52,7 @@
         </div>
 
         <a class="p-3 text-sm bg-[#39404b] hover:bg-[#454d5a] rounded-md transition-colors"
-           href="{% url 'download_calendar' token=user.token %}">
+           href="{% url 'export_calendar' %}">
           {% include "app/icons/download.svg" with classes="w-4 h-4" %}
         </a>
       </div>
@@ -70,14 +70,9 @@
       {% include "app/icons/link.svg" with classes="w-5 h-5 text-indigo-400 mr-2" %}
       <h3 class="text-base font-medium">{% trans "Export link" %}</h3>
     </div>
-    <p class="text-gray-400 mb-4 text-sm">
-      {% trans "This link can be used to integrate your calendar into any of your calendar applications." %}
+    <p class="text-gray-400 text-sm">
+      {% trans "Subscribe from any calendar app with a private link that only reads your calendars." %}
+      <a class="text-indigo-400 hover:underline" href="{% url 'apikeys_settings' %}#calendar">{% trans "Create or revoke calendar links" %}</a>
     </p>
-    <div class="bg-[#262a2f] p-3 rounded-md mb-4">
-      <input readonly=""
-             class="w-full py-2 px-3 bg-[#262a2f] rounded-md text-gray-300 text-sm border-0 focus:ring-0 outline-none font-mono"
-             type="text"
-             value="{{ request.scheme }}://{{ request.get_host }}{% url 'download_calendar' token=user.token %}">
-    </div>
   </div>
 {% endblock content %}
