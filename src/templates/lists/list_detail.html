@@ -227,7 +227,7 @@
       </div>
     </div>
     {% if items %}
-      <div id="items-grid" class="media-grid" {% if can_drag %}data-drag-url="{% url 'list_order' custom_list.id %}" data-csrf="{{ csrf_token }}"{% endif %}>{% include "lists/components/media_grid.html" %}</div>
+      <div id="items-grid" class="media-grid ml-journal-grid" {% if can_drag %}data-drag-url="{% url 'list_order' custom_list.id %}" data-csrf="{{ csrf_token }}"{% endif %}>{% include "lists/components/media_grid.html" %}</div>
       {% if custom_list.ranked %}<script src="{% static 'js/drag-order.js' %}"></script>{% endif %}
     {% else %}
       <div class="flex flex-col items-center justify-center py-16 bg-[#2a2f35] rounded-lg">

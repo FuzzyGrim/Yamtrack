@@ -1,4 +1,4 @@
-{% load i18n humanize listens_tags %}
+{% load app_tags i18n humanize listens_tags %}
 <article id="journal-music-{{ entry.id }}" data-journal-entry-day="{{ day.day_iso }}"
          x-data="{ confirmOpen: false }"
          class="group relative flex gap-4 bg-[#2a2f35] rounded-xl p-4 ring-1 ring-white/5">
@@ -15,7 +15,7 @@
     </ul>
     {% for note in entry.music.notes %}
       <div id="journal-note-{{ note.pk }}" class="mt-2 flex items-start gap-2 rounded-lg bg-[#23272b] px-3 py-2 text-sm text-gray-200">
-        <div class="min-w-0 flex-1"><a class="font-medium hover:underline" href="{% url 'ml_track_page' user.username note.track_id %}">{{ note.track.title }}</a>{% if note.reaction %} <span class="text-indigo-300">{{ note.reaction }}</span>{% endif %}{% if note.text %}<p class="text-gray-300">{{ note.text }}</p>{% endif %}</div>
+        <div class="min-w-0 flex-1"><a class="font-medium hover:underline" href="{% url 'ml_track_page' user.username note.track_id %}">{{ note.track.title }}</a>{% if note.reaction %} <span class="text-indigo-300">{{ note.reaction }}</span>{% endif %}{% if note.text %}<p class="text-gray-300">{{ note.text|spoilers }}</p>{% endif %}</div>
         <button type="button" aria-label="{% trans 'Delete comment' %}" class="ml-icon-btn shrink-0"
                 hx-delete="{% url 'ml_note_remove' user.username note.pk %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
                 hx-target="#journal-note-{{ note.pk }}" hx-swap="outerHTML" hx-confirm="{% trans 'Delete this comment?' %}">{% include "app/icons/trashcan.svg" with classes="w-4 h-4" %}</button>

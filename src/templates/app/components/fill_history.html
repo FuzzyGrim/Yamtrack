@@ -23,7 +23,7 @@
                   hx-target="#history-{{ entry.id }}"
                   hx-swap="outerHTML">{% include "app/icons/trashcan.svg" with classes="w-5 h-5" %}</button>
         </div>
-        {% for change in entry.changes %}<p class="text-white">{{ change.description }}</p>{% endfor %}
+        {% for change in entry.changes %}<p class="text-white">{{ change.description|spoilers }}</p>{% endfor %}
       </li>
     {% empty %}
       <li class="bg-[#39404b] p-4 rounded-lg text-center text-gray-400">{% trans "You haven't started tracking it yet." %}</li>

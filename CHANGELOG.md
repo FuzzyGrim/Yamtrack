@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## Unreleased
+
+- A sync or repeated webhook no longer brings back what you deleted, restores a value you replaced, or counts one play twice.
+- Spoilers stay hidden in notes, comments and feeds; merging an entry no longer returns an error.
+- Long names no longer widen pages or split words on narrow screens.
+
 ## 0.11.0 - 2026-12-22
 
 TV, anime and films line up as one Watch family.

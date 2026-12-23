@@ -93,8 +93,8 @@
     </div>
   {% endif %}
   <div class="grid md:grid-cols-3 gap-4">
-    <section class="bg-[#2a2f35] rounded-xl p-4 ring-1 ring-white/5"><h2 class="font-bold mb-3">{% trans "Top artists" %}</h2><ol class="space-y-1">{% for a in artists %}<li class="flex justify-between"><span class="truncate">{{ a.artist }}</span><span class="text-gray-400">{{ a.n }}</span></li>{% endfor %}</ol></section>
-    <section class="bg-[#2a2f35] rounded-xl p-4 ring-1 ring-white/5"><h2 class="font-bold mb-3">{% trans "Top tracks" %}</h2><ol class="space-y-1">{% for t in tracks %}<li class="flex justify-between"><span class="truncate">{{ t.track }} <span class="text-gray-400">{{ t.artist }}</span></span><span class="text-gray-400">{{ t.n }}</span></li>{% endfor %}</ol></section>
-    <section class="bg-[#2a2f35] rounded-xl p-4 ring-1 ring-white/5"><h2 class="font-bold mb-3">{% trans "Top albums" %}</h2><ol class="space-y-1">{% for r in releases %}<li class="flex justify-between"><span class="truncate">{{ r.release }} <span class="text-gray-400">{{ r.artist }}</span></span><span class="text-gray-400">{{ r.n }}</span></li>{% endfor %}</ol></section>
+    <section class="min-w-0 bg-[#2a2f35] rounded-xl p-4 ring-1 ring-white/5"><h2 class="font-bold mb-3">{% trans "Top artists" %}</h2><ol class="space-y-1">{% for a in artists %}<li class="flex justify-between"><span class="min-w-0 truncate">{{ a.artist }}</span><span class="text-gray-400">{{ a.n }}</span></li>{% endfor %}</ol></section>
+    <section class="min-w-0 bg-[#2a2f35] rounded-xl p-4 ring-1 ring-white/5"><h2 class="font-bold mb-3">{% trans "Top tracks" %}</h2><ol class="space-y-1">{% for t in tracks %}<li class="flex justify-between"><span class="min-w-0 truncate">{{ t.track }} <span class="text-gray-400">{{ t.artist }}</span></span><span class="text-gray-400">{{ t.n }}</span></li>{% endfor %}</ol></section>
+    <section class="min-w-0 bg-[#2a2f35] rounded-xl p-4 ring-1 ring-white/5"><h2 class="font-bold mb-3">{% trans "Top albums" %}</h2><ol class="space-y-1">{% for r in releases %}<li class="flex justify-between"><span class="min-w-0 truncate">{{ r.release }} <span class="text-gray-400">{{ r.artist }}</span></span><span class="text-gray-400">{{ r.n }}</span></li>{% endfor %}</ol></section>
   </div>
 {% endblock content %}

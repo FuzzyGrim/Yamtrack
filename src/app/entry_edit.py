@@ -56,11 +56,18 @@ def _tracked(user, item):
     return item
 
 
+def _posted_item(request, field, **kwargs):
+    """Return the item a form field names; an empty or odd value is a 404."""
+    pk = request.POST.get(field, "")
+    if not pk.isdecimal():
+        msg = "No such title."
+        raise Http404(msg)
+    return get_object_or_404(Item, pk=pk, **kwargs)
+
+
 def _own(request):
     """Return the posted item, only if the user tracks it."""
-    return _tracked(
-        request.user, get_object_or_404(Item, pk=request.POST.get("item_id"))
-    )
+    return _tracked(request.user, _posted_item(request, "item_id"))
 
 
 @require_POST
@@ -121,9 +128,7 @@ def fold(user, source, target):
 def merge_entry(request):
     """Fold this entry into another title the user tracks."""
     source = _own(request)
-    target = get_object_or_404(
-        Item, pk=request.POST.get("target"), media_type=source.media_type
-    )
+    target = _posted_item(request, "target", media_type=source.media_type)
     if source.media_type in UNMERGEABLE or source.pk == target.pk:
         return HttpResponseForbidden("These cannot be merged.")
     fold(request.user, source, _tracked(request.user, target))

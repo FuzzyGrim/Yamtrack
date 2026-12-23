@@ -647,7 +647,7 @@
                       <div class="flex-1">
                         <p x-ref="notesText"
                            :class="isExpanded ? '' : 'line-clamp-2'"
-                           class="text-xs text-gray-300 italic">"{{ user_media.notes|linebreaksbr }}"</p>
+                           class="text-xs text-gray-300 italic">"{{ user_media.notes|spoilers|linebreaksbr }}"</p>
                         <button x-show="isClamped"
                                 @click="isExpanded = !isExpanded"
                                 class="text-indigo-400 hover:text-indigo-300 text-xs mt-1 focus:outline-none transition-colors cursor-pointer">
@@ -769,7 +769,7 @@
                         </p>
                         {% with watch=episode.history.0 %}
                           {% if watch.score is not None %}<p class="text-xs text-amber-300 mt-1 px-4">{% trans "Rating" %}: {{ watch.score|floatformat:"-1"|score_text:user }}</p>{% endif %}
-                          {% if watch.notes %}<p class="text-xs text-gray-300 italic mt-1 px-4">{{ watch.notes|linebreaksbr }}</p>{% endif %}
+                          {% if watch.notes %}<p class="text-xs text-gray-300 italic mt-1 px-4">{{ watch.notes|spoilers|linebreaksbr }}</p>{% endif %}
                           {% if watch.score is not None or watch.notes %}<p class="text-xs mt-1 px-4"><a class="ml-add" href="{% url 'share_card' 'episode' watch.id %}?download=1">{% trans "Download card" %}</a></p>{% endif %}
                         {% endwith %}
                       {% endif %}

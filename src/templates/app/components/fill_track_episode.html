@@ -54,7 +54,7 @@
                     {% endif %}
                   </div>
                   {% if entry.notes %}<p class="mt-1 text-xs text-gray-300 italic break-words line-clamp-3"
-   title="{{ entry.notes }}">"{{ entry.notes|linebreaksbr }}"</p>{% endif %}
+>"{{ entry.notes|spoilers|linebreaksbr }}"</p>{% endif %}
                 </div>
                 <form class="shrink-0"
                       hx-post="{% url 'media_delete' %}?next={{ request.path }}"
@@ -120,13 +120,13 @@
                  for="episode-score-{{ episode.episode_number }}">{% trans "Rating" %}</label>
           <input class="w-full p-3 bg-[#343a40] rounded-md text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-[#4a9eff]"
                  id="episode-score-{{ episode.episode_number }}"
-                 type="{% if user.rating_scale == 'thumbs' %}text{% else %}number{% endif %}"
+                 type="{% if request.user.rating_scale == 'thumbs' %}text{% else %}number{% endif %}"
                  name="score"
                  min="0"
-                 max="{{ user.rating_scale|score_top }}"
+                 max="{{ request.user.rating_scale|score_top }}"
                  step="0.1"
-                 placeholder="{% if user.rating_scale == 'thumbs' %}- + ++{% else %}0 - {{ user.rating_scale|score_top }}{% endif %}">
-          <input type="hidden" name="score_scale" value="{{ user.rating_scale }}">
+                 placeholder="{% if request.user.rating_scale == 'thumbs' %}- + ++{% else %}0 - {{ request.user.rating_scale|score_top }}{% endif %}">
+          <input type="hidden" name="score_scale" value="{{ request.user.rating_scale }}">
         </div>
 
         <div class="mt-4">

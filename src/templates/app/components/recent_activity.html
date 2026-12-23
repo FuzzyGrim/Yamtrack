@@ -19,9 +19,9 @@
             {% endif %}
             <span class="shrink-0 text-xs text-gray-500">{{ day.label }}</span>
           </div>
-          {% if entry.event %}<p class="text-gray-300">{{ entry.event.text }}{% if entry.event.words %}: {{ entry.event.words }}{% endif %}</p>{% endif %}
-          {% for change in entry.changes %}<p class="text-gray-300">{{ change.description }}</p>{% endfor %}
-          {% for note in entry.music.notes %}<p class="text-gray-300">{{ note.track.title }}: {{ note.reaction }} {{ note.text }}</p>{% endfor %}
+          {% if entry.event %}<p class="text-gray-300">{{ entry.event.text }}{% if entry.event.words %}: {{ entry.event.words|spoilers }}{% endif %}</p>{% endif %}
+          {% for change in entry.changes %}<p class="text-gray-300">{{ change.description|spoilers }}</p>{% endfor %}
+          {% for note in entry.music.notes %}<p class="text-gray-300">{{ note.track.title }}: {{ note.reaction }} {{ note.text|spoilers }}</p>{% endfor %}
         </li>
       {% endfor %}
     {% endfor %}

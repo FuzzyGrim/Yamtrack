@@ -78,9 +78,9 @@
       <ul class="flex flex-wrap gap-3 items-start">
         {% for a in attachments %}
           <li class="rounded-lg bg-[#2a2f35] p-3 max-w-sm">
-            {% if a.content_type|slice:":5" == "audio" %}<audio controls preload="none" src="{% url 'ml_attachment' a.id %}"></audio>{% if a.text %}<p class="text-gray-400 mt-1">{{ a.text }}</p>{% endif %}
-            {% elif a.content_type %}<a href="{% url 'ml_attachment' a.id %}"><img src="{% url 'ml_attachment' a.id %}" alt="{{ a.text|default:'Screenshot' }}" loading="lazy" class="rounded max-h-48"></a>{% if a.text %}<p class="text-gray-400 mt-1">{{ a.text }}</p>{% endif %}
-            {% else %}<blockquote class="italic whitespace-pre-line">{{ a.text }}</blockquote>{% endif %}
+            {% if a.content_type|slice:":5" == "audio" %}<audio controls preload="none" src="{% url 'ml_attachment' a.id %}"></audio>{% if a.text %}<p class="text-gray-400 mt-1">{{ a.text|spoilers }}</p>{% endif %}
+            {% elif a.content_type %}<a href="{% url 'ml_attachment' a.id %}"><img src="{% url 'ml_attachment' a.id %}" alt="{{ a.text|redact|default:'Screenshot' }}" loading="lazy" class="rounded max-h-48"></a>{% if a.text %}<p class="text-gray-400 mt-1">{{ a.text|spoilers }}</p>{% endif %}
+            {% else %}<blockquote class="italic whitespace-pre-line">{{ a.text|spoilers }}</blockquote>{% endif %}
             {% if own %}<form method="post" action="{% url 'ml_attachment_delete' a.id %}">{% csrf_token %}<button class="text-gray-400 hover:underline">{% trans "Delete" %}</button></form>{% endif %}
           </li>
         {% endfor %}

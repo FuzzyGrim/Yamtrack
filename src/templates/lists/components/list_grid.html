@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load app_tags i18n %}
 
 {% for custom_list in custom_lists %}
   <div class="bg-[#2a2f35] rounded-lg overflow-hidden hover:shadow-lg group"
@@ -18,7 +18,7 @@
               title="{% trans 'Edit List' %}">{% include "app/icons/horizontal-sliders.svg" with classes="w-4 h-4" %}</button>
       <div class="absolute bottom-4 left-4 flex flex-col items-start max-w-[calc(100%-2rem)]">
         <h3 class="text-xl font-semibold text-white mb-1 line-clamp-1 w-full">{{ custom_list.name }}</h3>
-        <p class="text-sm text-gray-200 line-clamp-2 w-full">{{ custom_list.description }}</p>
+        <p class="text-sm text-gray-200 line-clamp-2 w-full">{{ custom_list.description|spoilers }}</p>
       </div>
     </div>
     <div class="p-4">

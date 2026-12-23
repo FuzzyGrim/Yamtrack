@@ -25,7 +25,6 @@ TOP_RATED = 5
 IMPORT_MINUTES = 24 * 60
 # history_change_reason values that say where a total came from
 LIVE, IMPORTED = "live", "import"
-RATED = (MediaTypes.MOVIE.value, MediaTypes.TV.value, MediaTypes.ANIME.value)
 
 
 def start_of(period):
@@ -53,11 +52,9 @@ def _finished_q(media_type, model, start):
 
 
 def _top_rated(user, start, off):
-    """Return [(media_type, [media])], the best scored titles watched in the period."""
+    """Return [(media_type, [media])], the best scored titles finished in the period."""
     out = []
     for media_type, model in _models(user, off):
-        if media_type not in RATED:
-            continue
         rows = (
             model.objects.filter(user=user, score__isnull=False)
             .filter(**_finished_q(media_type, model, start))

@@ -11,10 +11,21 @@
 .text-pink-400 { color: #f472b6; }
 .w-72 { width: 18rem; }
 .w-80 { width: 20rem; }
+/* a long word or bare link wraps instead of widening its card or the page */
+body { overflow-wrap: break-word; }
+/* headings and links carry titles, which may be one unbroken string */
+h1, h2, h3, :where(a.font-semibold, a[class~="hover:underline"]) { overflow-wrap: anywhere; }
+/* a music table: the name wraps, the date beside it stays on one line */
+.mm-tracks td:first-child { overflow-wrap: anywhere; }
+.mm-tracks td:nth-child(2) { white-space: nowrap; }
+/* four columns do not fit a phone: scroll them rather than crush the names */
+.ml-listen-table { min-width: 36rem; }
 details > summary::-webkit-details-marker { display: none; }
 details[open] > summary > svg:last-child { transform: rotate(90deg); }
 details > summary > svg:last-child { transition: transform 0.15s; }
-@media (max-width: 640px) { .w-72, .w-80 { width: 100%; } }
+/* on a phone a field fills its row; a popup keeps its width, not that of its small button */
+@media (max-width: 640px) { .w-72:not(.absolute), .w-80 { width: 100%; } .w-72.absolute { max-width: calc(100vw - 8rem); } }
+select, input[type="file"] { max-width: 100%; min-width: 0; }
 .bg-\[\#3e454d\] { background-color: #3e454d; }
 .ml-scroll { overflow-x: auto; }
 .ml-table { width: 100%; border-collapse: collapse; }
@@ -162,7 +173,7 @@ form.htmx-request button, button.htmx-request { opacity: 0.5; pointer-events: no
 .ml-lib-game:hover { color: #fff; }
 .ml-lib-hide { position: absolute; top: 0.25rem; right: 0.25rem; }
 .ml-lib-name { font-size: 0.9rem; line-height: 1.2; margin-top: 0.4rem; overflow-wrap: break-word; word-break: normal; hyphens: none; }
-.ml-game-title { display: block; flex: 1 1 auto; min-width: min-content; font-size: 1.05rem; line-height: 1.25; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+.ml-game-title { display: block; flex: 1 1 10rem; min-width: min(10rem, 100%); font-size: 1.05rem; line-height: 1.25; overflow-wrap: break-word; word-break: normal; hyphens: none; }
 .ml-os { font-size: 0.65rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: #3e454d; color: #d1d5db; }
 .ml-md-code { background: #0c0c0d; border-radius: 0.5rem; padding: 0.6rem 0.8rem; font-size: 0.8rem; overflow-x: auto; white-space: pre; margin: 0.5rem 0; }
 pre.mermaid { background: #0c0c0d; border-radius: 0.5rem; padding: 0.8rem; overflow-x: auto; margin: 0.5rem 0; text-align: center; }
@@ -439,6 +450,8 @@ html[data-lowdata] img.lazyload, html[data-lowdata] img[loading="lazy"] { displa
 main select { max-width: 100%; }
 @media (max-width: 640px) {
   .media-grid { grid-template-columns: minmax(0, 1fr); }
+  /* half the side padding, so a card keeps room for whole words */
+  main > .container { padding-left: 1rem; padding-right: 1rem; }
   /* a phone shows several cards per screen, not one */
   .ml-journal-grid .ml-journal-poster { width: 4.5rem; }
   .ml-journal-grid .ml-snip-text { max-height: 2.7rem; }

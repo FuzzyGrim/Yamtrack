@@ -2243,6 +2243,9 @@
   .placeholder-gray-500::placeholder {
     color: var(--color-gray-500);
   }
+  .accent-indigo-500 {
+    accent-color: var(--color-indigo-500);
+  }
   .scheme-dark {
     color-scheme: dark;
   }
@@ -2852,9 +2855,6 @@
     }
     .sm\:px-4 {
       padding-inline: calc(var(--spacing) * 4);
-    }
-    .sm\:whitespace-normal {
-      white-space: normal;
     }
   }
   @media (width >= 48rem) {

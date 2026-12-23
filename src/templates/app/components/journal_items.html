@@ -14,7 +14,7 @@
       <article class="bg-[#2a2f35] rounded-xl p-3 ring-1 ring-white/5 text-sm">
         <a href="{{ entry.event.url }}" class="font-semibold text-white hover:text-indigo-400">{{ entry.event.title }}</a>
         <p class="text-gray-400">{{ entry.event.text }}</p>
-        {% if entry.event.words %}<p class="mt-1 text-gray-200">{{ entry.event.words }}</p>{% endif %}
+        {% if entry.event.words %}<p class="mt-1 text-gray-200">{{ entry.event.words|spoilers }}</p>{% endif %}
       </article>
     {% elif entry.music %}
       {% include "app/components/journal_music.html" %}
@@ -45,7 +45,7 @@
           <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>{{ entry.media_type|media_type_readable }}</span>
           {% include "app/components/journal_kind.html" with kind=entry.kind %}
         </span>
-        {% for change in entry.changes %}<p class="mt-1 text-sm text-gray-200">{{ change.description }}</p>{% endfor %}
+        {% for change in entry.changes %}<p class="mt-1 text-sm text-gray-200">{{ change.description|spoilers }}</p>{% endfor %}
         <time class="mt-auto self-end pt-2 text-xs text-gray-500"
               title="{{ entry.date|datetime_format:user }}">{{ entry.date|naturaltime }}</time>
       </div>
@@ -61,7 +61,7 @@
           <p class="text-sm text-gray-400 mb-6">
             {% trans "This removes" %} “
             {% for change in entry.changes %}
-              {{ change.description }}
+              {{ change.description|spoilers }}
               {% if not forloop.last %},{% endif %}
             {% endfor %}
             ” {% blocktrans with item=entry.item %}for {{ item }} from your history. This can't be undone.{% endblocktrans %}

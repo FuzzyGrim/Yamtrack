@@ -244,7 +244,7 @@
 
       {# Watch Provider Region #}
       <div class="mb-5">
-        <div class="flex items-center justify-between p-3 bg-[#39404b] rounded-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-[#39404b] rounded-md">
           <div class="flex-1">
             <div class="flex items-center text-gray-200 mb-1">
               {% include "app/icons/globe.svg" with classes="w-5 h-5 mr-2" %}
@@ -255,7 +255,7 @@
             </p>
           </div>
           <select name="watch_provider_region"
-                  class="ml-4 p-2 bg-[#39404b] rounded-md text-white text-sm border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                  class="p-2 bg-[#39404b] rounded-md text-white text-sm border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-400">
             {% for choice in watch_provider_choices %}
               <option value="{{ choice.0 }}"
                       {% if user.watch_provider_region == choice.0 %}selected{% endif %}>{{ choice.1 }}</option>
@@ -349,7 +349,7 @@
           <p class="text-sm font-medium text-gray-200 mb-1">{% trans "Search source tried first" %}</p>
           <p class="text-xs text-gray-400 mb-3">{% trans "If it fails or finds nothing, the other sources are tried in turn. You can still switch source on the search page." %}</p>
           {% for media_type, label, choices, then in source_choices %}
-            <label class="flex items-center justify-between gap-3 text-sm text-gray-200 mb-2">
+            <label class="flex flex-wrap items-center justify-between gap-3 text-sm text-gray-200 mb-2">
               {{ label }}
               <select name="source_{{ media_type }}"
                       class="w-56 shrink-0 p-2 bg-[#39404b] rounded-md text-white text-sm border border-gray-600">
@@ -360,7 +360,7 @@
               </select>
             </label>
             {% if then %}
-              <label class="flex items-center justify-between gap-3 text-sm text-gray-400 mb-2">
+              <label class="flex flex-wrap items-center justify-between gap-3 text-sm text-gray-400 mb-2">
                 {% blocktrans %}{{ label }}, then{% endblocktrans %}
                 <select name="then_{{ media_type }}"
                         class="w-56 shrink-0 p-2 bg-[#39404b] rounded-md text-white text-sm border border-gray-600">
