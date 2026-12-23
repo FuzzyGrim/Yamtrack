@@ -58,6 +58,8 @@ def process_items(items_to_process):
 def save_events(events_bulk):
     """Save events in bulk with proper conflict handling."""
     items_updated = set()
+    # a provider can list one number twice, which would fail the whole insert
+    events_bulk = list({(e.item.id, e.content_number): e for e in events_bulk}.values())
 
     existing_events = Event.objects.filter(
         item__in=[event.item for event in events_bulk],

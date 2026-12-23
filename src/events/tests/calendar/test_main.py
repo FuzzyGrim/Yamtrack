@@ -162,6 +162,15 @@ class CalendarMainTests(CalendarFixturesMixin, TestCase):
             updated_datetime,
         )
 
+    def test_save_events_takes_a_number_listed_twice(self):
+        """One repeated number from a provider must not lose the whole refresh."""
+        event = Event(item=self.movie_item, content_number=1, datetime=timezone.now())
+        again = Event(item=self.movie_item, content_number=1, datetime=timezone.now())
+
+        save_events([event, again])
+
+        self.assertEqual(Event.objects.filter(item=self.movie_item).count(), 1)
+
     def test_cleanup_invalid_events_removes_missing_numbered_events(self):
         """Stale numbered events should be removed after a refresh."""
         kept_datetime = timezone.now()
