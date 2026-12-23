@@ -126,9 +126,6 @@ urlpatterns = [
         views.update_media_score,
         name="update_media_score",
     ),
-    # Below update-score/game/<id>, which this pattern would otherwise swallow.
-    path("<str:username>/game/<int:item_id>", public.game, name="public_game"),
-    path("<str:username>/title/<int:item_id>", public.game, name="public_title"),
     path(
         "details/sync/<source:source>/<media_type:media_type>/<str:media_id>",
         views.sync_metadata,
@@ -210,4 +207,7 @@ urlpatterns = [
     # The old timeline of edits and watched items; kept, just not in the menu.
     path("journal/feed", views.journal, name="journal"),
     path("serviceworker.js", views.service_worker, name="service_worker"),
+    # Last: a leading username would otherwise swallow progress_edit/game/<id>.
+    path("<str:username>/game/<int:item_id>", public.game, name="public_game"),
+    path("<str:username>/title/<int:item_id>", public.game, name="public_title"),
 ]

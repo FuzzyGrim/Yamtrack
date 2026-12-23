@@ -373,7 +373,7 @@
           </div>
 
           {# Sync metadata #}
-          <button type="button"
+          {% if media.source != "manual" %}<button type="button"
                   title="{% trans 'Sync metadata with provider' %}"
                   class="w-full flex items-center gap-x-3 px-4 py-3 text-sm text-gray-200 hover:bg-[#343a40] transition-colors duration-200 cursor-pointer disabled:opacity-75"
                   hx-post="{% media_view_url 'sync_metadata' media %}"
@@ -390,7 +390,7 @@
               </span>
             </span>
             <span class="font-medium">{% trans "Sync metadata" %}</span>
-          </button>
+          </button>{% endif %}
         </div>
 
         {# Media Details #}

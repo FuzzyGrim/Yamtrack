@@ -9,7 +9,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.core.paginator import Paginator
-from django.db.models import Count, Prefetch, prefetch_related_objects
+from django.db.models import Count, Prefetch, Q, prefetch_related_objects
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -1255,9 +1255,14 @@ def delete_history_record(request, media_type, history_id):
             model_name=f"historical{media_type.lower()}",
         )
 
+        # a sync or import writes entries with no author; they are yours all the
+        # same when the title they describe is
+        owner = "related_season__user" if media_type == "episode" else "user"
+        model = apps.get_model(app_label="app", model_name=media_type.lower())
+        mine = model.objects.filter(**{owner: request.user}).values("pk")
         historical_model.objects.get(
+            Q(history_user=request.user) | Q(history_user=None, id__in=mine),
             history_id=history_id,
-            history_user=request.user,
         ).delete()
 
         logger.info(
