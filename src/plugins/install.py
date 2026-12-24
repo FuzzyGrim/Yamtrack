@@ -1,10 +1,13 @@
 """Install a signed plugin zip from an https address."""
 
 import io
+import ipaddress
 import shutil
+import socket
 import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
+from urllib.parse import urlparse
 
 import requests
 from django.conf import settings
@@ -23,11 +26,24 @@ class InstallError(Exception):
     """Why a plugin was not installed."""
 
 
+def _require_public(url):
+    """Refuse an address that points into this host or its private network."""
+    host = urlparse(url).hostname or ""
+    try:
+        found = {info[4][0] for info in socket.getaddrinfo(host, 443)}
+    except (OSError, ValueError):
+        return  # unresolvable: the request itself reports the failure
+    if any(not ipaddress.ip_address(a).is_global for a in found):
+        msg = "The address is not on the public internet"
+        raise InstallError(msg)
+
+
 def download(url, get=requests.get):
     """Return the bytes at an https address, refusing anything large."""
     if not url.startswith("https://"):
         msg = "Only https addresses are allowed"
         raise InstallError(msg)
+    _require_public(url)
     try:
         response = get(url, stream=True, timeout=TIMEOUT)
         response.raise_for_status()
