@@ -1,6 +1,7 @@
 """Import reports, undo, and rating what was imported."""
 
 from datetime import datetime, time
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
@@ -116,7 +117,9 @@ def triage(request):
         if name in importrun.MODELS and pk.isdigit():
             media = get_object_or_404(importrun.live(name, request.user), pk=pk)
             _rate(media, name, request.POST)
-        return redirect(f"{request.path}?run={run_id}&at={at}")
+        response = redirect("import_triage")
+        response["Location"] += "?" + urlencode({"run": run_id, "at": at})
+        return response
     rows = _queue(request.user, run_id)
     name, media = rows[at] if at < len(rows) else (None, None)
     return render(

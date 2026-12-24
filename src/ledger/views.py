@@ -2,7 +2,7 @@
 
 import logging
 import zipfile
-from urllib.parse import quote
+from urllib.parse import urlencode
 
 import requests
 from django.conf import settings
@@ -358,7 +358,9 @@ def library_hide_store(request):
     store = request.POST.get("store", "")
     hide = request.POST.get("action") == "hide"
     Entitlement.objects.filter(user=request.user, store=store).update(hidden=hide)
-    return redirect(f"{reverse('ml_library')}?store={quote(store)}")
+    response = redirect("ml_library")
+    response["Location"] += "?" + urlencode({"store": store})
+    return response
 
 
 def _next(request):

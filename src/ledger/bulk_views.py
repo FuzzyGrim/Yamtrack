@@ -58,7 +58,9 @@ def bulk(request):
         except plans.PlanError as e:
             messages.error(request, str(e))
             return redirect("ml_bulk")
-        return redirect(f"{request.path}?plan={plan.pk}")
+        response = redirect("ml_bulk")
+        response["Location"] += "?" + urlencode({"plan": plan.pk})
+        return response
     plan_id = request.GET.get("plan", "")
     plan = get_object_or_404(Plan, pk=plan_id, user=user) if plan_id.isdigit() else None
     return render(
