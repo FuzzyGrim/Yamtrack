@@ -105,7 +105,9 @@ class SyncMetadataViewTests(TestCase):
         self.assertEqual(response.status_code, 204)
         self.assertEqual(response["HX-Redirect"], "/details/movie/tmdb/1/?x=1")
 
-    def test_sync_rejects_an_external_next_url(self, mock_metadata, _mock_fetch_releases):
+    def test_sync_rejects_an_external_next_url(
+        self, mock_metadata, _mock_fetch_releases
+    ):
         """A next value pointing at another site must not be sent back."""
         mock_metadata.return_value = {
             "title": "New title",
@@ -134,4 +136,5 @@ class SyncMetadataViewTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 400)
+        mock_metadata.assert_not_called()
         self.assertEqual(response["HX-Redirect"], "/")
