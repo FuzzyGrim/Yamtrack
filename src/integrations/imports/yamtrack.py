@@ -119,6 +119,7 @@ class YamtrackImporter:
         self._reopen_existing_shows()
 
         helpers.cleanup_existing_media(self.to_delete, self.user)
+        self._add_missing_parents()
         helpers.bulk_create_media(self.bulk_media, self.user)
         helpers.bulk_update_media(
             self.to_update,
@@ -348,6 +349,91 @@ class YamtrackImporter:
                     and helpers.reopen_status(media)
                 ):
                     self.to_update[key[0]][media.pk] = media
+
+    def _add_missing_parents(self):
+        """Add the shows and seasons missing for the file's seasons and episodes.
+
+        Called after the overwrite cleanup, so deleted media counts as missing.
+        Rows whose show or season can't be added are skipped with a warning.
+        """
+        shows = {
+            (tv.item.source, str(tv.item.media_id))
+            for tv in [
+                *app.models.TV.objects.filter(user=self.user).select_related("item"),
+                *self.bulk_media.get(MediaTypes.TV.value, []),
+            ]
+        }
+        seasons = set(helpers.get_existing_seasons(self.user))
+        seasons.update(
+            (
+                season.item.source,
+                str(season.item.media_id),
+                season.item.season_number,
+            )
+            for season in self.bulk_media.get(MediaTypes.SEASON.value, [])
+        )
+
+        for media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
+            children = []
+            for child in self.bulk_media.pop(media_type, []):
+                item = child.item
+                show_key = (item.source, str(item.media_id))
+                season_key = (*show_key, item.season_number)
+
+                if show_key not in shows:
+                    if not self._add_parent(MediaTypes.TV.value, child):
+                        continue
+                    shows.add(show_key)
+
+                if media_type == MediaTypes.EPISODE.value and season_key not in seasons:
+                    if not self._add_parent(MediaTypes.SEASON.value, child):
+                        continue
+                    seasons.add(season_key)
+
+                children.append(child)
+
+            if children:
+                self.bulk_media[media_type] = children
+
+        # Media is created in this order, so shows go before seasons and episodes
+        for media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
+            if media_type in self.bulk_media:
+                self.bulk_media[media_type] = self.bulk_media.pop(media_type)
+
+    def _add_parent(self, media_type, child):
+        """Add the show or season of a row, return whether it could be added."""
+        item = child.item
+        row = {
+            "media_id": str(item.media_id),
+            "source": item.source,
+            "media_type": media_type,
+            "title": item.title,
+            "image": "",  # fetched from the provider, along with its title
+            "season_number": (
+                str(item.season_number) if media_type == MediaTypes.SEASON.value else ""
+            ),
+            "episode_number": "",
+            "score": "",
+            "progress": "",
+            "status": Status.IN_PROGRESS.value,
+            "notes": "",
+            "progressed_at": str(getattr(child, "_history_date", "") or ""),
+        }
+
+        try:
+            self._process_row(row)
+        except services.ProviderAPIError as error:
+            error_msg = _(
+                "Error processing entry with ID %(media_id)s "
+                "(%(media_type)s): %(error)s"
+            ) % {
+                "media_id": row["media_id"],
+                "media_type": app_tags.media_type_readable(media_type),
+                "error": error,
+            }
+            self.warnings.append(error_msg)
+            return False
+        return True
 
     def _handle_missing_metadata(self, row, media_type, season_number, episode_number):
         """Handle missing metadata by fetching from provider."""

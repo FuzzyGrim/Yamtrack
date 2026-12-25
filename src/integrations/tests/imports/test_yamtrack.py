@@ -20,6 +20,7 @@ from app.models import (
     Sources,
     Status,
 )
+from app.providers import services
 from integrations.imports import (
     yamtrack,
 )
@@ -632,6 +633,111 @@ class ImportYamtrackNewMode(TestCase):
 
         movie = Movie.objects.get(user=self.user)
         self.assertEqual(movie.status, Status.PLANNING.value)
+
+    def test_episode_without_show_and_season_rows(self):
+        """The show and season missing for an episode are created."""
+        rows = (
+            self.row(
+                MediaTypes.EPISODE.value,
+                title="",
+                image="",
+                season_number=7,
+                episode_number=7,
+                end_date="2026-09-27 19:59:53+00:00",
+            ),
+        )
+        _, warnings = self.run_import(*rows)
+
+        self.assertEqual(warnings, "")
+        tv = TV.objects.get(user=self.user)
+        season = Season.objects.get(user=self.user)
+        self.assertEqual(tv.item.title, "Friends")
+        self.assertEqual(tv.status, Status.IN_PROGRESS.value)
+        self.assertEqual(season.related_tv, tv)
+        self.assertEqual(season.item.season_number, 7)
+        self.assertEqual(season.status, Status.IN_PROGRESS.value)
+        self.assertEqual(season.episodes.get().item.episode_number, 7)
+        self.assertEqual(
+            season.history.get().history_date,
+            datetime(2026, 9, 27, 19, 59, 53, tzinfo=UTC),
+        )
+
+    def test_episode_of_missing_season_added_to_existing_show(self):
+        """Only the missing season is created for a show already in Yamtrack."""
+        self.create_show(Status.IN_PROGRESS.value, [])
+
+        self.run_import(
+            self.row(MediaTypes.EPISODE.value, season_number=2, episode_number=1),
+        )
+
+        tv = TV.objects.get(user=self.user)
+        season = Season.objects.get(user=self.user, item__season_number=2)
+        self.assertEqual(season.related_tv, tv)
+        self.assertEqual(season.episodes.count(), 1)
+
+    def test_season_without_show_row(self):
+        """The show missing for a season is created."""
+        self.run_import(
+            self.row(
+                MediaTypes.SEASON.value,
+                season_number=1,
+                status=Status.COMPLETED.value,
+            ),
+        )
+
+        season = Season.objects.get(user=self.user)
+        self.assertEqual(season.status, Status.COMPLETED.value)
+        self.assertEqual(season.related_tv, TV.objects.get(user=self.user))
+
+    def test_episode_row_before_season_row(self):
+        """The season row is used even if it comes after its episodes."""
+        self.run_import(
+            self.row(MediaTypes.EPISODE.value, season_number=1, episode_number=1),
+            self.row(
+                MediaTypes.SEASON.value,
+                season_number=1,
+                status=Status.PAUSED.value,
+            ),
+        )
+
+        season = Season.objects.get(user=self.user)
+        self.assertEqual(season.status, Status.PAUSED.value)
+        self.assertEqual(season.episodes.count(), 1)
+
+    def test_missing_show_created_before_seasons_of_existing_show(self):
+        """A new show is created before any season, even one of another show."""
+        self.create_show(Status.IN_PROGRESS.value, [])
+
+        self.run_import(
+            self.row(
+                MediaTypes.SEASON.value,
+                season_number=2,
+                status=Status.PLANNING.value,
+            ),
+            self.row(
+                MediaTypes.EPISODE.value,
+                "1396",
+                season_number=1,
+                episode_number=1,
+            ),
+        )
+
+        self.assertEqual(TV.objects.filter(user=self.user).count(), 2)
+        self.assertEqual(Season.objects.filter(user=self.user).count(), 3)
+        self.assertEqual(Episode.objects.get().related_season.item.media_id, "1396")
+
+    def test_episode_skipped_if_show_cannot_be_fetched(self):
+        """An episode is skipped with a warning if its show can't be fetched."""
+        error = services.ProviderAPIError(Sources.TMDB.value, Exception("Down"))
+        with patch.object(services, "get_media_metadata", side_effect=error):
+            _, warnings = self.run_import(
+                self.row(MediaTypes.EPISODE.value, season_number=1, episode_number=1),
+                self.row(MediaTypes.MOVIE.value, "10494", status="Completed"),
+            )
+
+        self.assertIn("1668", warnings)
+        self.assertEqual(Episode.objects.count(), 0)
+        self.assertEqual(Movie.objects.filter(user=self.user).count(), 1)
 
 
 class ImportYamtrackShowAdultTitles(TestCase):
