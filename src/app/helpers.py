@@ -102,6 +102,17 @@ def minutes_to_hhmm(total_minutes):
     return f"{hours}h {minutes:02d}min"
 
 
+def safe_next_url(next_url, default="/"):
+    """Return next_url if it stays on this site, otherwise default.
+
+    Used for redirect targets that come from the request, so a crafted
+    value cannot send the browser to another site.
+    """
+    if next_url and url_has_allowed_host_and_scheme(next_url, None):
+        return next_url
+    return default
+
+
 def redirect_back(request):
     """Redirect to the previous page, removing the 'page' parameter if present.
 
