@@ -264,6 +264,7 @@ class ImportTrakt(TestCase):
                 },
             ],
             [],  # Empty comments
+            [],  # Empty dropped shows
         ]
 
         mock_make_request.return_value = []
@@ -329,8 +330,8 @@ class ImportTrakt(TestCase):
         )
 
 
-class ImportTraktNewMode(TestCase):
-    """Test that "new" mode only imports what is missing from Yamtrack."""
+class TraktImportNewModeTestCase(TestCase):
+    """Helpers shared by the Trakt import tests in "new" mode."""
 
     MOVIE = {"title": "Test Movie", "ids": {"tmdb": 67890}}
     SHOW = {"title": "Test Show", "ids": {"tmdb": 12345}}
@@ -377,6 +378,10 @@ class ImportTraktNewMode(TestCase):
             "last_episode_season": self.last_episode_season,
             "max_progress": 2,
         }
+
+
+class ImportTraktNewMode(TraktImportNewModeTestCase):
+    """Test that "new" mode only imports what is missing from Yamtrack."""
 
     def run_import(self, history=(), watchlist=(), ratings=()):
         """Run a Trakt import in "new" mode, history is given newest first."""
@@ -588,6 +593,151 @@ class ImportTraktNewMode(TestCase):
         self.run_import(history=history, ratings=[rating(9)])
         self.assertEqual(Movie.objects.get(user=self.user).score, 5)
         self.assertEqual(Movie.objects.filter(user=self.user).count(), 1)
+
+
+class ImportTraktDroppedShows(TraktImportNewModeTestCase):
+    """Test the dropped shows an OAuth import reads from Trakt."""
+
+    def run_import(
+        self,
+        history=(),
+        dropped=(),
+        token="refresh_token",
+        mode="new",
+    ):
+        """Run a Trakt import, OAuth when a token is given."""
+
+        def make_api_request(url):  # noqa: ARG001
+            return []
+
+        with (
+            patch.object(
+                TraktImporter,
+                "_get_paginated_data",
+                side_effect=[list(history), [], list(dropped)],
+            ),
+            patch.object(
+                TraktImporter,
+                "_make_api_request",
+                side_effect=make_api_request,
+            ),
+            patch.object(TraktImporter, "_get_metadata", side_effect=self.get_metadata),
+        ):
+            return importer(token, self.user, mode, "public_user")
+
+    def dropped_entry(self, show=None):
+        """Return an entry of the Trakt hidden dropped list."""
+        return {
+            "hidden_at": "2023-02-01T10:00:00.000Z",
+            "type": "show",
+            "show": show or self.SHOW,
+        }
+
+    def test_dropped_show_is_not_in_progress(self):
+        """A show dropped in Trakt is imported as dropped, its season too."""
+        self.run_import(
+            history=[self.episode_watch(1, "2023-01-01T10:00:00.000Z")],
+            dropped=[self.dropped_entry()],
+        )
+
+        self.assertEqual(TV.objects.get(user=self.user).status, Status.DROPPED.value)
+        self.assertEqual(Season.objects.get(user=self.user).status, Status.DROPPED.value)
+        self.assertEqual(
+            Episode.objects.filter(related_season__user=self.user).count(),
+            1,
+        )
+
+    def test_dropped_show_after_finale_is_dropped(self):
+        """A show dropped after its last episode is dropped, not completed."""
+        history = [
+            self.episode_watch(2, "2023-01-02T10:00:00.000Z"),
+            self.episode_watch(1, "2023-01-01T10:00:00.000Z"),
+        ]
+        self.run_import(history=history, dropped=[self.dropped_entry()])
+
+        self.assertEqual(TV.objects.get(user=self.user).status, Status.DROPPED.value)
+        self.assertEqual(
+            Season.objects.get(user=self.user).status,
+            Status.COMPLETED.value,
+        )
+
+    def test_dropped_existing_show_is_dropped(self):
+        """An existing in-progress show becomes dropped on the next import."""
+        history = [self.episode_watch(1, "2023-01-01T10:00:00.000Z")]
+        self.run_import(history=history)
+        self.assertEqual(
+            TV.objects.get(user=self.user).status,
+            Status.IN_PROGRESS.value,
+        )
+
+        self.run_import(history=history, dropped=[self.dropped_entry()])
+
+        self.assertEqual(TV.objects.get(user=self.user).status, Status.DROPPED.value)
+        self.assertEqual(Season.objects.get(user=self.user).status, Status.DROPPED.value)
+
+    def test_dropped_show_keeps_paused_status(self):
+        """A show paused in Yamtrack stays paused when Trakt lists it dropped."""
+        history = [self.episode_watch(1, "2023-01-01T10:00:00.000Z")]
+        self.run_import(history=history)
+        TV.objects.filter(user=self.user).update(status=Status.PAUSED.value)
+        Season.objects.filter(user=self.user).update(status=Status.PAUSED.value)
+
+        self.run_import(history=history, dropped=[self.dropped_entry()])
+
+        self.assertEqual(TV.objects.get(user=self.user).status, Status.PAUSED.value)
+        self.assertEqual(Season.objects.get(user=self.user).status, Status.PAUSED.value)
+
+    def test_bare_show_entry_is_dropped(self):
+        """An entry holding the show itself, without the show key, is read."""
+        self.run_import(
+            history=[self.episode_watch(1, "2023-01-01T10:00:00.000Z")],
+            dropped=[self.SHOW],
+        )
+
+        self.assertEqual(TV.objects.get(user=self.user).status, Status.DROPPED.value)
+
+    def test_public_import_reads_no_dropped_list(self):
+        """A public import has no OAuth token, so it never asks for the list."""
+        with patch.object(
+            TraktImporter,
+            "_get_paginated_data",
+            side_effect=[[self.episode_watch(1, "2023-01-01T10:00:00.000Z")], []],
+        ) as mock_get_paginated:
+            with (
+                patch.object(TraktImporter, "_make_api_request", return_value=[]),
+                patch.object(
+                    TraktImporter,
+                    "_get_metadata",
+                    side_effect=self.get_metadata,
+                ),
+            ):
+                importer(None, self.user, "new", "public_user")
+
+        urls = [call.args[0] for call in mock_get_paginated.call_args_list]
+        self.assertEqual(len(urls), 2)
+        self.assertFalse(any(url.endswith("/hidden/dropped") for url in urls))
+        self.assertEqual(
+            TV.objects.get(user=self.user).status,
+            Status.IN_PROGRESS.value,
+        )
+
+    def test_zero_max_progress_does_not_complete(self):
+        """A season without a known episode count never completes the show."""
+        trakt_importer = TraktImporter("test", self.user, "new")
+        season = Season(user=self.user, status=Status.IN_PROGRESS.value)
+        tv = TV(user=self.user, status=Status.IN_PROGRESS.value)
+
+        trakt_importer._update_completion_status(
+            season,
+            tv,
+            1,
+            1,
+            {"episodes": [], "max_progress": 0},
+            {"last_episode_season": 1},
+        )
+
+        self.assertEqual(season.status, Status.IN_PROGRESS.value)
+        self.assertEqual(tv.status, Status.IN_PROGRESS.value)
 
 
 def build_archive(files, prefix=""):

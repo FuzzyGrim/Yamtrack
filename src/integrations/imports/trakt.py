@@ -213,6 +213,9 @@ class TraktImporter:
         self.user_base_url = f"{TRAKT_API_BASE_URL}/users/{username}"
         self.warnings = []
 
+        # TMDB IDs of the shows the user dropped in Trakt
+        self.dropped_shows = set()
+
         # Track existing media to handle "new" mode correctly
         self.existing_media = helpers.get_existing_media(user)
 
@@ -247,6 +250,7 @@ class TraktImporter:
         self.process_watchlist()
         self.process_ratings()
         self.process_comments()
+        self.process_dropped_shows()
 
         helpers.cleanup_existing_media(self.to_delete, self.user)
         helpers.bulk_create_media(self.bulk_media, self.user)
@@ -362,6 +366,83 @@ class TraktImporter:
             except Exception as e:
                 msg = _("Error processing history entry: %(entry)s") % {"entry": entry}
                 raise MediaImportUnexpectedError(msg) from e
+
+    def process_dropped_shows(self):
+        """Give the shows dropped in Trakt the dropped status in Yamtrack.
+
+        Trakt keeps dropped shows in the authenticated user's hidden items, so
+        the list is only readable with OAuth and the export archive has no file
+        for it. A dropped show is in progress in Trakt as well, so the status is
+        applied after the watch history.
+        """
+        if not self.refresh_token:
+            return
+
+        logger.info("Importing dropped shows for user %s", self.username)
+        dropped_endpoint = f"{self.user_base_url}/hidden/dropped"
+        dropped_shows = self._get_paginated_data(dropped_endpoint, "dropped shows")
+
+        for entry in dropped_shows:
+            tmdb_id = self._get_tmdb_id(entry.get("show") or entry)
+            if tmdb_id:
+                self.dropped_shows.add(tmdb_id)
+
+        self._apply_dropped_status()
+
+    def _apply_dropped_status(self):
+        """Drop the shows from Trakt and their seasons left in progress.
+
+        Only statuses given by an import are replaced: media paused or dropped
+        in Yamtrack, and shows tracked there with a status of their own, keep it.
+        """
+        if not self.dropped_shows:
+            return
+
+        replaced = {
+            Status.PLANNING.value,
+            Status.IN_PROGRESS.value,
+            Status.COMPLETED.value,
+        }
+
+        # Media created by this import is not saved yet
+        for tmdb_id in self.dropped_shows:
+            for tv_obj in self.media_instances[MediaTypes.TV.value].get(tmdb_id, []):
+                if tv_obj.status in replaced:
+                    tv_obj.status = Status.DROPPED.value
+
+        for key, seasons in self.media_instances[MediaTypes.SEASON.value].items():
+            tmdb_id, _season_number = key.split(":", 1)
+            if tmdb_id not in self.dropped_shows:
+                continue
+            for season_obj in seasons:
+                if season_obj.status == Status.IN_PROGRESS.value:
+                    season_obj.status = Status.DROPPED.value
+
+        # Existing media only changes in "new" mode, where the import keeps
+        # what is already tracked in Yamtrack
+        if self.mode != "new":
+            return
+
+        existing_tv = app.models.TV.objects.filter(
+            user=self.user,
+            item__source=Sources.TMDB.value,
+            item__media_id__in=self.dropped_shows,
+        )
+        for tv_obj in existing_tv:
+            if tv_obj.status not in replaced:
+                continue
+            tv_obj.status = Status.DROPPED.value
+            self.to_update[MediaTypes.TV.value][tv_obj.pk] = tv_obj
+
+        existing_seasons = app.models.Season.objects.filter(
+            user=self.user,
+            item__source=Sources.TMDB.value,
+            item__media_id__in=self.dropped_shows,
+            status=Status.IN_PROGRESS.value,
+        )
+        for season_obj in existing_seasons:
+            season_obj.status = Status.DROPPED.value
+            self.to_update[MediaTypes.SEASON.value][season_obj.pk] = season_obj
 
     def _get_date(self, date_str):
         """Parse a Trakt watched_at timestamp and strip seconds/microseconds."""
@@ -771,16 +852,19 @@ class TraktImporter:
         tv_metadata,
     ):
         """Update completion status for season and TV show if applicable."""
-        if episode_number == season_metadata["max_progress"]:
-            self._set_status(
-                MediaTypes.SEASON.value,
-                season_obj,
-                Status.COMPLETED.value,
-            )
+        max_progress = season_metadata.get("max_progress")
+        if not max_progress or episode_number < max_progress:
+            return
 
-            last_season = tv_metadata.get("last_episode_season")
-            if last_season and last_season == season_number:
-                self._set_status(MediaTypes.TV.value, tv_obj, Status.COMPLETED.value)
+        self._set_status(
+            MediaTypes.SEASON.value,
+            season_obj,
+            Status.COMPLETED.value,
+        )
+
+        last_season = tv_metadata.get("last_episode_season")
+        if last_season and last_season == season_number:
+            self._set_status(MediaTypes.TV.value, tv_obj, Status.COMPLETED.value)
 
     def process_watchlist(self):
         """Process watchlist from Trakt."""
