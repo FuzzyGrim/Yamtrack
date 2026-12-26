@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: yamtrack\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30 21:29+0000\n"
-"PO-Revision-Date: 2026-10-30 21:30\n"
+"POT-Creation-Date: 2026-12-08 19:52+0000\n"
+"PO-Revision-Date: 2026-12-08 19:52\n"
 "Last-Translator: \n"
 "Language-Team: Italian\n"
 "Language: it_IT\n"
@@ -213,84 +213,88 @@ msgctxt "board game progress unit plural"
 msgid "Plays"
 msgstr "Partite"
 
-#: app/forms.py:72
+#: app/forms.py:92
 msgid "Invalid time format"
 msgstr "Formato orario non valido"
 
-#: app/forms.py:79
+#: app/forms.py:99
 #, python-format
 msgid "Minutes must be between 0 and %(max_min)s."
 msgstr "I minuti devono essere compresi tra 0 e %(max_min)s."
 
-#: app/forms.py:96
+#: app/forms.py:124
 msgid "Invalid time format. Provide duration in hours (e.g., '5', '1.5'), hours and minutes (e.g., '5:30', '5h 30min'), or just minutes (e.g., '30min')."
 msgstr "Formato orario non valido. Fornisci la durata in ore (es. '5', '1.5'), ore e minuti (es. '5:30', '5h 30min'), o solo minuti (es. '30min')."
 
-#: app/forms.py:110 app/forms.py:117
+#: app/forms.py:138 app/forms.py:145
 msgid "Select"
 msgstr "Seleziona"
 
-#: app/forms.py:111 templates/app/create_entry.html:144
+#: app/forms.py:139 templates/app/create_entry.html:144
 msgid "Parent TV Show"
 msgstr "Serie TV principale"
 
-#: app/forms.py:118 templates/app/create_entry.html:191
+#: app/forms.py:146 templates/app/create_entry.html:191
 msgid "Parent Season"
 msgstr "Stagione principale"
 
-#: app/forms.py:167
+#: app/forms.py:195
 msgid "Parent TV show is required for seasons"
 msgstr "La serie TV della stagione è obbligatoria"
 
-#: app/forms.py:177
+#: app/forms.py:205
 msgid "Parent season is required for episodes"
 msgstr "La stagione degli episodi è obbligatoria"
 
-#: app/forms.py:187
+#: app/forms.py:215
 msgid "Title is required for this media type"
 msgstr "Il titolo è obbligatorio per questo tipo di media"
 
-#: app/forms.py:226 templates/app/create_entry.html:259
+#: app/forms.py:254 templates/app/create_entry.html:259
 #: templates/app/media_list.html:151
 msgid "Score"
 msgstr "Punteggio"
 
-#: app/forms.py:227 templates/app/create_entry.html:10
+#: app/forms.py:255 templates/app/create_entry.html:10
 #: templates/app/media_details.html:273 templates/app/media_list.html:153
 #: users/models.py:43
 msgid "Progress"
 msgstr "Progresso"
 
-#: app/forms.py:228 templates/app/create_entry.html:315
+#: app/forms.py:256 templates/app/create_entry.html:315
 #: templates/app/media_list.html:158
 msgid "Status"
 msgstr "Stato"
 
-#: app/forms.py:229
+#: app/forms.py:257
 msgid "Start date"
 msgstr "Data di inizio"
 
-#: app/forms.py:230
+#: app/forms.py:258
 msgid "End date"
 msgstr "Data di fine"
 
-#: app/forms.py:231 templates/app/components/fill_track_episode.html:116
+#: app/forms.py:259 templates/app/components/fill_track_episode.html:116
 #: templates/app/create_entry.html:347
 msgid "Notes"
 msgstr "Note"
 
-#: app/forms.py:253 templates/app/components/fill_track_episode.html:121
+#: app/forms.py:281 templates/app/components/fill_track_episode.html:121
 #: templates/app/create_entry.html:351
 msgid "Add any notes or comments..."
 msgstr "Aggiungi note o commenti..."
 
-#: app/forms.py:267 app/forms.py:322 app/forms.py:337 app/forms.py:352
+#: app/forms.py:293
+msgid "End date cannot be before start date."
+msgstr ""
+
+#: app/forms.py:307 app/forms.py:362 app/forms.py:377 app/forms.py:392
 #: app/tests/test_forms.py:59
 #, python-brace-format
 msgid "Progress ({unit})"
 msgstr "Progresso ({unit})"
 
-#: app/forms.py:304
+#: app/forms.py:344
 msgid "Progress (Time Played)"
 msgstr "Progresso (Tempo di gioco)"
 
@@ -460,129 +464,129 @@ msgstr "Oggi"
 msgid "Yesterday"
 msgstr "Ieri"
 
-#: app/history_processor.py:525 app/history_processor.py:593
-#: app/history_processor.py:652
+#: app/history_processor.py:535 app/history_processor.py:603
+#: app/history_processor.py:662
 #, python-format
 msgctxt "history"
 msgid "Started on %(date)s"
 msgstr "Iniziato il %(date)s"
 
-#: app/history_processor.py:537 app/history_processor.py:598
+#: app/history_processor.py:547 app/history_processor.py:608
 #, python-format
 msgctxt "history"
 msgid "Finished on %(date)s"
 msgstr "Finito il %(date)s"
 
-#: app/history_processor.py:574
+#: app/history_processor.py:584
 msgctxt "history"
 msgid "Marked as dropped"
 msgstr "Segnato come abbandonato"
 
-#: app/history_processor.py:579 app/history_processor.py:622
+#: app/history_processor.py:589 app/history_processor.py:632
 #, python-format
 msgctxt "history"
 msgid "Rated %(score)s/10"
 msgstr "Valutato %(score)s/10"
 
-#: app/history_processor.py:583
+#: app/history_processor.py:593
 #, python-format
 msgctxt "history"
 msgid "Played for %(time)s"
 msgstr "Giocato per %(time)s"
 
-#: app/history_processor.py:594
+#: app/history_processor.py:604
 msgctxt "history"
 msgid "Started without date"
 msgstr "Iniziato senza data"
 
-#: app/history_processor.py:599
+#: app/history_processor.py:609
 msgctxt "history"
 msgid "Finished without date"
 msgstr "Finito senza data"
 
-#: app/history_processor.py:602 app/history_processor.py:668
+#: app/history_processor.py:612 app/history_processor.py:678
 msgctxt "history"
 msgid "Added notes"
 msgstr "Note aggiunte"
 
 #. Translators: %(field)s is the name of a tracked field, e.g. "repeats".
-#: app/history_processor.py:605
+#: app/history_processor.py:615
 #, python-format
 msgctxt "history"
 msgid "Set %(field)s to %(value)s"
 msgstr "%(field)s impostato a %(value)s"
 
-#: app/history_processor.py:615
+#: app/history_processor.py:625
 #, python-format
 msgctxt "history"
 msgid "Changed status from %(old)s to %(new)s"
 msgstr "Stato cambiato da %(old)s a %(new)s"
 
-#: app/history_processor.py:623
+#: app/history_processor.py:633
 #, python-format
 msgctxt "history"
 msgid "Changed rating from %(old)s to %(new)s"
 msgstr "Valutazione cambiata da %(old)s a %(new)s"
 
-#: app/history_processor.py:634
+#: app/history_processor.py:644
 #, python-format
 msgctxt "history"
 msgid "Added %(time)s of playtime"
 msgstr "Aggiunti %(time)s di tempo di gioco"
 
-#: app/history_processor.py:637
+#: app/history_processor.py:647
 #, python-format
 msgctxt "history"
 msgid "Removed %(time)s of playtime"
 msgstr "Rimossi %(time)s di tempo di gioco"
 
 #. Translators: %(unit)s is a progress unit such as "episodes" or "pages".
-#: app/history_processor.py:643
+#: app/history_processor.py:653
 #, python-format
 msgctxt "history"
 msgid "Progress set to %(number)s %(unit)s"
 msgstr "Progresso impostato a %(number)s %(unit)s"
 
-#: app/history_processor.py:650
+#: app/history_processor.py:660
 msgctxt "history"
 msgid "Removed start date"
 msgstr "Data d'inizio rimossa"
 
-#: app/history_processor.py:653
+#: app/history_processor.py:663
 #, python-format
 msgctxt "history"
 msgid "Start date changed to %(date)s"
 msgstr "Data d'inizio cambiata a %(date)s"
 
-#: app/history_processor.py:659
+#: app/history_processor.py:669
 msgctxt "history"
 msgid "Removed end date"
 msgstr "Data di fine rimossa"
 
-#: app/history_processor.py:661
+#: app/history_processor.py:671
 #, python-format
 msgctxt "history"
 msgid "Ended on %(date)s"
 msgstr "Finito il %(date)s"
 
-#: app/history_processor.py:662
+#: app/history_processor.py:672
 #, python-format
 msgctxt "history"
 msgid "End date changed to %(date)s"
 msgstr "Data di fine cambiata a %(date)s"
 
-#: app/history_processor.py:670
+#: app/history_processor.py:680
 msgctxt "history"
 msgid "Removed notes"
 msgstr "Note rimosse"
 
-#: app/history_processor.py:671
+#: app/history_processor.py:681
 msgctxt "history"
 msgid "Updated notes"
 msgstr "Note aggiornate"
 
 #. Translators: %(field)s is the name of a tracked field, e.g. "repeats".
-#: app/history_processor.py:674
+#: app/history_processor.py:684
 #, python-format
 msgctxt "history"
 msgid "Updated %(field)s from %(old)s to %(new)s"
@@ -632,70 +636,70 @@ msgstr "Fumetto"
 msgid "Boardgame"
 msgstr "Gioco da tavolo"
 
-#: app/models.py:777
+#: app/models.py:883
 msgid "Completed"
 msgstr "Completato"
 
-#: app/models.py:778 templates/app/statistics.html:116
+#: app/models.py:884 templates/app/statistics.html:116
 msgid "In Progress"
 msgstr "In corso"
 
-#: app/models.py:779
+#: app/models.py:885
 msgid "Planning"
 msgstr "In programma"
 
-#: app/models.py:780
+#: app/models.py:886
 msgid "Paused"
 msgstr "In pausa"
 
-#: app/models.py:781
+#: app/models.py:887
 msgid "Dropped"
 msgstr "Abbandonato"
 
-#: app/models.py:787 templates/users/import_data.html:502
+#: app/models.py:893 templates/users/import_data.html:502
 msgid "Success"
 msgstr "Successo"
 
-#: app/models.py:788
+#: app/models.py:894
 msgid "Warning"
 msgstr "Avviso"
 
-#: app/models.py:789
+#: app/models.py:895
 msgid "Error"
 msgstr "Errore"
 
-#: app/models.py:790
+#: app/models.py:896
 msgid "Info"
 msgstr "Informazione"
 
-#: app/models.py:1165 app/models.py:1413
+#: app/models.py:1271 app/models.py:1519
 #, python-format
 msgid "%(title)s had %(count)d released episode marked as watched automatically."
 msgid_plural "%(title)s had %(count)d released episodes marked as watched automatically."
 msgstr[0] "%(title)s: %(count)d episodio uscito è stato impostato automaticamente come visto."
 msgstr[1] "%(title)s: %(count)d episodi usciti sono stati impostati automaticamente come visti."
 
-#: app/models.py:1184
+#: app/models.py:1290
 #, python-format
 msgid "%(title)s was left in progress because unreleased episodes or seasons remain."
 msgstr "%(title)s: rimane in corso perché ci sono ancora episodi o stagioni non usciti."
 
-#: app/models.py:1294
+#: app/models.py:1400
 #, python-format
 msgid "%(title)s Season %(season_number)s was marked as in progress automatically."
 msgstr "%(title)s: la stagione %(season_number)s è stata impostata automaticamente come in corso."
 
-#: app/models.py:1332
+#: app/models.py:1438
 #, python-format
 msgid "%(title)s remains in progress because another season is still pending or has not aired yet."
 msgstr "%(title)s: rimane in corso perché un'altra stagione è ancora in sospeso o non è ancora andata in onda."
 
-#: app/models.py:1346 app/models.py:1834 app/tests/models/test_episode.py:257
+#: app/models.py:1452 app/models.py:1941 app/tests/models/test_episode.py:257
 #, python-format
 msgid "%(title)s was marked as completed automatically."
 msgstr "%(title)s: impostato automaticamente come completato."
 
-#: app/models.py:1436
+#: app/models.py:1542
 #, python-format
 msgid "%(title)s was left in progress because unreleased episodes remain."
 msgstr "%(title)s: rimane in corso perché ci sono ancora episodi non usciti."
@@ -734,72 +738,72 @@ msgstr "Nessun risultato trovato con ID %(media_id)s"
 msgid "Season %(season_number)s not found for %(provider)s with ID %(media_id)s"
 msgstr "Stagione %(season_number)s non trovata su %(provider)s con ID %(media_id)s"
 
-#: app/providers/tmdb.py:790
+#: app/providers/tmdb.py:784
 #, python-format
 msgid "Episode %(episode_number)s not found in season %(season_number)s for %(provider)s with ID %(media_id)s"
 msgstr "Episodio %(episode_number)s non trovato nella stagione %(season_number)s su %(provider)s con ID %(media_id)s"
 
-#: app/providers/tmdb.py:841
+#: app/providers/tmdb.py:835
 msgid "Disabled"
 msgstr "Disabilitato"
 
-#: app/statistics.py:404
+#: app/statistics.py:421
 msgctxt "consumption statistic"
 msgid "TV episode watched"
 msgid_plural "TV episodes watched"
 msgstr[0] "Episodio TV guardato"
 msgstr[1] "Episodi TV guardati"
 
-#: app/statistics.py:407
+#: app/statistics.py:424
 msgctxt "consumption statistic"
 msgid "Episode watched"
 msgid_plural "Episodes watched"
 msgstr[0] "Episodio guardato"
 msgstr[1] "Episodi guardati"
 
-#: app/statistics.py:410
+#: app/statistics.py:427
 msgctxt "consumption statistic"
 msgid "Movie watched"
 msgid_plural "Movies watched"
 msgstr[0] "Film guardato"
 msgstr[1] "Film guardati"
 
-#: app/statistics.py:413
+#: app/statistics.py:430
 msgctxt "consumption statistic"
 msgid "Anime episode watched"
 msgid_plural "Anime episodes watched"
 msgstr[0] "Episodio anime guardato"
 msgstr[1] "Episodi anime guardati"
 
-#: app/statistics.py:416
+#: app/statistics.py:433
 msgctxt "consumption statistic"
 msgid "Manga chapter read"
 msgid_plural "Manga chapters read"
 msgstr[0] "Capitolo manga letto"
 msgstr[1] "Capitoli manga letti"
 
-#: app/statistics.py:419
+#: app/statistics.py:436
 msgctxt "consumption statistic"
 msgid "Game hour played"
 msgid_plural "Game hours played"
 msgstr[0] "Ora di gioco"
 msgstr[1] "Ore di gioco"
 
-#: app/statistics.py:422
+#: app/statistics.py:439
 msgctxt "consumption statistic"
 msgid "Book page read"
 msgid_plural "Book pages read"
 msgstr[0] "Pagina di libro letta"
 msgstr[1] "Pagine di libri lette"
 
-#: app/statistics.py:425
+#: app/statistics.py:442
 msgctxt "consumption statistic"
 msgid "Comic issue read"
 msgid_plural "Comic issues read"
 msgstr[0] "Numero fumetto letto"
 msgstr[1] "Numeri fumetto letti"
 
-#: app/statistics.py:428
+#: app/statistics.py:445
 msgctxt "consumption statistic"
 msgid "Boardgame play"
 msgid_plural "Boardgame plays"
@@ -1145,44 +1149,49 @@ msgstr "Nessun elemento di tipo %(media_type_label)s tracciato"
 msgid "Start tracking your %(media_type_plural)s to keep a record of what you've %(past_verb)s."
 msgstr "Inizia a tenere traccia di %(media_type_plural)s per conservare uno storico di ciò che hai %(past_verb)s."
 
-#: app/views.py:454
+#: app/views.py:449
 msgid "Manual items cannot be synced."
 msgstr "Gli elementi manuali non possono essere sincronizzati."
 
-#: app/views.py:470
+#: app/views.py:457
 msgid "The data was recently synced, please wait a few seconds."
 msgstr "I dati sono stati sincronizzati di recente, per favore attendi qualche secondo."
 
-#: app/views.py:546
+#: app/views.py:464
 #, python-format
 msgid "%(title)s was synced to %(source)s successfully."
 msgstr "%(title)s è stato sincronizzato con %(source)s con successo."
 
-#: app/views.py:714
+#: app/views.py:571
+#, python-format
+msgid "%(item)s is already tracked."
+msgstr ""
+
+#: app/views.py:629
 msgid "Invalid form data"
 msgstr "Dati del form non validi"
 
-#: app/views.py:784
+#: app/views.py:659
 #, python-format
 msgid "Season %(season_number)s"
 msgstr "Stagione %(season_number)s"
 
-#: app/views.py:788 templates/app/components/fill_track_episode.html:27
+#: app/views.py:663 templates/app/components/fill_track_episode.html:27
 #, python-format
 msgid "Episode %(episode_number)s"
 msgstr "Episodio %(episode_number)s"
 
-#: app/views.py:795
+#: app/views.py:669
 #, python-format
 msgid "%(media_name)s already exists in the database."
 msgstr "%(media_name)s esiste già nel database."
 
-#: app/views.py:828
+#: app/views.py:673
 #, python-format
 msgid "%(item)s added successfully."
 msgstr "%(item)s aggiunto con successo."
 
-#: app/views.py:963
+#: app/views.py:808
 msgid "Record not found"
 msgstr "Pagina non trovata"
 
@@ -1210,7 +1219,7 @@ msgstr "📆 YamTrack: uscite di oggi 📆"
 msgid "Enjoy your media!"
 msgstr "Buona visione!"
 
-#: events/views.py:115
+#: events/views.py:126
 msgid "The task to refresh upcoming releases has been queued."
 msgstr "Il task per aggiornare le uscite imminenti è stato messo in coda."
 
@@ -1591,15 +1600,15 @@ msgstr "Il task per importare i media dal file CSV di GoodReads è stato messo i
 msgid "Missing payload"
 msgstr "Payload mancante"
 
-#: lists/views.py:100
+#: lists/views.py:82
 msgid "List not found"
 msgstr "Lista non trovata"
 
-#: lists/views.py:234
+#: lists/views.py:227
 msgid "You do not have permission to edit this list."
 msgstr "Non hai il permesso per modificare questa lista."
 
-#: lists/views.py:248
+#: lists/views.py:241
 msgid "You do not have permission to delete this list."
 msgstr "Non hai il permesso per eliminare questa lista."
 
@@ -3449,11 +3458,11 @@ msgstr "Scegli la tua lingua preferita per l'interfaccia dell'applicazione."
 
 #: templates/users/preferences.html:264
 msgid "Show adult titles"
-msgstr ""
+msgstr "Mostra titoli per adulti"
 
 #: templates/users/preferences.html:266
 msgid "Show adult titles in searches. Depends on them being enabled by the server."
-msgstr ""
+msgstr "Mostra titoli per adulti nelle ricerche. Dipende se sono stati abilitati dal server."
 
 #: templates/users/preferences.html:285
 msgid "Media Types"
@@ -3651,7 +3660,7 @@ msgstr "Nascondi valutazioni vuote dalle schede contenuto"
 
 #: users/models.py:375
 msgid "Show adult titles in search results"
-msgstr ""
+msgstr "Mostra titoli per adulti nei risultati della ricerca"
 
 #: users/models.py:382
 msgid "Region to show watch providers for"
@@ -3685,7 +3694,7 @@ msgstr "Elabora gli eventi webhook \"MarkPlayed\" di Jellyfin"
 msgid "Process Jellyfin MarkUnplayed webhook events"
 msgstr "Elabora gli eventi webhook \"MarkUnplayed\" di Jellyfin"
 
-#: users/tests/views/test_sidebar.py:231 users/views.py:294
+#: users/tests/views/test_sidebar.py:232 users/views.py:294
 msgid "Settings updated."
 msgstr "Impostazioni aggiornate."
 
