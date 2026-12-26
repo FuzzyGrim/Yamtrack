@@ -222,6 +222,12 @@ def api_request(
 
         raise error from None
 
+    except (
+        requests.exceptions.ConnectionError,
+        requests.exceptions.Timeout,
+    ) as error:
+        raise ProviderAPIError(provider, error) from error
+
 
 def get_media_metadata(
     media_type,

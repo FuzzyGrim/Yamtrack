@@ -91,6 +91,26 @@ class ServicesTests(TestCase):
 
         self.assertEqual(result, {"data": "retry_success"})
 
+    @patch("app.providers.services.session.get")
+    def test_api_request_network_error(self, mock_get):
+        """Test the api_request function wraps errors that have no response."""
+        for error_class in (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.ReadTimeout,
+        ):
+            with self.subTest(error_class=error_class.__name__):
+                mock_get.side_effect = error_class("Connection failed")
+
+                with self.assertRaises(services.ProviderAPIError) as cm:
+                    services.api_request(
+                        Sources.TMDB.value,
+                        "GET",
+                        "https://example.com/api",
+                    )
+
+                self.assertEqual(cm.exception.provider, Sources.TMDB.value)
+                self.assertIsNone(cm.exception.status_code)
+
     @patch("app.providers.igdb.cache.delete")
     def test_handle_error_igdb_unauthorized(
         self,

@@ -196,6 +196,23 @@ class ImportGoodreadsProviderErrors(TestCase):
         )
         self.assertIn("There was an error contacting the Hardcover API", warnings)
 
+    @patch("app.providers.hardcover.cache")
+    @patch("app.providers.services.session.post")
+    def test_provider_timeout_warns(self, mock_post, mock_cache):
+        """Test a provider timeout skips the book instead of failing the import."""
+        mock_cache.get.return_value = None
+        mock_post.side_effect = requests.exceptions.ReadTimeout("Read timed out.")
+
+        with Path(mock_path / "import_goodreads.csv").open("rb") as file:
+            imported_counts, warnings = goodreads.importer(file, self.user, "new")
+
+        self.assertEqual(imported_counts, {})
+        self.assertIn(
+            "Ghosts of the Tristan Basin (Powder Mage, #0.8) (Goodreads ID 28825810)",
+            warnings,
+        )
+        self.assertIn("Hardcover API (network error)", warnings)
+
 
 class ImportGoodreadsNewMode(TestCase):
     """Test that "new" mode only imports what is missing from Yamtrack."""
