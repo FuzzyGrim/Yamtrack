@@ -49,6 +49,18 @@ class ApiJsonErrorMiddlewareTests(SimpleTestCase):
             {"detail": "Internal server error.", "debug": "boom"},
         )
 
+    @override_settings(FORCE_SCRIPT_NAME="/yamtrack")
+    def test_html_errors_are_converted_under_a_subpath(self):
+        """HTML errors should become JSON when hosted under a subpath."""
+        middleware = ApiJsonErrorMiddleware(
+            lambda _request: HttpResponse("<h1>Not Found</h1>", status=404),
+        )
+
+        response = middleware(RequestFactory().get("/api/v1/unknown/"))
+
+        self.assertEqual(response.status_code, 404)
+        self.assertJSONEqual(response.content, {"detail": "Not Found"})
+
 
 class ApiEnabledMiddlewareTests(SimpleTestCase):
     """Test the API_ENABLED setting."""
@@ -72,6 +84,14 @@ class ApiEnabledMiddlewareTests(SimpleTestCase):
                     response.content,
                     {"detail": "The API is disabled."},
                 )
+
+    @override_settings(API_ENABLED=False, FORCE_SCRIPT_NAME="/yamtrack")
+    def test_api_paths_are_not_found_under_a_subpath(self):
+        """API paths should return 404 when hosted under a subpath."""
+        response = self.middleware(self.factory.get("/api/v1/info/"))
+
+        self.assertEqual(response.status_code, 404)
+        self.assertJSONEqual(response.content, {"detail": "The API is disabled."})
 
     @override_settings(API_ENABLED=False)
     def test_other_paths_are_kept_when_disabled(self):

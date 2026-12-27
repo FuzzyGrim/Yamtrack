@@ -17,7 +17,7 @@ class ApiEnabledMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):  # noqa: D102
-        if not settings.API_ENABLED and request.path.startswith("/api/"):
+        if not settings.API_ENABLED and request.path_info.startswith("/api/"):
             return JsonResponse(
                 {"detail": "The API is disabled."},
                 status=HTTP.NOT_FOUND,
@@ -46,9 +46,9 @@ class ApiJsonErrorMiddleware:
         return response
 
     def _get_request_path(self, request):
-        """Safely extract the request path."""
+        """Safely extract the request path, without the BASE_URL prefix."""
         try:
-            return request.path or ""
+            return request.path_info or ""
         except Exception:  # noqa: BLE001
             return ""
 
