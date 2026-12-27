@@ -17,6 +17,8 @@ CACHES = {
 
 CELERY_TASK_ALWAYS_EAGER = True
 
+API_ENABLED = True
+
 TESTING = True
 
 # Steam API key for testing

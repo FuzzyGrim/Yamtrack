@@ -3,6 +3,8 @@
 !!! warning
     The API is still in development and may change at any time.
 
+The API is disabled by default. Set the `API_ENABLED` environment variable to `True` to enable it; while it's disabled, every path under `/api/` returns `404`.
+
 The Yamtrack's API is reachable at `/api/v1/`.
 
 ## Integrated Swagger docs
