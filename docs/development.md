@@ -175,3 +175,26 @@ To run tests for a specific app or test module, pass the test label after `test`
 cd src
 uv run manage.py test app.tests --parallel
 ```
+
+### Provider responses
+
+Tests never contact the metadata providers. `src/config/mock_http.py` answers every request with a stored response from `src/app/tests/mock_data/http/`, and a request without one fails with `UnmockedRequestError`.
+
+When a new test needs provider data, either patch the provider call in the test, or add a file at the path given in the error with this content:
+
+```json
+{
+  "request": {"method": "GET", "url": "https://...", "body": null},
+  "status": 200,
+  "body": {}
+}
+```
+
+Leave credentials and tokens out of these files, and cut long lists down to what the test needs.
+
+A few live tests in `src/app/tests/live/` check that the real providers still return the data Yamtrack needs. They run once a day in GitHub Actions, and are skipped unless you ask for them:
+
+```bash
+cd src
+LIVE_PROVIDER_TESTS=True uv run manage.py test app.tests.live
+```

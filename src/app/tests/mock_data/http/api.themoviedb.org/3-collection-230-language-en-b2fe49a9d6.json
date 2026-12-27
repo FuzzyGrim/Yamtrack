@@ -1,0 +1,83 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/collection/230?language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "id": 230,
+  "name": "The Godfather Collection",
+  "original_language": "en",
+  "original_name": "The Godfather Collection",
+  "overview": "Francis Ford Coppola’s trilogy films about the everyday life of a New York mafia family. With its star-studded cast these films would go down in history as some of the greatest Hollywood has ever produced.",
+  "poster_path": "/kKjIYmvpBUIxcYJ0LL9YZwv4nrZ.jpg",
+  "backdrop_path": "/28eqCQ51SuLfkbzhQE7jCmTfYfy.jpg",
+  "parts": [
+   {
+    "adult": false,
+    "backdrop_path": "/tSPT36ZKlP2WVHJLM4cQPLSzv3b.jpg",
+    "id": 238,
+    "title": "The Godfather",
+    "original_language": "en",
+    "original_title": "The Godfather",
+    "overview": "Spanning the years 1945 to 1955, a chronicle of the fictional Italian-American Corleone crime family. When organized crime family patriarch, Vito Corleone barely survives an attempt on his life, his youngest son, Michael steps in to take care of the would-be killers, launching a campaign of bloody revenge.",
+    "poster_path": "/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
+    "media_type": "movie",
+    "genre_ids": [
+     18,
+     80
+    ],
+    "popularity": 55.5625,
+    "release_date": "1972-03-14",
+    "softcore": false,
+    "video": false,
+    "vote_average": 8.692,
+    "vote_count": 24277
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/pGzqRKrYeK4LogoysNro0vG8d8N.jpg",
+    "id": 240,
+    "title": "The Godfather Part II",
+    "original_language": "en",
+    "original_title": "The Godfather Part II",
+    "overview": "In the continuing saga of the Corleone crime family, a young Vito Corleone grows up in Sicily and in 1910s New York. In the 1950s, Michael Corleone attempts to expand the family business into Las Vegas, Hollywood and Cuba.",
+    "poster_path": "/8a1lJs7mFyGhGhZZDT1azJUoQiZ.jpg",
+    "media_type": "movie",
+    "genre_ids": [
+     18,
+     80
+    ],
+    "popularity": 29.8343,
+    "release_date": "1974-12-20",
+    "softcore": false,
+    "video": false,
+    "vote_average": 8.575,
+    "vote_count": 14821
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/zNnjHLDtV8Ti3aworltaeaLMov4.jpg",
+    "id": 242,
+    "title": "The Godfather Part III",
+    "original_language": "en",
+    "original_title": "The Godfather Part III",
+    "overview": "In the midst of trying to legitimize his business dealings in 1979 New York and Italy, aging mafia don, Michael Corleone seeks forgiveness for his sins while taking a young protege under his wing.",
+    "poster_path": "/lm3pQ2QoQ16pextRsmnUbG2onES.jpg",
+    "media_type": "movie",
+    "genre_ids": [
+     80,
+     18,
+     53
+    ],
+    "popularity": 15.8549,
+    "release_date": "1990-12-25",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.411,
+    "vote_count": 7296
+   }
+  ]
+ }
+}

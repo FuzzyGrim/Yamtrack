@@ -1,0 +1,14 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://api4.thetvdb.com/v4/login",
+  "body": "{}"
+ },
+ "status": 200,
+ "body": {
+  "status": "success",
+  "data": {
+   "token": "redacted"
+  }
+ }
+}

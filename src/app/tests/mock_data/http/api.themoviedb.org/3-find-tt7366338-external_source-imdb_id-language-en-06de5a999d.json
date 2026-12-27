@@ -1,0 +1,38 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/find/tt7366338?external_source=imdb_id&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "movie_results": [],
+  "person_results": [],
+  "tv_results": [
+   {
+    "adult": false,
+    "backdrop_path": "/900tHlUYUkp7Ol04XFSoAaEIXcT.jpg",
+    "genre_ids": [
+     18
+    ],
+    "id": 87108,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Chernobyl",
+    "overview": "The true story of one of the worst man-made catastrophes in history: the catastrophic nuclear accident at Chernobyl. A tale of the brave men and women who sacrificed to save Europe from unimaginable disaster.",
+    "popularity": 44.0685,
+    "poster_path": "/hlLXt2tOPT6RRnjiUmoxyG1LTFi.jpg",
+    "first_air_date": "2019-05-06",
+    "softcore": false,
+    "name": "Chernobyl",
+    "vote_average": 8.735,
+    "vote_count": 8720,
+    "media_type": "tv"
+   }
+  ],
+  "tv_episode_results": [],
+  "tv_season_results": []
+ }
+}

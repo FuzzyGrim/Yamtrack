@@ -1,0 +1,233 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/3636063853",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 3636063853,
+  "title": "Sousou no Frieren: Betsutan",
+  "url": "https://www.mangaupdates.com/series/1o4tgtp/sousou-no-frieren-betsutan",
+  "associated": [
+   {
+    "title": "Frieren: Beyond Journey's End - Another Story"
+   },
+   {
+    "title": "Frieren: Beyond Journey's End: Another Story"
+   },
+   {
+    "title": "Sousou no Frieren - Betsutan"
+   },
+   {
+    "title": "葬送のフリーレン　別譚"
+   }
+  ],
+  "description": "A manga adaptation of [Frieren: Beyond Journey's End - Prelude](/series/9ptzg09/shousetsu-sousou-no-frieren-zensou-novel) Volume 1 (written by Hachimoku Mei)! First, the story of Fern and Heiter, which takes place between Chapters 1 and 2 of Frieren: Beyond Journey's End. Weaving together Frieren: Beyond Journey's End from different perspectives, enjoy another fantasy!",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i544310.jpg",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i544310.jpg"
+   },
+   "height": 400,
+   "width": 278
+  },
+  "type": "Manga",
+  "year": "2026",
+  "bayesian_rating": 6.24,
+  "rating_votes": 3,
+  "genres": [
+   {
+    "genre": "Adventure"
+   },
+   {
+    "genre": "Drama"
+   },
+   {
+    "genre": "Fantasy"
+   },
+   {
+    "genre": "Shounen"
+   }
+  ],
+  "categories": [
+   {
+    "series_id": 3636063853,
+    "category": "Based on a Novel",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 10141165761
+   },
+   {
+    "series_id": 3636063853,
+    "category": "Magic",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 10141165761
+   }
+  ],
+  "latest_chapter": 3,
+  "forum_id": 63394337383,
+  "status": "0 Volume | 3 Chapters (Ongoing)",
+  "licensed": false,
+  "completed": false,
+  "anime": {
+   "start": null,
+   "end": null
+  },
+  "related_series": [
+   {
+    "relation_id": 108464,
+    "relation_type": "Adapted From",
+    "related_series_id": 21153057993,
+    "related_series_name": "Shousetsu - Sousou no Frieren: Zensou (Novel)",
+    "related_series_url": "https://www.mangaupdates.com/series/9ptzg09/shousetsu-sousou-no-frieren-zensou-novel",
+    "triggered_by_relation_id": 108463
+   },
+   {
+    "relation_id": 108466,
+    "relation_type": "Main Story",
+    "related_series_id": 66296374554,
+    "related_series_name": "Sousou no Frieren",
+    "related_series_url": "https://www.mangaupdates.com/series/ugf5dzu/sousou-no-frieren",
+    "triggered_by_relation_id": 108465
+   }
+  ],
+  "authors": [
+   {
+    "name": "HACHIMOKU Mei",
+    "author_id": 33928659335,
+    "url": "https://www.mangaupdates.com/author/fl48x3b/hachimoku-mei",
+    "type": "Author"
+   },
+   {
+    "name": "ABE Tsukasa",
+    "author_id": 54750815582,
+    "url": "https://www.mangaupdates.com/author/p5h7zoe/abe-tsukasa",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388,
+    "url": "https://www.mangaupdates.com/publisher/rmcy4fo/shogakukan",
+    "type": "Original",
+    "notes": null
+   }
+  ],
+  "publications": [
+   {
+    "publication_name": "Shuukan Shounen Sunday",
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388
+   }
+  ],
+  "recommendations": [],
+  "category_recommendations": [
+   {
+    "series_name": "The Villain's Daughter-in-Law",
+    "series_url": "https://www.mangaupdates.com/series/1qm368d/the-villain-s-daughter-in-law",
+    "series_id": 3786002509,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i513457.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i513457.jpg"
+     },
+     "height": 400,
+     "width": 281
+    },
+    "weight": 14142
+   },
+   {
+    "series_name": "The Thousand-Year Kingdom I Created: A Genius Mage's Free and Easy Reincarnation Power Fantasy.",
+    "series_url": "https://www.mangaupdates.com/series/1snfx28/the-thousand-year-kingdom-i-created-a-genius-mage-s-free-and-easy-reincarnation-power-fantasy",
+    "series_id": 3909209120,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i519606.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i519606.jpg"
+     },
+     "height": 313,
+     "width": 220
+    },
+    "weight": 14142
+   },
+   {
+    "series_name": "Dukedom's Legendary Prodigy (Pre-serialization)",
+    "series_url": "https://www.mangaupdates.com/series/1tbjpkp/dukedom-s-legendary-prodigy-pre-serialization",
+    "series_id": 3949696825,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i386352.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i386352.jpg"
+     },
+     "height": 216,
+     "width": 160
+    },
+    "weight": 14142
+   },
+   {
+    "series_name": "Koi wo Shita Yuutousei no Akumateki na Henbou ni Tsuite",
+    "series_url": "https://www.mangaupdates.com/series/1u9r79o/koi-wo-shita-yuutousei-no-akumateki-na-henbou-ni-tsuite",
+    "series_id": 4007153292,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i496549.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i496549.jpg"
+     },
+     "height": 400,
+     "width": 281
+    },
+    "weight": 14142
+   },
+   {
+    "series_name": "Kyounen 82-sai no Isekai Tensei!? - Hazure Zokusei Demo, Skill Dake de Musou Shimasu",
+    "series_url": "https://www.mangaupdates.com/series/1vxxx4p/kyounen-82-sai-no-isekai-tensei-hazure-zokusei-demo-skill-dake-de-musou-shimasu",
+    "series_id": 4108243705,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i503208.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i503208.jpg"
+     },
+     "height": 400,
+     "width": 281
+    },
+    "weight": 14142
+   }
+  ],
+  "rank": {
+   "position": {
+    "week": 263,
+    "month": 575,
+    "three_months": 1500,
+    "six_months": 4309,
+    "year": 6086
+   },
+   "old_position": {
+    "week": 404,
+    "month": 1544,
+    "three_months": 3480,
+    "six_months": null,
+    "year": null
+   },
+   "lists": {
+    "reading": 48,
+    "wish": 9,
+    "complete": 1,
+    "unfinished": null,
+    "custom": 5
+   }
+  },
+  "last_updated": {
+   "timestamp": 1798015743,
+   "as_rfc3339": "2026-12-23T00:49:03-08:00",
+   "as_string": "December 23rd, 2026 12:49am PST"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}
