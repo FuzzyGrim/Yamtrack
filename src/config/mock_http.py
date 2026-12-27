@@ -9,7 +9,7 @@ import json
 import re
 from http import HTTPStatus
 from pathlib import Path
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, unquote_plus, urlencode, urlsplit, urlunsplit
 
 import aiohttp
 import requests
@@ -57,12 +57,26 @@ def describe_request(method, url, body=None):
     }
 
 
+def get_request_slug(request):
+    """Return a readable summary of a request, to tell the fixtures apart."""
+    parts = urlsplit(request["url"])
+    words = [parts.path, unquote_plus(parts.query)]
+    try:
+        body = json.loads(request["body"] or "{}")
+    except json.JSONDecodeError:
+        body = {}
+    # GraphQL requests share their URL, only the variables are different
+    variables = body.get("variables", body)
+    words.extend(f"{key} {value}" for key, value in variables.items())
+    slug = slugify(re.sub(r"[^\w-]+", " ", " ".join(words)))
+    return slug[:MAX_SLUG_LENGTH].strip("-")
+
+
 def get_fixture_path(request):
     """Return the file holding the stored response of a request."""
-    parts = urlsplit(request["url"])
+    host = urlsplit(request["url"]).netloc
     digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
-    slug = slugify(re.sub(r"[/=&?.]+", " ", f"{parts.path} {parts.query}"))
-    return FIXTURES_DIR / parts.netloc / f"{slug[:MAX_SLUG_LENGTH]}-{digest[:10]}.json"
+    return FIXTURES_DIR / host / f"{get_request_slug(request)}-{digest[:10]}.json"
 
 
 def load_fixture(request):
