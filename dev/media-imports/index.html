@@ -982,9 +982,14 @@
 <p>The import process matches your data with the IDs from the sources that Yamtrack uses. Each media type uses different sources, so make sure to have them properly configured. See <a href="../env-variables/#media-sources">Media Sources</a> for more information.</p>
 </div>
 <h2 id="trakt">Trakt<a class="headerlink" href="#trakt" title="Permanent link">&para;</a></h2>
+<p>Importing by public username or with OAuth uses the Trakt API, which requires your own Trakt application. Yamtrack no longer includes a default Client ID, as Trakt rejects the one it used to share between all installations.</p>
+<p>If you don't want to create an application, you can import the zip file exported from the Trakt website instead, which needs no configuration.</p>
 <h3 id="public-profile-import">Public Profile Import<a class="headerlink" href="#public-profile-import" title="Permanent link">&para;</a></h3>
-<p>If you have a public Trakt profile, you can import your media by simply entering your public username.</p>
-<p><strong>Optional Configuration:</strong></p>
+<p>If you have a public Trakt profile, you can import your media by entering your public username, after setting up a Client ID:</p>
+<ol>
+<li>Create a Trakt application at <a href="https://app.trakt.tv/settings/apps">Trakt API Apps</a></li>
+<li>Configure the following environment variable:</li>
+</ol>
 <table>
 <thead>
 <tr>
@@ -995,14 +1000,14 @@
 <tbody>
 <tr>
 <td><code>TRAKT_API</code></td>
-<td>Your Trakt Client ID. A default value is provided, but you may want to use your own if you encounter rate limit issues.</td>
+<td>Your Trakt Client ID</td>
 </tr>
 </tbody>
 </table>
 <h3 id="private-profile-import-oauth">Private Profile Import (OAuth)<a class="headerlink" href="#private-profile-import-oauth" title="Permanent link">&para;</a></h3>
 <p>For private Trakt profiles, you'll need to set up OAuth authentication:</p>
 <ol>
-<li>Create a Trakt application at <a href="https://trakt.tv/oauth/applications">Trakt API Apps</a></li>
+<li>Create a Trakt application at <a href="https://app.trakt.tv/settings/apps">Trakt API Apps</a></li>
 <li>Set the <strong>Redirect URI</strong> to: <code>https://your_domain.com/import/trakt/private</code></li>
 <li>Configure the following environment variables:</li>
 </ol>
