@@ -15,12 +15,16 @@ If you don't want to create an application, you can import the zip file exported
 
 If you have a public Trakt profile, you can import your media by entering your public username, after setting up a Client ID:
 
-1. Create a Trakt application at [Trakt API Apps](https://app.trakt.tv/settings/apps)
+1. Create a Trakt application at [Trakt API Apps](https://app.trakt.tv/settings/apps) and copy its **Client ID**
 2. Configure the following environment variable:
 
 | Environment Variable | Description          |
 | -------------------- | -------------------- |
 | `TRAKT_API`          | Your Trakt Client ID |
+
+If you use Docker, recreate the Yamtrack container to apply the change, then run the import.
+
+Public profile imports do not require OAuth or a client secret.
 
 ### Private Profile Import (OAuth)
 
