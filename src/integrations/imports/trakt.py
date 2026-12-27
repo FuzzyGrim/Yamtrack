@@ -52,6 +52,16 @@ ENDPOINTS_TO_FILES = {
 }
 
 
+def check_client_id():
+    """Raise an error if no Trakt client ID is configured."""
+    if not settings.TRAKT_API:
+        msg = _(
+            "Trakt client ID is not configured. "
+            "Create your own Trakt app and set its client ID in TRAKT_API."
+        )
+        raise MediaImportError(msg)
+
+
 def generate_pkce_pair():
     """Return a PKCE ``(code_verifier, code_challenge)`` pair for one sign-in.
 
@@ -208,6 +218,7 @@ def importer(token, user, mode, username=None, redirect_uri=None, file=None):
     if file:
         trakt_importer = TraktExportImporter(file, user, mode)
     else:
+        check_client_id()
         trakt_importer = TraktImporter(
             username,
             user,
@@ -335,6 +346,13 @@ class TraktImporter:
 
                 if error.response.status_code == requests.codes.unauthorized:
                     msg = _("This account is set to private, use OAuth import instead.")
+                    raise MediaImportError(msg) from error
+
+                if error.response.status_code == requests.codes.forbidden:
+                    msg = _(
+                        "Trakt rejected the client ID. "
+                        "Create your own Trakt app and set its client ID in TRAKT_API."
+                    )
                     raise MediaImportError(msg) from error
                 raise
 

@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
+from django_celery_beat.models import PeriodicTask
 
 from integrations.imports import trakt
 
@@ -44,6 +45,31 @@ class TraktOAuthViewTests(TestCase):
             state["redirect_uri"],
             "https://yamtrack.example.com:8924/import/trakt/private",
         )
+
+    @override_settings(TRAKT_API="")
+    def test_trakt_oauth_requires_client_id(self):
+        """Test the user isn't sent to Trakt when no client ID is configured."""
+        response = self.client.post(
+            reverse("trakt_oauth"),
+            {"mode": "new", "frequency": "once", "time": "14:30"},
+            follow=True,
+        )
+
+        self.assertRedirects(response, reverse("import_data"))
+        self.assertContains(response, "Trakt client ID is not configured.")
+
+    @override_settings(TRAKT_API="")
+    def test_public_import_requires_client_id(self):
+        """Test no import is scheduled when no client ID is configured."""
+        response = self.client.post(
+            reverse("import_trakt_public"),
+            {"user": "test", "mode": "new", "frequency": "daily", "time": "14:30"},
+            follow=True,
+        )
+
+        self.assertRedirects(response, reverse("import_data"))
+        self.assertContains(response, "Trakt client ID is not configured.")
+        self.assertFalse(PeriodicTask.objects.filter(task="Import from Trakt").exists())
 
     @override_settings(URLS=["https://yamtrack.example.com:8924"])
     @patch("integrations.views.tasks.import_trakt.delay")

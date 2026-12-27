@@ -29,6 +29,12 @@ logger = logging.getLogger(__name__)
 @require_POST
 def trakt_oauth(request):
     """View for initiating Trakt OAuth2 authorization flow."""
+    try:
+        trakt.check_client_id()
+    except helpers.MediaImportError as error:
+        messages.error(request, str(error))
+        return redirect("import_data")
+
     redirect_uri = app_helpers.build_absolute_app_url(
         request,
         reverse("import_trakt_private"),
@@ -119,6 +125,12 @@ def import_trakt_public(request):
     username = request.POST.get("user")
     if not username:
         messages.error(request, _("Trakt username is required."))
+        return redirect("import_data")
+
+    try:
+        trakt.check_client_id()
+    except helpers.MediaImportError as error:
+        messages.error(request, str(error))
         return redirect("import_data")
 
     mode = request.POST["mode"]

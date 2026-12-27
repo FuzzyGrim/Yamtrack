@@ -7,21 +7,26 @@ Most media import sources can be used directly by entering your username or impo
 
 ## Trakt
 
+Importing by public username or with OAuth uses the Trakt API, which requires your own Trakt application. Yamtrack no longer includes a default Client ID, as Trakt rejects the one it used to share between all installations.
+
+If you don't want to create an application, you can import the zip file exported from the Trakt website instead, which needs no configuration.
+
 ### Public Profile Import
 
-If you have a public Trakt profile, you can import your media by simply entering your public username.
+If you have a public Trakt profile, you can import your media by entering your public username, after setting up a Client ID:
 
-**Optional Configuration:**
+1. Create a Trakt application at [Trakt API Apps](https://app.trakt.tv/settings/apps)
+2. Configure the following environment variable:
 
-| Environment Variable | Description                                                                                                             |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `TRAKT_API`          | Your Trakt Client ID. A default value is provided, but you may want to use your own if you encounter rate limit issues. |
+| Environment Variable | Description          |
+| -------------------- | -------------------- |
+| `TRAKT_API`          | Your Trakt Client ID |
 
 ### Private Profile Import (OAuth)
 
 For private Trakt profiles, you'll need to set up OAuth authentication:
 
-1. Create a Trakt application at [Trakt API Apps](https://trakt.tv/oauth/applications)
+1. Create a Trakt application at [Trakt API Apps](https://app.trakt.tv/settings/apps)
 2. Set the **Redirect URI** to: `https://your_domain.com/import/trakt/private`
 3. Configure the following environment variables:
 
