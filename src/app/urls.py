@@ -8,6 +8,12 @@ register_converter(converters.SourceChecker, "source")
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("up-next", views.up_next, name="up_next"),
+    path(
+        "up-next/watch/<int:instance_id>/<int:episode_number>",
+        views.up_next_watch,
+        name="up_next_watch",
+    ),
     path("<str:username>/<media_type:media_type>", views.media_list, name="medialist"),
     path("search", views.media_search, name="search"),
     path(
@@ -19,6 +25,16 @@ urlpatterns = [
         "details/<source:source>/tv/<str:media_id>/<str:title>/season/<int:season_number>",
         views.season_details,
         name="season_details",
+    ),
+    path(
+        "season-slice/<source:source>/<str:media_id>/<int:season_number>",
+        views.season_slice,
+        name="season_slice",
+    ),
+    path(
+        "season-slice/<source:source>/<str:media_id>/<int:season_number>/<int:episode_number>",
+        views.season_slice_episode,
+        name="season_slice_episode",
     ),
     path(
         "update-score/<media_type:media_type>/<int:instance_id>",
@@ -88,4 +104,5 @@ urlpatterns = [
     path("statistics", views.statistics, name="statistics"),
     path("journal", views.journal, name="journal"),
     path("serviceworker.js", views.service_worker, name="service_worker"),
+    path("site.webmanifest", views.web_manifest, name="web_manifest"),
 ]

@@ -7,17 +7,18 @@
   <head>
     {# Required meta tags #}
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0{% if request.user.show_tracker_mode %}, viewport-fit=cover{% endif %}">
     <meta name="keywords" content="Yamtrack, Media Tracker">
     <meta name="description" content="Search and track media on Yamtrack.">
 
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="mobile-web-app-title" content="Yamtrack">
+    <meta name="mobile-web-app-title" content="{{ SITE_NAME }}">
 
     <title>
       {% block title %}
-        Yamtrack
+        {{ SITE_NAME }}
       {% endblock title %}
     </title>
 
@@ -44,7 +45,7 @@
           type="image/png"
           sizes="16x16"
           href="{% static "favicon/favicon-16x16.png" %}">
-    <link rel="manifest" href="{% static "favicon/site.webmanifest" %}">
+    <link rel="manifest" href="{% url "web_manifest" %}">
     <link rel="mask-icon"
           href="{% static "favicon/safari-pinned-tab.svg" color="#181a1b" %}">
     <link rel="shortcut icon" href="{% static "favicon/favicon.ico" %}">
@@ -70,7 +71,7 @@
         <aside class="fixed top-0 left-0 z-40 h-screen w-64 bg-[#1a1d20] transform transition-transform duration-300 ease-in-out border-r border-[#2c3136] -translate-x-full lg:translate-x-0 lg:sticky flex flex-col"
                :class="isMobileMenuOpen ? 'translate-x-0' : ''">
           <div class="h-16 flex items-center px-6">
-            <h1 class="text-2xl font-semibold text-gray-100">Yamtrack</h1>
+            <h1 class="truncate text-2xl font-semibold text-gray-100">{{ SITE_NAME }}</h1>
           </div>
           <nav class="p-4 border-t border-[#2c3136] flex-1 overflow-y-auto">
             {% block sidebar_own_media %}
@@ -88,6 +89,38 @@
                     <span>{% trans "Home" %}</span>
                   </a>
                 </li>
+
+                {% if request.user.show_tracker_mode %}
+                  {% url 'up_next' as up_next_url %}
+                  <li>
+                    <a href="{{ up_next_url }}"
+                       class="flex items-center space-x-3 px-4 py-2 rounded-md transition-colors duration-200 text-sm {% if request.path == up_next_url %}text-white bg-[#2c3136]{% else %}text-gray-400 hover:text-white hover:bg-[#23272b]{% endif %}">
+                      {% if request.path|str_equals:up_next_url %}
+                        {% include "app/icons/circle-check.svg" with classes="w-5 h-5 text-indigo-400 " %}
+
+                      {% else %}
+                        {% include "app/icons/circle-check.svg" with classes="w-5 h-5" %}
+
+                      {% endif %}
+                      <span>{% trans "Up Next" %}</span>
+                    </a>
+                  </li>
+
+                  {% url 'upcoming' as upcoming_url %}
+                  <li>
+                    <a href="{{ upcoming_url }}"
+                       class="flex items-center space-x-3 px-4 py-2 rounded-md transition-colors duration-200 text-sm {% if request.path == upcoming_url %}text-white bg-[#2c3136]{% else %}text-gray-400 hover:text-white hover:bg-[#23272b]{% endif %}">
+                      {% if request.path|str_equals:upcoming_url %}
+                        {% include "app/icons/clock.svg" with classes="w-5 h-5 text-indigo-400 " %}
+
+                      {% else %}
+                        {% include "app/icons/clock.svg" with classes="w-5 h-5" %}
+
+                      {% endif %}
+                      <span>{% trans "Upcoming" %}</span>
+                    </a>
+                  </li>
+                {% endif %}
 
                 {% get_sidebar_media_types user as sidebar_media_types %}
                 {% for item in sidebar_media_types %}
@@ -239,12 +272,14 @@
           <div class="sticky top-0 z-10 bg-[#1a1d20] border-b border-[#2c3136] shadow-md">
             <div class="container mx-auto px-4">
               <div class="flex items-center justify-between lg:justify-center h-16">
-                {# Mobile: sidebar toggle button #}
-                <button @click="isMobileMenuOpen = !isMobileMenuOpen"
-                        class="lg:hidden pe-3 text-gray-400 hover:text-white transition-colors duration-200">
-                  {% include "app/icons/hamburger.svg" with classes="w-6 h-6" %}
+                {# Mobile: sidebar toggle button (the tab bar's More tab replaces it) #}
+                {% if not request.user.show_tracker_mode %}
+                  <button @click="isMobileMenuOpen = !isMobileMenuOpen"
+                          class="lg:hidden pe-3 text-gray-400 hover:text-white transition-colors duration-200">
+                    {% include "app/icons/hamburger.svg" with classes="w-6 h-6" %}
 
-                </button>
+                  </button>
+                {% endif %}
 
                 {# Define search type from current media type (if it exists) or last search type #}
                 {% if media_type == MediaTypes.SEASON.value %}
@@ -310,13 +345,17 @@
             </div>
           </div>
 
-          <main class="flex-1 relative bg-[#212529]">
-            <div class="container mx-auto px-8 py-12">
+          <main class="flex-1 relative bg-[#212529] {% if request.user.show_tracker_mode %}pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0{% endif %}">
+            <div class="container mx-auto px-4 py-6 md:px-8 md:py-12">
               {% block content %}
               {% endblock content %}
             </div>
           </main>
         </div>
+
+        {% if request.user.show_tracker_mode %}
+          {% include "app/components/mobile_tab_bar.html" %}
+        {% endif %}
       </div>
     {% endblock body %}
 
