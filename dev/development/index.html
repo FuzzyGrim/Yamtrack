@@ -1067,6 +1067,7 @@ alone.</p>
 </span></code></pre></div>
 <p>The schema is generated at every commit by the pre-commit hook, so it should always be up to date. The API tests fail if <code>openapi.yaml</code> doesn't match the generated schema.</p>
 <p>The generated file doesn't depend on the local settings: it always lists the local development server, and it doesn't include the <code>/api/v1/schema/</code> endpoint.</p>
+<p>The API is disabled by default: set <code>API_ENABLED=True</code> in your <code>.env</code> to use it locally. The tests enable it in <code>config/test_settings.py</code>.</p>
 <p>When schema serving is enabled (default: <code>DEBUG=True</code>, or by setting <code>SPECTACULAR_ENABLE_SERVE=True</code>), docs are available at:</p>
 <ul>
 <li><code>http://localhost:8000/api/v1/schema/</code></li>
