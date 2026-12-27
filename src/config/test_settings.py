@@ -22,6 +22,9 @@ TESTING = True
 # Steam API key for testing
 STEAM_API_KEY = "test_steam_api_key"
 
+# Trakt has no default client ID, and its imports are refused without one
+TRAKT_API = "test_trakt_client_id"
+
 # Stored responses are matched by request, so local preferences can't change them
 TMDB_NSFW = False
 MAL_NSFW = False
