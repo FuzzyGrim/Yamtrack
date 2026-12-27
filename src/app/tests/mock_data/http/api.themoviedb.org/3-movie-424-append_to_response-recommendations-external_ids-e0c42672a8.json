@@ -1,0 +1,511 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/movie/424?append_to_response=recommendations%2Cexternal_ids%2Ccredits%2Cwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/zb6fM1CX41D9rF9hdgclu0peUmy.jpg",
+  "belongs_to_collection": null,
+  "budget": 22000000,
+  "genres": [
+   {
+    "id": 18,
+    "name": "Drama"
+   },
+   {
+    "id": 36,
+    "name": "History"
+   },
+   {
+    "id": 10752,
+    "name": "War"
+   }
+  ],
+  "homepage": "http://www.schindlerslist.com/",
+  "id": 424,
+  "imdb_id": "tt0108052",
+  "origin_country": [
+   "US"
+  ],
+  "original_language": "en",
+  "original_title": "Schindler's List",
+  "overview": "The true story of how businessman Oskar Schindler saved over a thousand Jewish lives from the Nazis while they worked as slaves in his factory during World War II.",
+  "popularity": 26.4405,
+  "poster_path": "/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg",
+  "production_companies": [
+   {
+    "id": 56,
+    "logo_path": "/cEaxANEisCqeEoRvODv2dO1I0iI.png",
+    "name": "Amblin Entertainment",
+    "origin_country": "US"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "US",
+    "name": "United States"
+   }
+  ],
+  "release_date": "1993-12-15",
+  "revenue": 321365567,
+  "runtime": 195,
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "German",
+    "iso_639_1": "de",
+    "name": "Deutsch"
+   },
+   {
+    "english_name": "Polish",
+    "iso_639_1": "pl",
+    "name": "polski"
+   },
+   {
+    "english_name": "Hebrew",
+    "iso_639_1": "he",
+    "name": "עברית"
+   },
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   }
+  ],
+  "status": "Released",
+  "tagline": "Whoever saves one life, saves the world entire.",
+  "title": "Schindler's List",
+  "video": false,
+  "vote_average": 8.571,
+  "vote_count": 18400,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/a3bAi97mvFrX6iCCBeXiqRzwGHa.jpg",
+     "genre_ids": [
+      18,
+      10752,
+      36
+     ],
+     "id": 1419826,
+     "title": "The World Will Tremble",
+     "original_language": "en",
+     "original_title": "The World Will Tremble",
+     "overview": "The incredible, untold true story of how a group of prisoners attempt a seemingly impossible escape from the first Nazi death camp in order to provide the first eyewitness account of the Holocaust.",
+     "popularity": 2.1338,
+     "poster_path": "/nSVqv6Bx0fDZS55SynC7Kxspw2r.jpg",
+     "release_date": "2025-03-14",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.4,
+     "vote_count": 129,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/3pJ2BuyO8HpKFdVshE3rNkBlf4f.jpg",
+     "genre_ids": [
+      18,
+      10752
+     ],
+     "id": 31169,
+     "title": "The Courageous Heart of Irena Sendler",
+     "original_language": "en",
+     "original_title": "The Courageous Heart of Irena Sendler",
+     "overview": "Irena Sendler is a Catholic social worker who has sympathized with the Jews since her childhood, when her physician father died of typhus contracted while treating poor Jewish patients. When she initially proposes saving Jewish children from the Warsaw Ghetto, her idea is met with skepticism by fellow workers, her parish priest, and even her own mother Janina.",
+     "popularity": 1.4931,
+     "poster_path": "/jfvvws0sCNbNNxY9llsBqmeERxv.jpg",
+     "release_date": "2009-04-19",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.349,
+     "vote_count": 129,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/mbkRfz30Ywyck2dWrjOlNmxXgVw.jpg",
+     "genre_ids": [
+      18,
+      10752,
+      36
+     ],
+     "id": 15192,
+     "title": "The Grey Zone",
+     "original_language": "en",
+     "original_title": "The Grey Zone",
+     "overview": "The story of Auschwitz's twelfth Sonderkommando — one of the thirteen consecutive \"Special Squads\" of Jewish prisoners placed by the Nazis in the excruciating moral dilemma of assisting in the extermination of fellow Jews in exchange for a few more months of life.",
+     "popularity": 2.5518,
+     "poster_path": "/8jRsWnpciWHRy0MC7K5eMDKKqPw.jpg",
+     "release_date": "2001-09-13",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.607,
+     "vote_count": 188,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/iESnRGuIiXKeNo3pKMRaZStXyH6.jpg",
+     "genre_ids": [
+      36,
+      18,
+      10752,
+      10770
+     ],
+     "id": 12900,
+     "title": "Conspiracy",
+     "original_language": "en",
+     "original_title": "Conspiracy",
+     "overview": "At the Wannsee Conference on January 20, 1942, senior Nazi officials meet to determine the manner in which the so-called \"Final Solution to the Jewish Question\" can be best implemented.",
+     "popularity": 3.9387,
+     "poster_path": "/77uU3sPxufJEgK5SmqeJIdHeNSU.jpg",
+     "release_date": "2001-05-19",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.294,
+     "vote_count": 525,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/vNeEaRg6WWDSOGOwXuaZ2UziMWY.jpg",
+     "genre_ids": [
+      10752,
+      36,
+      18
+     ],
+     "id": 491926,
+     "title": "Resistance",
+     "original_language": "en",
+     "original_title": "Resistance",
+     "overview": "The story of mime Marcel Marceau as he works with a group of Jewish boy scouts and the French Resistance to save the lives of ten thousand orphans during World War II.",
+     "popularity": 2.9753,
+     "poster_path": "/As22MQ8G3ILsdzsSIv1u9qEz6hE.jpg",
+     "release_date": "2020-03-27",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.951,
+     "vote_count": 492,
+     "media_type": "movie"
+    }
+   ],
+   "total_pages": 18,
+   "total_results": 360
+  },
+  "external_ids": {
+   "imdb_id": "tt0108052",
+   "wikidata_id": "Q483941",
+   "facebook_id": "SchindlersListMovie",
+   "instagram_id": null,
+   "twitter_id": null
+  },
+  "credits": {
+   "cast": [
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3896,
+     "known_for_department": "Acting",
+     "name": "Liam Neeson",
+     "original_name": "Liam Neeson",
+     "popularity": 7.9026,
+     "profile_path": "/sRLev3wJioBgun3ZoeAUFpkLy0D.jpg",
+     "cast_id": 14,
+     "character": "Oskar Schindler",
+     "credit_id": "52fe4242c3a36847f8010299",
+     "order": 0
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 2282,
+     "known_for_department": "Acting",
+     "name": "Ben Kingsley",
+     "original_name": "Ben Kingsley",
+     "popularity": 5.0081,
+     "profile_path": "/vQtBqpF2HDdzbfXHDzR4u37i1Ac.jpg",
+     "cast_id": 15,
+     "character": "Itzhak Stern",
+     "credit_id": "52fe4242c3a36847f801029d",
+     "order": 1
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 5469,
+     "known_for_department": "Acting",
+     "name": "Ralph Fiennes",
+     "original_name": "Ralph Fiennes",
+     "popularity": 7.6586,
+     "profile_path": "/tJr9GcmGNHhLVVEH3i7QYbj6hBi.jpg",
+     "cast_id": 16,
+     "character": "Amon Goeth",
+     "credit_id": "52fe4242c3a36847f80102a1",
+     "order": 2
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 6692,
+     "known_for_department": "Acting",
+     "name": "Caroline Goodall",
+     "original_name": "Caroline Goodall",
+     "popularity": 1.4923,
+     "profile_path": "/4cagGtMqACvkuw6Llq8Li8UJ1AR.jpg",
+     "cast_id": 17,
+     "character": "Emilie Schindler",
+     "credit_id": "52fe4242c3a36847f80102a5",
+     "order": 3
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 6693,
+     "known_for_department": "Acting",
+     "name": "Jonathan Sagall",
+     "original_name": "יהונתן סגל",
+     "popularity": 2.2588,
+     "profile_path": "/waxNDsgfw7CXXO3LH8EdKi8z7VV.jpg",
+     "cast_id": 18,
+     "character": "Poldek Pfefferberg",
+     "credit_id": "52fe4242c3a36847f80102a9",
+     "order": 4
+    }
+   ],
+   "crew": []
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/movie/424-schindler-s-list/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 7
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 11
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/8elWdxrKbdc3WNNEPaJqvzgHoiC.png",
+       "provider_id": 2241,
+       "provider_name": "Movistar Plus+",
+       "display_priority": 6
+      },
+      {
+       "logo_path": "/o2B6Vnw6yDdl1d0S2YfB5O8iqfb.png",
+       "provider_id": 149,
+       "provider_name": "Movistar Plus+ Ficción Total ",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/6G2IByuOJt2neoOW2MfHdMFy8ch.png",
+       "provider_id": 63,
+       "provider_name": "Filmin",
+       "display_priority": 10
+      },
+      {
+       "logo_path": "/jmR7jEAfgu7OruzVGNBnU9BUW0d.png",
+       "provider_id": 1773,
+       "provider_name": "SkyShowtime",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/dQCTkiSZeOGclP49hGfrDehAvta.png",
+       "provider_id": 2801,
+       "provider_name": "Sky Showtime Amazon Channel",
+       "display_priority": 102
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 7
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 11
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/movie/424-schindler-s-list/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 9
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 27
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 9
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 27
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/movie/424-schindler-s-list/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/2ugN55zrPQldjWB3nATmI0Gq0Gx.png",
+       "provider_id": 386,
+       "provider_name": "Peacock Premium",
+       "display_priority": 23
+      },
+      {
+       "logo_path": "/6MvLdeqEyoOvqnkpiiaTWZ6isbJ.png",
+       "provider_id": 387,
+       "provider_name": "Peacock Premium Plus",
+       "display_priority": 217
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ]
+    }
+   }
+  }
+ }
+}

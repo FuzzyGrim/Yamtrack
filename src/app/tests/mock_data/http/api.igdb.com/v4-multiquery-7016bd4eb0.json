@@ -1,0 +1,211 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://api.igdb.com/v4/multiquery",
+  "body": "query games \"SearchResults\" {fields name,cover.image_id;sort total_rating_count desc;limit 24;offset 0;where name ~ *\"Persona 5\"* & game_type = (0,1,2,3,4,5,6,7,8,9,10) & themes != (42);};query games/count \"TotalCount\" {where name ~ *\"Persona 5\"* & game_type = (0,1,2,3,4,5,6,7,8,9,10) & themes != (42);};"
+ },
+ "status": 200,
+ "body": [
+  {
+   "name": "SearchResults",
+   "result": [
+    {
+     "id": 9927,
+     "cover": {
+      "id": 81906,
+      "image_id": "co1r76"
+     },
+     "name": "Persona 5"
+    },
+    {
+     "id": 114283,
+     "cover": {
+      "id": 587629,
+      "image_id": "coclf1"
+     },
+     "name": "Persona 5 Royal"
+    },
+    {
+     "id": 117731,
+     "cover": {
+      "id": 139562,
+      "image_id": "co2zoq"
+     },
+     "name": "Persona 5 Strikers"
+    },
+    {
+     "id": 54218,
+     "cover": {
+      "id": 249246,
+      "image_id": "co5cbi"
+     },
+     "name": "Persona 5: Dancing in Starlight"
+    },
+    {
+     "id": 252729,
+     "cover": {
+      "id": 352083,
+      "image_id": "co7jo3"
+     },
+     "name": "Persona 5 Tactica"
+    },
+    {
+     "id": 116559,
+     "cover": {
+      "id": 82270,
+      "image_id": "co1rha"
+     },
+     "name": "Persona 5 Royal: Limited Edition"
+    },
+    {
+     "id": 134222,
+     "cover": {
+      "id": 395287,
+      "image_id": "co8h07"
+     },
+     "name": "Persona 5 Royal: Launch Edition"
+    },
+    {
+     "id": 432530,
+     "cover": {
+      "id": 645409,
+      "image_id": "codu01"
+     },
+     "name": "Catherine: Full Body - Persona 5 Joker Character & Commentary Set"
+    },
+    {
+     "id": 412038,
+     "cover": {
+      "id": 588226,
+      "image_id": "coclvm"
+     },
+     "name": "Persona 5 Royal: Rose & Violet"
+    },
+    {
+     "id": 381650,
+     "cover": {
+      "id": 515292,
+      "image_id": "cob1lo"
+     },
+     "name": "Persona 5 Royal: Kasumi as Protagonist"
+    },
+    {
+     "id": 362256,
+     "cover": {
+      "id": 481334,
+      "image_id": "coabee"
+     },
+     "name": "Persona 5: Dancing in Starlight - Costume Season Pass"
+    },
+    {
+     "id": 327858,
+     "cover": {
+      "id": 432267,
+      "image_id": "co99jf"
+     },
+     "name": "Persona 5: Funkin' in Starlight"
+    },
+    {
+     "id": 324708,
+     "cover": {
+      "id": 481327,
+      "image_id": "coabe7"
+     },
+     "name": "Persona 5: Dancing In Starlight - Wake Up, Get Up, Get Out There (OP ver.)"
+    },
+    {
+     "id": 324707,
+     "cover": {
+      "id": 481330,
+      "image_id": "coabea"
+     },
+     "name": "Persona 5: Dancing in Starlight - Tanaka's Amazing Commodities (Atlus Kozuka Remix)"
+    },
+    {
+     "id": 324705,
+     "cover": {
+      "id": 481326,
+      "image_id": "coabe6"
+     },
+     "name": "Persona 5: Dancing in Starlight - Groovy"
+    },
+    {
+     "id": 324704,
+     "cover": {
+      "id": 481329,
+      "image_id": "coabe9"
+     },
+     "name": "Persona 5: Dancing in starlight - Dance! (OP ver.)"
+    },
+    {
+     "id": 321602,
+     "cover": {
+      "id": 443249,
+      "image_id": "co9i0h"
+     },
+     "name": "Persona 5: Pocket Edition"
+    },
+    {
+     "id": 277311,
+     "cover": {
+      "id": 349487,
+      "image_id": "co7hnz"
+     },
+     "name": "Persona 5 Tactica: DLC All in One"
+    },
+    {
+     "id": 270805,
+     "cover": {
+      "id": 344511,
+      "image_id": "co7dtr"
+     },
+     "name": "Persona 5 Tactica: Digital Deluxe Edition"
+    },
+    {
+     "id": 261539,
+     "cover": {
+      "id": 337625,
+      "image_id": "co78ih"
+     },
+     "name": "Persona 5 Royal: 1 More Edition"
+    },
+    {
+     "id": 256154,
+     "cover": {
+      "id": 352084,
+      "image_id": "co7jo4"
+     },
+     "name": "Persona 5 Tactica: Launch Edition"
+    },
+    {
+     "id": 237861,
+     "cover": {
+      "id": 404029,
+      "image_id": "co8nr1"
+     },
+     "name": "Persona 5 Strikers: Digital Deluxe Edition"
+    },
+    {
+     "id": 179107,
+     "cover": {
+      "id": 216925,
+      "image_id": "co4ndp"
+     },
+     "name": "Persona 5: Goro Akechi Dating Simulator"
+    },
+    {
+     "id": 167115,
+     "cover": {
+      "id": 337815,
+      "image_id": "co78nr"
+     },
+     "name": "Persona 5: Steelbook Edition"
+    }
+   ]
+  },
+  {
+   "name": "TotalCount",
+   "count": 31
+  }
+ ]
+}

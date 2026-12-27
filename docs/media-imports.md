@@ -7,15 +7,22 @@ Most media import sources can be used directly by entering your username or impo
 
 ## Trakt
 
+Importing by public username or with OAuth uses the Trakt API, which requires your own Trakt application. Yamtrack no longer includes a default Client ID, as Trakt rejects the one it used to share between all installations.
+
+If you don't want to create an application, you can import the zip file exported from the Trakt website instead, which needs no configuration.
+
 ### Public Profile Import
 
-If you have a public Trakt profile, you can import your media by simply entering your public username.
+If you have a public Trakt profile, you can import your media by entering your public username, after setting up a Client ID:
 
-Yamtrack uses a default Client ID. If you hit a rate limit or receive HTTP 403 (Forbidden), try using your own Client ID. A 403 can also have other causes.
+1. Create a Trakt application at [Trakt API Apps](https://app.trakt.tv/settings/apps) and copy its **Client ID**
+2. Configure the following environment variable:
 
-1. Register a personal app at <https://developer.trakt.tv> and copy its **Client ID**.
-2. Set `TRAKT_API=<your_client_id>` in Yamtrack's environment, replacing `<your_client_id>` with the ID you copied.
-3. If you use Docker, recreate the Yamtrack container to apply the change. Then retry the import.
+| Environment Variable | Description          |
+| -------------------- | -------------------- |
+| `TRAKT_API`          | Your Trakt Client ID |
+
+If you use Docker, recreate the Yamtrack container to apply the change, then run the import.
 
 Public profile imports do not require OAuth or a client secret.
 
@@ -23,7 +30,7 @@ Public profile imports do not require OAuth or a client secret.
 
 For private Trakt profiles, you'll need to set up OAuth authentication:
 
-1. Create a Trakt application at [Trakt API Apps](https://trakt.tv/oauth/applications)
+1. Create a Trakt application at [Trakt API Apps](https://app.trakt.tv/settings/apps)
 2. Set the **Redirect URI** to: `https://your_domain.com/import/trakt/private`
 3. Configure the following environment variables:
 

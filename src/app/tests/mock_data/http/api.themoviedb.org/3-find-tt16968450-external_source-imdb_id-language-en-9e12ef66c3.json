@@ -1,0 +1,39 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/find/tt16968450?external_source=imdb_id&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "movie_results": [
+   {
+    "adult": false,
+    "backdrop_path": "/dS4JR8gmj8UnamjuLEyAkEFoppy.jpg",
+    "genre_ids": [
+     14,
+     35,
+     12,
+     18
+    ],
+    "id": 923939,
+    "title": "The Wonderful Story of Henry Sugar",
+    "original_language": "en",
+    "original_title": "The Wonderful Story of Henry Sugar",
+    "overview": "A rich man learns about a guru who can see without using his eyes. He sets out to master the skill in order to cheat at gambling.",
+    "popularity": 5.2306,
+    "poster_path": "/fDUywEHwHh6nsLnVXAdPN9m4ZUG.jpg",
+    "release_date": "2023-09-20",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.259,
+    "vote_count": 1604,
+    "media_type": "movie"
+   }
+  ],
+  "person_results": [],
+  "tv_results": [],
+  "tv_episode_results": [],
+  "tv_season_results": []
+ }
+}

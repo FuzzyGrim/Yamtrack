@@ -1,0 +1,22 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://api.mangaupdates.com/v1/series/search",
+  "body": "{\"exclude_genre\": [\"Adult\", \"Hentai\", \"Doujinshi\"], \"page\": 1, \"perpage\": 30, \"search\": \"\", \"stype\": \"title\"}"
+ },
+ "status": 400,
+ "body": {
+  "status": "exception",
+  "reason": "Field Validation Error",
+  "context": {
+   "search": [
+    {
+     "index": 0,
+     "errors": [
+      "\"\" must have a length between 1 and 400"
+     ]
+    }
+   ]
+  }
+ }
+}

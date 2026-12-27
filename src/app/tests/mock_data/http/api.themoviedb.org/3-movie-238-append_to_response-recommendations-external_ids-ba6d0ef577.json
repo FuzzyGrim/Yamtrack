@@ -1,0 +1,607 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/movie/238?append_to_response=recommendations%2Cexternal_ids%2Ccredits%2Cwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/tSPT36ZKlP2WVHJLM4cQPLSzv3b.jpg",
+  "belongs_to_collection": {
+   "id": 230,
+   "name": "The Godfather Collection",
+   "poster_path": "/kKjIYmvpBUIxcYJ0LL9YZwv4nrZ.jpg",
+   "backdrop_path": "/28eqCQ51SuLfkbzhQE7jCmTfYfy.jpg"
+  },
+  "budget": 6000000,
+  "genres": [
+   {
+    "id": 18,
+    "name": "Drama"
+   },
+   {
+    "id": 80,
+    "name": "Crime"
+   }
+  ],
+  "homepage": "http://www.thegodfather.com/",
+  "id": 238,
+  "imdb_id": "tt0068646",
+  "origin_country": [
+   "US"
+  ],
+  "original_language": "en",
+  "original_title": "The Godfather",
+  "overview": "Spanning the years 1945 to 1955, a chronicle of the fictional Italian-American Corleone crime family. When organized crime family patriarch, Vito Corleone barely survives an attempt on his life, his youngest son, Michael steps in to take care of the would-be killers, launching a campaign of bloody revenge.",
+  "popularity": 55.5625,
+  "poster_path": "/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
+  "production_companies": [
+   {
+    "id": 4,
+    "logo_path": "/mMr8s78RBL5nzBzkvak9YtwjWQO.png",
+    "name": "Paramount Pictures",
+    "origin_country": "US"
+   },
+   {
+    "id": 10211,
+    "logo_path": null,
+    "name": "Alfran Productions",
+    "origin_country": "US"
+   },
+   {
+    "id": 16311,
+    "logo_path": null,
+    "name": "Albert S. Ruddy Productions",
+    "origin_country": "US"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "US",
+    "name": "United States"
+   }
+  ],
+  "release_date": "1972-03-14",
+  "revenue": 245066411,
+  "runtime": 175,
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   },
+   {
+    "english_name": "Italian",
+    "iso_639_1": "it",
+    "name": "Italiano"
+   },
+   {
+    "english_name": "Latin",
+    "iso_639_1": "la",
+    "name": "Latin"
+   }
+  ],
+  "status": "Released",
+  "tagline": "An offer you can't refuse.",
+  "title": "The Godfather",
+  "video": false,
+  "vote_average": 8.692,
+  "vote_count": 24277,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/pGzqRKrYeK4LogoysNro0vG8d8N.jpg",
+     "genre_ids": [
+      18,
+      80
+     ],
+     "id": 240,
+     "title": "The Godfather Part II",
+     "original_language": "en",
+     "original_title": "The Godfather Part II",
+     "overview": "In the continuing saga of the Corleone crime family, a young Vito Corleone grows up in Sicily and in 1910s New York. In the 1950s, Michael Corleone attempts to expand the family business into Las Vegas, Hollywood and Cuba.",
+     "popularity": 29.8343,
+     "poster_path": "/8a1lJs7mFyGhGhZZDT1azJUoQiZ.jpg",
+     "release_date": "1974-12-20",
+     "softcore": false,
+     "video": false,
+     "vote_average": 8.575,
+     "vote_count": 14820,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/zNnjHLDtV8Ti3aworltaeaLMov4.jpg",
+     "genre_ids": [
+      80,
+      18,
+      53
+     ],
+     "id": 242,
+     "title": "The Godfather Part III",
+     "original_language": "en",
+     "original_title": "The Godfather Part III",
+     "overview": "In the midst of trying to legitimize his business dealings in 1979 New York and Italy, aging mafia don, Michael Corleone seeks forgiveness for his sins while taking a young protege under his wing.",
+     "popularity": 15.8549,
+     "poster_path": "/lm3pQ2QoQ16pextRsmnUbG2onES.jpg",
+     "release_date": "1990-12-25",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.411,
+     "vote_count": 7295,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/ggzzn1Hf4zBz1VVywpQhGtDxKtA.jpg",
+     "genre_ids": [
+      18,
+      80
+     ],
+     "id": 1607,
+     "title": "A Bronx Tale",
+     "original_language": "en",
+     "original_title": "A Bronx Tale",
+     "overview": "Set in the Bronx during the tumultuous 1960s, an adolescent boy is torn between his honest, working-class father and a violent yet charismatic crime boss. Complicating matters is the youngster's growing attraction - forbidden in his neighborhood - for a beautiful black girl.",
+     "popularity": 8.6049,
+     "poster_path": "/7Obzc6svsHSR1za0LqzkpwFsEhw.jpg",
+     "release_date": "1993-10-01",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.907,
+     "vote_count": 3130,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/iZGiMD0p1M2AOmzKknFo5bkuz94.jpg",
+     "genre_ids": [
+      80,
+      18
+     ],
+     "id": 524,
+     "title": "Casino",
+     "original_language": "en",
+     "original_title": "Casino",
+     "overview": "In Las Vegas, two best friends—a casino executive and a Mafia enforcer—compete for a gambling empire and a fast-living, fast-loving socialite.",
+     "popularity": 13.3183,
+     "poster_path": "/gziIkUSnYuj9ChCi8qOu2ZunpSC.jpg",
+     "release_date": "1995-11-22",
+     "softcore": false,
+     "video": false,
+     "vote_average": 8.003,
+     "vote_count": 6994,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/iveeHEGtkq0dBJZtOcoK650sZ6x.jpg",
+     "genre_ids": [
+      80,
+      18
+     ],
+     "id": 1013601,
+     "title": "The Alto Knights",
+     "original_language": "en",
+     "original_title": "The Alto Knights",
+     "overview": "Two of New York's most notorious organized crime bosses, Frank Costello and Vito Genovese, vie for control of the city's streets. Once the best of friends, petty jealousies and a series of betrayals place them on a deadly collision course that will reshape the Mafia (and America) forever.",
+     "popularity": 4.184,
+     "poster_path": "/epGF8vv3caKLm6X8PKbD5xirFLa.jpg",
+     "release_date": "2025-03-19",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.235,
+     "vote_count": 509,
+     "media_type": "movie"
+    }
+   ],
+   "total_pages": 35,
+   "total_results": 684
+  },
+  "external_ids": {
+   "imdb_id": "tt0068646",
+   "wikidata_id": "Q47703",
+   "facebook_id": "thegodfather",
+   "instagram_id": "thegodfathermovie",
+   "twitter_id": "godfathermovie"
+  },
+  "credits": {
+   "cast": [
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3084,
+     "known_for_department": "Acting",
+     "name": "Marlon Brando",
+     "original_name": "Marlon Brando",
+     "popularity": 4.0513,
+     "profile_path": "/yIvLpf9U9NfAvC7fuAgOQ8tu51T.jpg",
+     "cast_id": 146,
+     "character": "Don Vito Corleone",
+     "credit_id": "6489aa85e2726001072483a9",
+     "order": 0
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 1158,
+     "known_for_department": "Acting",
+     "name": "Al Pacino",
+     "original_name": "Al Pacino",
+     "popularity": 7.6648,
+     "profile_path": "/m8HAAjq1T75JypKk0v1FFQn4ysZ.jpg",
+     "cast_id": 147,
+     "character": "Michael Corleone",
+     "credit_id": "6489aa936f8d9500afdf219c",
+     "order": 1
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3085,
+     "known_for_department": "Acting",
+     "name": "James Caan",
+     "original_name": "James Caan",
+     "popularity": 4.9498,
+     "profile_path": "/z2Lz3rtxZ7aJjzBUkCnExvo8stn.jpg",
+     "cast_id": 148,
+     "character": "Sonny Corleone",
+     "credit_id": "6489aabc99259c00ff111136",
+     "order": 2
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3087,
+     "known_for_department": "Acting",
+     "name": "Robert Duvall",
+     "original_name": "Robert Duvall",
+     "popularity": 3.3902,
+     "profile_path": "/xLDmYmyh3eZEarmJcpin7NlY8zu.jpg",
+     "cast_id": 149,
+     "character": "Tom Hagen",
+     "credit_id": "6489aace99259c011c42808d",
+     "order": 3
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3086,
+     "known_for_department": "Acting",
+     "name": "Richard S. Castellano",
+     "original_name": "Richard S. Castellano",
+     "popularity": 1.4045,
+     "profile_path": "/1vr75BdHWret81vuSJ3ugiCBkxw.jpg",
+     "cast_id": 150,
+     "character": "Clemenza",
+     "credit_id": "6489aaf86f8d9500c88bea14",
+     "order": 4
+    }
+   ],
+   "crew": []
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/movie/238-the-godfather/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 7
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 11
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/8elWdxrKbdc3WNNEPaJqvzgHoiC.png",
+       "provider_id": 2241,
+       "provider_name": "Movistar Plus+",
+       "display_priority": 6
+      },
+      {
+       "logo_path": "/o2B6Vnw6yDdl1d0S2YfB5O8iqfb.png",
+       "provider_id": 149,
+       "provider_name": "Movistar Plus+ Ficción Total ",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/6G2IByuOJt2neoOW2MfHdMFy8ch.png",
+       "provider_id": 63,
+       "provider_name": "Filmin",
+       "display_priority": 10
+      },
+      {
+       "logo_path": "/7jEI6TaNr6V9jZrd19NFnxQAGUt.png",
+       "provider_id": 257,
+       "provider_name": "fuboTV",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/jmR7jEAfgu7OruzVGNBnU9BUW0d.png",
+       "provider_id": 1773,
+       "provider_name": "SkyShowtime",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 52
+      },
+      {
+       "logo_path": "/dQCTkiSZeOGclP49hGfrDehAvta.png",
+       "provider_id": 2801,
+       "provider_name": "Sky Showtime Amazon Channel",
+       "display_priority": 102
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 7
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 11
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/movie/238-the-godfather/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 27
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/hZcSuXWwGHuXFqlxbDa4Vg4ry3S.png",
+       "provider_id": 9,
+       "provider_name": "Amazon Prime Video",
+       "display_priority": 4
+      },
+      {
+       "logo_path": "/vwr41qF1boRccLUnglH9c5tO12R.png",
+       "provider_id": 531,
+       "provider_name": "Paramount Plus",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/s01ixaHuRH3Cga8QhlgGkPF8ZjZ.png",
+       "provider_id": 38,
+       "provider_name": "BBC iPlayer",
+       "display_priority": 20
+      },
+      {
+       "logo_path": "/lWi7AEUEPDkLKcUatGUPRGCZlv3.png",
+       "provider_id": 582,
+       "provider_name": "Paramount+ Amazon Channel",
+       "display_priority": 76
+      },
+      {
+       "logo_path": "/qJ89rOiDeDFVbEwjTZv1QlCh0Ov.png",
+       "provider_id": 2100,
+       "provider_name": "Amazon Prime Video with Ads",
+       "display_priority": 99
+      },
+      {
+       "logo_path": "/g4Y6n2mUMQbkhEVvZwMKBLLRRTU.png",
+       "provider_id": 2303,
+       "provider_name": "Paramount Plus Premium",
+       "display_priority": 120
+      },
+      {
+       "logo_path": "/tPbQLJmnNVe4cPgDBO6lZk6kToL.png",
+       "provider_id": 2304,
+       "provider_name": "Paramount Plus Basic with Ads",
+       "display_priority": 121
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yaG1B5qWFg0ieYuX7MJIpOLnWjq.png",
+       "provider_id": 2784,
+       "provider_name": "JustWatch TV Store",
+       "display_priority": 11
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 27
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/movie/238-the-godfather/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/7jEI6TaNr6V9jZrd19NFnxQAGUt.png",
+       "provider_id": 257,
+       "provider_name": "fuboTV",
+       "display_priority": 15
+      },
+      {
+       "logo_path": "/g4Y6n2mUMQbkhEVvZwMKBLLRRTU.png",
+       "provider_id": 2303,
+       "provider_name": "Paramount Plus Premium",
+       "display_priority": 21
+      },
+      {
+       "logo_path": "/uNV1s3S8ygxzuj7H2VJas8ioeXV.png",
+       "provider_id": 2616,
+       "provider_name": "Paramount Plus Essential",
+       "display_priority": 22
+      },
+      {
+       "logo_path": "/lWi7AEUEPDkLKcUatGUPRGCZlv3.png",
+       "provider_id": 582,
+       "provider_name": "Paramount+ Amazon Channel",
+       "display_priority": 33
+      },
+      {
+       "logo_path": "/bpsMryhgMJJ4OZuLoPc3jEKZvte.png",
+       "provider_id": 633,
+       "provider_name": "Paramount+ Roku Premium Channel",
+       "display_priority": 68
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/yaG1B5qWFg0ieYuX7MJIpOLnWjq.png",
+       "provider_id": 2784,
+       "provider_name": "JustWatch TV Store",
+       "display_priority": 16
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      },
+      {
+       "logo_path": "/evn6Ed6uIHQnTMKt9cuHtV9IqfJ.png",
+       "provider_id": 331,
+       "provider_name": "FlixFling",
+       "display_priority": 101
+      },
+      {
+       "logo_path": "/gpijFQEkC53P6LWgZNvSPi0jX2P.png",
+       "provider_id": 486,
+       "provider_name": "Spectrum On Demand",
+       "display_priority": 126
+      }
+     ]
+    }
+   }
+  }
+ }
+}

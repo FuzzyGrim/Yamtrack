@@ -1,0 +1,106 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api4.thetvdb.com/v4/episodes/9350138",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "status": "success",
+  "data": {
+   "id": 9350138,
+   "seriesId": 424536,
+   "name": "冒険の終わり",
+   "aired": "2023-09-29",
+   "runtime": 26,
+   "nameTranslations": [
+    "jpn",
+    "fra",
+    "pt",
+    "deu",
+    "eng",
+    "ita",
+    "kor",
+    "spa",
+    "spa",
+    "rus",
+    "zho",
+    "cat",
+    "pol",
+    "ukr",
+    "zhtw"
+   ],
+   "overview": "魔王を倒し王都へ凱旋した勇者ヒンメル一行。各々が冒険した10年を振り返りながらこれからの人生に想いを馳せる中、エルフのフリーレンは感慨にふけることもなく、また魔法探求へと旅立っていく。50年後、皆との約束のためフリーレンは再び王都へ。その再会をきっかけに、彼女は新たな旅へと向かうことに―。",
+   "overviewTranslations": [
+    "jpn",
+    "fra",
+    "pt",
+    "deu",
+    "eng",
+    "ita",
+    "kor",
+    "spa",
+    "spa",
+    "rus",
+    "cat",
+    "pol",
+    "zhtw"
+   ],
+   "image": "https://artworks.thetvdb.com/banners/v4/episode/9350138/screencap/6516db4c3a389.jpg",
+   "imageType": 11,
+   "isMovie": 0,
+   "seasons": [
+    {
+     "id": 2018812,
+     "seriesId": 424536,
+     "type": {
+      "id": 1,
+      "name": "Aired Order",
+      "type": "official",
+      "alternateName": null
+     },
+     "number": 1,
+     "nameTranslations": null,
+     "overviewTranslations": null,
+     "image": "https://artworks.thetvdb.com/banners/v4/season/2018812/posters/6b202aede0284.jpg",
+     "imageType": 7,
+     "companies": {
+      "studio": null,
+      "network": null,
+      "production": null,
+      "distributor": null,
+      "special_effects": null
+     },
+     "lastUpdated": "2026-12-14 17:44:14"
+    },
+    {
+     "id": 2018813,
+     "seriesId": 424536,
+     "type": {
+      "id": 3,
+      "name": "Absolute Order",
+      "type": "absolute",
+      "alternateName": null
+     },
+     "number": 1,
+     "nameTranslations": null,
+     "overviewTranslations": null,
+     "companies": {
+      "studio": null,
+      "network": null,
+      "production": null,
+      "distributor": null,
+      "special_effects": null
+     },
+     "lastUpdated": "2026-08-16 15:52:57"
+    }
+   ],
+   "number": 1,
+   "absoluteNumber": 1,
+   "seasonNumber": 1,
+   "lastUpdated": "2026-07-13 09:18:26",
+   "finaleType": null,
+   "year": "2023"
+  }
+ }
+}

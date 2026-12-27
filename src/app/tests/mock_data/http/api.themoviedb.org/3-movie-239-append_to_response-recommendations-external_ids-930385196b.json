@@ -1,0 +1,573 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/movie/239?append_to_response=recommendations%2Cexternal_ids%2Ccredits%2Cwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/sv2VnbZmgy2rkrtkA2nz7rzH0VK.jpg",
+  "belongs_to_collection": null,
+  "budget": 2900000,
+  "genres": [
+   {
+    "id": 35,
+    "name": "Comedy"
+   },
+   {
+    "id": 10749,
+    "name": "Romance"
+   },
+   {
+    "id": 80,
+    "name": "Crime"
+   }
+  ],
+  "homepage": "",
+  "id": 239,
+  "imdb_id": "tt0053291",
+  "origin_country": [
+   "US"
+  ],
+  "original_language": "en",
+  "original_title": "Some Like It Hot",
+  "overview": "In Prohibition-era Chicago, musicians Joe and Jerry witness a mob hit, and flee the state in an all-female band disguised as Josephine and Daphne, but further complications set in.",
+  "popularity": 9.8487,
+  "poster_path": "/hVIKyTK13AvOGv7ICmJjK44DTzp.jpg",
+  "production_companies": [
+   {
+    "id": 219,
+    "logo_path": null,
+    "name": "The Mirisch Company",
+    "origin_country": "US"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "US",
+    "name": "United States"
+   }
+  ],
+  "release_date": "1959-03-19",
+  "revenue": 25000000,
+  "runtime": 123,
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   }
+  ],
+  "status": "Released",
+  "tagline": "The movie too HOT for words!",
+  "title": "Some Like It Hot",
+  "video": false,
+  "vote_average": 8.074,
+  "vote_count": 4140,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/rPHvIqO4KuVPxlfwbsnROFbCzQB.jpg",
+     "genre_ids": [
+      35,
+      10749
+     ],
+     "id": 26817,
+     "title": "Sex and the Single Girl",
+     "original_language": "en",
+     "original_title": "Sex and the Single Girl",
+     "overview": "A womanizing reporter for a sleazy tabloid magazine impersonates his hen-pecked neighbor in order to get an expose on renowned psychologist Helen Gurley Brown.",
+     "popularity": 45.43,
+     "poster_path": "/eGGj9foBY4jonHskGq7ysgf2ESR.jpg",
+     "release_date": "1964-12-25",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.511,
+     "vote_count": 93,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/m26S4JAfI5AhBBDiiYYA1jUcslX.jpg",
+     "genre_ids": [
+      35,
+      80
+     ],
+     "id": 17696,
+     "title": "Robin and the 7 Hoods",
+     "original_language": "en",
+     "original_title": "Robin and the 7 Hoods",
+     "overview": "Set in Prohibition era Chicago, bootlegger Robbo and his cronies refuse to pay the greedy Guy Gisborne a cut of their profits after Guy shoots mob boss Big Jim and takes over. When Big Jim's daughter, Marian, gives Robbo a large sum, believing he has avenged her father's death, the gangster donates to an orphanage, cementing his reputation as a softhearted hood.",
+     "popularity": 2.0901,
+     "poster_path": "/1jqQdHnuIDaHB3owOb3BcD5xZgX.jpg",
+     "release_date": "1964-06-24",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.2,
+     "vote_count": 78,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/hBIfEA0DO0sWQpkJDAVC5dMHw6i.jpg",
+     "genre_ids": [
+      35,
+      80,
+      28
+     ],
+     "id": 14809,
+     "title": "Stark Raving Mad",
+     "original_language": "en",
+     "original_title": "Stark Raving Mad",
+     "overview": "A crook quietly plots his revenge against the boss who murdered his brother while working for him.",
+     "popularity": 1.5685,
+     "poster_path": "/1MtKcti03XF7btAjr9wcTLrLZ4e.jpg",
+     "release_date": "2002-05-23",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.1,
+     "vote_count": 88,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/wAmg1DdrJgHYE4I3K2IVv1S5orO.jpg",
+     "genre_ids": [
+      80,
+      35
+     ],
+     "id": 9600,
+     "title": "Big Momma's House",
+     "original_language": "en",
+     "original_title": "Big Momma's House",
+     "overview": "When a street-smart FBI agent is sent to Georgia to protect a beautiful single mother and her son from an escaped convict, he is forced to impersonate a crass Southern granny known as Big Momma in order to remain incognito.",
+     "popularity": 5.027,
+     "poster_path": "/5YoSFqpTz5qIxsX61CPMGKONQIY.jpg",
+     "release_date": "2000-05-31",
+     "softcore": false,
+     "video": false,
+     "vote_average": 5.81,
+     "vote_count": 2589,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/mRCh7Pq1i0jLuS54ojD0HZEc2wU.jpg",
+     "genre_ids": [
+      35,
+      9648,
+      80
+     ],
+     "id": 61105,
+     "title": "The Honey Pot",
+     "original_language": "en",
+     "original_title": "The Honey Pot",
+     "overview": "In Venice, a millionaire hires an actor to help him prank three greedy exes into thinking he's dying and leaving his fortune to one of them.",
+     "popularity": 1.9623,
+     "poster_path": "/wMuxOddbhc9tESDKdQtrkzAMPQ6.jpg",
+     "release_date": "1967-05-21",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.493,
+     "vote_count": 72,
+     "media_type": "movie"
+    }
+   ],
+   "total_pages": 27,
+   "total_results": 529
+  },
+  "external_ids": {
+   "imdb_id": "tt0053291",
+   "wikidata_id": "Q190086",
+   "facebook_id": null,
+   "instagram_id": null,
+   "twitter_id": null
+  },
+  "credits": {
+   "cast": [
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3150,
+     "known_for_department": "Acting",
+     "name": "Tony Curtis",
+     "original_name": "Tony Curtis",
+     "popularity": 3.406,
+     "profile_path": "/6Pj1XkYdI5Wc40Jl0UxJk8PPwlY.jpg",
+     "cast_id": 5,
+     "character": "Joe (Josephine)",
+     "credit_id": "52fe422bc3a36847f8009437",
+     "order": 0
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3151,
+     "known_for_department": "Acting",
+     "name": "Jack Lemmon",
+     "original_name": "Jack Lemmon",
+     "popularity": 2.4085,
+     "profile_path": "/7jWVWLr1VJqQrN3d4YJaATCIHRw.jpg",
+     "cast_id": 6,
+     "character": "Jerry (Daphne)",
+     "credit_id": "52fe422bc3a36847f800943b",
+     "order": 1
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 3149,
+     "known_for_department": "Acting",
+     "name": "Marilyn Monroe",
+     "original_name": "Marilyn Monroe",
+     "popularity": 3.7337,
+     "profile_path": "/vcp6rHL2sZWdlJQDEWsEe0jAAe1.jpg",
+     "cast_id": 15,
+     "character": "Sugar Kane Kowalczyk",
+     "credit_id": "52fe422bc3a36847f8009465",
+     "order": 2
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3152,
+     "known_for_department": "Acting",
+     "name": "George Raft",
+     "original_name": "George Raft",
+     "popularity": 1.9183,
+     "profile_path": "/rTNM6gZpPduQfPb5UrDmYj48ALk.jpg",
+     "cast_id": 16,
+     "character": "Spats Colombo",
+     "credit_id": "52fe422bc3a36847f8009469",
+     "order": 3
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3155,
+     "known_for_department": "Acting",
+     "name": "Pat O'Brien",
+     "original_name": "Pat O'Brien",
+     "popularity": 1.2358,
+     "profile_path": "/a2io08DZPKgsaM8p9So2LAHOiPn.jpg",
+     "cast_id": 17,
+     "character": "Detective Mulligan",
+     "credit_id": "52fe422bc3a36847f800946d",
+     "order": 4
+    }
+   ],
+   "crew": []
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/movie/239-some-like-it-hot/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 7
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 11
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/hZcSuXWwGHuXFqlxbDa4Vg4ry3S.png",
+       "provider_id": 119,
+       "provider_name": "Amazon Prime Video",
+       "display_priority": 2
+      },
+      {
+       "logo_path": "/6G2IByuOJt2neoOW2MfHdMFy8ch.png",
+       "provider_id": 63,
+       "provider_name": "Filmin",
+       "display_priority": 10
+      },
+      {
+       "logo_path": "/qJ89rOiDeDFVbEwjTZv1QlCh0Ov.png",
+       "provider_id": 2100,
+       "provider_name": "Amazon Prime Video with Ads",
+       "display_priority": 79
+      }
+     ],
+     "free": [
+      {
+       "logo_path": "/eAQSiUIYGayf7UZZeROHAcs2piU.png",
+       "provider_id": 541,
+       "provider_name": "rtve",
+       "display_priority": 24
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 7
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 11
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/movie/239-some-like-it-hot/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 9
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 27
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/hZcSuXWwGHuXFqlxbDa4Vg4ry3S.png",
+       "provider_id": 9,
+       "provider_name": "Amazon Prime Video",
+       "display_priority": 4
+      },
+      {
+       "logo_path": "/7L69AJEV6705lUXM3ZtJdkTlo3N.png",
+       "provider_id": 29,
+       "provider_name": "Sky Go",
+       "display_priority": 18
+      },
+      {
+       "logo_path": "/eoGfZcJ01KDdA18kXXmhFQOs0IC.png",
+       "provider_id": 591,
+       "provider_name": "Now TV Cinema",
+       "display_priority": 60
+      },
+      {
+       "logo_path": "/qJ89rOiDeDFVbEwjTZv1QlCh0Ov.png",
+       "provider_id": 2100,
+       "provider_name": "Amazon Prime Video with Ads",
+       "display_priority": 99
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 9
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/movie/239-some-like-it-hot/watch?locale=US",
+     "ads": [
+      {
+       "logo_path": "/bgJgtAcu1GZDvqUZq58xXXz2DCW.png",
+       "provider_id": 235,
+       "provider_name": "YouTube Free",
+       "display_priority": 102
+      },
+      {
+       "logo_path": "/suzvUvpASlZRU5LChkfOFigyzDF.png",
+       "provider_id": 613,
+       "provider_name": "Amazon Prime Video Free with Ads",
+       "display_priority": 146
+      },
+      {
+       "logo_path": "/ixAeKfzAiL6N0ksQ7SlDHNZ1OuT.png",
+       "provider_id": 73,
+       "provider_name": "Tubi TV",
+       "display_priority": 349
+      },
+      {
+       "logo_path": "/uJkQsecNO1GuxGGpoDCX0TJNroq.png",
+       "provider_id": 1898,
+       "provider_name": "Amazon MX Player",
+       "display_priority": 381
+      }
+     ],
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/hZcSuXWwGHuXFqlxbDa4Vg4ry3S.png",
+       "provider_id": 9,
+       "provider_name": "Amazon Prime Video",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/8IZzPSbNeBX72X5Jb3iRUVbSnK7.png",
+       "provider_id": 2528,
+       "provider_name": "YouTube TV",
+       "display_priority": 45
+      },
+      {
+       "logo_path": "/8JAY4r4aYkdQ7RipeB4eyGve4aH.png",
+       "provider_id": 34,
+       "provider_name": "MGM Plus",
+       "display_priority": 56
+      },
+      {
+       "logo_path": "/qJ89rOiDeDFVbEwjTZv1QlCh0Ov.png",
+       "provider_id": 2100,
+       "provider_name": "Amazon Prime Video with Ads",
+       "display_priority": 205
+      }
+     ],
+     "free": [
+      {
+       "logo_path": "/tz5X8LglTKvLbpnCYU15b3IybRY.png",
+       "provider_id": 191,
+       "provider_name": "Kanopy",
+       "display_priority": 42
+      },
+      {
+       "logo_path": "/qlHxyyvtFt5M101P1ELnVUI6IGR.png",
+       "provider_id": 212,
+       "provider_name": "Hoopla",
+       "display_priority": 43
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      },
+      {
+       "logo_path": "/gpijFQEkC53P6LWgZNvSPi0jX2P.png",
+       "provider_id": 486,
+       "provider_name": "Spectrum On Demand",
+       "display_priority": 126
+      },
+      {
+       "logo_path": "/c9uUCqNjgwqgv9K6NlwDpmDQSjg.png",
+       "provider_id": 538,
+       "provider_name": "Plex",
+       "display_priority": 131
+      }
+     ]
+    }
+   }
+  }
+ }
+}

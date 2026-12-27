@@ -1,0 +1,678 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/tv/1396?append_to_response=recommendations%2Cexternal_ids%2Cwatch%2Fproviders%2Cseason%2F1%2Cseason%2F1%2Fwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+  "created_by": [
+   {
+    "id": 66633,
+    "credit_id": "52542286760ee31328001a7b",
+    "name": "Vince Gilligan",
+    "original_name": "Vince Gilligan",
+    "gender": 2,
+    "profile_path": "/wJIxATESjzsjSgvRhVavOmdamXc.jpg"
+   }
+  ],
+  "episode_run_time": [],
+  "first_air_date": "2008-01-20",
+  "genres": [
+   {
+    "id": 18,
+    "name": "Drama"
+   },
+   {
+    "id": 80,
+    "name": "Crime"
+   }
+  ],
+  "homepage": "https://www.sonypictures.com/tv/breakingbad",
+  "id": 1396,
+  "in_production": false,
+  "languages": [
+   "en",
+   "de",
+   "es"
+  ],
+  "last_air_date": "2013-09-29",
+  "last_episode_to_air": {
+   "id": 62161,
+   "name": "Felina",
+   "overview": "All bad things must come to an end.",
+   "vote_average": 9.241,
+   "vote_count": 348,
+   "air_date": "2013-09-29",
+   "episode_number": 16,
+   "episode_type": "finale",
+   "production_code": null,
+   "runtime": 56,
+   "season_number": 5,
+   "show_id": 1396,
+   "still_path": "/pA0YwyhvdDXP3BEGL2grrIhq8aM.jpg"
+  },
+  "name": "Breaking Bad",
+  "next_episode_to_air": null,
+  "networks": [
+   {
+    "id": 174,
+    "logo_path": "/pmvRmATOCaDykE6JrVoeYxlFHw3.png",
+    "name": "AMC",
+    "origin_country": "US"
+   }
+  ],
+  "number_of_episodes": 62,
+  "number_of_seasons": 5,
+  "origin_country": [
+   "US"
+  ],
+  "original_language": "en",
+  "original_name": "Breaking Bad",
+  "overview": "Walter White, a New Mexico chemistry teacher, is diagnosed with Stage III cancer and given a prognosis of only two years left to live. He becomes filled with a sense of fearlessness and an unrelenting desire to secure his family's financial future at any cost as he enters the dangerous world of drugs and crime.",
+  "popularity": 144.7367,
+  "poster_path": "/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
+  "production_companies": [
+   {
+    "id": 11073,
+    "logo_path": "/wHs44fktdoj6c378ZbSWfzKsM2Z.png",
+    "name": "Sony Pictures Television",
+    "origin_country": "US"
+   },
+   {
+    "id": 33742,
+    "logo_path": "/2jdh2sEa0R6y6uT0F7g0IgA2WO8.png",
+    "name": "High Bridge Productions",
+    "origin_country": "US"
+   },
+   {
+    "id": 2605,
+    "logo_path": "/laozEkjKJlxkbAnhUmqbtTT5z60.png",
+    "name": "Gran Via Productions",
+    "origin_country": "US"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "US",
+    "name": "United States"
+   }
+  ],
+  "seasons": [
+   {
+    "air_date": "2009-02-17",
+    "episode_count": 9,
+    "id": 3577,
+    "name": "Specials",
+    "overview": "",
+    "poster_path": "/4RaIvSQgHHHPfaI1jFqaMR8UJWM.jpg",
+    "season_number": 0,
+    "vote_average": 0.0
+   },
+   {
+    "air_date": "2008-01-20",
+    "episode_count": 7,
+    "id": 3572,
+    "name": "Season 1",
+    "overview": "High school chemistry teacher Walter White's life is suddenly transformed by a dire medical diagnosis. Street-savvy former student Jesse Pinkman \"teaches\" Walter a new trade.",
+    "poster_path": "/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg",
+    "season_number": 1,
+    "vote_average": 8.4
+   },
+   {
+    "air_date": "2009-03-08",
+    "episode_count": 13,
+    "id": 3573,
+    "name": "Season 2",
+    "overview": "Walt must deal with the chain reaction of his choice, as he and Jesse face new and severe consequences. When danger and suspicion around Walt escalate, he is pushed to new levels of desperation. Just how much higher will the stakes rise? How far is Walt willing to go to ensure his family's security? Will his grand plan spiral out of control?",
+    "poster_path": "/e3oGYpoTUhOFK0BJfloru5ZmGV.jpg",
+    "season_number": 2,
+    "vote_average": 8.5
+   },
+   {
+    "air_date": "2010-03-21",
+    "episode_count": 13,
+    "id": 3575,
+    "name": "Season 3",
+    "overview": "Walt continues to battle dueling identities: a desperate husband and father trying to provide for his family, and a newly appointed key player in the Albuquerque drug trade. As the danger around him escalates, Walt is now entrenched in the complex worlds of an angst-ridden family on the verge of dissolution, and the ruthless and unrelenting drug cartel.",
+    "poster_path": "/ffP8Q8ew048YofHRnFVM18B2fPG.jpg",
+    "season_number": 3,
+    "vote_average": 8.4
+   },
+   {
+    "air_date": "2011-07-17",
+    "episode_count": 13,
+    "id": 3576,
+    "name": "Season 4",
+    "overview": "Walt and Jesse must cope with the fallout of their previous actions, both personally and professionally. Tension mounts as Walt faces a true standoff with his employer, Gus, with neither side willing or able to back down. Walt must also adjust to a new relationship with Skyler, whom while still reconciling her relationship with Walt, is committed to properly laundering Walt’s money and ensuring her sister Marie and an ailing Hank are financially stable.",
+    "poster_path": "/5ewrnKp4TboU4hTLT5cWO350mHj.jpg",
+    "season_number": 4,
+    "vote_average": 8.6
+   },
+   {
+    "air_date": "2012-07-15",
+    "episode_count": 16,
+    "id": 3578,
+    "name": "Season 5",
+    "overview": "Walt is faced with the prospect of moving on in a world without his enemy. As the pressure of a criminal life starts to build, Skyler struggles to keep Walt’s terrible secrets. Facing resistance from sometime adversary and former Fring lieutenant Mike, Walt tries to keep his world from falling apart even as his DEA Agent brother in law, Hank, finds numerous leads that could blaze a path straight to Walt. ",
+    "poster_path": "/r3z70vunihrAkjILQKWHX0G2xzO.jpg",
+    "season_number": 5,
+    "vote_average": 8.9
+   }
+  ],
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   },
+   {
+    "english_name": "German",
+    "iso_639_1": "de",
+    "name": "Deutsch"
+   },
+   {
+    "english_name": "Spanish",
+    "iso_639_1": "es",
+    "name": "Español"
+   }
+  ],
+  "status": "Ended",
+  "tagline": "Change the equation.",
+  "type": "Scripted",
+  "vote_average": 8.963,
+  "vote_count": 19417,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/rfxryDIv8huejujg4JueDJx8zCz.jpg",
+     "genre_ids": [
+      80,
+      18
+     ],
+     "id": 60059,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Better Call Saul",
+     "overview": "Six years before Saul Goodman meets Walter White. We meet him when the man who will become Saul Goodman is known as Jimmy McGill, a small-time lawyer searching for his destiny, and, more immediately, hustling to make ends meet. Working alongside, and, often, against Jimmy, is “fixer” Mike Ehrmantraut. The series tracks Jimmy’s transformation into Saul Goodman, the man who puts “criminal” in “criminal lawyer\".",
+     "popularity": 64.0183,
+     "poster_path": "/fC2HDm5t0kHl7mTm7jxMR31b7by.jpg",
+     "first_air_date": "2015-02-08",
+     "softcore": false,
+     "name": "Better Call Saul",
+     "vote_average": 8.717,
+     "vote_count": 7235,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/64jEzC7YeKEpnn1YwjCGRo9ZvOX.jpg",
+     "genre_ids": [
+      18,
+      80
+     ],
+     "id": 80968,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Narcos: Mexico",
+     "overview": "See the rise of the Guadalajara Cartel as an American DEA agent learns the danger of targeting narcos in 1980s Mexico.",
+     "popularity": 19.8532,
+     "poster_path": "/aXwMx8OvRFMfI1RmkbJm6Bq1jVg.jpg",
+     "first_air_date": "2018-11-16",
+     "softcore": false,
+     "name": "Narcos: Mexico",
+     "vote_average": 7.926,
+     "vote_count": 1590,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/eEXwPg7nIERmRHC1yJoBf3Q5C7k.jpg",
+     "genre_ids": [
+      18,
+      80
+     ],
+     "id": 71694,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Snowfall",
+     "overview": "Los Angeles. 1983. A storm is coming and its name is crack. Set against the infancy of the crack cocaine epidemic and its ultimate radical impact on the culture as we know it, the story follows numerous characters on a violent collision course.",
+     "popularity": 34.96,
+     "poster_path": "/y7ntzl7msiaS6o7dvDbNG7XFYcR.jpg",
+     "first_air_date": "2017-07-05",
+     "softcore": false,
+     "name": "Snowfall",
+     "vote_average": 8.4,
+     "vote_count": 854,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/y9ekzkPFmWSqUU3Kj0wHmYUM8qu.jpg",
+     "genre_ids": [
+      80,
+      18
+     ],
+     "id": 63351,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Narcos",
+     "overview": "A gritty chronicle of the war against Colombia's infamously violent and powerful drug cartels.",
+     "popularity": 36.5141,
+     "poster_path": "/rTmal9fDbwh5F0waol2hq35U4ah.jpg",
+     "first_air_date": "2015-08-28",
+     "softcore": false,
+     "name": "Narcos",
+     "vote_average": 8.103,
+     "vote_count": 3629,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/eQJwfyMqSra10ck8HOoiCrbQR32.jpg",
+     "genre_ids": [
+      80,
+      18
+     ],
+     "id": 66025,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Animal Kingdom",
+     "overview": "17-year-old Joshua \"J\" Cody moves in with his freewheeling relatives in their Southern California beach town after his mother dies of a heroin overdose. Headed by boot-tough matriarch Janine \"Smurf\" Cody and her right-hand Baz, who runs the business and calls the shots, the clan also consists of Pope, the oldest and most dangerous of the Cody boys; Craig, the tough and fearless middle son; and Deran, the troubled, suspicious \"baby\" of the family.",
+     "popularity": 47.3423,
+     "poster_path": "/rzvdKrnSRKPFI0pgqMQknDPpRC9.jpg",
+     "first_air_date": "2016-06-14",
+     "softcore": false,
+     "name": "Animal Kingdom",
+     "vote_average": 7.8,
+     "vote_count": 593,
+     "media_type": "tv"
+    }
+   ],
+   "total_pages": 34,
+   "total_results": 680
+  },
+  "external_ids": {
+   "imdb_id": "tt0903747",
+   "freebase_mid": "/m/03d34x8",
+   "freebase_id": "/en/breaking_bad",
+   "tvdb_id": 81189,
+   "tvrage_id": 18164,
+   "wikidata_id": "Q1079",
+   "facebook_id": "BreakingBad",
+   "instagram_id": "breakingbad",
+   "twitter_id": "BreakingBad"
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 52
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 87
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 2
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 156
+      }
+     ]
+    }
+   }
+  },
+  "season/1": {
+   "_id": "52542272760ee313280005f8",
+   "air_date": "2008-01-20",
+   "episodes": [
+    {
+     "air_date": "2008-01-20",
+     "episode_number": 1,
+     "episode_type": "standard",
+     "id": 62085,
+     "name": "Pilot",
+     "overview": "When an unassuming high school chemistry teacher discovers he has a rare form of lung cancer, he decides to team up with a former student and create a top of the line crystal meth in a used RV, to provide for his family once he is gone.",
+     "production_code": null,
+     "runtime": 59,
+     "season_number": 1,
+     "show_id": 1396,
+     "still_path": "/ydlY3iPfeOAvu8gVqrxPoMvzNCn.jpg",
+     "vote_average": 8.516,
+     "vote_count": 590,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2008-01-27",
+     "episode_number": 2,
+     "episode_type": "standard",
+     "id": 62086,
+     "name": "Cat's in the Bag...",
+     "overview": "Walt and Jesse attempt to tie up loose ends. The desperate situation gets more complicated with the flip of a coin. Walt's wife, Skyler, becomes suspicious of Walt's strange behavior.",
+     "production_code": null,
+     "runtime": 49,
+     "season_number": 1,
+     "show_id": 1396,
+     "still_path": "/AbMoecO0ZZio0LcgeLxlzdyGs6X.jpg",
+     "vote_average": 8.271,
+     "vote_count": 316,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2008-02-10",
+     "episode_number": 3,
+     "episode_type": "standard",
+     "id": 62087,
+     "name": "...And the Bag's in the River",
+     "overview": "Walter fights with Jesse over his drug use, causing him to leave Walter alone with their captive, Krazy-8. Meanwhile, Hank has a scared straight moment with Walter Jr. after his aunt discovers he has been smoking pot. Also, Skylar is upset when Walter stays away from home.",
+     "production_code": null,
+     "runtime": 49,
+     "season_number": 1,
+     "show_id": 1396,
+     "still_path": "/n8Dah3Tc1vlc4i7bQ9zYPWaFO0e.jpg",
+     "vote_average": 8.5,
+     "vote_count": 289,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2008-02-17",
+     "episode_number": 4,
+     "episode_type": "standard",
+     "id": 62088,
+     "name": "Cancer Man",
+     "overview": "Walter finally tells his family that he has been stricken with cancer. Meanwhile, the DEA believes Albuquerque has a new, big time player to worry about. Meanwhile, a worthy recipient is the target of a depressed Walter's anger, and Jesse makes a surprise visit to his parents home.",
+     "production_code": null,
+     "runtime": 49,
+     "season_number": 1,
+     "show_id": 1396,
+     "still_path": "/i5BAJVhuIWfkoSqDID6FnQNCTVc.jpg",
+     "vote_average": 7.9,
+     "vote_count": 278,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2008-02-24",
+     "episode_number": 5,
+     "episode_type": "standard",
+     "id": 62089,
+     "name": "Gray Matter",
+     "overview": "Walter and Skyler attend a former colleague's party. Jesse tries to free himself from the drugs, while Skyler organizes an intervention.",
+     "production_code": null,
+     "runtime": 49,
+     "season_number": 1,
+     "show_id": 1396,
+     "still_path": "/suivM07HVMrmWi5WEvd8fmQfQGt.jpg",
+     "vote_average": 8.2,
+     "vote_count": 273,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2008-03-02",
+     "episode_number": 6,
+     "episode_type": "standard",
+     "id": 62090,
+     "name": "Crazy Handful of Nothin'",
+     "overview": "The side effects of chemo begin to plague Walt. Meanwhile, the DEA rounds up suspected dealers.",
+     "production_code": null,
+     "runtime": 49,
+     "season_number": 1,
+     "show_id": 1396,
+     "still_path": "/1eXnAXUOfsn7wx3HSgWGUDkK1O8.jpg",
+     "vote_average": 8.905,
+     "vote_count": 273,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2008-03-09",
+     "episode_number": 7,
+     "episode_type": "finale",
+     "id": 62091,
+     "name": "A No Rough Stuff Type Deal",
+     "overview": "Walter accepts his new identity as a drug dealer after a PTA meeting. Elsewhere, Jesse decides to put his aunt's house on the market and Skyler is the recipient of a baby shower.",
+     "production_code": null,
+     "runtime": 48,
+     "season_number": 1,
+     "show_id": 1396,
+     "still_path": "/1dgFAsajUpUT7DLXgAxHb9GyXHH.jpg",
+     "vote_average": 8.4,
+     "vote_count": 266,
+     "crew": [],
+     "guest_stars": []
+    }
+   ],
+   "name": "Season 1",
+   "networks": [
+    {
+     "id": 174,
+     "logo_path": "/pmvRmATOCaDykE6JrVoeYxlFHw3.png",
+     "name": "AMC",
+     "origin_country": "US"
+    }
+   ],
+   "overview": "High school chemistry teacher Walter White's life is suddenly transformed by a dire medical diagnosis. Street-savvy former student Jesse Pinkman \"teaches\" Walter a new trade.",
+   "poster_path": "/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg",
+   "season_number": 1,
+   "vote_average": 8.4
+  },
+  "season/1/watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 52
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 87
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 2
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 156
+      }
+     ]
+    }
+   }
+  }
+ }
+}

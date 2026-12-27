@@ -1,0 +1,858 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/45334600346",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 45334600346,
+  "title": "20 Seiki Shounen",
+  "url": "https://www.mangaupdates.com/series/ktr1ti2/20-seiki-shounen",
+  "associated": [
+   {
+    "title": "20 Seiki Shōnen"
+   },
+   {
+    "title": "20. Yüzyıl Çocukları"
+   },
+   {
+    "title": "20th Century Boys"
+   },
+   {
+    "title": "20th Século Meninos"
+   },
+   {
+    "title": "20thCB"
+   },
+   {
+    "title": "20世紀少年"
+   },
+   {
+    "title": "20세기 소년"
+   },
+   {
+    "title": "Abad ke-20 Anak Laki-laki"
+   },
+   {
+    "title": "amigo símbolo chicos del siglo XX"
+   },
+   {
+    "title": "Anak Laki-Laki Abad 20"
+   },
+   {
+    "title": "Chłopaki z dwudziestego wieku"
+   },
+   {
+    "title": "Garçons du 20ème siècle"
+   },
+   {
+    "title": "I ragazzi del XX secolo"
+   },
+   {
+    "title": "Jungen des 20. Jahrhunderts"
+   },
+   {
+    "title": "Những Chàng Trai Thế Kỉ 20"
+   },
+   {
+    "title": "Nijuu Seiki Shounen"
+   },
+   {
+    "title": "Twentieth Century Boys"
+   },
+   {
+    "title": "Мальчишки двадцатого века"
+   },
+   {
+    "title": "فتيان القرن العشرين"
+   }
+  ],
+  "description": "From Viz:\n\nHumanity, having faced extinction at the end of the 20th century, would not have entered the new millennium if it weren’t for them. In 1969, during their youth, they created a symbol. In 1997, as the coming disaster slowly starts to unfold, that symbol returns. This is the story of a group of boys who try to save the world.\n\n**Original Manga:** [Big Comics](https://bigcomics.jp/series/dc11df7f310c4), [Shogakukan Comic](https://shogakukan-comic.jp/book?isbn=9784091855312)\n\n**[Official English Translation](https://www.viz.com/naoki-urasawa-s-20th-century-boys)**\n\n\n##### #### Note: Won the Kodansha Manga Award in the category \"Best General Manga\" in 2001, the Excellence Prize at the 2002 Japan Media Arts Festival, the Shogakukan Manga Award in the \"General Category\" in 2003 and the first ever Angoulême International Comics Festival Prize for a Series in 2004. It also won the the Grand Prize at the 37th Japan Cartoonists Association Awards, and the Seiun Award in the Comic category at the 46th Japan Science Fiction Convention, both in 2008 and Best U.S. Edition of International Material at the Eisner Awards in 2011 and 2013.",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i508562.jpg",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i508562.jpg"
+   },
+   "height": 400,
+   "width": 282
+  },
+  "type": "Manga",
+  "year": "1999",
+  "bayesian_rating": 8.76,
+  "rating_votes": 1867,
+  "genres": [
+   {
+    "genre": "Drama"
+   },
+   {
+    "genre": "Mature"
+   },
+   {
+    "genre": "Mystery"
+   },
+   {
+    "genre": "Psychological"
+   },
+   {
+    "genre": "Seinen"
+   },
+   {
+    "genre": "Tragedy"
+   }
+  ],
+  "categories": [
+   {
+    "series_id": 45334600346,
+    "category": "20th Century",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "21st Century",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Adapted to Live Action",
+    "votes": 15,
+    "votes_plus": 15,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Adapted to Movie",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 23251242835
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Apocalypse",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Attempted Murder",
+    "votes": 6,
+    "votes_plus": 6,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Award-Winning Work",
+    "votes": 34,
+    "votes_plus": 35,
+    "votes_minus": 1,
+    "added_by": 49675064980
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Betrayal",
+    "votes": 42,
+    "votes_plus": 43,
+    "votes_minus": 1,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Bowling",
+    "votes": 12,
+    "votes_plus": 13,
+    "votes_minus": 1,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Brainwashing",
+    "votes": 29,
+    "votes_plus": 29,
+    "votes_minus": 0,
+    "added_by": 50381318704
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Change of Protagonist",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 49295336257
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Character Growth",
+    "votes": 49,
+    "votes_plus": 49,
+    "votes_minus": 0,
+    "added_by": 70424420959
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Character/s Trying to Live a Normal Life",
+    "votes": 14,
+    "votes_plus": 14,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Child/ren",
+    "votes": 37,
+    "votes_plus": 39,
+    "votes_minus": 2,
+    "added_by": 70424420959
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Childhood",
+    "votes": 21,
+    "votes_plus": 21,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Childhood Friend/s",
+    "votes": 22,
+    "votes_plus": 22,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Classic Manga",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 6196747482
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Conspiracy/ies",
+    "votes": 58,
+    "votes_plus": 58,
+    "votes_minus": 0,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Cult",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Dead Family Member/s",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Dead Friend/s",
+    "votes": 16,
+    "votes_plus": 16,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Detective/s",
+    "votes": 17,
+    "votes_plus": 17,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Doctor/s",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Dream World",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Dreamer/s",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Epidemic / Pandemic",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "ESP",
+    "votes": 15,
+    "votes_plus": 15,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Ex-Classmate/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 15249254197
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Experiment/s",
+    "votes": 14,
+    "votes_plus": 14,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "False Memories",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Friendship",
+    "votes": 18,
+    "votes_plus": 18,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Important Non-Romantic Relationship/s",
+    "votes": 23,
+    "votes_plus": 23,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Influential Character/s",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Japan",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Mafia/Mobster",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Male Author",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 1770072780
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Masked Character/s",
+    "votes": 19,
+    "votes_plus": 19,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Mass Murder/s",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Mother and Daughter",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Multiple Protagonists",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Murder/s",
+    "votes": 15,
+    "votes_plus": 15,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Music Band/s",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Mysterious Elements",
+    "votes": 6,
+    "votes_plus": 6,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Older Male Lead",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Older Sister",
+    "votes": 15,
+    "votes_plus": 15,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Past Plays a Big Role",
+    "votes": 18,
+    "votes_plus": 18,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Pastor/s",
+    "votes": 14,
+    "votes_plus": 14,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Police",
+    "votes": 14,
+    "votes_plus": 14,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Politician/s",
+    "votes": 43,
+    "votes_plus": 45,
+    "votes_minus": 2,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Pop Culture References",
+    "votes": 22,
+    "votes_plus": 22,
+    "votes_minus": 0,
+    "added_by": 5739020556
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Realistic Art Style",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Rebellion/s",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Reflections on Human Existence",
+    "votes": 6,
+    "votes_plus": 7,
+    "votes_minus": 1,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Reunited Friends",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 15249254197
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Robot/s",
+    "votes": 14,
+    "votes_plus": 14,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Secret Identity",
+    "votes": 18,
+    "votes_plus": 18,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Secret Organization/s",
+    "votes": 21,
+    "votes_plus": 21,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Time Capsule",
+    "votes": 14,
+    "votes_plus": 16,
+    "votes_minus": 2,
+    "added_by": 77798545367
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Time Progression",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Time Skip",
+    "votes": 41,
+    "votes_plus": 43,
+    "votes_minus": 2,
+    "added_by": 3693583381
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Tomboy/s",
+    "votes": 22,
+    "votes_plus": 27,
+    "votes_minus": 5,
+    "added_by": 70424420959
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Uncle-Niece Relationship",
+    "votes": 16,
+    "votes_plus": 17,
+    "votes_minus": 1,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 45334600346,
+    "category": "Virus/es",
+    "votes": 18,
+    "votes_plus": 18,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   }
+  ],
+  "latest_chapter": 13,
+  "forum_id": 53326537522,
+  "status": "22 Volumes (2000 - Complete)  \n11 Kanzenban (2016 - Complete)",
+  "licensed": true,
+  "completed": true,
+  "anime": {
+   "start": null,
+   "end": null
+  },
+  "related_series": [
+   {
+    "relation_id": 84,
+    "relation_type": "Sequel",
+    "related_series_id": 64832756793,
+    "related_series_name": "21 Seiki Shounen",
+    "related_series_url": "https://www.mangaupdates.com/series/ts7qzax/21-seiki-shounen",
+    "triggered_by_relation_id": 83
+   },
+   {
+    "relation_id": 39618,
+    "relation_type": "Side Story",
+    "related_series_id": 5588513396,
+    "related_series_name": "20 Seiki Shounen no Wakiyaku",
+    "related_series_url": "https://www.mangaupdates.com/series/2kf98j8/20-seiki-shounen-no-wakiyaku",
+    "triggered_by_relation_id": 0
+   },
+   {
+    "relation_id": 42287,
+    "relation_type": "Spin-Off",
+    "related_series_id": 15829710487,
+    "related_series_name": "20 Seiki Shounen Tanteidan",
+    "related_series_url": "https://www.mangaupdates.com/series/79slms7/20-seiki-shounen-tanteidan",
+    "triggered_by_relation_id": 0
+   }
+  ],
+  "authors": [
+   {
+    "name": "URASAWA Naoki",
+    "author_id": 44744005507,
+    "url": "https://www.mangaupdates.com/author/kjzfblv/urasawa-naoki",
+    "type": "Author"
+   },
+   {
+    "name": "URASAWA Naoki",
+    "author_id": 44744005507,
+    "url": "https://www.mangaupdates.com/author/kjzfblv/urasawa-naoki",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388,
+    "url": "https://www.mangaupdates.com/publisher/rmcy4fo/shogakukan",
+    "type": "Original",
+    "notes": ""
+   },
+   {
+    "publisher_name": "Viz",
+    "publisher_id": 19696828225,
+    "url": "https://www.mangaupdates.com/publisher/91qzdxd/viz",
+    "type": "English",
+    "notes": "22 Vols - Complete; print | 11 Perfect Eds - Completed; print"
+   }
+  ],
+  "publications": [
+   {
+    "publication_name": "Big Comic Spirits",
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388
+   }
+  ],
+  "recommendations": [
+   {
+    "series_name": "Monster",
+    "series_url": "https://www.mangaupdates.com/series/x7a8kfp/monster",
+    "series_id": 72274276213,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i216517.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i216517.png"
+     },
+     "height": 229,
+     "width": 160
+    },
+    "weight": 143
+   },
+   {
+    "series_name": "Pluto",
+    "series_url": "https://www.mangaupdates.com/series/gs4piok/pluto",
+    "series_id": 36529479380,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i425031.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i425031.jpg"
+     },
+     "height": 225,
+     "width": 160
+    },
+    "weight": 71
+   },
+   {
+    "series_name": "Shin Angyo Onshi",
+    "series_url": "https://www.mangaupdates.com/series/g05ej4n/shin-angyo-onshi",
+    "series_id": 34837593431,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i231290.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i231290.jpg"
+     },
+     "height": 223,
+     "width": 160
+    },
+    "weight": 66
+   },
+   {
+    "series_name": "Vampire Juujikai",
+    "series_url": "https://www.mangaupdates.com/series/3sukxlr/vampire-juujikai",
+    "series_id": 8274765087,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i540233.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i540233.jpg"
+     },
+     "height": 400,
+     "width": 254
+    },
+    "weight": 61
+   },
+   {
+    "series_name": "Hagane no Renkinjutsushi",
+    "series_url": "https://www.mangaupdates.com/series/8q91xb4/hagane-no-renkinjutsushi",
+    "series_id": 19001585632,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i513279.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i513279.jpg"
+     },
+     "height": 400,
+     "width": 254
+    },
+    "weight": 61
+   }
+  ],
+  "category_recommendations": [
+   {
+    "series_name": "Liu Yao: The Revitalization of Fuyao Sect (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/n35jtaz/liu-yao-the-revitalization-of-fuyao-sect-novel",
+    "series_id": 50256714779,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i266240.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i266240.jpg"
+     },
+     "height": 224,
+     "width": 160
+    },
+    "weight": 24310
+   },
+   {
+    "series_name": "The Powerful Eunuch (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/tsk6358/the-powerful-eunuch-novel",
+    "series_id": 64853617004,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i536517.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i536517.jpg"
+     },
+     "height": 400,
+     "width": 225
+    },
+    "weight": 23173
+   },
+   {
+    "series_name": "Clear and Muddy Loss of Love (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/me9os1d/clear-and-muddy-loss-of-love-novel",
+    "series_id": 48752010481,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i504413.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i504413.jpg"
+     },
+     "height": 400,
+     "width": 285
+    },
+    "weight": 21401
+   },
+   {
+    "series_name": "The King of Hell Is Unhappy",
+    "series_url": "https://www.mangaupdates.com/series/vuocglf/the-king-of-hell-is-unhappy",
+    "series_id": 69335129859,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i343502.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i343502.jpg"
+     },
+     "height": 213,
+     "width": 160
+    },
+    "weight": 21378
+   },
+   {
+    "series_name": "Shinohara Chie the Best Selection",
+    "series_url": "https://www.mangaupdates.com/series/mnae8rq/shinohara-chie-the-best-selection",
+    "series_id": 49297394150,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i40194.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i40194.jpg"
+     },
+     "height": 236,
+     "width": 150
+    },
+    "weight": 21190
+   }
+  ],
+  "rank": {
+   "position": {
+    "week": 268,
+    "month": 335,
+    "three_months": 334,
+    "six_months": 406,
+    "year": 454
+   },
+   "old_position": {
+    "week": 328,
+    "month": 335,
+    "three_months": 365,
+    "six_months": 556,
+    "year": 659
+   },
+   "lists": {
+    "reading": 1173,
+    "wish": 1940,
+    "complete": 3720,
+    "unfinished": 135,
+    "custom": 595
+   }
+  },
+  "last_updated": {
+   "timestamp": 1792640562,
+   "as_rfc3339": "2026-10-21T20:42:42-07:00",
+   "as_string": "October 21st, 2026 8:42pm PDT"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}
