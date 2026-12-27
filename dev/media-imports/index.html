@@ -987,7 +987,7 @@
 <h3 id="public-profile-import">Public Profile Import<a class="headerlink" href="#public-profile-import" title="Permanent link">&para;</a></h3>
 <p>If you have a public Trakt profile, you can import your media by entering your public username, after setting up a Client ID:</p>
 <ol>
-<li>Create a Trakt application at <a href="https://app.trakt.tv/settings/apps">Trakt API Apps</a></li>
+<li>Create a Trakt application at <a href="https://app.trakt.tv/settings/apps">Trakt API Apps</a> and copy its <strong>Client ID</strong></li>
 <li>Configure the following environment variable:</li>
 </ol>
 <table>
@@ -1004,6 +1004,8 @@
 </tr>
 </tbody>
 </table>
+<p>If you use Docker, recreate the Yamtrack container to apply the change, then run the import.</p>
+<p>Public profile imports do not require OAuth or a client secret.</p>
 <h3 id="private-profile-import-oauth">Private Profile Import (OAuth)<a class="headerlink" href="#private-profile-import-oauth" title="Permanent link">&para;</a></h3>
 <p>For private Trakt profiles, you'll need to set up OAuth authentication:</p>
 <ol>
