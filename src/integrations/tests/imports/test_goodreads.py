@@ -196,6 +196,21 @@ class ImportGoodreadsProviderErrors(TestCase):
         )
         self.assertIn("There was an error contacting the Hardcover API", warnings)
 
+    @patch("app.providers.hardcover.cache.get", return_value=None)
+    @patch("app.providers.services.session.post")
+    def test_hardcover_timeout_skips_book(self, mock_post, _mock_cache_get):
+        """Test a Hardcover timeout skips the book instead of the whole import."""
+        mock_post.side_effect = requests.exceptions.ReadTimeout("Read timed out.")
+
+        with Path(mock_path / "import_goodreads.csv").open("rb") as file:
+            imported_counts, warnings = goodreads.importer(file, self.user, "new")
+
+        self.assertEqual(imported_counts, {})
+        self.assertEqual(mock_post.call_count, 3)
+        for book_id in ("28825810", "1215032", "39298848"):
+            self.assertIn(f"(Goodreads ID {book_id})", warnings)
+        self.assertIn("Hardcover API (network error)", warnings)
+
 
 class ImportGoodreadsNewMode(TestCase):
     """Test that "new" mode only imports what is missing from Yamtrack."""
