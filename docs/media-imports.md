@@ -11,11 +11,13 @@ Most media import sources can be used directly by entering your username or impo
 
 If you have a public Trakt profile, you can import your media by simply entering your public username.
 
-**Optional Configuration:**
+Yamtrack uses a default Client ID. If you hit a rate limit or receive HTTP 403 (Forbidden), try using your own Client ID. A 403 can also have other causes.
 
-| Environment Variable | Description                                                                                                             |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `TRAKT_API`          | Your Trakt Client ID. A default value is provided, but you may want to use your own if you encounter rate limit issues. |
+1. Register a personal app at <https://developer.trakt.tv> and copy its **Client ID**.
+2. Set `TRAKT_API=<your_client_id>` in Yamtrack's environment, replacing `<your_client_id>` with the ID you copied.
+3. If you use Docker, recreate the Yamtrack container to apply the change. Then retry the import.
+
+Public profile imports do not require OAuth or a client secret.
 
 ### Private Profile Import (OAuth)
 
