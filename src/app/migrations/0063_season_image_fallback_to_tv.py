@@ -1,5 +1,6 @@
-from django.conf import settings
 from django.db import migrations
+
+from app.migrations._img_none import OLD_IMG_NONE
 
 MEDIA_TYPE_TV = "tv"
 MEDIA_TYPE_SEASON = "season"
@@ -11,7 +12,7 @@ def fill_season_images_from_tv(apps, _):
     Item = apps.get_model("app", "Item")
 
     seasons = list(
-        Item.objects.filter(media_type=MEDIA_TYPE_SEASON, image=settings.IMG_NONE).only(
+        Item.objects.filter(media_type=MEDIA_TYPE_SEASON, image=OLD_IMG_NONE).only(
             "id", "media_id", "source", "image"
         ),
     )
@@ -24,7 +25,7 @@ def fill_season_images_from_tv(apps, _):
             media_type=MEDIA_TYPE_TV,
             media_id__in={season.media_id for season in seasons},
         )
-        .exclude(image=settings.IMG_NONE)
+        .exclude(image=OLD_IMG_NONE)
         .values_list("media_id", "source", "image")
     }
     if not tv_images:
