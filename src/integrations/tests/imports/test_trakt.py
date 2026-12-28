@@ -509,6 +509,32 @@ class ImportTraktNewMode(TestCase):
             [1, 2],
         )
 
+    def test_episodes_from_existing_and_new_seasons(self):
+        """Import a new season even when the first new watch is in a tracked season."""
+        self.last_episode_season = 2
+        first_watch = self.episode_watch(1, "2023-01-01T10:00:00.000Z")
+        self.run_import(history=[first_watch])
+
+        imported_counts, _ = self.run_import(
+            history=[
+                self.episode_watch(1, "2023-01-03T10:00:00.000Z", season_number=2),
+                self.episode_watch(2, "2023-01-02T10:00:00.000Z"),
+                first_watch,
+            ],
+        )
+
+        self.assertEqual(
+            imported_counts,
+            {MediaTypes.SEASON.value: 1, MediaTypes.EPISODE.value: 2},
+        )
+        self.assertCountEqual(
+            Episode.objects.filter(related_season__user=self.user).values_list(
+                "related_season__item__season_number",
+                "item__episode_number",
+            ),
+            [(1, 1), (1, 2), (2, 1)],
+        )
+
     def test_import_twice_adds_nothing(self):
         """Importing the same history again does not duplicate watches."""
         history = [
