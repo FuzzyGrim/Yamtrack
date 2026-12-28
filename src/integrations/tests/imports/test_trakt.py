@@ -509,6 +509,36 @@ class ImportTraktNewMode(TestCase):
             [1, 2],
         )
 
+    def test_new_season_after_episode_of_existing_season(self):
+        """A new season is saved before its episodes, whatever the history order."""
+        self.last_episode_season = 2
+        first_watch = self.episode_watch(1, "2023-01-01T10:00:30.000Z")
+        self.run_import(history=[first_watch])
+
+        imported_counts, _ = self.run_import(
+            history=[
+                self.episode_watch(1, "2023-01-03T10:00:30.000Z", season_number=2),
+                self.episode_watch(2, "2023-01-02T10:00:30.000Z"),
+                first_watch,
+            ],
+        )
+
+        self.assertEqual(
+            imported_counts,
+            {MediaTypes.EPISODE.value: 2, MediaTypes.SEASON.value: 1},
+        )
+        self.assertEqual(
+            list(
+                Episode.objects.filter(related_season__user=self.user)
+                .order_by("item__season_number", "item__episode_number")
+                .values_list(
+                    "related_season__item__season_number",
+                    "item__episode_number",
+                ),
+            ),
+            [(1, 1), (1, 2), (2, 1)],
+        )
+
     def test_import_twice_adds_nothing(self):
         """Importing the same history again does not duplicate watches."""
         history = [

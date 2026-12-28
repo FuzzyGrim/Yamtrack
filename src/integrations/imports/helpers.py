@@ -416,8 +416,19 @@ def update_episode_references(episodes, user):
 
 
 def bulk_create_media(bulk_media_list, user):
-    """Bulk create all media objects."""
-    for media_type, bulk_media in bulk_media_list.items():
+    """Bulk create all media objects, parents before their children."""
+    parent_types = (MediaTypes.TV.value, MediaTypes.SEASON.value)
+    media_types = sorted(
+        bulk_media_list,
+        key=lambda media_type: (
+            parent_types.index(media_type)
+            if media_type in parent_types
+            else len(parent_types)
+        ),
+    )
+
+    for media_type in media_types:
+        bulk_media = bulk_media_list[media_type]
         if not bulk_media:
             continue
 
