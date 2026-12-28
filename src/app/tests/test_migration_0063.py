@@ -1,9 +1,9 @@
 import importlib
 
 from django.apps import apps
-from django.conf import settings
 from django.test import TestCase
 
+from app.migrations._img_none import OLD_IMG_NONE
 from app.models import Item, MediaTypes, Sources
 
 migration_module = importlib.import_module(
@@ -31,7 +31,7 @@ class SeasonImageFallbackTests(TestCase):
             source=Sources.TMDB.value,
             media_type=MediaTypes.SEASON.value,
             title="Breaking Bad",
-            image=settings.IMG_NONE,
+            image=OLD_IMG_NONE,
             season_number=1,
         )
 
@@ -70,14 +70,14 @@ class SeasonImageFallbackTests(TestCase):
             source=Sources.TMDB.value,
             media_type=MediaTypes.TV.value,
             title="Breaking Bad",
-            image=settings.IMG_NONE,
+            image=OLD_IMG_NONE,
         )
         orphan = Item.objects.create(
             media_id="1399",
             source=Sources.TMDB.value,
             media_type=MediaTypes.SEASON.value,
             title="Game of Thrones",
-            image=settings.IMG_NONE,
+            image=OLD_IMG_NONE,
             season_number=1,
         )
         placeholder_parent = Item.objects.create(
@@ -85,7 +85,7 @@ class SeasonImageFallbackTests(TestCase):
             source=Sources.TMDB.value,
             media_type=MediaTypes.SEASON.value,
             title="Breaking Bad",
-            image=settings.IMG_NONE,
+            image=OLD_IMG_NONE,
             season_number=1,
         )
 
@@ -93,8 +93,8 @@ class SeasonImageFallbackTests(TestCase):
 
         orphan.refresh_from_db()
         placeholder_parent.refresh_from_db()
-        self.assertEqual(orphan.image, settings.IMG_NONE)
-        self.assertEqual(placeholder_parent.image, settings.IMG_NONE)
+        self.assertEqual(orphan.image, OLD_IMG_NONE)
+        self.assertEqual(placeholder_parent.image, OLD_IMG_NONE)
 
     def test_other_source_show_image_is_not_reused(self):
         """A season only inherits from a show of the same source."""
@@ -110,11 +110,11 @@ class SeasonImageFallbackTests(TestCase):
             source=Sources.MANUAL.value,
             media_type=MediaTypes.SEASON.value,
             title="Manual Show",
-            image=settings.IMG_NONE,
+            image=OLD_IMG_NONE,
             season_number=1,
         )
 
         self._run_migration()
 
         manual_season.refresh_from_db()
-        self.assertEqual(manual_season.image, settings.IMG_NONE)
+        self.assertEqual(manual_season.image, OLD_IMG_NONE)

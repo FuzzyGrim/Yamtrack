@@ -1,13 +1,7 @@
 from django.conf import settings
 from django.db import migrations
 
-# The placeholder Yamtrack used to hotlink from TMDB. That URL now returns 403,
-# so items saved with it show a broken image.
-OLD_IMG_NONE = (
-    "https://www.themoviedb.org/assets/2/v4/glyphicons/basic/"
-    "glyphicons-basic-38-picture-grey-"
-    "c2ebdbb057f2a7614185931650f8cee23fa137b93812ccb132b9df511df1cfac.svg"
-)
+from app.migrations._img_none import OLD_IMG_NONE
 
 
 def use_local_placeholder(apps, schema_editor):

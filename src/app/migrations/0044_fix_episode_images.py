@@ -1,5 +1,5 @@
 from django.db import migrations
-from django.conf import settings
+from app.migrations._img_none import OLD_IMG_NONE
 from app.models import MediaTypes
 from app.providers import services
 import logging
@@ -12,7 +12,7 @@ def update_episode_images(apps, schema_editor):
     # Get all episode items with default image
     episode_items = Item.objects.filter(
         media_type=MediaTypes.EPISODE.value,
-        image=settings.IMG_NONE
+        image=OLD_IMG_NONE
     )
 
     if not episode_items.exists():
