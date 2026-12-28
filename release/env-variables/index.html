@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -15,7 +17,9 @@
         <link rel="canonical" href="https://FuzzyGrim.github.io/Yamtrack/release/env-variables/">
       
       
-        <link rel="prev" href="../development/">
+      
+      
+        <link rel="prev" href="../localization/">
       
       
         <link rel="next" href="../media-imports/">
@@ -25,7 +29,7 @@
       
       
       <link rel="icon" href="../assets/logo.png">
-      <meta name="generator" content="zensical-0.0.53">
+      <meta name="generator" content="zensical-0.1.5">
     
     
       
@@ -36,12 +40,13 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.20815dad.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
         
-        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.dfe2e883.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -83,14 +88,11 @@
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
     <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
-    <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
     <div data-md-component="skip">
-      
-        
-        <a href="#environment-variables" class="md-skip">
-          Skip to content
-        </a>
-      
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
     </div>
     <div data-md-component="announce">
       
@@ -110,9 +112,10 @@
   <img src="../assets/logo.png" alt="Yamtrack Documentation">
 
     </a>
-    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+    <label class="md-header__button md-icon" for="__drawer">
       
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
     </label>
     <div class="md-header__title" data-md-component="header-title">
       <div class="md-header__ellipsis">
@@ -174,9 +177,10 @@
     
       
       
-        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+        <label class="md-header__button md-icon" for="__search">
           
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
         </label>
         <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
   <button type="button" class="md-search__button">
@@ -264,6 +268,22 @@
   
   
   
+  
+    <li class="md-tabs__item">
+      <a href="../localization/" class="md-tabs__link">
+        
+  
+  Localization
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
     
   
   
@@ -323,6 +343,34 @@
 
       </a>
     </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../api/api/" class="md-tabs__link">
+          
+  
+  API
+
+        </a>
+      </li>
+    
   
 
       
@@ -454,6 +502,32 @@
       
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../localization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Localization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -553,6 +627,34 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         User and System Configuration
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="User and System Configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example-sharing-a-network-namespace-eg-gluetun" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example: sharing a network namespace (e.g. gluetun)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notifications
       </span>
     </span>
   </a>
@@ -717,6 +819,125 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Endpoints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -729,12 +950,17 @@
             <div class="md-content" data-md-component="content">
               
               <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
                 
                   
+
   
     <a href="https://github.com/FuzzyGrim/Yamtrack/edit/dev/docs/env-variables.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
     </a>
   
   
@@ -743,7 +969,10 @@
     
     <a href="https://github.com/FuzzyGrim/Yamtrack/raw/dev/docs/env-variables.md" title="View source of this page" class="md-content__button md-icon">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
     </a>
   
 
@@ -784,6 +1013,10 @@
 <td>Default to <code>False</code>. Set to <code>True</code> to include adult content in manga searches from MangaUpdates.</td>
 </tr>
 <tr>
+<td><code>ANILIST_NSFW</code></td>
+<td>Default to <code>False</code>. Set to <code>True</code> to include adult content in anime and manga searches from AniList.</td>
+</tr>
+<tr>
 <td><code>IGDB_ID</code></td>
 <td>IGDB API key for games. A default key is provided, but it's recommended to get your own as it has a low rate limit.</td>
 </tr>
@@ -805,6 +1038,10 @@
 </tr>
 </tbody>
 </table>
+<div class="admonition warning">
+<p class="admonition-title">AniList</p>
+<p>AniList allows its data to be used in self-hosted instances, but not in instances open to the public. Don't offer AniList as a source on an instance anyone can sign up to.</p>
+</div>
 <h2 id="media-import">Media Import<a class="headerlink" href="#media-import" title="Permanent link">&para;</a></h2>
 <p>See <a href="../media-imports/">media-imports</a>.</p>
 <h2 id="redis-and-django-settings">Redis and Django Settings<a class="headerlink" href="#redis-and-django-settings" title="Permanent link">&para;</a></h2>
@@ -855,6 +1092,10 @@
 <tr>
 <td><code>ADMIN_ENABLED</code></td>
 <td>Default to <code>False</code>. Set to <code>True</code> to enable the Django admin interface.</td>
+</tr>
+<tr>
+<td><code>API_ENABLED</code></td>
+<td>Default to <code>False</code>. Set to <code>True</code> to enable the <a href="../api/api/">API</a>, which is still in development.</td>
 </tr>
 <tr>
 <td><code>TRACK_TIME</code></td>
@@ -915,8 +1156,50 @@
 <td><code>YAMTRACK_AUTO_LOGIN_USERNAME</code></td>
 <td>Default to <code>None</code>, which disables this feature. Specify a username to automatically login with the selected user. The user needs to be existing and active.</td>
 </tr>
+<tr>
+<td><code>YAMTRACK_INTERNAL_PORT</code></td>
+<td>ADVANCED. Port nginx listens on inside the container. Default to <code>8000</code>. Only needed when <code>8000</code> is already taken, typically when the container shares another service's network namespace (e.g. <code>network_mode: service:gluetun</code>). See the example below.</td>
+</tr>
 </tbody>
 </table>
+<h3 id="example-sharing-a-network-namespace-eg-gluetun">Example: sharing a network namespace (e.g. gluetun)<a class="headerlink" href="#example-sharing-a-network-namespace-eg-gluetun" title="Permanent link">&para;</a></h3>
+<p>When a container joins another service's network namespace via
+<code>network_mode: service:&lt;name&gt;</code>, it can no longer publish its own <code>ports:</code> — it
+must instead listen on a port that is free inside that namespace. Set
+<code>YAMTRACK_INTERNAL_PORT</code> to change what nginx listens on:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">services</span><span class="p">:</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">yamtrack</span><span class="p">:</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ghcr.io/fuzzygrim/yamtrack</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="c1"># ... the rest of the Yamtrack variables</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">YAMTRACK_INTERNAL_PORT=9117</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nt">network_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service:gluetun</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gluetun</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="nt">gluetun</span><span class="p">:</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;9117:9117&quot;</span>
+</span></code></pre></div>
+<h2 id="notifications">Notifications<a class="headerlink" href="#notifications" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NOTIFICATION_ALLOWED_HOSTS</code></td>
+<td>Comma-separated list of hostnames, IP addresses or networks of your private network that notifications can be sent to (e.g., <code>ntfy,192.168.1.10,10.0.0.0/24</code>). By default, notifications can only be sent to public addresses.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Private networks</p>
+<p>Any user can send requests to the hosts allowed here with their notification URLs. Only add the hosts of notification services, such as a self-hosted ntfy or Gotify, and never the one of Redis or a network that includes it.</p>
+</div>
 <h2 id="celery-health-check">Celery Health Check<a class="headerlink" href="#celery-health-check" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -943,27 +1226,39 @@
 <tbody>
 <tr>
 <td><code>DB_HOST</code></td>
-<td>The hostname or IP address of the PostgreSQL server. If not set, SQLite is used as the default database.</td>
+<td>The hostname or IP address of the PostgreSQL server, or the directory of its Unix socket. If omitted, SQLite is used as the default database.</td>
 </tr>
 <tr>
 <td><code>DB_PORT</code></td>
-<td>The port number on which the PostgreSQL server is listening.</td>
+<td>The port number on which the PostgreSQL server is listening. Optional; if omitted, the PostgreSQL client's default is used.</td>
 </tr>
 <tr>
 <td><code>DB_NAME</code></td>
-<td>The name of the database to connect to.</td>
+<td>The name of the database to connect to. Required when using PostgreSQL.</td>
 </tr>
 <tr>
 <td><code>DB_USER</code></td>
-<td>The username used to authenticate with the PostgreSQL server.</td>
+<td>The username used to authenticate with the PostgreSQL server. Optional; if omitted, the OS user running the process is used.</td>
 </tr>
 <tr>
 <td><code>DB_PASSWORD</code></td>
-<td>The password for the specified user.</td>
+<td>The password for the specified user. Optional; not needed for local Unix socket connections using peer/ident authentication.</td>
+</tr>
+<tr>
+<td><code>DB_POOL_MIN_SIZE</code></td>
+<td>Default to <code>1</code>. Minimum number of connections each process keeps open in its connection pool.</td>
+</tr>
+<tr>
+<td><code>DB_POOL_MAX_SIZE</code></td>
+<td>Default to <code>4</code>. Maximum number of connections each process can open in its connection pool.</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Note:</strong> Check the example <code>docker-compose.postgres.yml</code> in the root directory of the repo for a PostgreSQL configuration example.</p>
+<p><strong>Connecting via a local Unix socket:</strong> set <code>DB_HOST</code> to the directory containing the PostgreSQL socket (e.g. <code>DB_HOST=/run/postgresql</code>). <code>DB_PORT</code>, <code>DB_USER</code>, and <code>DB_PASSWORD</code> can be omitted in this setup, in which case the PostgreSQL client defaults are used (port 5432 and the OS user running Yamtrack), so only <code>DB_NAME</code> must be set:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">DB_HOST</span><span class="o">=</span>/run/postgresql
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">DB_NAME</span><span class="o">=</span>yamtrack
+</span></code></pre></div>
 <h3 id="external-postgresql-database-with-ssl-yamtrack-container">External PostgreSQL database with SSL (YamTrack Container)<a class="headerlink" href="#external-postgresql-database-with-ssl-yamtrack-container" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -1118,7 +1413,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../development/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Development">
+          <a href="../localization/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Localization">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -1128,7 +1423,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Development
+                Localization
               </div>
             </div>
           </a>
@@ -1190,7 +1485,7 @@
 </footer>
       
     </div>
-    <div class="md-dialog" data-md-component="dialog">
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
       <div class="md-dialog__inner md-typeset"></div>
     </div>
     
@@ -1198,10 +1493,15 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.action.edit","content.action.view","content.code.annotate","content.code.copy","header.autohide","navigation.footer","navigation.indexes","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","toc.follow","toc.integrate"],"search":"../assets/javascripts/workers/search.7d14d953.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"release","provider":"mike"}}</script>
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.action.edit","content.action.view","content.code.annotate","content.code.copy","header.autohide","navigation.footer","navigation.indexes","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","toc.follow","toc.integrate"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"release","provider":"mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.69c251d7.min.js"></script>
+      <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
       
     
   </body>

@@ -4,7 +4,13 @@
         <loc>https://FuzzyGrim.github.io/Yamtrack/release/</loc>
       </url>
       <url>
-        <loc>https://FuzzyGrim.github.io/Yamtrack/release/setup/</loc>
+        <loc>https://FuzzyGrim.github.io/Yamtrack/release/administration/</loc>
+      </url>
+      <url>
+        <loc>https://FuzzyGrim.github.io/Yamtrack/release/api/api/</loc>
+      </url>
+      <url>
+        <loc>https://FuzzyGrim.github.io/Yamtrack/release/api/endpoints/</loc>
       </url>
       <url>
         <loc>https://FuzzyGrim.github.io/Yamtrack/release/development/</loc>
@@ -13,12 +19,15 @@
         <loc>https://FuzzyGrim.github.io/Yamtrack/release/env-variables/</loc>
       </url>
       <url>
+        <loc>https://FuzzyGrim.github.io/Yamtrack/release/localization/</loc>
+      </url>
+      <url>
         <loc>https://FuzzyGrim.github.io/Yamtrack/release/media-imports/</loc>
       </url>
       <url>
-        <loc>https://FuzzyGrim.github.io/Yamtrack/release/social-auth/</loc>
+        <loc>https://FuzzyGrim.github.io/Yamtrack/release/setup/</loc>
       </url>
       <url>
-        <loc>https://FuzzyGrim.github.io/Yamtrack/release/administration/</loc>
+        <loc>https://FuzzyGrim.github.io/Yamtrack/release/social-auth/</loc>
       </url>
 </urlset>
