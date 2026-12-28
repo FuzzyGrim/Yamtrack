@@ -139,7 +139,7 @@ class MediaDetailsViewTests(TestCase):
         self.assertEqual(response.context["media"]["title"], "Season 1")
         self.assertEqual(len(response.context["media"]["episodes"]), 1)
         self.assertContains(response, "line-clamp-1 blur cursor-pointer")
-        self.assertContains(response, "align-bottom blur cursor-pointer")
+        self.assertContains(response, "inline-flex items-center blur cursor-pointer")
 
         mock_get_metadata.assert_called_once_with(
             "tv_with_seasons",
@@ -216,7 +216,7 @@ class MediaDetailsViewTests(TestCase):
         self.assertRegex(content, r"</svg>\s*7\.9\s*</span>")
         # a single vote is not meaningful
         self.assertNotRegex(content, r"</svg>\s*9\.9\s*</span>")
-        self.assertNotIn("align-bottom blur", content)
+        self.assertNotIn("inline-flex items-center blur", content)
 
     @patch("app.providers.services.get_media_metadata")
     def test_untracked_season_card_shows_episode_count(self, mock_get_metadata):

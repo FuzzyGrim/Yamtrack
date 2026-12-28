@@ -589,7 +589,7 @@
                               {% if episode.runtime %}• {{ episode.runtime }}{% endif %}
                               {% if episode.score_count > 1 %}
                                 •
-                                <span class="inline-flex items-center align-bottom {% if user.obfuscate_unseen_episodes and not episode.history %}blur cursor-pointer{% endif %}"
+                                <span class="inline-flex items-center {% if user.obfuscate_unseen_episodes and not episode.history %}blur cursor-pointer{% endif %}"
                                       :class="{ 'blur': obfuscated, 'cursor-pointer': obfuscated }"
                                       @click="obfuscated = false"
                                       title="{% blocktrans count count=episode.score_count with votes=episode.score_count|intcomma %}{{ votes }} vote{% plural %}{{ votes }} votes{% endblocktrans %}">
