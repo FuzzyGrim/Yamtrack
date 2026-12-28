@@ -64,6 +64,18 @@ class AccountTests(YamtrackApiTestCase):
         self.user1.refresh_from_db()
         self.assertEqual(self.user1.username, "api-test-user1")
 
+    def test_patch_without_known_fields_returns_bad_request(self):
+        """Requests that change nothing should return 400 instead of 200."""
+        for payload in ({}, {"is_demo": True}, {"user_name": "renamed"}):
+            with self.subTest(payload=payload):
+                response = self._patch(payload)
+
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.json()["detail"],
+                    "No valid fields to update.",
+                )
+
     def test_demo_user_cannot_update(self):
         """Demo accounts should get 403."""
         self.user1.is_demo = True

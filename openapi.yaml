@@ -2141,7 +2141,8 @@ paths:
     post:
       operationId: me_token_post
       description: The previous token stops working immediately, so the next requests
-        have to use the returned one.
+        have to use the returned one. The webhook URLs (Plex, Jellyfin and Emby) and
+        the calendar link also change, so they have to be set up again.
       summary: Regenerate the API token
       tags:
       - me

@@ -9,7 +9,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from api.examples import ACCOUNT_EXAMPLE, SEARCH_CACHE_EXAMPLE, TOKEN_EXAMPLE
-from api.helpers import forbid_demo_user, get_form_errors
+from api.helpers import forbid_demo_user, get_form_errors, require_update_fields
 from api.schemas import BadRequestResponse, ForbiddenResponse
 from api.serializers import (
     AccountSerializer,
@@ -68,6 +68,7 @@ class AccountView(drf_views.APIView):
         forbid_demo_user(request.user)
         serializer = AccountUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        require_update_fields(serializer.validated_data)
 
         data = {
             "username": request.user.username,
@@ -140,7 +141,9 @@ class TokenView(drf_views.APIView):
         summary="Regenerate the API token",
         description=(
             "The previous token stops working immediately, so the next requests "
-            "have to use the returned one."
+            "have to use the returned one. The webhook URLs (Plex, Jellyfin and "
+            "Emby) and the calendar link also change, so they have to be set up "
+            "again."
         ),
         request=None,
         responses={
