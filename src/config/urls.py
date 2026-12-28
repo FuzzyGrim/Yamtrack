@@ -62,10 +62,9 @@ urlpatterns = [
 # Build the accounts URLs
 account_patterns = [
     # see allauth/account/urls.py
-    # login, logout, signup, account_inactive
+    # login, logout, account_inactive
     path("login/", allauth_account_views.login, name="account_login"),
     path("logout/", allauth_account_views.logout, name="account_logout"),
-    path("signup/", allauth_account_views.signup, name="account_signup"),
     path(
         "account_inactive/",
         allauth_account_views.account_inactive,
@@ -101,6 +100,12 @@ account_patterns = [
     ),
     *build_provider_urlpatterns(),
 ]
+
+# Local sign-up, which allauth also leaves out when only social accounts are allowed
+if not settings.SOCIALACCOUNT_ONLY:
+    account_patterns.append(
+        path("signup/", allauth_account_views.signup, name="account_signup")
+    )
 
 # Add the accounts URLs to the main urlpatterns
 urlpatterns.append(path("accounts/", include(account_patterns)))
