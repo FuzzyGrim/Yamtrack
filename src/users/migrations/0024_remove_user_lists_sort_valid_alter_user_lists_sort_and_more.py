@@ -4,24 +4,42 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Update the sort choices of the lists."""
 
     dependencies = [
-        ('auth', '0012_alter_user_first_name_max_length'),
-        ('users', '0023_user_home_sort_user_home_sort_valid'),
+        ("auth", "0012_alter_user_first_name_max_length"),
+        ("users", "0023_user_home_sort_user_home_sort_valid"),
     ]
 
     operations = [
         migrations.RemoveConstraint(
-            model_name='user',
-            name='lists_sort_valid',
+            model_name="user",
+            name="lists_sort_valid",
         ),
         migrations.AlterField(
-            model_name='user',
-            name='lists_sort',
-            field=models.CharField(choices=[('last_item_added', 'Last Item Added'), ('name', 'Name'), ('items_count', 'Items Count'), ('newest_first', 'Newest First')], default='last_item_added', max_length=20),
+            model_name="user",
+            name="lists_sort",
+            field=models.CharField(
+                choices=[
+                    ("last_item_added", "Last Item Added"),
+                    ("name", "Name"),
+                    ("items_count", "Items Count"),
+                    ("newest_first", "Newest First"),
+                ],
+                default="last_item_added",
+                max_length=20,
+            ),
         ),
         migrations.AddConstraint(
-            model_name='user',
-            constraint=models.CheckConstraint(condition=models.Q(('lists_sort__in', ['last_item_added', 'name', 'items_count', 'newest_first'])), name='lists_sort_valid'),
+            model_name="user",
+            constraint=models.CheckConstraint(
+                condition=models.Q(
+                    (
+                        "lists_sort__in",
+                        ["last_item_added", "name", "items_count", "newest_first"],
+                    )
+                ),
+                name="lists_sort_valid",
+            ),
         ),
     ]

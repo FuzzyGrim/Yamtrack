@@ -11,17 +11,16 @@ def fill_season_images_from_tv(apps, _):
     Item = apps.get_model("app", "Item")
 
     seasons = list(
-        Item.objects
-        .filter(media_type=MEDIA_TYPE_SEASON, image=settings.IMG_NONE)
-        .only("id", "media_id", "source", "image"),
+        Item.objects.filter(media_type=MEDIA_TYPE_SEASON, image=settings.IMG_NONE).only(
+            "id", "media_id", "source", "image"
+        ),
     )
     if not seasons:
         return
 
     tv_images = {
         (media_id, source): image
-        for media_id, source, image in Item.objects
-        .filter(
+        for media_id, source, image in Item.objects.filter(
             media_type=MEDIA_TYPE_TV,
             media_id__in={season.media_id for season in seasons},
         )

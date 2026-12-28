@@ -71,8 +71,6 @@ package = false
 
 [tool.ruff]
 target-version = "py312"
-extend-exclude = ["migrations"]
-force-exclude = true
 
 [tool.ruff.lint]
 select = ["ALL"]

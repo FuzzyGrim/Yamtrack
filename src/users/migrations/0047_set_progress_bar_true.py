@@ -3,7 +3,7 @@
 from django.db import migrations
 
 
-def set_progress_bar_true(apps, schema_editor):
+def set_progress_bar_true(apps, _schema_editor):
     """Set progress_bar to True for all existing users."""
     User = apps.get_model("users", "User")
     User.objects.update(progress_bar=True)
