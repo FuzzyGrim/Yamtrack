@@ -10,7 +10,12 @@
   <ul class="space-y-3">
     {% for custom_list in custom_lists %}
       <li class="flex items-center justify-between bg-[#39404b] p-3 rounded-md gap-1">
-        <span class="text-white">{{ custom_list.name }}</span>
+        <span class="text-white">
+          {{ custom_list.name }}
+          {% if custom_list.owner != request.user %}
+            <span class="text-sm text-gray-400">· {{ custom_list.owner.username }}</span>
+          {% endif %}
+        </span>
         {% include "lists/components/list_item_button.html" with has_item=custom_list.has_item %}
       </li>
     {% empty %}

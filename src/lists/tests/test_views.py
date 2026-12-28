@@ -692,6 +692,30 @@ class ListsModalViewTests(TestCase):
         self.assertIn("item", response.context)
         self.assertIn("custom_lists", response.context)
 
+    def test_lists_modal_view_shows_owner_of_shared_lists(self):
+        """Test only the lists shared with the user show their owner."""
+        owner = get_user_model().objects.create_user(username="alice")
+        shared = CustomList.objects.create(name="Test List 1", owner=owner)
+        shared.collaborators.add(self.user)
+        Item.objects.create(
+            media_id="123",
+            source=Sources.TMDB.value,
+            media_type=MediaTypes.MOVIE.value,
+            title="Existing Movie",
+            image="http://example.com/image.jpg",
+        )
+
+        response = self.client.get(
+            reverse(
+                "lists_modal",
+                args=[Sources.TMDB.value, MediaTypes.MOVIE.value, "123"],
+            ),
+        )
+
+        self.assertContains(response, "Test List 1", count=2)
+        self.assertContains(response, "· alice", count=1)
+        self.assertNotContains(response, "· test")
+
     @patch("app.providers.services.get_media_metadata")
     @patch("lists.models.CustomList.objects.get_user_lists_with_item")
     def test_lists_modal_view_with_existing_item(

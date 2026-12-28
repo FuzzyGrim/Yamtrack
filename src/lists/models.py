@@ -85,6 +85,7 @@ class CustomListManager(models.Manager):
                     ),
                 ),
             )
+            .select_related("owner")
             .prefetch_related("collaborators")
             .distinct()
             .order_by("name")
@@ -115,6 +116,12 @@ class CustomList(models.Model):
         """Meta options for the model."""
 
         ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "name"],
+                name="%(app_label)s_customlist_unique_owner_name",
+            ),
+        ]
 
     def __str__(self):
         """Return the name of the custom list."""
