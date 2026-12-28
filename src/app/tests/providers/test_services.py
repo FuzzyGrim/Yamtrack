@@ -1,3 +1,4 @@
+import time
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -18,6 +19,25 @@ mock_path = Path(__file__).resolve().parent.parent / "mock_data"
 
 class ServicesTests(TestCase):
     """Test the services module functions."""
+
+    def test_rate_limiter_survives_leaker_restart(self):
+        """A new bucket can be scheduled after the leak thread has stopped.
+
+        pyrate-limiter < 4.4 kept the finished leak thread and called
+        ``start()`` on it again, so every request needing a new bucket raised
+        ``RuntimeError: threads can only be started once`` until a restart.
+        """
+        adapter = services.session.get_adapter("https://api.myanimelist.net/v2/anime")
+        limiter = adapter.limiter
+        factory = limiter.bucket_factory
+
+        self.assertTrue(limiter.try_acquire("leaker-test-a", blocking=False))
+        for bucket in factory.get_buckets():
+            factory.dispose(bucket)
+        # the leak thread exits once it has no buckets left to leak
+        time.sleep(factory.leak_interval / 1000 * 3)
+
+        self.assertTrue(limiter.try_acquire("leaker-test-b", blocking=False))
 
     @patch("app.providers.services.session.get")
     def test_api_request_get(self, mock_get):
