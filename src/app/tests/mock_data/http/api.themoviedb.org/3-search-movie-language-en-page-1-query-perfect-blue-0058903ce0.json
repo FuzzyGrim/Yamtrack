@@ -1,0 +1,292 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/search/movie?language=en&page=1&query=Perfect+Blue",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "page": 1,
+  "results": [
+   {
+    "adult": false,
+    "backdrop_path": "/wqNks7mG1SR8FXQyFnoCW9WksP8.jpg",
+    "genre_ids": [
+     16,
+     53
+    ],
+    "id": 10494,
+    "title": "Perfect Blue",
+    "original_language": "ja",
+    "original_title": "PERFECT BLUE",
+    "overview": "Rising pop star Mima Kirigoe quits singing to pursue a career as an actress. After she takes up a role on a popular detective show, her handlers and collaborators begin turning up murdered. Harboring feelings of guilt and haunted by visions of her former self, Mima's reality and fantasy meld into a frenzied paranoia.",
+    "popularity": 14.5182,
+    "poster_path": "/6WTiOCfDPP8XV4jqfloiVWf7KHq.jpg",
+    "release_date": "1998-02-28",
+    "softcore": false,
+    "video": false,
+    "vote_average": 8.3,
+    "vote_count": 3517
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/j7VC21Mb9EefzbmgC96rSUgXYO.jpg",
+    "genre_ids": [
+     18,
+     53
+    ],
+    "id": 995094,
+    "title": "Perfect Blue",
+    "original_language": "ja",
+    "original_title": "パーフェクト・ブルー",
+    "overview": "A murder occurs of a promising high school baseball player. His younger brother Shinya becomes the prime suspect. Private detective Koichiro is hired by their father, Saburo Moroka. To prove Shinya's innocence, Saburo, Koichiro, and Koichiro's pet dog Masa work to uncover the real killer's identity.  At the same time, there is a case at a giant drug company named Mitsutomo Pharmaceuticals. Yuki bears a grudge against the company for prior inspection methods used over newly developed drugs. Yukie then threatens the company. Company president Kouta orders Kihara to resolve the problem discreetly. The more Kihara learns of the situation, the more hesitant he becomes about how to handle the situation. Finally, these two seemingly disparate cases cross paths, and a shocking truth emerges...",
+    "popularity": 0.5441,
+    "poster_path": "/svg0vqpI3O82dTM1T4jZ7eDGU4u.jpg",
+    "release_date": "2010-09-18",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.7,
+    "vote_count": 3
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/x6At3V8ABgZInTliVM3xvgLur5E.jpg",
+    "genre_ids": [
+     80,
+     9648,
+     10749
+    ],
+    "id": 161172,
+    "title": "Blue, White and Perfect",
+    "original_language": "en",
+    "original_title": "Blue, White and Perfect",
+    "overview": "In order to win back his girlfriend, Mike Shayne promises to give up his detective practice and get a job as riveter in an aircraft plant. He quickly finds himself investigating the theft of industrial diamonds from the plant's safe and, utilizing a variety of false identities, traces them first to a dress factory and later to a Hawaii-bound ocean liner. Escaping several attempts on his life, he is able to uncover a Nazi smuggling ring, but the location of the missing diamonds continues to elude him.",
+    "popularity": 0.5878,
+    "poster_path": "/cLkxUg1wAZACz0oCZNP5dbgG4Xd.jpg",
+    "release_date": "1942-01-06",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.5,
+    "vote_count": 12
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/jdtOPmob08AsmRAWhxHB3C33sJ6.jpg",
+    "genre_ids": [
+     18,
+     9648,
+     53
+    ],
+    "id": 86976,
+    "title": "Perfect Blue: Yume Nara Samete",
+    "original_language": "ja",
+    "original_title": "PERFECT BLUE 夢なら醒めて",
+    "overview": "Perfect Blue: Yume Nara Samete (パーfectブルー 夢なら醒めて, Pāfekuto Burū: Yume Nara Samete) is a 2002 Japanese psychological thriller film directed by Toshiki Satō and adapted from the novel of the same name by Yoshikazu Takeuchi.  The story centers on Ai, a teen pop idol transitioning to a recording career, whose life unravels amid fixation from a obsessive convenience store clerk, leading to themes of distorted self-perception, narcissistic delusions, and violent events.",
+    "popularity": 1.567,
+    "poster_path": "/yZxIfoIF95LwBNLUAxAm8I57NTQ.jpg",
+    "release_date": "2002-08-24",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.4,
+    "vote_count": 18
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     10770,
+     10749,
+     35,
+     18
+    ],
+    "id": 425767,
+    "title": "The Perfect Blue",
+    "original_language": "en",
+    "original_title": "The Perfect Blue",
+    "overview": "When Sunny and Tom are reunited shortly before their respective weddings, the former lovers realize how much they still love each other. The pair must decide whether to turn their backs on the safe and sensible futures they had planned for themselves.",
+    "popularity": 0.4951,
+    "poster_path": null,
+    "release_date": "1998-12-19",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.1,
+    "vote_count": 18
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/1djjhaWPX2j4NwXJnuqKC3WbupH.jpg",
+    "genre_ids": [
+     99
+    ],
+    "id": 927469,
+    "title": "Into the Blue - Perfect Blue Relay Interview File",
+    "original_language": "ja",
+    "original_title": "PERFECT BLUE RELAY INTERVIEW FILE『into the BLUE』",
+    "overview": "Different cast and crew members discuss 'Perfect Blue'.",
+    "popularity": 0.6947,
+    "poster_path": "/rJkLWyPKRKdaALhbuSJ979ML4gB.jpg",
+    "release_date": "1998-01-01",
+    "softcore": false,
+    "video": false,
+    "vote_average": 0.0,
+    "vote_count": 0
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/gCk5A9JIFzLLADY06IV4B5TiPuB.jpg",
+    "genre_ids": [
+     80,
+     18,
+     9648
+    ],
+    "id": 630097,
+    "title": "The Perfect Blue",
+    "original_language": "zh",
+    "original_title": "她杀",
+    "overview": "The film tells about a struggle of love and revenge. The story begins decades ago, in the campus filled with poetic youth.  Nanjing, Tokyo, Las Vegas, across three different cities the shades of coldness, collision and emptiness change in turns,  reflecting the protagonists’ human struggles under different life situations and emotional states.",
+    "popularity": 0.5283,
+    "poster_path": "/bfcPj4YhcZgKUNjTLfcRo78kCvP.jpg",
+    "release_date": "",
+    "softcore": false,
+    "video": false,
+    "vote_average": 0.0,
+    "vote_count": 0
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [],
+    "id": 1374183,
+    "title": "Perfect Blue",
+    "original_language": "en",
+    "original_title": "Perfect Blue",
+    "overview": "A pop singer gives up her career to become an actress, but she slowly goes insane when she starts being stalked by an obsessed fan and what seems to be a ghost of her past.",
+    "popularity": 0.1192,
+    "poster_path": null,
+    "release_date": "",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.0,
+    "vote_count": 1
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     18,
+     27
+    ],
+    "id": 405182,
+    "title": "A Perfect Blue Sky",
+    "original_language": "fr",
+    "original_title": "Un ciel bleu presque parfait",
+    "overview": "Simon lives in the ruins of a lonely desert farm. He is not, however, alone. Caregiver to a gravely ill roommate from a childhood long past and in regular contact with beings from a far away place, Simon's home life is very full indeed.",
+    "popularity": 0.4113,
+    "poster_path": "/mBk7lR2QLfucOFIzRkNyNVJVxgO.jpg",
+    "release_date": "2016-12-31",
+    "softcore": false,
+    "video": false,
+    "vote_average": 0.0,
+    "vote_count": 0
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/4jvlz4cJWm3ygGAP1DlwT2zUP1e.jpg",
+    "genre_ids": [],
+    "id": 1392784,
+    "title": "Perfect Blues",
+    "original_language": "zh",
+    "original_title": "雨中的两人",
+    "overview": "A man goes out to buy a watermelon and meets his ex. Meanwhile, his current lover is trapped on the balcony, completely unaware of the situation. Both inside and outside his home, a heavy rainstorm is about to fall.",
+    "popularity": 0.1845,
+    "poster_path": "/73XxyJhgIrvPObmvB7aacZWR8cz.jpg",
+    "release_date": "2024-10-12",
+    "softcore": false,
+    "video": false,
+    "vote_average": 0.0,
+    "vote_count": 0
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [],
+    "id": 299971,
+    "title": "The Blueprint for a Perfect Church",
+    "original_language": "en",
+    "original_title": "The Blueprint for a Perfect Church",
+    "overview": "Christian perfection; that is, spiritual maturity and growth should be an objective of followers of Christ. In this message, rediscover biblical truths that will help Christians become members of and contributors to the \"perfect\" Church.",
+    "popularity": 0.0183,
+    "poster_path": null,
+    "release_date": "2013-12-01",
+    "softcore": false,
+    "video": false,
+    "vote_average": 0.0,
+    "vote_count": 0
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     10749,
+     14,
+     35
+    ],
+    "id": 1502741,
+    "title": "\"Perfect Wedding Days\"",
+    "original_language": "en",
+    "original_title": "\"Perfect Wedding Days\"",
+    "overview": "Dan's getting married for the second time to Liz - and it's her first. It's a casual affair. On a beach. Just a few friends and family. Perfect.",
+    "popularity": 0.5274,
+    "poster_path": "/2LrtH7xr0zUvJLjCexxm6W9sYZq.jpg",
+    "release_date": "",
+    "softcore": false,
+    "video": false,
+    "vote_average": 0.0,
+    "vote_count": 0
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/7imqKK2zBaMt89APTrhxu6JOgSa.jpg",
+    "genre_ids": [
+     53,
+     10770
+    ],
+    "id": 588775,
+    "title": "Mommy Group Murder",
+    "original_language": "en",
+    "original_title": "Mommy Group Murder",
+    "overview": "A new mother dealing with postpartum depression befriends an alluring woman with a mysterious past.",
+    "popularity": 0.639,
+    "poster_path": "/bcKc8PoskX2B1i7siYL4bVo9QQO.jpg",
+    "release_date": "2018-12-18",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.6,
+    "vote_count": 14
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     18,
+     10751,
+     10770
+    ],
+    "id": 110486,
+    "title": "Perfect Harmony",
+    "original_language": "en",
+    "original_title": "Perfect Harmony",
+    "overview": "During the 1950s, a private school in the south undergoes racial tension as it experiences desegregation.  Can a love of music help ease the pain?",
+    "popularity": 0.6003,
+    "poster_path": "/rlFrE47ioLdeMIpFclT6LCiyzGj.jpg",
+    "release_date": "1991-03-31",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.2,
+    "vote_count": 10
+   }
+  ],
+  "total_pages": 1,
+  "total_results": 14
+ }
+}

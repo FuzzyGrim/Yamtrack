@@ -1,0 +1,212 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.myanimelist.net/v2/anime/1?fields=title%2Cmain_picture%2Cmedia_type%2Cstart_date%2Cend_date%2Csynopsis%2Cstatus%2Cgenres%2Cmean%2Cnum_scoring_users%2Crecommendations%2Cnum_episodes%2Caverage_episode_duration%2Cstudios%2Cstart_season%2Cbroadcast%2Csource%2Crelated_anime",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "id": 1,
+  "title": "Cowboy Bebop",
+  "main_picture": {
+   "medium": "https://cdn.myanimelist.net/images/anime/4/19644.jpg",
+   "large": "https://cdn.myanimelist.net/images/anime/4/19644l.jpg"
+  },
+  "media_type": "tv",
+  "start_date": "1998-04-03",
+  "end_date": "1999-04-24",
+  "synopsis": "Crime is timeless. By the year 2071, humanity has expanded across the galaxy, filling the surface of other planets with settlements like those on Earth. These new societies are plagued by murder, drug use, and theft, and intergalactic outlaws are hunted by a growing number of tough bounty hunters.\n\nSpike Spiegel and Jet Black pursue criminals throughout space to make a humble living. Beneath his goofy and aloof demeanor, Spike is haunted by the weight of his violent past. Meanwhile, Jet manages his own troubled memories while taking care of Spike and the Bebop, their ship. The duo is joined by the beautiful con artist Faye Valentine, odd child Edward Wong Hau Pepelu Tivrusky IV, and Ein, a bioengineered Welsh corgi.\n\nWhile developing bonds and working to catch a colorful cast of criminals, the Bebop crew's lives are disrupted by a menace from Spike's past. As a rival's maniacal plot continues to unravel, Spike must choose between life with his newfound family or revenge for his old wounds.\n\n[Written by MAL Rewrite]",
+  "status": "finished_airing",
+  "genres": [
+   {
+    "id": 1,
+    "name": "Action"
+   },
+   {
+    "id": 50,
+    "name": "Adult Cast"
+   },
+   {
+    "id": 46,
+    "name": "Award Winning"
+   },
+   {
+    "id": 24,
+    "name": "Sci-Fi"
+   },
+   {
+    "id": 29,
+    "name": "Space"
+   }
+  ],
+  "mean": 8.75,
+  "num_scoring_users": 1084755,
+  "recommendations": [
+   {
+    "node": {
+     "id": 205,
+     "title": "Samurai Champloo",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1370/135212.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1370/135212l.jpg"
+     }
+    },
+    "num_recommendations": 122
+   },
+   {
+    "node": {
+     "id": 6,
+     "title": "Trigun",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1130/120002.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1130/120002l.jpg"
+     }
+    },
+    "num_recommendations": 94
+   },
+   {
+    "node": {
+     "id": 889,
+     "title": "Black Lagoon",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1906/121592.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1906/121592l.jpg"
+     }
+    },
+    "num_recommendations": 55
+   },
+   {
+    "node": {
+     "id": 400,
+     "title": "Seihou Bukyou Outlaw Star",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1868/145122.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1868/145122l.jpg"
+     }
+    },
+    "num_recommendations": 47
+   },
+   {
+    "node": {
+     "id": 20057,
+     "title": "Space☆Dandy",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/4/56611.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/4/56611l.webp"
+     }
+    },
+    "num_recommendations": 40
+   },
+   {
+    "node": {
+     "id": 2251,
+     "title": "Baccano!",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/3/14547.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/3/14547l.jpg"
+     }
+    },
+    "num_recommendations": 30
+   },
+   {
+    "node": {
+     "id": 4087,
+     "title": "Michiko to Hatchin",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1767/161203.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1767/161203l.jpg"
+     }
+    },
+    "num_recommendations": 19
+   },
+   {
+    "node": {
+     "id": 2025,
+     "title": "Darker than Black: Kuro no Keiyakusha",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/5/19570.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/5/19570l.jpg"
+     }
+    },
+    "num_recommendations": 17
+   },
+   {
+    "node": {
+     "id": 918,
+     "title": "Gintama",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/10/73274.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/10/73274l.jpg"
+     }
+    },
+    "num_recommendations": 14
+   },
+   {
+    "node": {
+     "id": 13601,
+     "title": "Psycho-Pass",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1314/142015.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1314/142015l.jpg"
+     }
+    },
+    "num_recommendations": 12
+   }
+  ],
+  "num_episodes": 26,
+  "average_episode_duration": 1440,
+  "studios": [
+   {
+    "id": 14,
+    "name": "Sunrise"
+   }
+  ],
+  "start_season": {
+   "year": 1998,
+   "season": "spring"
+  },
+  "broadcast": {
+   "day_of_the_week": "saturday",
+   "start_time": "01:00"
+  },
+  "source": "original",
+  "related_anime": [
+   {
+    "node": {
+     "id": 5,
+     "title": "Cowboy Bebop: Tengoku no Tobira",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1439/93480.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1439/93480l.jpg"
+     }
+    },
+    "relation_type": "side_story",
+    "relation_type_formatted": "Side story"
+   },
+   {
+    "node": {
+     "id": 4037,
+     "title": "Cowboy Bebop: Yose Atsume Blues",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/10/54341.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/10/54341l.webp"
+     }
+    },
+    "relation_type": "summary",
+    "relation_type_formatted": "Summary"
+   },
+   {
+    "node": {
+     "id": 17205,
+     "title": "Cowboy Bebop: Ein no Natsuyasumi",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1565/127387.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1565/127387l.jpg"
+     }
+    },
+    "relation_type": "side_story",
+    "relation_type_formatted": "Side story"
+   }
+  ]
+ }
+}

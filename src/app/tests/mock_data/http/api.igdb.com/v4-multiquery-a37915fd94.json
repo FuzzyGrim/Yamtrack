@@ -1,0 +1,211 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://api.igdb.com/v4/multiquery",
+  "body": "query games \"SearchResults\" {fields name,cover.image_id;sort total_rating_count desc;limit 24;offset 0;where name ~ *\"Batman\"* & game_type = (0,1,2,3,4,5,6,7,8,9,10) & themes != (42);};query games/count \"TotalCount\" {where name ~ *\"Batman\"* & game_type = (0,1,2,3,4,5,6,7,8,9,10) & themes != (42);};"
+ },
+ "status": 200,
+ "body": [
+  {
+   "name": "SearchResults",
+   "result": [
+    {
+     "id": 501,
+     "cover": {
+      "id": 87713,
+      "image_id": "co1voh"
+     },
+     "name": "Batman: Arkham City"
+    },
+    {
+     "id": 500,
+     "cover": {
+      "id": 87715,
+      "image_id": "co1voj"
+     },
+     "name": "Batman: Arkham Asylum"
+    },
+    {
+     "id": 5503,
+     "cover": {
+      "id": 487955,
+      "image_id": "coagib"
+     },
+     "name": "Batman: Arkham Knight"
+    },
+    {
+     "id": 2003,
+     "cover": {
+      "id": 77269,
+      "image_id": "co1nmd"
+     },
+     "name": "Batman: Arkham Origins"
+    },
+    {
+     "id": 14746,
+     "cover": {
+      "id": 85757,
+      "image_id": "co1u65"
+     },
+     "name": "Batman: The Telltale Series"
+    },
+    {
+     "id": 2738,
+     "cover": {
+      "id": 81347,
+      "image_id": "co1qrn"
+     },
+     "name": "LEGO Batman: The Videogame"
+    },
+    {
+     "id": 51525,
+     "cover": {
+      "id": 93621,
+      "image_id": "co208l"
+     },
+     "name": "Batman: The Enemy Within"
+    },
+    {
+     "id": 27862,
+     "cover": {
+      "id": 87716,
+      "image_id": "co1vok"
+     },
+     "name": "Batman: Arkham Asylum - Game of the Year Edition"
+    },
+    {
+     "id": 6836,
+     "cover": {
+      "id": 117962,
+      "image_id": "co2j0q"
+     },
+     "name": "LEGO Batman 2: DC Super Heroes"
+    },
+    {
+     "id": 21704,
+     "cover": {
+      "id": 119890,
+      "image_id": "co2kia"
+     },
+     "name": "Batman: Arkham City - Game of the Year Edition"
+    },
+    {
+     "id": 7685,
+     "cover": {
+      "id": 165319,
+      "image_id": "co3jk7"
+     },
+     "name": "LEGO Batman 3: Beyond Gotham"
+    },
+    {
+     "id": 19245,
+     "cover": {
+      "id": 110791,
+      "image_id": "co2dhj"
+     },
+     "name": "Batman: Return to Arkham"
+    },
+    {
+     "id": 7689,
+     "cover": {
+      "id": 116620,
+      "image_id": "co2hzg"
+     },
+     "name": "Batman: Arkham Origins Blackgate"
+    },
+    {
+     "id": 49226,
+     "cover": {
+      "id": 130371,
+      "image_id": "co2slf"
+     },
+     "name": "Batman: The Video Game"
+    },
+    {
+     "id": 18442,
+     "cover": {
+      "id": 507871,
+      "image_id": "coavvj"
+     },
+     "name": "Batman: Arkham City - Harley Quinn's Revenge"
+    },
+    {
+     "id": 4379,
+     "cover": {
+      "id": 185780,
+      "image_id": "co3zck"
+     },
+     "name": "Batman Returns"
+    },
+    {
+     "id": 361855,
+     "cover": {
+      "id": 480825,
+      "image_id": "coab09"
+     },
+     "name": "LEGO Batman: Legacy of the Dark Knight"
+    },
+    {
+     "id": 19563,
+     "cover": {
+      "id": 97188,
+      "image_id": "co22zo"
+     },
+     "name": "Batman: Arkham VR"
+    },
+    {
+     "id": 14288,
+     "cover": {
+      "id": 120439,
+      "image_id": "co2kxj"
+     },
+     "name": "Batman"
+    },
+    {
+     "id": 5346,
+     "cover": {
+      "id": 292643,
+      "image_id": "co69sz"
+     },
+     "name": "The Adventures of Batman & Robin"
+    },
+    {
+     "id": 3063,
+     "cover": {
+      "id": 123452,
+      "image_id": "co2n98"
+     },
+     "name": "Batman Begins"
+    },
+    {
+     "id": 7769,
+     "cover": {
+      "id": 110910,
+      "image_id": "co2dku"
+     },
+     "name": "Batman Forever"
+    },
+    {
+     "id": 4489,
+     "cover": {
+      "id": 126379,
+      "image_id": "co2pij"
+     },
+     "name": "Batman: Return of the Joker"
+    },
+    {
+     "id": 15519,
+     "cover": {
+      "id": 113905,
+      "image_id": "co2fw1"
+     },
+     "name": "Batman: Arkham Knight - A Matter of Family"
+    }
+   ]
+  },
+  {
+   "name": "TotalCount",
+   "count": 165
+  }
+ ]
+}

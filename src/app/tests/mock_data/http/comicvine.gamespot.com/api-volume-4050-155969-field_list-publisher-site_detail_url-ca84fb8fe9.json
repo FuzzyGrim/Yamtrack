@@ -1,0 +1,787 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://comicvine.gamespot.com/api/volume/4050-155969/?field_list=publisher%2Csite_detail_url%2Cname%2Clast_issue%2Cimage%2Cdescription%2Cconcepts%2Cstart_year%2Ccount_of_issues%2Cpeople%2Cdate_last_updated&format=json",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "error": "OK",
+  "limit": 1,
+  "offset": 0,
+  "number_of_page_results": 1,
+  "number_of_total_results": 1,
+  "status_code": 1,
+  "results": {
+   "concepts": [
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/concept/4015-57349/",
+     "id": 57349,
+     "name": "Variant Cover",
+     "site_detail_url": "https://comicvine.gamespot.com/variant-cover/4015-57349/",
+     "count": 24
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/concept/4015-57352/",
+     "id": 57352,
+     "name": "Variant Cover: Virgin Art",
+     "site_detail_url": "https://comicvine.gamespot.com/variant-cover-virgin-art/4015-57352/",
+     "count": 7
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/concept/4015-56090/",
+     "id": 56090,
+     "name": "Marriage",
+     "site_detail_url": "https://comicvine.gamespot.com/marriage/4015-56090/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/concept/4015-57266/",
+     "id": 57266,
+     "name": "Variant Exclusive: ComicTraders.ca",
+     "site_detail_url": "https://comicvine.gamespot.com/variant-exclusive-comictradersca/4015-57266/",
+     "count": 1
+    }
+   ],
+   "count_of_issues": 24,
+   "date_last_updated": "2024-01-20 17:42:34",
+   "description": null,
+   "image": {
+    "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11/110017/9226620-wwww.jpg",
+    "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/110017/9226620-wwww.jpg",
+    "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11/110017/9226620-wwww.jpg",
+    "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11/110017/9226620-wwww.jpg",
+    "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11/110017/9226620-wwww.jpg",
+    "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110017/9226620-wwww.jpg",
+    "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11/110017/9226620-wwww.jpg",
+    "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11/110017/9226620-wwww.jpg",
+    "original_url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9226620-wwww.jpg",
+    "image_tags": "All Images"
+   },
+   "last_issue": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/issue/4000-1156322/",
+    "id": 1156322,
+    "name": null,
+    "issue_number": "24"
+   },
+   "name": "Ultimate Spider-Man",
+   "people": [
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-41781/",
+     "id": 41781,
+     "name": "Cory Petit",
+     "site_detail_url": "https://comicvine.gamespot.com/cory-petit/4040-41781/",
+     "count": 24
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-43193/",
+     "id": 43193,
+     "name": "C.B. Cebulski",
+     "site_detail_url": "https://comicvine.gamespot.com/cb-cebulski/4040-43193/",
+     "count": 24
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-45065/",
+     "id": 45065,
+     "name": "Jonathan Hickman",
+     "site_detail_url": "https://comicvine.gamespot.com/jonathan-hickman/4040-45065/",
+     "count": 24
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-46064/",
+     "id": 46064,
+     "name": "Matthew Wilson",
+     "site_detail_url": "https://comicvine.gamespot.com/matthew-wilson/4040-46064/",
+     "count": 24
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-55782/",
+     "id": 55782,
+     "name": "Marco Checchetto",
+     "site_detail_url": "https://comicvine.gamespot.com/marco-checchetto/4040-55782/",
+     "count": 24
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-56390/",
+     "id": 56390,
+     "name": "Wil Moss",
+     "site_detail_url": "https://comicvine.gamespot.com/wil-moss/4040-56390/",
+     "count": 24
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-123560/",
+     "id": 123560,
+     "name": "Michelle Marchese",
+     "site_detail_url": "https://comicvine.gamespot.com/michelle-marchese/4040-123560/",
+     "count": 24
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-87665/",
+     "id": 87665,
+     "name": "Jay Bowen",
+     "site_detail_url": "https://comicvine.gamespot.com/jay-bowen/4040-87665/",
+     "count": 18
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-44838/",
+     "id": 44838,
+     "name": "David Messina",
+     "site_detail_url": "https://comicvine.gamespot.com/david-messina/4040-44838/",
+     "count": 10
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-119206/",
+     "id": 119206,
+     "name": "Mateus Manhanini",
+     "site_detail_url": "https://comicvine.gamespot.com/mateus-manhanini/4040-119206/",
+     "count": 6
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-44298/",
+     "id": 44298,
+     "name": "David Curiel",
+     "site_detail_url": "https://comicvine.gamespot.com/david-curiel/4040-44298/",
+     "count": 5
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-56416/",
+     "id": 56416,
+     "name": "Gerardo Sandoval",
+     "site_detail_url": "https://comicvine.gamespot.com/gerardo-sandoval/4040-56416/",
+     "count": 5
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-63709/",
+     "id": 63709,
+     "name": "Elizabeth Torque",
+     "site_detail_url": "https://comicvine.gamespot.com/elizabeth-torque/4040-63709/",
+     "count": 5
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-2123/",
+     "id": 2123,
+     "name": "Mark Bagley",
+     "site_detail_url": "https://comicvine.gamespot.com/mark-bagley/4040-2123/",
+     "count": 4
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-6726/",
+     "id": 6726,
+     "name": "Edgar Delgado",
+     "site_detail_url": "https://comicvine.gamespot.com/edgar-delgado/4040-6726/",
+     "count": 4
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-61283/",
+     "id": 61283,
+     "name": "Jesus Aburtov",
+     "site_detail_url": "https://comicvine.gamespot.com/jesus-aburtov/4040-61283/",
+     "count": 4
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-66398/",
+     "id": 66398,
+     "name": "Erick Arciniega",
+     "site_detail_url": "https://comicvine.gamespot.com/erick-arciniega/4040-66398/",
+     "count": 4
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-65907/",
+     "id": 65907,
+     "name": "Mirka Andolfo",
+     "site_detail_url": "https://comicvine.gamespot.com/mirka-andolfo/4040-65907/",
+     "count": 3
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-2064/",
+     "id": 2064,
+     "name": "Greg Land",
+     "site_detail_url": "https://comicvine.gamespot.com/greg-land/4040-2064/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-2464/",
+     "id": 2464,
+     "name": "Paul Mounts",
+     "site_detail_url": "https://comicvine.gamespot.com/paul-mounts/4040-2464/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-4453/",
+     "id": 4453,
+     "name": "Terry Dodson",
+     "site_detail_url": "https://comicvine.gamespot.com/terry-dodson/4040-4453/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-4454/",
+     "id": 4454,
+     "name": "Rachel Dodson",
+     "site_detail_url": "https://comicvine.gamespot.com/rachel-dodson/4040-4454/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-40772/",
+     "id": 40772,
+     "name": "J. Scott Campbell",
+     "site_detail_url": "https://comicvine.gamespot.com/j-scott-campbell/4040-40772/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-43303/",
+     "id": 43303,
+     "name": "Mico Suayan",
+     "site_detail_url": "https://comicvine.gamespot.com/mico-suayan/4040-43303/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-57219/",
+     "id": 57219,
+     "name": "Juan Fernandez",
+     "site_detail_url": "https://comicvine.gamespot.com/juan-fernandez/4040-57219/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-59061/",
+     "id": 59061,
+     "name": "Nolan Woodard",
+     "site_detail_url": "https://comicvine.gamespot.com/nolan-woodard/4040-59061/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-60197/",
+     "id": 60197,
+     "name": "David Marquez",
+     "site_detail_url": "https://comicvine.gamespot.com/david-marquez/4040-60197/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-63682/",
+     "id": 63682,
+     "name": "Tamra Bonvillain",
+     "site_detail_url": "https://comicvine.gamespot.com/tamra-bonvillain/4040-63682/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-64434/",
+     "id": 64434,
+     "name": "Carmen Nunez Carnero",
+     "site_detail_url": "https://comicvine.gamespot.com/carmen-nunez-carnero/4040-64434/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-65999/",
+     "id": 65999,
+     "name": "Sabine Rich",
+     "site_detail_url": "https://comicvine.gamespot.com/sabine-rich/4040-65999/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-74454/",
+     "id": 74454,
+     "name": "Ceci de la Cruz",
+     "site_detail_url": "https://comicvine.gamespot.com/ceci-de-la-cruz/4040-74454/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-99295/",
+     "id": 99295,
+     "name": "Dike Ruan",
+     "site_detail_url": "https://comicvine.gamespot.com/dike-ruan/4040-99295/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-116651/",
+     "id": 116651,
+     "name": "Benjamin Su",
+     "site_detail_url": "https://comicvine.gamespot.com/benjamin-su/4040-116651/",
+     "count": 2
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-1429/",
+     "id": 1429,
+     "name": "Matt Milla",
+     "site_detail_url": "https://comicvine.gamespot.com/matt-milla/4040-1429/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-3170/",
+     "id": 3170,
+     "name": "Dean White",
+     "site_detail_url": "https://comicvine.gamespot.com/dean-white/4040-3170/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-3748/",
+     "id": 3748,
+     "name": "Patrick Gleason",
+     "site_detail_url": "https://comicvine.gamespot.com/patrick-gleason/4040-3748/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-3774/",
+     "id": 3774,
+     "name": "Richard Isanove",
+     "site_detail_url": "https://comicvine.gamespot.com/richard-isanove/4040-3774/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-4663/",
+     "id": 4663,
+     "name": "Tony Daniel",
+     "site_detail_url": "https://comicvine.gamespot.com/tony-daniel/4040-4663/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-5477/",
+     "id": 5477,
+     "name": "Phil Noto",
+     "site_detail_url": "https://comicvine.gamespot.com/phil-noto/4040-5477/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-6112/",
+     "id": 6112,
+     "name": "Dan Panosian",
+     "site_detail_url": "https://comicvine.gamespot.com/dan-panosian/4040-6112/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-6602/",
+     "id": 6602,
+     "name": "Marcos Martín",
+     "site_detail_url": "https://comicvine.gamespot.com/marcos-martin/4040-6602/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-6737/",
+     "id": 6737,
+     "name": "Paco Medina",
+     "site_detail_url": "https://comicvine.gamespot.com/paco-medina/4040-6737/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-8286/",
+     "id": 8286,
+     "name": "Kaare Kyle Andrews",
+     "site_detail_url": "https://comicvine.gamespot.com/kaare-kyle-andrews/4040-8286/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-12650/",
+     "id": 12650,
+     "name": "Pete Woods",
+     "site_detail_url": "https://comicvine.gamespot.com/pete-woods/4040-12650/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-42064/",
+     "id": 42064,
+     "name": "Simone Bianchi",
+     "site_detail_url": "https://comicvine.gamespot.com/simone-bianchi/4040-42064/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-42355/",
+     "id": 42355,
+     "name": "Gerald Parel",
+     "site_detail_url": "https://comicvine.gamespot.com/gerald-parel/4040-42355/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-43003/",
+     "id": 43003,
+     "name": "Tyler Kirkham",
+     "site_detail_url": "https://comicvine.gamespot.com/tyler-kirkham/4040-43003/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-43699/",
+     "id": 43699,
+     "name": "Stephen Segovia",
+     "site_detail_url": "https://comicvine.gamespot.com/stephen-segovia/4040-43699/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-43700/",
+     "id": 43700,
+     "name": "Jay David Ramos",
+     "site_detail_url": "https://comicvine.gamespot.com/jay-david-ramos/4040-43700/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-44601/",
+     "id": 44601,
+     "name": "Nic Klein",
+     "site_detail_url": "https://comicvine.gamespot.com/nic-klein/4040-44601/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-45251/",
+     "id": 45251,
+     "name": "Mahmud A. Asrar",
+     "site_detail_url": "https://comicvine.gamespot.com/mahmud-a-asrar/4040-45251/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-45282/",
+     "id": 45282,
+     "name": "Sanford Greene",
+     "site_detail_url": "https://comicvine.gamespot.com/sanford-greene/4040-45282/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-45375/",
+     "id": 45375,
+     "name": "Marte Gracia",
+     "site_detail_url": "https://comicvine.gamespot.com/marte-gracia/4040-45375/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-46645/",
+     "id": 46645,
+     "name": "Chris Samnee",
+     "site_detail_url": "https://comicvine.gamespot.com/chris-samnee/4040-46645/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-49868/",
+     "id": 49868,
+     "name": "Wes Craig",
+     "site_detail_url": "https://comicvine.gamespot.com/wes-craig/4040-49868/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-50802/",
+     "id": 50802,
+     "name": "Jim Campbell",
+     "site_detail_url": "https://comicvine.gamespot.com/jim-campbell/4040-50802/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-53780/",
+     "id": 53780,
+     "name": "Lee Garbett",
+     "site_detail_url": "https://comicvine.gamespot.com/lee-garbett/4040-53780/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-55400/",
+     "id": 55400,
+     "name": "Joe Sabino",
+     "site_detail_url": "https://comicvine.gamespot.com/joe-sabino/4040-55400/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-55784/",
+     "id": 55784,
+     "name": "Espen Grundetjern",
+     "site_detail_url": "https://comicvine.gamespot.com/espen-grundetjern/4040-55784/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-56666/",
+     "id": 56666,
+     "name": "Ryan Stegman",
+     "site_detail_url": "https://comicvine.gamespot.com/ryan-stegman/4040-56666/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-57038/",
+     "id": 57038,
+     "name": "Rachelle Rosenberg",
+     "site_detail_url": "https://comicvine.gamespot.com/rachelle-rosenberg/4040-57038/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-57300/",
+     "id": 57300,
+     "name": "Declan Shalvey",
+     "site_detail_url": "https://comicvine.gamespot.com/declan-shalvey/4040-57300/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-57505/",
+     "id": 57505,
+     "name": "J. P. Mayer",
+     "site_detail_url": "https://comicvine.gamespot.com/j-p-mayer/4040-57505/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-57858/",
+     "id": 57858,
+     "name": "Iban Coello",
+     "site_detail_url": "https://comicvine.gamespot.com/iban-coello/4040-57858/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-58273/",
+     "id": 58273,
+     "name": "Michael Del Mundo",
+     "site_detail_url": "https://comicvine.gamespot.com/michael-del-mundo/4040-58273/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-58663/",
+     "id": 58663,
+     "name": "Stephanie Hans",
+     "site_detail_url": "https://comicvine.gamespot.com/stephanie-hans/4040-58663/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-59182/",
+     "id": 59182,
+     "name": "Pepe Larraz",
+     "site_detail_url": "https://comicvine.gamespot.com/pepe-larraz/4040-59182/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-59209/",
+     "id": 59209,
+     "name": "Ian Herring",
+     "site_detail_url": "https://comicvine.gamespot.com/ian-herring/4040-59209/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-60459/",
+     "id": 60459,
+     "name": "John Giang",
+     "site_detail_url": "https://comicvine.gamespot.com/john-giang/4040-60459/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-61959/",
+     "id": 61959,
+     "name": "Michael Walsh",
+     "site_detail_url": "https://comicvine.gamespot.com/michael-walsh/4040-61959/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-61999/",
+     "id": 61999,
+     "name": "Annie Wu",
+     "site_detail_url": "https://comicvine.gamespot.com/annie-wu/4040-61999/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-62079/",
+     "id": 62079,
+     "name": "Tradd Moore",
+     "site_detail_url": "https://comicvine.gamespot.com/tradd-moore/4040-62079/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-62829/",
+     "id": 62829,
+     "name": "Luciano Vecchio",
+     "site_detail_url": "https://comicvine.gamespot.com/luciano-vecchio/4040-62829/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-62886/",
+     "id": 62886,
+     "name": "Jason Wordie",
+     "site_detail_url": "https://comicvine.gamespot.com/jason-wordie/4040-62886/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-73310/",
+     "id": 73310,
+     "name": "Bryan Valenza",
+     "site_detail_url": "https://comicvine.gamespot.com/bryan-valenza/4040-73310/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-73626/",
+     "id": 73626,
+     "name": "Alexander Lozano",
+     "site_detail_url": "https://comicvine.gamespot.com/alexander-lozano/4040-73626/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-73872/",
+     "id": 73872,
+     "name": "Francesco Manna",
+     "site_detail_url": "https://comicvine.gamespot.com/francesco-manna/4040-73872/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-74349/",
+     "id": 74349,
+     "name": "Corin Howell",
+     "site_detail_url": "https://comicvine.gamespot.com/corin-howell/4040-74349/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-74477/",
+     "id": 74477,
+     "name": "Moreno DiNisio",
+     "site_detail_url": "https://comicvine.gamespot.com/moreno-dinisio/4040-74477/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-75547/",
+     "id": 75547,
+     "name": "Bengal",
+     "site_detail_url": "https://comicvine.gamespot.com/bengal/4040-75547/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-76639/",
+     "id": 76639,
+     "name": "Leonardo Romero",
+     "site_detail_url": "https://comicvine.gamespot.com/leonardo-romero/4040-76639/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-76655/",
+     "id": 76655,
+     "name": "Javier Fernández",
+     "site_detail_url": "https://comicvine.gamespot.com/javier-fernandez/4040-76655/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-77508/",
+     "id": 77508,
+     "name": "Marguerite Sauvage",
+     "site_detail_url": "https://comicvine.gamespot.com/marguerite-sauvage/4040-77508/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-85096/",
+     "id": 85096,
+     "name": "Federico Blee",
+     "site_detail_url": "https://comicvine.gamespot.com/federico-blee/4040-85096/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-87460/",
+     "id": 87460,
+     "name": "Mattia Iacono",
+     "site_detail_url": "https://comicvine.gamespot.com/mattia-iacono/4040-87460/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-90046/",
+     "id": 90046,
+     "name": "Ben Harvey",
+     "site_detail_url": "https://comicvine.gamespot.com/ben-harvey/4040-90046/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-91617/",
+     "id": 91617,
+     "name": "Rian Gonzales",
+     "site_detail_url": "https://comicvine.gamespot.com/rian-gonzales/4040-91617/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-93762/",
+     "id": 93762,
+     "name": "Jee-Hyung Lee",
+     "site_detail_url": "https://comicvine.gamespot.com/jee-hyung-lee/4040-93762/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-94512/",
+     "id": 94512,
+     "name": "Miguel Mercado",
+     "site_detail_url": "https://comicvine.gamespot.com/miguel-mercado/4040-94512/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-96319/",
+     "id": 96319,
+     "name": "Gavin Guidry",
+     "site_detail_url": "https://comicvine.gamespot.com/gavin-guidry/4040-96319/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-97838/",
+     "id": 97838,
+     "name": "Marco Mastrazzo",
+     "site_detail_url": "https://comicvine.gamespot.com/marco-mastrazzo/4040-97838/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-100572/",
+     "id": 100572,
+     "name": "Kael Ngu",
+     "site_detail_url": "https://comicvine.gamespot.com/kael-ngu/4040-100572/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-106227/",
+     "id": 106227,
+     "name": "Federico Vicentini",
+     "site_detail_url": "https://comicvine.gamespot.com/federico-vicentini/4040-106227/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-107516/",
+     "id": 107516,
+     "name": "Josemaria Casanovas",
+     "site_detail_url": "https://comicvine.gamespot.com/josemaria-casanovas/4040-107516/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-110759/",
+     "id": 110759,
+     "name": "FRANY",
+     "site_detail_url": "https://comicvine.gamespot.com/frany/4040-110759/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-111471/",
+     "id": 111471,
+     "name": "Taurin Clarke",
+     "site_detail_url": "https://comicvine.gamespot.com/taurin-clarke/4040-111471/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-112992/",
+     "id": 112992,
+     "name": "Doaly",
+     "site_detail_url": "https://comicvine.gamespot.com/doaly/4040-112992/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-113689/",
+     "id": 113689,
+     "name": "C. F. Villa",
+     "site_detail_url": "https://comicvine.gamespot.com/c-f-villa/4040-113689/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-114760/",
+     "id": 114760,
+     "name": "Leirix Li",
+     "site_detail_url": "https://comicvine.gamespot.com/leirix-li/4040-114760/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-124842/",
+     "id": 124842,
+     "name": "Ivan Talavera",
+     "site_detail_url": "https://comicvine.gamespot.com/ivan-talavera/4040-124842/",
+     "count": 1
+    },
+    {
+     "api_detail_url": "https://comicvine.gamespot.com/api/person/4040-135805/",
+     "id": 135805,
+     "name": "Anand Ramcheron",
+     "site_detail_url": "https://comicvine.gamespot.com/anand-ramcheron/4040-135805/",
+     "count": 1
+    }
+   ],
+   "publisher": {
+    "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+    "id": 31,
+    "name": "Marvel"
+   },
+   "site_detail_url": "https://comicvine.gamespot.com/ultimate-spider-man/4050-155969/",
+   "start_year": "2024"
+  },
+  "version": "1.0"
+ }
+}
