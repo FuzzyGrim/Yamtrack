@@ -44,6 +44,13 @@ class YamtrackImporter:
         # Track existing media for "new" mode
         self.existing_media = helpers.get_existing_media(user)
 
+        # Track the IDs of manual media by title, for the rows without one
+        self.manual_ids = {
+            (media_type, media.item.title): media_id
+            for media_type, sources in self.existing_media.items()
+            for media_id, media in sources.get(Sources.MANUAL.value, {}).items()
+        }
+
         # Track existing seasons, watches and entries to only add what is missing
         # in "new" mode
         self.existing_seasons = {}
@@ -112,6 +119,9 @@ class YamtrackImporter:
                 }
                 self.warnings.append(error_msg)
                 continue
+            except MediaImportError as error:
+                self.warnings.append(str(error))
+                continue
             except Exception as error:
                 error_msg = _("Error processing entry: %(row)s") % {"row": row}
                 raise MediaImportUnexpectedError(error_msg) from error
@@ -149,8 +159,9 @@ class YamtrackImporter:
         if row["progress"] == "":
             row["progress"] = 0
 
-        # Rows without an ID only get one from the metadata
-        if row["title"] == "" or row["image"] == "":
+        # Rows without an ID get one from the metadata, even if they have a title and
+        # an image, as they would all share the same item otherwise
+        if row.get("media_id", "") == "" or row["title"] == "" or row["image"] == "":
             self._handle_missing_metadata(
                 row,
                 media_type,
@@ -433,11 +444,19 @@ class YamtrackImporter:
 
     def _handle_missing_metadata(self, row, media_type, season_number, episode_number):
         """Handle missing metadata by fetching from provider."""
-        if row["source"] == Sources.MANUAL.value and row["image"] == "":
-            row["image"] = settings.IMG_NONE
-            return
+        has_media_id = row.get("media_id", "") != ""
 
-        if row.get("media_id", "") != "":
+        if row["source"] == Sources.MANUAL.value:
+            if not has_media_id and row["title"] != "":
+                row["media_id"] = self._get_manual_id(media_type, row["title"])
+                row["image"] = row["image"] or settings.IMG_NONE
+                return
+
+            if has_media_id and row["image"] == "":
+                row["image"] = settings.IMG_NONE
+                return
+
+        if has_media_id:
             metadata = services.get_media_metadata(
                 media_type,
                 row["media_id"],
@@ -462,6 +481,13 @@ class YamtrackImporter:
                 show_adult_titles=self.user.show_adult_titles,
             )
 
+            if not metadata["results"]:
+                msg = _("No results found for %(title)s (%(media_type)s)") % {
+                    "title": row["title"],
+                    "media_type": app_tags.media_type_readable(media_type),
+                }
+                raise MediaImportError(msg)
+
             first_result = metadata["results"][0]
             row["title"] = first_result["title"]
             row["source"] = first_result["source"]
@@ -475,3 +501,16 @@ class YamtrackImporter:
 
         msg = _("Missing metadata for: %(row)s") % {"row": row}
         raise MediaImportError(msg)
+
+    def _get_manual_id(self, media_type, title):
+        """Return the ID of the manual media with the title, or a new one.
+
+        Seasons and episodes use the ID of their show.
+        """
+        if media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
+            media_type = MediaTypes.TV.value
+
+        return self.manual_ids.setdefault(
+            (media_type, title),
+            app.models.Item.generate_manual_id(),
+        )

@@ -3,6 +3,7 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
@@ -599,6 +600,146 @@ class ImportYamtrackNewMode(TestCase):
         item.refresh_from_db()
         self.assertEqual(item.title, "Title")
         self.assertEqual(item.image, "https://example.com/image.jpg")
+
+    @patch("integrations.imports.yamtrack.services.search")
+    def test_rows_without_id_are_searched_if_they_have_an_image(self, mock_search):
+        """Rows with only the ID missing don't share an item with a blank ID."""
+        media_ids = {"Perfect Blue": "10494", "Paprika": "4977"}
+        mock_search.side_effect = lambda _media_type, title, *_args, **_kwargs: {
+            "results": [
+                {
+                    "title": title,
+                    "source": Sources.TMDB.value,
+                    "media_id": media_ids[title],
+                    "image": "https://example.com/image.jpg",
+                },
+            ],
+        }
+
+        _, warnings = self.run_import(
+            *[
+                self.row(
+                    MediaTypes.MOVIE.value,
+                    "",
+                    title=title,
+                    status=Status.PLANNING.value,
+                )
+                for title in media_ids
+            ],
+        )
+
+        self.assertEqual(warnings, "")
+        self.assertEqual(
+            dict(
+                Movie.objects.filter(user=self.user).values_list(
+                    "item__title",
+                    "item__media_id",
+                ),
+            ),
+            media_ids,
+        )
+
+    @patch("integrations.imports.yamtrack.services.search")
+    def test_rows_without_match_are_skipped(self, mock_search):
+        """A row that can't be identified doesn't stop the rest of the import."""
+        mock_search.return_value = {"results": []}
+
+        counts, warnings = self.run_import(
+            self.row(
+                MediaTypes.MOVIE.value,
+                "",
+                title="Unknown",
+                status=Status.PLANNING.value,
+            ),
+            self.row(
+                MediaTypes.MOVIE.value,
+                "",
+                title="",
+                status=Status.PLANNING.value,
+            ),
+            self.row(
+                MediaTypes.MOVIE.value,
+                "10494",
+                status=Status.PLANNING.value,
+            ),
+        )
+
+        self.assertEqual(counts, {MediaTypes.MOVIE.value: 1})
+        self.assertIn("No results found for Unknown", warnings)
+        self.assertIn("Missing metadata for", warnings)
+        self.assertFalse(Item.objects.filter(media_id="").exists())
+
+    def test_manual_rows_without_id(self):
+        """Manual items without an ID reuse the one of the media with their title."""
+        existing = Item.objects.create(
+            media_id=Item.generate_manual_id(),
+            source=Sources.MANUAL.value,
+            media_type=MediaTypes.MOVIE.value,
+            title="Home video",
+            image=settings.IMG_NONE,
+        )
+        Movie.objects.bulk_create(
+            [Movie(item=existing, user=self.user, status=Status.PLANNING.value)],
+        )
+        rows = [
+            self.row(
+                media_type,
+                "",
+                source=Sources.MANUAL.value,
+                title=title,
+                image=image,
+                status="" if media_type == MediaTypes.EPISODE.value else status,
+                **numbers,
+            )
+            for media_type, title, image, status, numbers in (
+                (MediaTypes.MOVIE.value, "Home video", "", Status.PLANNING.value, {}),
+                (
+                    MediaTypes.MOVIE.value,
+                    "Other",
+                    "https://i.url/a.jpg",
+                    Status.PLANNING.value,
+                    {},
+                ),
+                (MediaTypes.TV.value, "Show", "", Status.IN_PROGRESS.value, {}),
+                (
+                    MediaTypes.SEASON.value,
+                    "Show",
+                    "",
+                    Status.IN_PROGRESS.value,
+                    {"season_number": "1"},
+                ),
+                (
+                    MediaTypes.EPISODE.value,
+                    "Show",
+                    "",
+                    "",
+                    {"season_number": "1", "episode_number": "1"},
+                ),
+            )
+        ]
+
+        for _ in range(2):
+            _, warnings = self.run_import(*rows)
+            self.assertEqual(warnings, "")
+
+        self.assertEqual(
+            set(
+                Movie.objects.filter(user=self.user).values_list(
+                    "item__title",
+                    "item__image",
+                ),
+            ),
+            {("Home video", settings.IMG_NONE), ("Other", "https://i.url/a.jpg")},
+        )
+        self.assertEqual(Movie.objects.filter(user=self.user).count(), 2)
+        self.assertTrue(Movie.objects.filter(user=self.user, item=existing).exists())
+        show = TV.objects.get(user=self.user)
+        season = Season.objects.get(user=self.user)
+        episode = Episode.objects.get(related_season=season)
+        self.assertEqual(season.related_tv, show)
+        self.assertEqual(season.item.media_id, show.item.media_id)
+        self.assertEqual(episode.item.media_id, show.item.media_id)
+        self.assertFalse(Item.objects.filter(media_id="").exists())
 
     @patch("integrations.imports.yamtrack.services.search")
     def test_title_only_row_overwrites_existing_media(self, mock_search):
