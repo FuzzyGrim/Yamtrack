@@ -222,6 +222,7 @@ def media_list(request, username, media_type):
         status_filter=status_filter,
         sort_filter=sort_filter,
         search=search_query,
+        search_notes=request.user == target_user,
     )
 
     # Paginate results

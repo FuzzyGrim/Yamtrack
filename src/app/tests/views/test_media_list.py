@@ -248,3 +248,23 @@ class MediaListViewTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn("media_list", response.context)
+
+    def test_only_the_owner_can_search_notes(self):
+        """Visitors must not find out what the private notes contain."""
+        Movie.objects.filter(item__media_id="278").update(notes="secret diary")
+        self.user.profile_private = False
+        self.user.save()
+        url = reverse("medialist", args=[self.user.username, MediaTypes.MOVIE.value])
+
+        response = self.client.get(url, {"search": "secret"})
+        self.assertEqual(response.context["media_list"].paginator.count, 1)
+
+        self.client.logout()
+        response = self.client.get(url, {"search": "secret"})
+        self.assertEqual(response.context["media_list"].paginator.count, 0)
+
+        self.client.login(**self.external_credentials)
+        response = self.client.get(url, {"search": "secret"})
+        self.assertEqual(response.context["media_list"].paginator.count, 0)
+        response = self.client.get(url, {"search": "Test Movie 1"})
+        self.assertEqual(response.context["media_list"].paginator.count, 1)

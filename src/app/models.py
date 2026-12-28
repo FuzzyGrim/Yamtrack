@@ -226,8 +226,21 @@ class MediaManager(models.Manager):
         """Return list of historical model names."""
         return [f"historical{media_type}" for media_type in MediaTypes.values]
 
-    def get_media_list(self, user, media_type, status_filter, sort_filter, search=None):
-        """Get media list based on filters, sorting and search."""
+    def get_media_list(
+        self,
+        user,
+        media_type,
+        status_filter,
+        sort_filter,
+        search=None,
+        *,
+        search_notes=True,
+    ):
+        """Get media list based on filters, sorting and search.
+
+        Notes are private, so pass search_notes=False when the list is shown to
+        someone other than its owner.
+        """
         model = apps.get_model(app_label="app", model_name=media_type)
         queryset = model.objects.filter(user=user.id)
 
@@ -236,7 +249,9 @@ class MediaManager(models.Manager):
 
         if search:
             search_filter = Q(item__title__icontains=search)
-            if any(field.name == "notes" for field in model._meta.get_fields()):
+            if search_notes and any(
+                field.name == "notes" for field in model._meta.get_fields()
+            ):
                 search_filter |= Q(notes__icontains=search)
             queryset = queryset.filter(search_filter)
 
