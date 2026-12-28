@@ -651,6 +651,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#notifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notifications
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#celery-health-check" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1170,6 +1181,25 @@ must instead listen on a port that is free inside that namespace. Set
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;9117:9117&quot;</span>
 </span></code></pre></div>
+<h2 id="notifications">Notifications<a class="headerlink" href="#notifications" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NOTIFICATION_ALLOWED_HOSTS</code></td>
+<td>Comma-separated list of hostnames, IP addresses or networks of your private network that notifications can be sent to (e.g., <code>ntfy,192.168.1.10,10.0.0.0/24</code>). By default, notifications can only be sent to public addresses.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Private networks</p>
+<p>Any user can send requests to the hosts allowed here with their notification URLs. Only add the hosts of notification services, such as a self-hosted ntfy or Gotify, and never the one of Redis or a network that includes it.</p>
+</div>
 <h2 id="celery-health-check">Celery Health Check<a class="headerlink" href="#celery-health-check" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
