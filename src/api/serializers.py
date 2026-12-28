@@ -1136,8 +1136,6 @@ class CreateMediaConsumptionSerializer(BaseUpdateMediaSerializer):
     of the media type.
     """
 
-    status = MediaStatusChoiceField()
-
 
 class CreateEpisodeConsumptionSerializer(UpdateEpisodeSerializer):
     """Serializer for adding a watch to an episode of a tracked season."""
