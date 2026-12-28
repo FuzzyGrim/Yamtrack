@@ -53,13 +53,13 @@
         </div>
 
         <a class="p-3 text-sm bg-[#39404b] hover:bg-[#454d5a] rounded-md transition-colors"
-           href="{% url 'download_calendar' token=user.token %}">
+           href="{% url 'download_calendar' token=user.calendar_token %}">
           {% include "app/icons/download.svg" with classes="w-4 h-4" %}
         </a>
       </div>
     </div>
 
-    {% if view_type == 'grid' %}
+    {% if view_type == "grid" %}
       {% include "events/components/calendar_grid.html" %}
     {% else %}
       {% include "events/components/calendar_list.html" %}
@@ -78,7 +78,7 @@
       <input readonly=""
              class="w-full py-2 px-3 bg-[#262a2f] rounded-md text-gray-300 text-sm border-0 focus:ring-0 outline-none font-mono"
              type="text"
-             value="{{ request.scheme }}://{{ request.get_host }}{% url 'download_calendar' token=user.token %}">
+             value="{{ request.scheme }}://{{ request.get_host }}{% url 'download_calendar' token=user.calendar_token %}">
     </div>
   </div>
 {% endblock content %}
