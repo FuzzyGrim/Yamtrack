@@ -248,7 +248,10 @@ class TraktImporter:
         self.mode = mode
         self.refresh_token = refresh_token
         self.redirect_uri = redirect_uri
-        self.user_base_url = f"{TRAKT_API_BASE_URL}/users/{username}"
+        # Trakt returns no items for a private profile when the username has
+        # capital letters, even with the token of its owner
+        user_slug = "me" if refresh_token else username
+        self.user_base_url = f"{TRAKT_API_BASE_URL}/users/{user_slug}"
         self.warnings = []
 
         # Track existing media to handle "new" mode correctly
