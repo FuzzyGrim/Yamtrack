@@ -754,3 +754,22 @@ class ImportTVTime(TestCase):
                 "second": {"name": "Top list: 2020", "description": "second one"},
             },
         )
+
+    def test_parse_list_metadata_keeps_colons_in_values(self):
+        """A word followed by a colon in a value isn't read as a key."""
+        importer_instance = TVTimeImporter(io.BytesIO(), self.user, "new")
+        blob = (
+            "[map[created_at:1.6e+09 description:Shows to watch: comedies "
+            "fanart:[u] is_public:true name:Weekend plan: relax order:<nil> "
+            "posters:[p] s_key:weekend type:list updated_at:1.6e+09]]"
+        )
+
+        self.assertEqual(
+            importer_instance._parse_list_metadata(blob),
+            {
+                "weekend": {
+                    "name": "Weekend plan: relax",
+                    "description": "Shows to watch: comedies",
+                },
+            },
+        )

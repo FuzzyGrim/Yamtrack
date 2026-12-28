@@ -38,6 +38,24 @@ _GO_MAP_BLOCK = re.compile(r"map\[([^\[\]]*)\]")
 # A key of a Go map, at the start of the map body or after a space.
 _GO_MAP_KEY = re.compile(r"(?:^|(?<= ))([a-z_]+):")
 
+# The keys of a list in the custom-list export's ``collection`` row. Only these
+# start a field, so a value such as ``Shows to watch: comedies`` stays whole.
+LIST_METADATA_KEYS = frozenset(
+    {
+        "created_at",
+        "description",
+        "fanart",
+        "is_public",
+        "name",
+        "order",
+        "posters",
+        "s_key",
+        "type",
+        "updated_at",
+        "user_id",
+    },
+)
+
 # TV Time delivers a GDPR export as a zip with one CSV per database table. The
 # file names are inconsistent (hyphens, underscores, service prefixes), so we
 # match them by a normalized key (lowercase, alphanumeric only) instead of an
@@ -91,12 +109,12 @@ def _go_top_level_maps(blob):
     return bodies
 
 
-def _go_map_fields(body):
+def _go_map_fields(body, keys):
     """Return the ``key: value`` fields of a Go map body, e.g. ``a:1 b:[x y] c:z``.
 
-    Go prints map keys in sorted order, so a ``word:`` only starts the next field
-    when it is outside brackets and sorts after the current key. Otherwise it is
-    part of the value, like the colon in a list named ``Top list: 2020``.
+    Only the given ``keys`` start a field, when they are outside brackets and sort
+    after the current key, as Go prints map keys in sorted order. Any other
+    ``word:`` is part of the value, like in a list named ``Top list: 2020``.
     """
     depths = []
     depth = 0
@@ -110,7 +128,11 @@ def _go_map_fields(body):
     starts = []
     for match in _GO_MAP_KEY.finditer(body):
         key = match.group(1)
-        if depths[match.start()] == 0 and (not starts or key > starts[-1][0]):
+        if (
+            key in keys
+            and depths[match.start()] == 0
+            and (not starts or key > starts[-1][0])
+        ):
             starts.append((key, match.start(), match.end()))
 
     fields = {}
@@ -171,9 +193,9 @@ class TVTimeImporter:
         self.show_meta = {}  # tvdb_series_id -> {name, is_followed}
         self.name_to_series = {}  # tv_show_name -> tvdb_series_id
         self.tmdb_id_cache = {}  # tvdb_series_id -> tmdb_id (or None)
-        self.tv_instances = {}  # tvdb_series_id -> TV instance
-        self.season_instances = {}  # (tvdb_series_id, tmdb_season) -> Season instance
-        self.created_episodes = set()  # (tvdb_series_id, tmdb_season, tmdb_episode)
+        self.tv_instances = {}  # tmdb_id -> TV instance
+        self.season_instances = {}  # (tmdb_id, tmdb_season) -> Season instance
+        self.created_episodes = set()  # (tmdb_id, tmdb_season, tmdb_episode)
         self.movie_tmdb_ids = set()  # tmdb ids already added as movies
         self.movie_item_by_uuid = {}  # TV Time movie uuid -> matched TMDB Item
         self.has_comments = False
@@ -1301,7 +1323,7 @@ class TVTimeImporter:
         """
         metadata = {}
         for body in _go_top_level_maps(blob or ""):
-            fields = _go_map_fields(body)
+            fields = _go_map_fields(body, LIST_METADATA_KEYS)
             s_key = fields.get("s_key")
             if not s_key:
                 continue
