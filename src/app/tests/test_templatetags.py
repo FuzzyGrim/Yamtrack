@@ -4,6 +4,7 @@ from django.conf import settings
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
+from django.utils.safestring import SafeString
 from django.utils.translation import pgettext
 
 from app import config
@@ -534,6 +535,19 @@ class AppTagsTests(TestCase):
                 self.assertTrue(len(inactive_result) > 0)
             except KeyError:
                 self.fail(f"icon raised KeyError for {media_type}")
+
+    def test_icon_only_trusts_its_own_markup(self):
+        """Test the icon markup is kept while the classes are escaped."""
+        result = app_tags.icon(
+            MediaTypes.MOVIE.value,
+            is_active=False,
+            extra_classes='w-4"><script>',
+        )
+
+        self.assertIsInstance(result, SafeString)
+        self.assertIn(config.get_svg_icon(MediaTypes.MOVIE.value), result)
+        self.assertIn("w-4&quot;&gt;&lt;script&gt;", result)
+        self.assertNotIn("<script>", result)
 
     def test_show_media_score(self):
         """Test if we should show media rating or not."""

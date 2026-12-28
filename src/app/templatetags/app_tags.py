@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.utils import formats, timezone
 from django.utils.dateparse import parse_date
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from django.utils.translation import pgettext
 from unidecode import unidecode
 
@@ -532,16 +533,13 @@ def icon(name, is_active, extra_classes="w-5 h-5"):
                       {content}
                  </svg>"""
 
-    content = config.get_svg_icon(name)
-    active_class = "text-indigo-400 " if is_active else ""
-
-    svg = base_svg.format(
-        content=content,
-        active_class=active_class,
+    return format_html(
+        base_svg,
+        # The icons are part of Yamtrack, so their markup is trusted
+        content=mark_safe(config.get_svg_icon(name)),  # noqa: S308
+        active_class="text-indigo-400 " if is_active else "",
         extra_classes=extra_classes,
     )
-
-    return format_html(svg)
 
 
 @register.filter
