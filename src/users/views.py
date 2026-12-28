@@ -1,3 +1,4 @@
+import json
 import logging
 
 from django.conf import settings
@@ -336,13 +337,15 @@ def delete_import_schedule(request):
     """Delete an import schedule."""
     task_name = request.POST.get("task_name")
     try:
-        task = PeriodicTask.objects.get(
-            name=task_name,
-            kwargs__contains=f'"user_id": {request.user.id}',
-        )
+        task = PeriodicTask.objects.get(name=task_name)
+    except PeriodicTask.DoesNotExist:
+        task = None
+
+    # Compare the parsed id, since a text search for user 1 also matches user 12
+    if task and json.loads(task.kwargs).get("user_id") == request.user.id:
         task.delete()
         messages.success(request, _("Import schedule deleted."))
-    except PeriodicTask.DoesNotExist:
+    else:
         messages.error(request, _("Import schedule not found."))
     return redirect("import_data")
 
