@@ -74,7 +74,8 @@ from api.serializers import (
 )
 from app import tracking
 from app.forms import EpisodeForm
-from app.models import BasicMedia, Item, MediaTypes
+from app.helpers import is_released_date
+from app.models import BasicMedia, Item, MediaTypes, Sources
 from app.providers import services
 from lists.models import CustomList, CustomListItem
 from users.models import MediaStatusChoices
@@ -281,8 +282,8 @@ class ConsumptionHistoryView(ScopedView):
             "TV shows are watched through their seasons and episodes."
         ),
         "season": (
-            "Add a new watch of every episode of a tracked season, or of the "
-            "`episode_numbers` episodes, with the same `end_date` and `notes`."
+            "Add a new watch of every released episode of a tracked season, or of "
+            "the `episode_numbers` episodes, with the same `end_date` and `notes`."
         ),
         "episode": (
             "Add a new watch of an episode of a tracked season, like a rewatch."
@@ -395,12 +396,21 @@ class ConsumptionHistoryView(ScopedView):
             path.source,
             [path.numbers["season_number"]],
         )
-        available = {
-            episode["episode_number"] for episode in metadata.get("episodes") or []
-        }
-        episode_numbers = set(data.get("episode_numbers") or available)
-        if not episode_numbers:
+        episodes = metadata.get("episodes") or []
+        available = {episode["episode_number"] for episode in episodes}
+        if not available:
             msg = "The season has no episodes."
+            raise ApiError(msg, HTTP.NOT_FOUND)
+
+        released = {
+            episode["episode_number"]
+            for episode in episodes
+            if path.source == Sources.MANUAL.value
+            or is_released_date(episode.get("air_date"))
+        }
+        episode_numbers = set(data.get("episode_numbers") or released)
+        if not episode_numbers:
+            msg = "The season has no released episodes."
             raise ApiError(msg, HTTP.NOT_FOUND)
         if unknown := sorted(episode_numbers - available):
             msg = f"Episodes not found: {unknown}."

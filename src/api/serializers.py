@@ -1150,7 +1150,7 @@ class CreateSeasonConsumptionSerializer(CreateEpisodeConsumptionSerializer):
         child=serializers.IntegerField(min_value=0),
         required=False,
         allow_empty=False,
-        help_text="Only watch these episodes. Defaults to every episode.",
+        help_text="Only watch these episodes. Defaults to every released episode.",
     )
 
 

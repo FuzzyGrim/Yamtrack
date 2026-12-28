@@ -1686,6 +1686,15 @@ class MediaSeasonTests(YamtrackApiTestCase):
 
         self.assertEqual(response.status_code, 400)
 
+    def _post_manual(self, media_type, payload):
+        return self.call_api(
+            "post",
+            "api_media_type_list",
+            args=(media_type,),
+            payload={"source": "manual", **payload},
+            headers=self.auth_headers,
+        )
+
     def _post_season_consumption(self, payload=None, headers=None):
         tv_item = self.items_by_type[MediaTypes.TV.value][0]
         return self.call_api(
@@ -1723,6 +1732,96 @@ class MediaSeasonTests(YamtrackApiTestCase):
                 ).count(),
                 2,
             )
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_season_consumption_history_post_skips_unreleased_episodes(
+        self,
+        mock_metadata,
+    ):
+        """Without `episode_numbers`, only the released episodes should be watched."""
+
+        def metadata(*args, **kwargs):
+            data = self.tv_show_metadata(*args, **kwargs)
+            if args[0] == MediaTypes.SEASON.value:
+                data["episodes"][2]["air_date"] = "2999-01-01"
+                data["episodes"][3]["air_date"] = None
+            return data
+
+        mock_metadata.side_effect = metadata
+        season = self.season_medias[0]
+        watch_count = season.episodes.count()
+
+        response = self._post_season_consumption()
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(len(response.json()), 2)
+        self.assertEqual(season.episodes.count(), watch_count + 2)
+
+        # The episodes named explicitly are watched even if unreleased
+        response = self._post_season_consumption({"episode_numbers": [3]})
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(len(response.json()), 1)
+
+    def test_season_consumption_history_post_manual_season_watches_every_episode(
+        self,
+    ):
+        """Manual episodes have no air date, so they should all be watched."""
+        tv_id = self._post_manual(MediaTypes.TV.value, {"title": "Manual"}).json()[
+            "consumption_id"
+        ]
+        season = self._post_manual(
+            MediaTypes.SEASON.value,
+            {"title": "S1", "season_number": 1, "parent_tv": tv_id},
+        ).json()
+        season_id = season["consumption_id"]
+        media_id = season["item"]["media_id"]
+        metadata = {
+            "title": "S1",
+            "image": "https://example.com/season.jpg",
+            "max_progress": 2,
+            "episodes": [
+                {"episode_number": number, "air_date": None} for number in (1, 2)
+            ],
+        }
+
+        with patch(
+            "app.providers.services.get_media_metadata",
+            return_value={**metadata, "season/1": metadata},
+        ):
+            response = self.call_api(
+                "post",
+                "api_media_season_consumption_history",
+                args=(MediaTypes.TV.value, Sources.MANUAL.value, media_id, 1),
+                payload={},
+                headers=self.auth_headers,
+            )
+
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(len(response.json()), 2)
+        self.assertEqual(Season.objects.get(id=season_id).episodes.count(), 2)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_season_consumption_history_post_all_unreleased_returns_not_found(
+        self,
+        mock_metadata,
+    ):
+        """A season without released episodes should return 404."""
+
+        def metadata(*args, **kwargs):
+            data = self.tv_show_metadata(*args, **kwargs)
+            if args[0] == MediaTypes.SEASON.value:
+                for episode in data["episodes"]:
+                    episode["air_date"] = "2999-01-01"
+            return data
+
+        mock_metadata.side_effect = metadata
+        watch_count = Episode.objects.count()
+
+        response = self._post_season_consumption()
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(Episode.objects.count(), watch_count)
 
     @patch("app.providers.services.get_media_metadata")
     def test_season_consumption_history_post_watches_episode_numbers(

@@ -5447,8 +5447,8 @@ paths:
           description: Internal server error
     post:
       operationId: season_consumption_history_post
-      description: Add a new watch of every episode of a tracked season, or of the
-        `episode_numbers` episodes, with the same `end_date` and `notes`.
+      description: Add a new watch of every released episode of a tracked season,
+        or of the `episode_numbers` episodes, with the same `end_date` and `notes`.
       summary: Add a season consumption history entry
       parameters:
       - in: path
@@ -8662,7 +8662,7 @@ components:
           items:
             type: integer
             minimum: 0
-          description: Only watch these episodes. Defaults to every episode.
+          description: Only watch these episodes. Defaults to every released episode.
     Episode:
       type: object
       description: Serializer used for tracked episodes and episodes from the provider
