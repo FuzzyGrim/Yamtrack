@@ -75,6 +75,31 @@ class PreferencesTests(YamtrackApiTestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("watch_provider_region", response.json()["errors"])
 
+    @patch("app.providers.tmdb.watch_provider_regions", side_effect=Exception("down"))
+    def test_watch_provider_region_is_disabled_without_tmdb(self, mock_regions):
+        """Disabling the watch providers should work when TMDB is down."""
+        self.user1.watch_provider_region = "IT"
+        self.user1.save(update_fields=["watch_provider_region"])
+
+        response = self._patch({"watch_provider_region": ""})
+
+        self.assertEqual(response.status_code, 200)
+        self.user1.refresh_from_db()
+        self.assertEqual(self.user1.watch_provider_region, "")
+        mock_regions.assert_not_called()
+
+    def test_patch_without_known_fields_returns_bad_request(self):
+        """Requests that change nothing should return 400 instead of 200."""
+        for payload in ({}, {"tv_layout": "table"}, {"movie_enable": False}):
+            with self.subTest(payload=payload):
+                response = self._patch(payload)
+
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.json()["detail"],
+                    "No valid fields to update.",
+                )
+
     def test_demo_user_cannot_update(self):
         """Demo accounts should get 403, as in the web UI."""
         self.user1.is_demo = True
@@ -158,6 +183,18 @@ class WebUIPreferencesTests(YamtrackApiTestCase):
 
                 self.assertEqual(response.status_code, 400)
                 self.assertIn(field, response.json()["errors"])
+
+    def test_patch_without_known_fields_returns_bad_request(self):
+        """Requests that change nothing should return 400 instead of 200."""
+        for payload in ({}, {"tv_enabled": False}, {"tv_layuot": "table"}):
+            with self.subTest(payload=payload):
+                response = self._patch(payload)
+
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.json()["detail"],
+                    "No valid fields to update.",
+                )
 
     def test_demo_user_cannot_update(self):
         """Demo accounts should get 403, as in the web UI."""

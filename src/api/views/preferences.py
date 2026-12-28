@@ -5,7 +5,7 @@ from rest_framework import views as drf_views
 from rest_framework.response import Response
 
 from api.examples import PREFERENCES_EXAMPLE, WEBUI_PREFERENCES_EXAMPLE
-from api.helpers import forbid_demo_user
+from api.helpers import forbid_demo_user, require_update_fields
 from api.schemas import BadGatewayResponse, BadRequestResponse, ForbiddenResponse
 from api.serializers import PreferencesSerializer, WebUIPreferencesSerializer
 
@@ -64,6 +64,7 @@ class PreferencesView(drf_views.APIView):
             request.user, data=request.data, partial=True
         )
         serializer.is_valid(raise_exception=True)
+        require_update_fields(serializer.validated_data)
         serializer.save()
         return Response(serializer.data, status=HTTP.OK)
 
@@ -115,5 +116,6 @@ class WebUIPreferencesView(drf_views.APIView):
             request.user, data=request.data, partial=True
         )
         serializer.is_valid(raise_exception=True)
+        require_update_fields(serializer.validated_data)
         serializer.save()
         return Response(serializer.data, status=HTTP.OK)

@@ -622,7 +622,7 @@ class PreferencesSerializer(serializers.ModelSerializer):
 
     def validate_watch_provider_region(self, value):
         """Check that the region is one of the TMDB watch provider regions."""
-        if value == WATCH_PROVIDER_REGION_UNSET:
+        if value in ("", WATCH_PROVIDER_REGION_UNSET):
             return value
         if value not in {region for region, _name in tmdb.watch_provider_regions()}:
             msg = "Invalid watch provider region."
