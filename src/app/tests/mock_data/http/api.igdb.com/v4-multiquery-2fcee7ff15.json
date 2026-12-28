@@ -1,0 +1,119 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://api.igdb.com/v4/multiquery",
+  "body": "query games \"SearchResults\" {fields name,cover.image_id;sort total_rating_count desc;limit 24;offset 0;where name ~ *\"Resident Evil 7: Biohazard\"* & game_type = (0,1,2,3,4,5,6,7,8,9,10) & themes != (42);};query games/count \"TotalCount\" {where name ~ *\"Resident Evil 7: Biohazard\"* & game_type = (0,1,2,3,4,5,6,7,8,9,10) & themes != (42);};"
+ },
+ "status": 200,
+ "body": [
+  {
+   "name": "SearchResults",
+   "result": [
+    {
+     "id": 19562,
+     "cover": {
+      "id": 551969,
+      "image_id": "cobtwh"
+     },
+     "name": "Resident Evil 7: Biohazard"
+    },
+    {
+     "id": 27395,
+     "cover": {
+      "id": 277892,
+      "image_id": "co5yf8"
+     },
+     "name": "Resident Evil 7: Biohazard - Not A Hero"
+    },
+    {
+     "id": 75236,
+     "cover": {
+      "id": 277891,
+      "image_id": "co5yf7"
+     },
+     "name": "Resident Evil 7: Biohazard - End of Zoe"
+    },
+    {
+     "id": 57692,
+     "cover": {
+      "id": 439717,
+      "image_id": "co9fad"
+     },
+     "name": "Resident Evil 7: Biohazard - Gold Edition"
+    },
+    {
+     "id": 27018,
+     "cover": {
+      "id": 425836,
+      "image_id": "co94ks"
+     },
+     "name": "Resident Evil 7: Biohazard - Banned Footage Vol. 1"
+    },
+    {
+     "id": 27019,
+     "cover": {
+      "id": 425844,
+      "image_id": "co94l0"
+     },
+     "name": "Resident Evil 7: Biohazard - Banned Footage Vol. 2"
+    },
+    {
+     "id": 75449,
+     "cover": {
+      "id": 225086,
+      "image_id": "co4toe"
+     },
+     "name": "Resident Evil 7: Biohazard - Season Pass"
+    },
+    {
+     "id": 22143,
+     "cover": {
+      "id": 271812,
+      "image_id": "co5tqc"
+     },
+     "name": "Resident Evil 7: Biohazard - Collector's Edition"
+    },
+    {
+     "id": 264946,
+     "name": "Resident Evil 7: Biohazard - Cloud Version: Z Version"
+    },
+    {
+     "id": 167065,
+     "cover": {
+      "id": 225083,
+      "image_id": "co4tob"
+     },
+     "name": "Resident Evil 7: Biohazard - Gold Edition Grotesque Version"
+    },
+    {
+     "id": 102075,
+     "cover": {
+      "id": 400361,
+      "image_id": "co8kx5"
+     },
+     "name": "Resident Evil 7: Biohazard - Cloud"
+    },
+    {
+     "id": 41857,
+     "cover": {
+      "id": 124172,
+      "image_id": "co2nt8"
+     },
+     "name": "Resident Evil 7: Biohazard - Steelbook Edition"
+    },
+    {
+     "id": 41626,
+     "cover": {
+      "id": 99398,
+      "image_id": "co24p2"
+     },
+     "name": "Resident Evil 7: Biohazard - Deluxe Edition"
+    }
+   ]
+  },
+  {
+   "name": "TotalCount",
+   "count": 13
+  }
+ ]
+}

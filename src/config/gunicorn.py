@@ -6,7 +6,7 @@ timeout = 200
 max_requests = 500
 max_requests_jitter = 10
 
-accesslog = "-"
+# nginx already writes the access log, with the client's address
 errorlog = "-"
 
 

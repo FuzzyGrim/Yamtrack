@@ -1,0 +1,446 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/movie/248?append_to_response=recommendations%2Cexternal_ids%2Ccredits%2Cwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/kYaqmkeCSqNSat8nKgdLSz0A20l.jpg",
+  "belongs_to_collection": null,
+  "budget": 2900000,
+  "genres": [
+   {
+    "id": 35,
+    "name": "Comedy"
+   },
+   {
+    "id": 18,
+    "name": "Drama"
+   }
+  ],
+  "homepage": "",
+  "id": 248,
+  "imdb_id": "tt0055312",
+  "origin_country": [
+   "US"
+  ],
+  "original_language": "en",
+  "original_title": "Pocketful of Miracles",
+  "overview": "A New York gangster and his girlfriend attempt to turn street beggar Apple Annie into a society lady when the peddler learns her daughter is marrying royalty.",
+  "popularity": 2.5848,
+  "poster_path": "/xjXwcGJjT5tE22wazQUYH32HwU8.jpg",
+  "production_companies": [
+   {
+    "id": 1044,
+    "logo_path": null,
+    "name": "Franton Production",
+    "origin_country": "US"
+   },
+   {
+    "id": 60,
+    "logo_path": "/4YldLvCWQL9VIAHQ2Fu3Ffkh9Si.png",
+    "name": "United Artists",
+    "origin_country": "US"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "US",
+    "name": "United States"
+   }
+  ],
+  "release_date": "1961-12-18",
+  "revenue": 5000000,
+  "runtime": 136,
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   },
+   {
+    "english_name": "Spanish",
+    "iso_639_1": "es",
+    "name": "Español"
+   }
+  ],
+  "status": "Released",
+  "tagline": "You have to see it to belove it!",
+  "title": "Pocketful of Miracles",
+  "video": false,
+  "vote_average": 7.298,
+  "vote_count": 198,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/4aAmGZrR15CnVU0VjVuzMHNQ2eZ.jpg",
+     "genre_ids": [
+      35,
+      80,
+      18
+     ],
+     "id": 9950,
+     "title": "Find Me Guilty",
+     "original_language": "en",
+     "original_title": "Find Me Guilty",
+     "overview": "Based on the true story of Jack DiNorscio, a mobster who defended himself in court for what would be the longest mafia trial in U.S. history.",
+     "popularity": 2.4219,
+     "poster_path": "/8M0dkX7jOor7exKor1txoUl9Ynu.jpg",
+     "release_date": "2006-03-16",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.6,
+     "vote_count": 583,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/mv05SArWPISvYe2YPb72PaDVsmS.jpg",
+     "genre_ids": [
+      35,
+      18
+     ],
+     "id": 9583,
+     "title": "Divine Secrets of the Ya-Ya Sisterhood",
+     "original_language": "en",
+     "original_title": "Divine Secrets of the Ya-Ya Sisterhood",
+     "overview": "In a sleepy Louisiana parish, a group of lifelong friends stage a rather unorthodox intervention to help a young playwright unravel the truth about her complicated mother and let go of her painful past.",
+     "popularity": 1.957,
+     "poster_path": "/hI05FJ8wgPROHQgLtfJ4ZuH3l4b.jpg",
+     "release_date": "2002-06-07",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.041,
+     "vote_count": 270,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/di47xqYMCYpjqwnqNlO17X5qXMX.jpg",
+     "genre_ids": [
+      35,
+      80
+     ],
+     "id": 12153,
+     "title": "White Chicks",
+     "original_language": "en",
+     "original_title": "White Chicks",
+     "overview": "Two FBI agent brothers, Marcus and Kevin Copeland, accidentally foil a drug bust. To avoid being fired they accept a mission escorting a pair of socialites to the Hamptons--but when the girls are disfigured in a car accident, they refuse to go. Left without options, Marcus and Kevin decide to pose as the sisters, transforming themselves from black men into rich white women.",
+     "popularity": 15.0863,
+     "poster_path": "/aHTUpo45qy9QYIOnVITGGqLoVcA.jpg",
+     "release_date": "2004-06-23",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.96,
+     "vote_count": 4919,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/pSqRh1ArPYjupDQEm6UWuA5c9d0.jpg",
+     "genre_ids": [
+      35,
+      80
+     ],
+     "id": 16806,
+     "title": "Johnny Dangerously",
+     "original_language": "en",
+     "original_title": "Johnny Dangerously",
+     "overview": "An honest, goodhearted man is forced to turn to a life of crime to finance his neurotic mother's skyrocketing medical bills.",
+     "popularity": 1.5857,
+     "poster_path": "/1cvCWlLDt9cIWN3ZUI6UKgV210x.jpg",
+     "release_date": "1984-12-21",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.324,
+     "vote_count": 230,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/scQf03Fm3jeyv4FH04qvi4fp4wh.jpg",
+     "genre_ids": [
+      80,
+      35,
+      28
+     ],
+     "id": 402900,
+     "title": "Ocean's Eight",
+     "original_language": "en",
+     "original_title": "Ocean's Eight",
+     "overview": "Debbie Ocean, a criminal mastermind, gathers a crew of female thieves to pull off the heist of the century at New York's annual Met Gala.",
+     "popularity": 10.9095,
+     "poster_path": "/MvYpKlpFukTivnlBhizGbkAe3v.jpg",
+     "release_date": "2018-06-07",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.935,
+     "vote_count": 9189,
+     "media_type": "movie"
+    }
+   ],
+   "total_pages": 32,
+   "total_results": 635
+  },
+  "external_ids": {
+   "imdb_id": "tt0055312",
+   "wikidata_id": "Q1219727",
+   "facebook_id": null,
+   "instagram_id": null,
+   "twitter_id": null
+  },
+  "credits": {
+   "cast": [
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3381,
+     "known_for_department": "Acting",
+     "name": "Glenn Ford",
+     "original_name": "Glenn Ford",
+     "popularity": 1.3798,
+     "profile_path": "/d6Vk69m5NAgMSgo4LmDm748wwm7.jpg",
+     "cast_id": 8,
+     "character": "Dave 'The Dude' Conway",
+     "credit_id": "52fe422dc3a36847f8009d61",
+     "order": 0
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 3380,
+     "known_for_department": "Acting",
+     "name": "Bette Davis",
+     "original_name": "Bette Davis",
+     "popularity": 2.7361,
+     "profile_path": "/dr7UzpC9055ByCdCUHvTP1qsD2X.jpg",
+     "cast_id": 7,
+     "character": "Apple Annie",
+     "credit_id": "52fe422dc3a36847f8009d5d",
+     "order": 1
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 3382,
+     "known_for_department": "Acting",
+     "name": "Hope Lange",
+     "original_name": "Hope Lange",
+     "popularity": 1.4763,
+     "profile_path": "/tSI2AeouDffP0V3Qb5nd1cmN83X.jpg",
+     "cast_id": 9,
+     "character": "Elizabeth 'Queenie' Martin",
+     "credit_id": "52fe422dc3a36847f8009d65",
+     "order": 2
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 857,
+     "known_for_department": "Acting",
+     "name": "Arthur O'Connell",
+     "original_name": "Arthur O'Connell",
+     "popularity": 1.0639,
+     "profile_path": "/jJh2FxbrpIm5GzIMP8uA0cWNQdc.jpg",
+     "cast_id": 13,
+     "character": "Count Alfonso Romero",
+     "credit_id": "52fe422dc3a36847f8009d75",
+     "order": 3
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 2314,
+     "known_for_department": "Acting",
+     "name": "Peter Falk",
+     "original_name": "Peter Falk",
+     "popularity": 3.4235,
+     "profile_path": "/e59x8ITouNlyz8Qa2abb5lxiQvI.jpg",
+     "cast_id": 10,
+     "character": "Joy Boy",
+     "credit_id": "52fe422dc3a36847f8009d69",
+     "order": 4
+    }
+   ],
+   "crew": []
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/movie/248-pocketful-of-miracles/watch?locale=ES",
+     "flatrate": [
+      {
+       "logo_path": "/hZcSuXWwGHuXFqlxbDa4Vg4ry3S.png",
+       "provider_id": 119,
+       "provider_name": "Amazon Prime Video",
+       "display_priority": 2
+      },
+      {
+       "logo_path": "/qJ89rOiDeDFVbEwjTZv1QlCh0Ov.png",
+       "provider_id": 2100,
+       "provider_name": "Amazon Prime Video with Ads",
+       "display_priority": 79
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/movie/248-pocketful-of-miracles/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/hZcSuXWwGHuXFqlxbDa4Vg4ry3S.png",
+       "provider_id": 9,
+       "provider_name": "Amazon Prime Video",
+       "display_priority": 4
+      },
+      {
+       "logo_path": "/qJ89rOiDeDFVbEwjTZv1QlCh0Ov.png",
+       "provider_id": 2100,
+       "provider_name": "Amazon Prime Video with Ads",
+       "display_priority": 99
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/movie/248-pocketful-of-miracles/watch?locale=US",
+     "ads": [
+      {
+       "logo_path": "/ayl159JbbPi1VccsaNeLxkKTCgv.png",
+       "provider_id": 2383,
+       "provider_name": "Philo",
+       "display_priority": 24
+      },
+      {
+       "logo_path": "/yGrf3oXSB05yERHyHj6dYiO9QBC.png",
+       "provider_id": 299,
+       "provider_name": "Sling TV",
+       "display_priority": 78
+      },
+      {
+       "logo_path": "/bgJgtAcu1GZDvqUZq58xXXz2DCW.png",
+       "provider_id": 235,
+       "provider_name": "YouTube Free",
+       "display_priority": 102
+      },
+      {
+       "logo_path": "/ixAeKfzAiL6N0ksQ7SlDHNZ1OuT.png",
+       "provider_id": 73,
+       "provider_name": "Tubi TV",
+       "display_priority": 349
+      }
+     ],
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/hZcSuXWwGHuXFqlxbDa4Vg4ry3S.png",
+       "provider_id": 9,
+       "provider_name": "Amazon Prime Video",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/elu5IKQ5snXkDIUySRDwMErwfVw.png",
+       "provider_id": 361,
+       "provider_name": "TCM",
+       "display_priority": 104
+      },
+      {
+       "logo_path": "/pdCOEPMH5jTmcm76dIMlzEgGNpT.png",
+       "provider_id": 2050,
+       "provider_name": "ScreenPix Apple TV channel",
+       "display_priority": 190
+      },
+      {
+       "logo_path": "/qJ89rOiDeDFVbEwjTZv1QlCh0Ov.png",
+       "provider_id": 2100,
+       "provider_name": "Amazon Prime Video with Ads",
+       "display_priority": 205
+      },
+      {
+       "logo_path": "/ts1M3B1MsQR3IXKb4DZD5VpgCl.png",
+       "provider_id": 2069,
+       "provider_name": "ScreenPix Amazon Channel ",
+       "display_priority": 336
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,203 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.myanimelist.net/v2/manga/2?fields=title%2Cmain_picture%2Cmedia_type%2Cstart_date%2Cend_date%2Csynopsis%2Cstatus%2Cgenres%2Cmean%2Cnum_scoring_users%2Crecommendations%2Cnum_chapters%2Crelated_manga%2Crecommendations",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "id": 2,
+  "title": "Berserk",
+  "main_picture": {
+   "medium": "https://cdn.myanimelist.net/images/manga/1/157897.jpg",
+   "large": "https://cdn.myanimelist.net/images/manga/1/157897l.jpg"
+  },
+  "media_type": "manga",
+  "start_date": "1989-08-25",
+  "synopsis": "Guts, a former mercenary now known as the Black Swordsman, is out for revenge. After a tumultuous childhood, he finally finds someone he respects and believes he can trust, only to have everything fall apart when this person takes away everything important to Guts for the purpose of fulfilling his own desires. Now marked for death, Guts becomes condemned to a fate in which he is relentlessly pursued by demonic beings.\n\nSetting out on a dreadful quest riddled with misfortune, Guts, armed with a massive sword and monstrous strength, will let nothing stop him, not even death itself, until he is finally able to take the head of the one who stripped him—and his loved one—of their humanity.\n\n[Written by MAL Rewrite]\n\nIncluded one-shot:\nVolume 14: Berserk: The Prototype",
+  "status": "currently_publishing",
+  "genres": [
+   {
+    "id": 1,
+    "name": "Action"
+   },
+   {
+    "id": 2,
+    "name": "Adventure"
+   },
+   {
+    "id": 46,
+    "name": "Award Winning"
+   },
+   {
+    "id": 8,
+    "name": "Drama"
+   },
+   {
+    "id": 10,
+    "name": "Fantasy"
+   },
+   {
+    "id": 58,
+    "name": "Gore"
+   },
+   {
+    "id": 14,
+    "name": "Horror"
+   },
+   {
+    "id": 38,
+    "name": "Military"
+   },
+   {
+    "id": 40,
+    "name": "Psychological"
+   },
+   {
+    "id": 41,
+    "name": "Seinen"
+   }
+  ],
+  "mean": 9.46,
+  "num_scoring_users": 409189,
+  "recommendations": [
+   {
+    "node": {
+     "id": 583,
+     "title": "Claymore",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/2/255378.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/2/255378l.jpg"
+     }
+    },
+    "num_recommendations": 43
+   },
+   {
+    "node": {
+     "id": 656,
+     "title": "Vagabond",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/1/259070.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/1/259070l.jpg"
+     }
+    },
+    "num_recommendations": 43
+   },
+   {
+    "node": {
+     "id": 642,
+     "title": "Vinland Saga",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/2/188925.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/2/188925l.jpg"
+     }
+    },
+    "num_recommendations": 29
+   },
+   {
+    "node": {
+     "id": 23390,
+     "title": "Shingeki no Kyojin",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/2/37846.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/2/37846l.jpg"
+     }
+    },
+    "num_recommendations": 15
+   },
+   {
+    "node": {
+     "id": 564,
+     "title": "Gantz",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/1/278020.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/1/278020l.jpg"
+     }
+    },
+    "num_recommendations": 12
+   },
+   {
+    "node": {
+     "id": 1474,
+     "title": "Devilman",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/2/1431.webp",
+      "large": "https://cdn.myanimelist.net/images/manga/2/1431l.webp"
+     }
+    },
+    "num_recommendations": 12
+   },
+   {
+    "node": {
+     "id": 736,
+     "title": "Shin Angyo Onshi",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/1/161805.webp",
+      "large": "https://cdn.myanimelist.net/images/manga/1/161805l.webp"
+     }
+    },
+    "num_recommendations": 11
+   },
+   {
+    "node": {
+     "id": 116778,
+     "title": "Chainsaw Man",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/3/216464.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/3/216464l.jpg"
+     }
+    },
+    "num_recommendations": 10
+   },
+   {
+    "node": {
+     "id": 70,
+     "title": "Übel Blatt",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/2/55347.webp",
+      "large": "https://cdn.myanimelist.net/images/manga/2/55347l.webp"
+     }
+    },
+    "num_recommendations": 9
+   },
+   {
+    "node": {
+     "id": 98270,
+     "title": "Fire Punch",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/2/180430.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/2/180430l.jpg"
+     }
+    },
+    "num_recommendations": 8
+   }
+  ],
+  "num_chapters": 0,
+  "related_manga": [
+   {
+    "node": {
+     "id": 92299,
+     "title": "Berserk: Shinen no Kami 2",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/1/162254.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/1/162254l.jpg"
+     }
+    },
+    "relation_type": "other",
+    "relation_type_formatted": "Other"
+   },
+   {
+    "node": {
+     "id": 106677,
+     "title": "Shousetsu Berserk: Enryuu no Kishi",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/3/266240.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/3/266240l.jpg"
+     }
+    },
+    "relation_type": "spin_off",
+    "relation_type_formatted": "Spin-off"
+   }
+  ]
+ }
+}

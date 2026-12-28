@@ -1,0 +1,458 @@
+from http import HTTPStatus as HTTP  # noqa: N814
+
+from django.db import transaction
+from drf_spectacular.utils import (
+    OpenApiResponse,
+    PolymorphicProxySerializer,
+    extend_schema,
+)
+from rest_framework import views as drf_views
+from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
+
+from api.examples import (
+    CREATED_LIST_EXAMPLE,
+    LIST_EXAMPLE,
+    LIST_ITEMS_EXAMPLE,
+    LIST_PATCH_EXAMPLE,
+    LISTS_EXAMPLE,
+    SEASON_DETAILS_EXAMPLE,
+)
+from api.exceptions import ApiError
+from api.helpers import (
+    InvalidSortError,
+    apply_aggregated_sort,
+    build_lists_by_item_id,
+    get_custom_list,
+    get_form_errors,
+    get_latest_medias_by_item_id,
+    get_sorted_lists,
+    paginate_data,
+    parse_limit_offset,
+    parse_sort_filter,
+)
+from api.schemas import (
+    PAGINATION_PARAMS,
+    BadGatewayResponse,
+    BadRequestResponse,
+    ForbiddenResponse,
+    ListItemsSearchParam,
+    ListSearchParam,
+    ListSortParam,
+    MediaSortParam,
+    NotFoundResponse,
+    list_path_param,
+)
+from api.serializers import (
+    CompleteEpisodeSerializer,
+    CompleteMediaSerializer,
+    ListCreateRequestSerializer,
+    ListSerializer,
+    ListSummarySerializer,
+    ListUpdateRequestSerializer,
+    MixedMediaSerializer,
+    PaginatedListsResponseSerializer,
+    PaginatedMediaSerializer,
+)
+from app.models import MediaTypes
+from lists.forms import CustomListForm, get_list_update_form
+from lists.models import CustomList, CustomListItem
+
+from .episodes import MediaEpisodeDetailView
+from .media import MediaDetailView
+from .seasons import MediaSeasonDetailView
+
+
+# /api/v1/lists/
+class ListsView(drf_views.APIView):
+    """Lists view."""
+
+    serializer_class = PaginatedListsResponseSerializer
+
+    @extend_schema(
+        operation_id="lists_get",
+        summary="Get user's lists",
+        parameters=[ListSearchParam, ListSortParam, *PAGINATION_PARAMS],
+        responses={
+            200: OpenApiResponse(
+                PaginatedListsResponseSerializer,
+                description="Successful response",
+                examples=[LISTS_EXAMPLE],
+            ),
+            400: BadRequestResponse,
+        },
+    )
+    def get(self, request):
+        """Retrieve the lists for the authenticated user."""
+        user = request.user
+        search = request.GET.get("search", "")
+        sort_filter = request.GET.get("sort", "")
+
+        limit, offset = parse_limit_offset(request)
+
+        try:
+            sorted_lists = get_sorted_lists(user, sort_filter, search)
+        except InvalidSortError:
+            msg = "Invalid sorting"
+            raise ApiError(msg, HTTP.BAD_REQUEST) from None
+
+        paginated_data = paginate_data(request, sorted_lists, limit, offset)
+        paginated_data["results"] = ListSummarySerializer(
+            paginated_data["results"],
+            many=True,
+        ).data
+        return Response(paginated_data, status=HTTP.OK)
+
+    @extend_schema(
+        operation_id="lists_post",
+        summary="Create lists",
+        request=ListCreateRequestSerializer,
+        responses={
+            201: OpenApiResponse(
+                ListSummarySerializer,
+                description="Successfully created",
+                examples=[CREATED_LIST_EXAMPLE],
+            ),
+            400: BadRequestResponse,
+        },
+    )
+    def post(self, request):
+        """Create a new custom list."""
+        user = request.user
+
+        serializer = ListCreateRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        form = CustomListForm(serializer.validated_data, owner=user)
+        if not form.is_valid():
+            raise ValidationError(get_form_errors(form))
+        with transaction.atomic():
+            custom_list = form.save()
+
+        serialized_data = ListSummarySerializer(custom_list).data
+        return Response(serialized_data, status=HTTP.CREATED)
+
+
+# /api/v1/lists/[list_id]/
+class ListDetailView(drf_views.APIView):
+    """List detail view."""
+
+    serializer_class = ListSerializer
+
+    @extend_schema(
+        operation_id="list_detail_delete",
+        summary="Delete a specific list",
+        parameters=[list_path_param("list_id", "The ID of the list to delete.")],
+        responses={
+            204: OpenApiResponse(description="List deleted successfully"),
+            403: ForbiddenResponse,
+            404: NotFoundResponse,
+        },
+    )
+    def delete(self, request, list_id):
+        """Delete a specific custom list."""
+        user = request.user
+
+        custom_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_delete,
+            prefetch=(),
+        )
+
+        custom_list.delete()
+        return Response(status=HTTP.NO_CONTENT)
+
+    @extend_schema(
+        operation_id="list_detail_get",
+        summary="Get details of a specific list",
+        parameters=[
+            list_path_param("list_id", "The ID of the list to retrieve."),
+            ListItemsSearchParam,
+            MediaSortParam,
+            *PAGINATION_PARAMS,
+        ],
+        responses={
+            200: OpenApiResponse(
+                ListSerializer,
+                description="Successful response",
+                examples=[LIST_EXAMPLE],
+            ),
+            400: BadRequestResponse,
+            403: ForbiddenResponse,
+            404: NotFoundResponse,
+        },
+    )
+    def get(self, request, list_id):
+        """Retrieve details and paginated items of a specific list."""
+        user = request.user
+
+        user_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_view,
+            prefetch=("collaborators", "items"),
+        )
+
+        items = user_list.items.all()
+
+        search_query = request.GET.get("search", "")
+        sort_filter = request.GET.get("sort", "")
+        if search_query:
+            items = items.filter(title__icontains=search_query)
+
+        limit, offset = parse_limit_offset(request)
+
+        # Shows info about the last consumption of the media if it's tracked
+        items = list(items)
+        medias_by_item_id = get_latest_medias_by_item_id(user, items)
+        media_objects = [medias_by_item_id.get(item.id, item) for item in items]
+
+        if sort_filter:
+            sort, sort_order = parse_sort_filter(sort_filter)
+            try:
+                media_objects = apply_aggregated_sort(media_objects, sort, sort_order)
+            except InvalidSortError:
+                msg = "Invalid sorting"
+                raise ApiError(msg, HTTP.BAD_REQUEST) from None
+
+        paginated_data = paginate_data(request, media_objects, limit, offset)
+        lists_by_item_id = build_lists_by_item_id(user, paginated_data["results"])
+        serialized_list = ListSerializer(
+            user_list,
+            context={
+                "paginated_items": paginated_data,
+                "lists_by_item_id": lists_by_item_id,
+            },
+        ).data
+
+        return Response(serialized_list, status=HTTP.OK)
+
+    @extend_schema(
+        operation_id="list_detail_patch",
+        summary="Update a specific list",
+        parameters=[list_path_param("list_id", "The ID of the list to retrieve.")],
+        request=ListUpdateRequestSerializer,
+        responses={
+            200: OpenApiResponse(
+                ListSummarySerializer,
+                description="Successful response",
+                examples=[LIST_PATCH_EXAMPLE],
+            ),
+            400: BadRequestResponse,
+            403: ForbiddenResponse,
+            404: NotFoundResponse,
+        },
+    )
+    def patch(self, request, list_id):
+        """Update a specific custom list."""
+        user = request.user
+
+        custom_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_edit,
+            prefetch=(),
+        )
+
+        serializer = ListUpdateRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        changes = serializer.validated_data
+
+        if "collaborators" in changes and not custom_list.user_can_manage_collaborators(
+            user,
+        ):
+            msg = "Only the list owner can change the collaborators."
+            raise ApiError(msg, HTTP.FORBIDDEN)
+
+        form = get_list_update_form(custom_list, user, changes)
+        if not form.is_valid():
+            raise ValidationError(get_form_errors(form))
+        with transaction.atomic():
+            custom_list = form.save()
+
+        serialized_data = ListSummarySerializer(custom_list).data
+        return Response(serialized_data, status=HTTP.OK)
+
+
+# /api/v1/lists/[list_id]/items/
+class ListItemsView(drf_views.APIView):
+    """List items view."""
+
+    serializer_class = PaginatedMediaSerializer
+
+    @extend_schema(
+        operation_id="list_items_get",
+        summary="Get items of a list",
+        parameters=[
+            list_path_param("list_id", "The ID of the list to retrieve items from."),
+            ListItemsSearchParam,
+            MediaSortParam,
+            *PAGINATION_PARAMS,
+        ],
+        responses={
+            200: OpenApiResponse(
+                PaginatedMediaSerializer,
+                description="Successful response",
+                examples=[LIST_ITEMS_EXAMPLE],
+            ),
+            400: BadRequestResponse,
+            403: ForbiddenResponse,
+            404: NotFoundResponse,
+        },
+    )
+    def get(self, request, list_id):
+        """Get items of a list."""
+        user = request.user
+
+        user_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_view,
+        )
+
+        items = user_list.items.all()
+
+        search_query = request.GET.get("search", "")
+        sort_filter = request.GET.get("sort", "")
+        if search_query:
+            items = items.filter(title__icontains=search_query)
+
+        limit, offset = parse_limit_offset(request)
+
+        # Shows info about the last consumption of the media if it's tracked
+        items = list(items)
+        medias_by_item_id = get_latest_medias_by_item_id(user, items)
+        media_objects = [medias_by_item_id.get(item.id, item) for item in items]
+
+        if sort_filter:
+            sort, sort_order = parse_sort_filter(sort_filter)
+            try:
+                media_objects = apply_aggregated_sort(media_objects, sort, sort_order)
+            except InvalidSortError:
+                msg = "Invalid sorting"
+                raise ApiError(msg, HTTP.BAD_REQUEST) from None
+
+        paginated_data = paginate_data(request, media_objects, limit, offset)
+        lists_by_item_id = build_lists_by_item_id(user, paginated_data["results"])
+        serialized_data = MixedMediaSerializer(
+            paginated_data["results"],
+            many=True,
+            context={
+                "serialize_items_as_media": True,
+                "lists_by_item_id": lists_by_item_id,
+            },
+        ).data
+        paginated_data["results"] = serialized_data
+        return Response(paginated_data, status=HTTP.OK)
+
+
+# /api/v1/lists/[list_id]/items/[list_item_id]/
+class ListItemView(drf_views.APIView):
+    """List item detail view."""
+
+    serializer_class = PaginatedMediaSerializer
+
+    @extend_schema(
+        operation_id="list_item_delete",
+        summary="Delete item from list",
+        parameters=[
+            list_path_param("list_id", "The ID of the list to retrieve items from."),
+            list_path_param(
+                "list_item_id",
+                "Number of the item to delete in the list, its `list_item_id`.",
+            ),
+        ],
+        responses={
+            204: OpenApiResponse(description="Item deleted successfully"),
+            400: BadRequestResponse,
+            403: ForbiddenResponse,
+            404: NotFoundResponse,
+        },
+    )
+    def delete(self, request, list_id, list_item_id):
+        """Delete an item from a list."""
+        user = request.user
+
+        user_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_edit,
+        )
+
+        try:
+            list_item = user_list.get_list_item(list_item_id, include_item=True)
+        except CustomListItem.DoesNotExist:
+            msg = "Item not found in the list."
+            raise ApiError(msg, HTTP.NOT_FOUND) from None
+
+        list_item.delete()
+        return Response(status=HTTP.NO_CONTENT)
+
+    @extend_schema(
+        operation_id="list_item_get",
+        summary="Get list item details",
+        parameters=[
+            list_path_param("list_id", "The ID of the list to retrieve items from."),
+            list_path_param(
+                "list_item_id",
+                "Number of the item to retrieve in the list, its `list_item_id`.",
+            ),
+        ],
+        responses={
+            200: OpenApiResponse(
+                PolymorphicProxySerializer(
+                    component_name="CompleteListItem",
+                    serializers=[CompleteMediaSerializer, CompleteEpisodeSerializer],
+                    resource_type_field_name=None,
+                ),
+                description="Successful response",
+                examples=[SEASON_DETAILS_EXAMPLE],
+            ),
+            400: BadRequestResponse,
+            403: ForbiddenResponse,
+            404: NotFoundResponse,
+            502: BadGatewayResponse,
+        },
+    )
+    def get(self, request, list_id, list_item_id):
+        """Get details of a list item."""
+        user = request.user
+
+        user_list = get_custom_list(
+            list_id,
+            user,
+            CustomList.user_can_view,
+        )
+
+        try:
+            list_item = user_list.get_list_item(list_item_id, include_item=True)
+            item = list_item.item
+        except CustomListItem.DoesNotExist:
+            msg = "Item not found in the list."
+            raise ApiError(msg, HTTP.NOT_FOUND) from None
+
+        view_class = MediaDetailView
+        extra_kwargs = {"media_type": item.media_type}
+
+        if item.media_type == MediaTypes.SEASON.value:
+            view_class = MediaSeasonDetailView
+            extra_kwargs = {
+                "media_type": MediaTypes.TV.value,
+                "season_number": item.season_number,
+            }
+        elif item.media_type == MediaTypes.EPISODE.value:
+            view_class = MediaEpisodeDetailView
+            extra_kwargs = {
+                "media_type": MediaTypes.TV.value,
+                "season_number": item.season_number,
+                "episode_number": item.episode_number,
+            }
+
+        # Call the appropriate media detail class to avoid code duplication
+        return view_class().get(
+            request,
+            source=item.source,
+            media_id=item.media_id,
+            **extra_kwargs,
+        )

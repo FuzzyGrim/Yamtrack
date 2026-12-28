@@ -1,0 +1,36 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://graphql.anilist.co/",
+  "body": "{\"query\": \"\\n        query ($userName: String){\\n            anime: MediaListCollection(userName: $userName, type: ANIME) {\\n                lists {\\n                    isCustomList\\n                    entries {\\n                        media{\\n                            title {\\n                                userPreferred\\n                            }\\n                            coverImage {\\n                                large\\n                            }\\n                            id\\n                            idMal\\n                            chapters\\n                            episodes\\n                        }\\n                        status\\n                        score(format: POINT_10_DECIMAL)\\n                        progress\\n                        startedAt {\\n                            year\\n                            month\\n                            day\\n                        }\\n                        completedAt {\\n                            year\\n                            month\\n                            day\\n                        }\\n                        updatedAt\\n                        repeat\\n                        notes\\n                    }\\n                }\\n            }\\n            manga: MediaListCollection(userName: $userName, type: MANGA) {\\n                lists {\\n                    isCustomList\\n                    entries {\\n                        media{\\n                            title {\\n                                userPreferred\\n                            }\\n                            coverImage {\\n                                large\\n                            }\\n                            id\\n                            idMal\\n                            chapters\\n                        }\\n                        status\\n                        score(format: POINT_10_DECIMAL)\\n                        progress\\n                        startedAt {\\n                            year\\n                            month\\n                            day\\n                        }\\n                        completedAt {\\n                            year\\n                            month\\n                            day\\n                        }\\n                        updatedAt\\n                        repeat\\n                        notes\\n                    }\\n                }\\n            }\\n        }\\n        \", \"variables\": {\"userName\": \"fhdsufdsu\"}}"
+ },
+ "status": 404,
+ "body": {
+  "errors": [
+   {
+    "message": "User not found",
+    "status": 404,
+    "locations": [
+     {
+      "line": 3,
+      "column": 13
+     }
+    ]
+   },
+   {
+    "message": "User not found",
+    "status": 404,
+    "locations": [
+     {
+      "line": 38,
+      "column": 13
+     }
+    ]
+   }
+  ],
+  "data": {
+   "anime": null,
+   "manga": null
+  }
+ }
+}

@@ -465,10 +465,10 @@ class Metadata(TestCase):
         )
         episode_2 = Episode(item=episode_item_2)
 
-        episodes_in_db = [episode_1, episode_2]
+        tracked_episodes = {1: [episode_1], 2: [episode_2]}
 
         # Call process_episodes
-        result = tmdb.process_episodes(season_metadata, episodes_in_db)
+        result = tmdb.process_episodes(season_metadata, tracked_episodes)
 
         self.assertEqual(len(result), 3)
 
@@ -477,14 +477,14 @@ class Metadata(TestCase):
         self.assertEqual(result[0]["air_date"], "2008-01-20")
         self.assertEqual(result[0]["runtime"], "1h 30m")
         self.assertEqual(result[0]["runtime_minutes"], 90)
-        self.assertTrue(result[0]["history"], [episode_1])
+        self.assertEqual(result[0]["history"], [episode_1])
 
         self.assertEqual(result[1]["episode_number"], 2)
         self.assertEqual(result[1]["title"], "Cat's in the Bag...")
         self.assertEqual(result[1]["air_date"], "2008-01-27")
         self.assertEqual(result[1]["runtime"], "23m")
         self.assertEqual(result[1]["runtime_minutes"], 23)
-        self.assertTrue(result[1]["history"], [episode_2])
+        self.assertEqual(result[1]["history"], [episode_2])
 
         self.assertEqual(result[2]["episode_number"], 3)
         self.assertEqual(result[2]["title"], "...And the Bag's in the River")
@@ -612,9 +612,12 @@ class Metadata(TestCase):
         response = openlibrary.get_publish_date({"publish_date": "Oct 01, 2017"})
         self.assertEqual(response, "2017-10-01")
 
-    @patch("app.providers.openlibrary.asyncio.sleep", new_callable=AsyncMock)
-    def test_openlibrary_author_fetch_retries_transient_errors(self, mock_sleep):
+    @patch("app.providers.openlibrary.asyncio")
+    def test_openlibrary_author_fetch_retries_transient_errors(self, mock_asyncio):
         """Test Open Library author fetches retry server errors."""
+        # patch openlibrary's asyncio reference instead of asyncio.sleep itself,
+        # which is global and would also count awaits from other code
+        mock_asyncio.sleep = AsyncMock()
         failed_response = MagicMock(status=503)
         ok_response = MagicMock(status=200)
         ok_response.json = AsyncMock(return_value={"name": "George Orwell"})
@@ -628,11 +631,12 @@ class Metadata(TestCase):
 
         self.assertEqual(response, {"name": "George Orwell"})
         self.assertEqual(session.get.call_count, 2)
-        mock_sleep.assert_awaited_once_with(1)
+        mock_asyncio.sleep.assert_awaited_once_with(1)
 
-    @patch("app.providers.openlibrary.asyncio.sleep", new_callable=AsyncMock)
-    def test_openlibrary_author_fetch_does_not_retry_not_found(self, mock_sleep):
+    @patch("app.providers.openlibrary.asyncio")
+    def test_openlibrary_author_fetch_does_not_retry_not_found(self, mock_asyncio):
         """Test Open Library author fetches don't retry client errors."""
+        mock_asyncio.sleep = AsyncMock()
         session = MagicMock()
         session.get.return_value.__aenter__.return_value = MagicMock(status=404)
 
@@ -641,14 +645,15 @@ class Metadata(TestCase):
         # empty dict marks a permanent miss, so the book can still be cached
         self.assertEqual(response, {})
         self.assertEqual(session.get.call_count, 1)
-        mock_sleep.assert_not_awaited()
+        mock_asyncio.sleep.assert_not_awaited()
 
-    @patch("app.providers.openlibrary.asyncio.sleep", new_callable=AsyncMock)
+    @patch("app.providers.openlibrary.asyncio")
     def test_openlibrary_author_fetch_gives_up_after_transient_errors(
         self,
-        mock_sleep,
+        mock_asyncio,
     ):
         """Test Open Library author fetches return None when retries run out."""
+        mock_asyncio.sleep = AsyncMock()
         session = MagicMock()
         session.get.return_value.__aenter__.return_value = MagicMock(status=503)
 
@@ -656,7 +661,10 @@ class Metadata(TestCase):
 
         self.assertIsNone(response)
         self.assertEqual(session.get.call_count, openlibrary.AUTHOR_FETCH_ATTEMPTS)
-        self.assertEqual(mock_sleep.await_count, openlibrary.AUTHOR_FETCH_ATTEMPTS - 1)
+        self.assertEqual(
+            mock_asyncio.sleep.await_count,
+            openlibrary.AUTHOR_FETCH_ATTEMPTS - 1,
+        )
 
     @patch("app.providers.openlibrary.cache")
     @patch("app.providers.openlibrary.get_ratings", new_callable=AsyncMock)
@@ -930,22 +938,22 @@ class Metadata(TestCase):
         episode_1 = Episode(item=ep_item1)
         episode_2 = Episode(item=ep_item2)
 
-        episodes_in_db = [episode_1, episode_2]
+        tracked_episodes = {1: [episode_1], 2: [episode_2]}
 
         # Call process_episodes
-        result = manual.process_episodes(season_metadata, episodes_in_db)
+        result = manual.process_episodes(season_metadata, tracked_episodes)
 
         self.assertEqual(len(result), 3)
 
         self.assertEqual(result[0]["episode_number"], 1)
         self.assertEqual(result[0]["title"], "Process Episode 1")
         self.assertEqual(result[0]["air_date"], "2025-01-01")
-        self.assertTrue(result[0]["history"], [episode_1])
+        self.assertEqual(result[0]["history"], [episode_1])
 
         self.assertEqual(result[1]["episode_number"], 2)
         self.assertEqual(result[1]["title"], "Process Episode 2")
         self.assertEqual(result[1]["air_date"], "2025-01-08")
-        self.assertTrue(result[0]["history"], [episode_2])
+        self.assertEqual(result[1]["history"], [episode_2])
 
         self.assertEqual(result[2]["episode_number"], 3)
         self.assertEqual(result[2]["title"], "Process Episode 3")

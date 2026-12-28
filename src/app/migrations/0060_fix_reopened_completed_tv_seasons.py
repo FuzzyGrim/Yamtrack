@@ -37,8 +37,7 @@ def fix_reopened_completed_tv_seasons(apps, _):
     # likely the bogus backfill we want to remove rather than a legitimate
     # upcoming season.
     bogus_seasons = list(
-        Season.objects
-        .filter(
+        Season.objects.filter(
             status=STATUS_PLANNING,
             related_tv__status=STATUS_IN_PROGRESS,
             related_tv__item__media_type=MEDIA_TYPE_TV,
@@ -67,11 +66,10 @@ def fix_reopened_completed_tv_seasons(apps, _):
             id__in=[season.id for season in bogus_seasons],
         ).delete()
 
-        for tv_id, tv_seasons in seasons_by_tv_id.items():
+        for tv_seasons in seasons_by_tv_id.values():
             tv = tv_seasons[0].related_tv
             latest_history = (
-                HistoricalTV.objects
-                .filter(id=tv.id)
+                HistoricalTV.objects.filter(id=tv.id)
                 .order_by("-history_date", "-history_id")
                 .first()
             )

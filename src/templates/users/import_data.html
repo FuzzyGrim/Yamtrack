@@ -365,10 +365,10 @@
               <div class="group absolute right-2 top-1/2 -translate-y-1/2">
                 {% include "app/icons/info.svg" with classes="w-4 h-4 text-gray-400" %}
                 <div class="absolute bottom-full mb-2 w-60 p-2 bg-[#2a2f35] rounded-md text-xs text-gray-300 shadow-lg border border-gray-600  invisible group-hover:visible">
-                  {% trans "Find it on your Steam account details page under your username." %}
-                  <br>
-                  <br>
-                  {% trans "Your profile must be public if the API key you are using is not linked to the steamid you are requesting." %}
+                  <p>{% trans "Find it on your Steam account details page under your username." %}</p>
+                  <p class="mt-4">
+                    {% trans "Your profile must be public if the API key you are using is not linked to the steamid you are requesting." %}
+                  </p>
                 </div>
               </div>
             </div>
@@ -460,7 +460,8 @@
                 <input type="hidden"
                        name="task_name"
                        value="{{ periodic_import.task.name }}">
-                <button class="text-red-400 hover:text-white p-2 rounded-md transition-all duration-200 hover:bg-red-500 cursor-pointer">
+                <button type="submit"
+                        class="text-red-400 hover:text-white p-2 rounded-md transition-all duration-200 hover:bg-red-500 cursor-pointer">
                   {% include "app/icons/trashcan.svg" with classes="w-4 h-4" %}
                 </button>
               </form>
@@ -521,12 +522,14 @@
               <div class="mt-2" x-data="{ showDetails: false }" x-cloak>
                 {% if result.errors %}
                   {% if result.status == "SUCCESS" %}
-                    <button @click="showDetails = !showDetails"
+                    <button type="button"
+                            @click="showDetails = !showDetails"
                             class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer"
                             x-text="showDetails ? '{{ hide_failed_items_label|escapejs }}' : '{{ show_failed_items_label|escapejs }}'">{% trans "Show failed items" %}</button>
 
                   {% elif result.status == "FAILURE" %}
-                    <button @click="showDetails = !showDetails"
+                    <button type="button"
+                            @click="showDetails = !showDetails"
                             class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer"
                             x-text="showDetails ? '{{ hide_traceback_label|escapejs }}' : '{{ show_traceback_label|escapejs }}'">{% trans "Show traceback" %}</button>
                   {% endif %}

@@ -14,12 +14,13 @@ from events.migrations._sentinel_bounds import clamp_out_of_range_datetimes
 # applied 0015 after that fix, and still repairs installs that ran 0015 before.
 
 
-def fix_sentinel_datetimes(apps, schema_editor):
+def fix_sentinel_datetimes(apps, _schema_editor):
     """Pull both out-of-range placeholders back to the sentinel time of day."""
     clamp_out_of_range_datetimes(apps.get_model("events", "Event"))
 
 
 class Migration(migrations.Migration):
+    """Move the placeholder dates of the events back in range."""
 
     dependencies = [
         ("events", "0015_normalize_unknown_date_events"),

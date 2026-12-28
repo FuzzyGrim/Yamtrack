@@ -41,6 +41,7 @@ See [media-imports](media-imports.md).
 | `REGISTRATION`     | Default to `True`. Set to `False` to disable user registration.                                                                                                                                      |
 | `DEBUG`            | Default to `False`. Set to `True` for debugging.                                                                                                                                                     |
 | `ADMIN_ENABLED`    | Default to `False`. Set to `True` to enable the Django admin interface.                                                                                                                              |
+| `API_ENABLED`      | Default to `False`. Set to `True` to enable the [API](api/api.md), which is still in development.                                                                                                    |
 | `TRACK_TIME`       | Default to `True`. Set to `False` to disable time tracking in Yamtrack.                                                                                                                              |
 
 ## User and System Configuration

@@ -5,8 +5,9 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
+import requests
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from app.models import (
     TV,
@@ -305,6 +306,30 @@ class ImportTrakt(TestCase):
         self.assertEqual(importer.username, "testuser")
         self.assertIsNone(importer.refresh_token)
         self.assertEqual(importer.mode, "new")
+
+    @override_settings(TRAKT_API="client")
+    @patch("app.providers.services.api_request")
+    def test_rejected_client_id_raises(self, mock_api_request):
+        """A 403 from Trakt is reported as a rejected client ID."""
+        response = requests.Response()
+        response.status_code = requests.codes.forbidden
+        mock_api_request.side_effect = requests.exceptions.HTTPError(response=response)
+
+        with self.assertRaisesMessage(
+            MediaImportError, "Trakt rejected the client ID."
+        ):
+            importer(None, self.user, "new", username="testuser")
+
+    @override_settings(TRAKT_API="")
+    @patch("app.providers.services.api_request")
+    def test_missing_client_id_raises(self, mock_api_request):
+        """An import without a client ID fails before contacting Trakt."""
+        with self.assertRaisesMessage(
+            MediaImportError, "Trakt client ID is not configured."
+        ):
+            importer(None, self.user, "new", username="testuser")
+
+        mock_api_request.assert_not_called()
 
     @patch("integrations.imports.trakt.update_refresh_token")
     @patch("app.providers.services.api_request")

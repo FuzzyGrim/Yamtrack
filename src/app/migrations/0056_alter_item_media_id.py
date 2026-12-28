@@ -4,15 +4,16 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Update the item media ID field."""
 
     dependencies = [
-        ('app', '0055_alter_item_media_type'),
+        ("app", "0055_alter_item_media_type"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='item',
-            name='media_id',
+            model_name="item",
+            name="media_id",
             field=models.CharField(max_length=36),
         ),
     ]

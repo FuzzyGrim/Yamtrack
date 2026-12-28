@@ -121,6 +121,26 @@ Open the development server at:
 http://localhost:8000
 ```
 
+## API
+
+Generate the OpenAPI schema with the following command:
+
+```bash
+cd src
+uv run manage.py generate_openapi --validate
+```
+
+The schema is generated at every commit by the pre-commit hook, so it should always be up to date. The API tests fail if `openapi.yaml` doesn't match the generated schema.
+
+The generated file doesn't depend on the local settings: it always lists the local development server, and it doesn't include the `/api/v1/schema/` endpoint.
+
+The API is disabled by default: set `API_ENABLED=True` in your `.env` to use it locally. The tests enable it in `config/test_settings.py`.
+
+When schema serving is enabled (default: `DEBUG=True`, or by setting `SPECTACULAR_ENABLE_SERVE=True`), docs are available at:
+
+- `http://localhost:8000/api/v1/schema/`
+- `http://localhost:8000/api/v1/docs/`
+
 ## Localization (i18n)
 
 See [Localization](localization.md).
@@ -156,4 +176,27 @@ To run tests for a specific app or test module, pass the test label after `test`
 ```bash
 cd src
 uv run manage.py test app.tests --parallel
+```
+
+### Provider responses
+
+Tests never contact the metadata providers. `src/config/mock_http.py` answers every request with a stored response from `src/app/tests/mock_data/http/`, and a request without one fails with `UnmockedRequestError`.
+
+When a new test needs provider data, either patch the provider call in the test, or add a file at the path given in the error with this content:
+
+```json
+{
+  "request": {"method": "GET", "url": "https://...", "body": null},
+  "status": 200,
+  "body": {}
+}
+```
+
+Leave credentials and tokens out of these files, and cut long lists down to what the test needs.
+
+A few live tests in `src/app/tests/live/` check that the real providers still return the data Yamtrack needs. They run once a day in GitHub Actions, and are skipped unless you ask for them:
+
+```bash
+cd src
+LIVE_PROVIDER_TESTS=True uv run manage.py test app.tests.live
 ```

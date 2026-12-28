@@ -16,7 +16,8 @@
     <p class="text-sm text-gray-400 mb-4">{% trans "Your export will include all your media items." %}</p>
     <form method="get" action="{% url 'export_csv' %}">
       {% csrf_token %}
-      <button class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors text-sm cursor-pointer">
+      <button type="submit"
+              class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors text-sm cursor-pointer">
         {% trans "Export as CSV" %}
       </button>
     </form>

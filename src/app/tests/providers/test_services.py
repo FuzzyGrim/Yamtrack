@@ -65,6 +65,27 @@ class ServicesTests(TestCase):
         self.assertEqual(kwargs["data"], {"form_data": "value"})
         self.assertIn("timeout", kwargs)
 
+    @patch("app.providers.services.session.post")
+    def test_api_request_network_error(self, mock_post):
+        """Test the api_request function raises network errors as provider errors."""
+        for error in (
+            requests.exceptions.ReadTimeout("Read timed out."),
+            requests.exceptions.ConnectionError("Connection refused"),
+        ):
+            with self.subTest(error=type(error).__name__):
+                mock_post.side_effect = error
+
+                with self.assertRaises(services.ProviderAPIError) as cm:
+                    services.api_request(
+                        Sources.HARDCOVER.value,
+                        "POST",
+                        "https://example.com/api",
+                    )
+
+                self.assertIsNone(cm.exception.status_code)
+                self.assertIs(cm.exception.__cause__, error)
+                self.assertIn("Hardcover API (network error)", str(cm.exception))
+
     @patch("app.providers.services.api_request")
     def test_request_error_handling_rate_limit(self, mock_api_request):
         """Test the request_error_handling function with rate limiting."""

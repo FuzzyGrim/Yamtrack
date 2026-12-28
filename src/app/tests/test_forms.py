@@ -98,6 +98,27 @@ class BasicMediaForm(TestCase):
         form = TvForm(data=form_data)
         self.assertTrue(form.is_valid())
 
+    def test_end_date_before_start_date_is_invalid(self):
+        """The end date of a media can't be before its start date."""
+        form_data = {
+            "media_id": "1",
+            "source": Sources.MAL.value,
+            "media_type": MediaTypes.ANIME.value,
+            "status": Status.COMPLETED.value,
+            "progress": 25,
+            "start_date": "2023-06-30",
+            "end_date": "2023-02-01",
+        }
+        form = AnimeForm(data=form_data)
+        self.assertFalse(form.is_valid())
+        self.assertEqual(
+            form.errors["end_date"],
+            ["End date cannot be before start date."],
+        )
+
+        form = AnimeForm(data={**form_data, "end_date": "2023-06-30"})
+        self.assertTrue(form.is_valid())
+
     def test_media_date_fields_are_optional(self):
         """Start and end dates should remain optional in tracking forms."""
         form = AnimeForm()
@@ -182,6 +203,36 @@ class BasicGameForm(TestCase):
         form = GameForm(data=form_data)
         self.assertTrue(form.is_valid())
         self.assertEqual(form.cleaned_data["progress"], 300)
+
+    def test_integer_progress_is_minutes(self):
+        """Test the game form with an integer, which is already in minutes."""
+        form_data = {
+            "media_id": "1",
+            "source": Sources.IGDB.value,
+            "media_type": MediaTypes.GAME.value,
+            "user": self.user.id,
+            "status": Status.COMPLETED.value,
+            "progress": 90,
+            "repeats": 0,
+        }
+        form = GameForm(data=form_data)
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.cleaned_data["progress"], 90)
+
+    def test_negative_integer_progress_is_invalid(self):
+        """Test the game form with a negative integer of minutes."""
+        form_data = {
+            "media_id": "1",
+            "source": Sources.IGDB.value,
+            "media_type": MediaTypes.GAME.value,
+            "user": self.user.id,
+            "status": Status.COMPLETED.value,
+            "progress": -5,
+            "repeats": 0,
+        }
+        form = GameForm(data=form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn("progress", form.errors)
 
     def test_alternate_progress(self):
         """Test the game form using an alternate progress format."""

@@ -4,50 +4,118 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Add the board game preferences."""
 
     dependencies = [
-        ('app', '0053_add_boardgame'),
-        ('auth', '0012_alter_user_first_name_max_length'),
-        ('users', '0042_add_date_time_format_preferences'),
+        ("app", "0053_add_boardgame"),
+        ("auth", "0012_alter_user_first_name_max_length"),
+        ("users", "0042_add_date_time_format_preferences"),
     ]
 
     operations = [
         migrations.RemoveConstraint(
-            model_name='user',
-            name='last_search_type_valid',
+            model_name="user",
+            name="last_search_type_valid",
         ),
         migrations.AddField(
-            model_name='user',
-            name='boardgame_enabled',
+            model_name="user",
+            name="boardgame_enabled",
             field=models.BooleanField(default=True),
         ),
         migrations.AddField(
-            model_name='user',
-            name='boardgame_layout',
-            field=models.CharField(choices=[('grid', 'Grid'), ('table', 'Table')], default='grid', max_length=20),
+            model_name="user",
+            name="boardgame_layout",
+            field=models.CharField(
+                choices=[("grid", "Grid"), ("table", "Table")],
+                default="grid",
+                max_length=20,
+            ),
         ),
         migrations.AddField(
-            model_name='user',
-            name='boardgame_sort',
-            field=models.CharField(choices=[('score', 'Rating'), ('title', 'Title'), ('progress', 'Progress'), ('start_date', 'Start Date'), ('end_date', 'End Date')], default='score', max_length=20),
+            model_name="user",
+            name="boardgame_sort",
+            field=models.CharField(
+                choices=[
+                    ("score", "Rating"),
+                    ("title", "Title"),
+                    ("progress", "Progress"),
+                    ("start_date", "Start Date"),
+                    ("end_date", "End Date"),
+                ],
+                default="score",
+                max_length=20,
+            ),
         ),
         migrations.AddField(
-            model_name='user',
-            name='boardgame_status',
-            field=models.CharField(choices=[('All', 'All'), ('Completed', 'Completed'), ('In progress', 'In Progress'), ('Planning', 'Planning'), ('Paused', 'Paused'), ('Dropped', 'Dropped')], default='All', max_length=20),
+            model_name="user",
+            name="boardgame_status",
+            field=models.CharField(
+                choices=[
+                    ("All", "All"),
+                    ("Completed", "Completed"),
+                    ("In progress", "In Progress"),
+                    ("Planning", "Planning"),
+                    ("Paused", "Paused"),
+                    ("Dropped", "Dropped"),
+                ],
+                default="All",
+                max_length=20,
+            ),
         ),
         migrations.AlterField(
-            model_name='user',
-            name='home_sort',
-            field=models.CharField(choices=[('upcoming', 'Upcoming'), ('recent', 'Recent'), ('completion', 'Completion'), ('episodes_left', 'Episodes Left'), ('title', 'Title')], default='upcoming', max_length=20),
+            model_name="user",
+            name="home_sort",
+            field=models.CharField(
+                choices=[
+                    ("upcoming", "Upcoming"),
+                    ("recent", "Recent"),
+                    ("completion", "Completion"),
+                    ("episodes_left", "Episodes Left"),
+                    ("title", "Title"),
+                ],
+                default="upcoming",
+                max_length=20,
+            ),
         ),
         migrations.AlterField(
-            model_name='user',
-            name='last_search_type',
-            field=models.CharField(choices=[('tv', 'TV Show'), ('season', 'TV Season'), ('episode', 'Episode'), ('movie', 'Movie'), ('anime', 'Anime'), ('manga', 'Manga'), ('game', 'Game'), ('book', 'Book'), ('comic', 'Comic'), ('boardgame', 'Board Game')], default='tv', max_length=10),
+            model_name="user",
+            name="last_search_type",
+            field=models.CharField(
+                choices=[
+                    ("tv", "TV Show"),
+                    ("season", "TV Season"),
+                    ("episode", "Episode"),
+                    ("movie", "Movie"),
+                    ("anime", "Anime"),
+                    ("manga", "Manga"),
+                    ("game", "Game"),
+                    ("book", "Book"),
+                    ("comic", "Comic"),
+                    ("boardgame", "Board Game"),
+                ],
+                default="tv",
+                max_length=10,
+            ),
         ),
         migrations.AddConstraint(
-            model_name='user',
-            constraint=models.CheckConstraint(condition=models.Q(('last_search_type__in', ['tv', 'movie', 'anime', 'manga', 'game', 'book', 'comic', 'boardgame'])), name='last_search_type_valid'),
+            model_name="user",
+            constraint=models.CheckConstraint(
+                condition=models.Q(
+                    (
+                        "last_search_type__in",
+                        [
+                            "tv",
+                            "movie",
+                            "anime",
+                            "manga",
+                            "game",
+                            "book",
+                            "comic",
+                            "boardgame",
+                        ],
+                    )
+                ),
+                name="last_search_type_valid",
+            ),
         ),
     ]

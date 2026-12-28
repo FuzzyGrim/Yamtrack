@@ -4,15 +4,18 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Add the show adult titles preference."""
 
     dependencies = [
-        ('users', '0057_user_language'),
+        ("users", "0057_user_language"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='user',
-            name='show_adult_titles',
-            field=models.BooleanField(default=True, help_text='Show adult titles in search results'),
+            model_name="user",
+            name="show_adult_titles",
+            field=models.BooleanField(
+                default=True, help_text="Show adult titles in search results"
+            ),
         ),
     ]
