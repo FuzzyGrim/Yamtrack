@@ -1,0 +1,466 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/search/tv?language=en&page=1&query=Friends",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "page": 1,
+  "results": [
+   {
+    "adult": false,
+    "backdrop_path": "/l0qVZIpXtIo7km9u5Yqh0nKPOr5.jpg",
+    "genre_ids": [
+     35
+    ],
+    "id": 1668,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Friends",
+    "overview": "Six young people from New York City, on their own and struggling to survive in the real world, find the companionship, comfort and support they get from each other to be the perfect antidote to the pressures of life.",
+    "popularity": 130.5803,
+    "poster_path": "/2koX1xLkpTQM4IZebYvKysFW1Nh.jpg",
+    "first_air_date": "1994-09-22",
+    "softcore": false,
+    "name": "Friends",
+    "vote_average": 8.398,
+    "vote_count": 9742
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/hHMWfDlqKisD5zVcZfz3KEw5U3v.jpg",
+    "genre_ids": [
+     18,
+     10751
+    ],
+    "id": 50821,
+    "origin_country": [
+     "HU"
+    ],
+    "original_language": "hu",
+    "original_name": "Barátok közt",
+    "overview": "Miklós introduces viewers into the world of Money and Charm.",
+    "popularity": 187.7677,
+    "poster_path": "/mT6VFzwGPddwGjWGxzNOy4JVL8.jpg",
+    "first_air_date": "1998-10-26",
+    "softcore": false,
+    "name": "Among Friends",
+    "vote_average": 3.786,
+    "vote_count": 21
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/wIe1HL7oMNwyltsqqx2sCPwNl4w.jpg",
+    "genre_ids": [
+     16,
+     10762
+    ],
+    "id": 2304,
+    "origin_country": [
+     "GB"
+    ],
+    "original_language": "en",
+    "original_name": "Thomas & Friends",
+    "overview": "Thomas & Friends is a British children's television series, which had its first broadcast on the ITV network on 4 September 1984. It is based on The Railway Series of books by the Reverend Wilbert Awdry and his son, Christopher Awdry. These books deal with the adventures of a group of anthropomorphised locomotives and road vehicles who live on the fictional Island of Sodor. The books were based on stories Wilbert told to entertain his son, Christopher during his recovery from measles. From Series one to four, many of the stories are based on events from Awdry's personal experience.",
+    "popularity": 51.6563,
+    "poster_path": "/wrFb5dE2yxUjz3a5V7PEXPPzsFU.jpg",
+    "first_air_date": "1984-10-09",
+    "softcore": false,
+    "name": "Thomas & Friends",
+    "vote_average": 6.757,
+    "vote_count": 169
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/yVIudr5ZNtFvomu6CdFGKAa3njk.jpg",
+    "genre_ids": [
+     35,
+     18,
+     10766
+    ],
+    "id": 36062,
+    "origin_country": [
+     "NL"
+    ],
+    "original_language": "nl",
+    "original_name": "SpangaS",
+    "overview": "Best Friends follows the life of a group of friends at their high school ‘Spangalis College’. Inside and outside of school exciting and challenging experiences take place. Growing up is never easy; every character has its own, unique story of love, friendship, loneliness, sorrow, discovery. There is drama and joy in school, family, teachers, parents, divorce, bullying, and always dreams for the future.",
+    "popularity": 35.87,
+    "poster_path": "/2bH7QQ7WQfnbt1CWiX8BE5E2V4t.jpg",
+    "first_air_date": "2007-09-03",
+    "softcore": false,
+    "name": "Best Friends",
+    "vote_average": 3.7,
+    "vote_count": 9
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/ea2Bw6064VpAE7FsLFBlSIb6Qcr.jpg",
+    "genre_ids": [
+     35,
+     10751,
+     10762
+    ],
+    "id": 4887,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Barney & Friends",
+    "overview": "Barney & Friends is an American children's television series aimed at children from ages 2 to 5. The series, which first aired on April 6, 1992, features the title character Barney, a purple anthropomorphic Tyrannosaurus rex who conveys educational messages through songs and small dance routines with a friendly, optimistic attitude.",
+    "popularity": 26.7895,
+    "poster_path": "/ijt54PA1pZ2ae68ODBk3vfWSK0e.jpg",
+    "first_air_date": "1992-04-06",
+    "softcore": false,
+    "name": "Barney & Friends",
+    "vote_average": 6.822,
+    "vote_count": 132
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/6JRfdHYuwVsix08uFVxx9SWTjCK.jpg",
+    "genre_ids": [
+     16,
+     35,
+     10762
+    ],
+    "id": 4606,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Garfield and Friends",
+    "overview": "The animated stories of Garfield the cat, Odie the dog, their owner Jon and the trouble they get into. And also Orson the Pig and his adventures on a farm with his fellow farm animals.",
+    "popularity": 38.1826,
+    "poster_path": "/3HyTfZ9sSCoZPYrYHMffhRVm3Af.jpg",
+    "first_air_date": "1988-09-17",
+    "softcore": false,
+    "name": "Garfield and Friends",
+    "vote_average": 7.311,
+    "vote_count": 426
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/ebbeTgwFRvKEdFSAoHsBPvZsAFf.jpg",
+    "genre_ids": [
+     16,
+     10765
+    ],
+    "id": 936,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Super Friends",
+    "overview": "The most powerful heroes ever--Superman, Wonder Woman, Aquaman, Batman and Robin--join forces with teenagers Wendy and Marvin and their dog, Marvel the Wonderdog, to defend justice and guard the innocent.",
+    "popularity": 15.7533,
+    "poster_path": "/3AvUm2Lf7YnEb7yHIJmC87mh0kK.jpg",
+    "first_air_date": "1973-09-08",
+    "softcore": false,
+    "name": "Super Friends",
+    "vote_average": 7.7,
+    "vote_count": 169
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/7CvmnHAVxhDbYE7jPp0PbKunqqs.jpg",
+    "genre_ids": [
+     16,
+     10762,
+     10765,
+     10759
+    ],
+    "id": 127635,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Spidey and His Amazing Friends",
+    "overview": "Follow Peter Parker, Gwen Stacy and Miles Morales and their adventures as the young heroes team up with Hulk, Ms. Marvel and Black Panther to defeat foes like Rhino, Doc Ock and Green Goblin and learn that teamwork is the best way to save the day.",
+    "popularity": 27.0466,
+    "poster_path": "/etO5jDS5WgR4Y1lTyXhQcilJ6u2.jpg",
+    "first_air_date": "2021-08-06",
+    "softcore": false,
+    "name": "Spidey and His Amazing Friends",
+    "vote_average": 7.1,
+    "vote_count": 270
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/qjHTkQ3QUlw6sxkIhugqNYsRJnR.jpg",
+    "genre_ids": [
+     16,
+     35,
+     10765
+    ],
+    "id": 126506,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Smiling Friends",
+    "overview": "Smiling Friends Inc. is a small company whose main purpose is to bring happiness and make people smile. The series follows the day-to-day lives and misadventures of its representatives, the lazy, cynical Charlie, and the cheerful, optimistic Pim, as they try to cheer up and comfort the troubled people who call their company's hotline. They receive seemingly simple requests but the jobs turn out to be more complicated than they seem, making it difficult to bring happiness to the world.",
+    "popularity": 19.5569,
+    "poster_path": "/q3CSxl3G06MBc73TpHWwBYYTPxL.jpg",
+    "first_air_date": "2020-04-01",
+    "softcore": false,
+    "name": "Smiling Friends",
+    "vote_average": 8.555,
+    "vote_count": 510
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/e0mloha4ZQfLVZj0nsUtU7AoRs4.jpg",
+    "genre_ids": [
+     18,
+     80
+    ],
+    "id": 241609,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Your Friends & Neighbors",
+    "overview": "When a financial titan suddenly finds himself divorced and jobless, he starts robbing his wealthy neighbors to stay afloat. Stealing from his own social circle strangely exhilarates him—but he gradually gets tangled in a deadly web.",
+    "popularity": 20.1225,
+    "poster_path": "/lcp63INKEsVHUly9eayx7gEEOcG.jpg",
+    "first_air_date": "2025-04-10",
+    "softcore": false,
+    "name": "Your Friends & Neighbors",
+    "vote_average": 7.71,
+    "vote_count": 392
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/2FiRbfbmXN2DSHAcuHRtv9QJwnD.jpg",
+    "genre_ids": [
+     16,
+     35,
+     10765
+    ],
+    "id": 1126,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Happy Tree Friends",
+    "overview": "This action and adventure comedy is drawn in simple appearance and combines cute forest animals with extreme graphic violence. Each episode revolves around the characters enduring accidental events of bloodshed, pain, dismemberment and/or death.",
+    "popularity": 22.0878,
+    "poster_path": "/ztbEMJuGfj3QmceGTiwI7kFwBok.jpg",
+    "first_air_date": "2000-12-11",
+    "softcore": false,
+    "name": "Happy Tree Friends",
+    "vote_average": 7.774,
+    "vote_count": 678
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/lJchILydAqRPxmUeqPhVKPDrGaM.jpg",
+    "genre_ids": [
+     10762,
+     16,
+     18,
+     9648,
+     10759
+    ],
+    "id": 3527,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "My Friends Tigger & Pooh",
+    "overview": "Pooh, Tigger, and friends from the Hundred Acre Wood welcome new neighbors — an adorable six-year-old girl named Darby and her puppy, Buster. With the help of adventurous super sleuths Tigger and Pooh, every episode revolves around the solving of a mystery and an interactive curriculum that encourages viewers to help them out.",
+    "popularity": 16.1341,
+    "poster_path": "/pjFdWwr36A5ZO8K5W5NuPRS7Bil.jpg",
+    "first_air_date": "2007-05-12",
+    "softcore": false,
+    "name": "My Friends Tigger & Pooh",
+    "vote_average": 6.7,
+    "vote_count": 30
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/geSUajSeWBu14vLk0NyuR1OnrX7.jpg",
+    "genre_ids": [
+     18
+    ],
+    "id": 298550,
+    "origin_country": [
+     "DE"
+    ],
+    "original_language": "de",
+    "original_name": "Friends Sex and Games",
+    "overview": "A group of friends starts a daring game. Everyone throws their keys into a bowl—whoever picks one spends the night with the owner of that key.",
+    "popularity": 13.5586,
+    "poster_path": "/zijeb3WqqTIYJm3mmp1sb0uNGUj.jpg",
+    "first_air_date": "2026-10-16",
+    "softcore": false,
+    "name": "Friends Sex and Games",
+    "vote_average": 7.4,
+    "vote_count": 16
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/yLLRJwHlRwADEojNwVhqAxSH8hh.jpg",
+    "genre_ids": [
+     16,
+     35,
+     10762
+    ],
+    "id": 81425,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Talking Tom and Friends",
+    "overview": "Armed with technological gear, great ideas and an unfailing sense of humour, Talking Tom and his friends are on a mission to reach stardom at all costs.",
+    "popularity": 17.0294,
+    "poster_path": "/u6We7ht3z8bSIaUF8P7DEwopOPi.jpg",
+    "first_air_date": "2014-12-23",
+    "softcore": false,
+    "name": "Talking Tom and Friends",
+    "vote_average": 7.0,
+    "vote_count": 20
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/tTOyhem0IMiDEytNZI3HKyoBZpq.jpg",
+    "genre_ids": [
+     10767
+    ],
+    "id": 31428,
+    "origin_country": [
+     "GB"
+    ],
+    "original_language": "en",
+    "original_name": "Angela and Friends",
+    "overview": "Daily chat show, hosted by Angela Griffin, that combines topical debate with five lifestyle clubs: Diet and Health, Beauty, Books and Travel, Entertainment and Fashion. ",
+    "popularity": 5.0665,
+    "poster_path": "/j02elNgo62LETB22E3iGmcgyAMI.jpg",
+    "first_air_date": "2009-11-09",
+    "softcore": false,
+    "name": "Angela and Friends",
+    "vote_average": 5.0,
+    "vote_count": 1
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     35
+    ],
+    "id": 44333,
+    "origin_country": [],
+    "original_language": "en",
+    "original_name": "Carol Burnett and Friends",
+    "overview": "Carol Burnett and Friends was a syndicated, truncated version of The Carol Burnett Show, showing only the sketches.The show star's Carol Burnett and co-star's Tim Conway and Harvey Korman, Carol Burnett's related shows: The Carol Burnett Show Carol Burnett and Company The Carol Burnett Show (1991) Carol & Company",
+    "popularity": 8.6233,
+    "poster_path": null,
+    "first_air_date": "1972-10-01",
+    "softcore": false,
+    "name": "Carol Burnett and Friends",
+    "vote_average": 5.5,
+    "vote_count": 3
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/lhEZcIMU71ARt6T9yiDTRVNbsM4.jpg",
+    "genre_ids": [
+     18
+    ],
+    "id": 1052,
+    "origin_country": [
+     "GB"
+    ],
+    "original_language": "en",
+    "original_name": "Fat Friends",
+    "overview": "Fat Friends is an ITV drama created by Kay Mellor, broadcast from 12 October 2000 to 24 March 2005. It follows a group of overweight people, their laughter and pain and addresses the absurdities of dieting in our modern age. It examines people and how they relate to one another and use body weight as an excuse for all sorts of failings in their relationships, or not living their lives to the full.\n\nFour cast members—Ruth Jones, James Corden, Sheridan Smith, and Alison Steadman—went on to appear in Gavin & Stacey.",
+    "popularity": 7.0107,
+    "poster_path": "/AiaWESXEPYlg7HcFSH8cyLGTFNe.jpg",
+    "first_air_date": "2000-10-12",
+    "softcore": false,
+    "name": "Fat Friends",
+    "vote_average": 8.0,
+    "vote_count": 8
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/dvDGHFUtr8J40a52KgIfG42cIqi.jpg",
+    "genre_ids": [
+     10764
+    ],
+    "id": 239028,
+    "origin_country": [
+     "CN"
+    ],
+    "original_language": "zh",
+    "original_name": "快乐老友记",
+    "overview": "",
+    "popularity": 14.2558,
+    "poster_path": "/tv5YPBExl7ZFafuveJu1auttjqE.jpg",
+    "first_air_date": "2023-11-09",
+    "softcore": false,
+    "name": "Happy Friends",
+    "vote_average": 7.0,
+    "vote_count": 2
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/5meyZ1ZcmpcKqNUr8V6IVrRBwh3.jpg",
+    "genre_ids": [
+     16,
+     35,
+     18,
+     10751,
+     10762,
+     10765
+    ],
+    "id": 79024,
+    "origin_country": [
+     "JP"
+    ],
+    "original_language": "ja",
+    "original_name": "アイカツフレンズ!",
+    "overview": "Aine Yūki is good at making friends, and is enrolled in Star Harmony Academy's general education track. She befriends Mio Minato, the school's top idol, and becomes an idol herself.",
+    "popularity": 22.5388,
+    "poster_path": "/pM5ND1TiH6jArgMjMbJcnGMhk5W.jpg",
+    "first_air_date": "2018-04-05",
+    "softcore": false,
+    "name": "Aikatsu Friends!",
+    "vote_average": 8.2,
+    "vote_count": 12
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/bi0nnsQOE4ug5ok4eyZhROs8PPW.jpg",
+    "genre_ids": [
+     10751,
+     16,
+     10759,
+     10762
+    ],
+    "id": 33749,
+    "origin_country": [
+     "CA",
+     "GB",
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Friends and Heroes",
+    "overview": "Friends and Heroes is a Christian children's program that airs on TBN, Smile of a Child TV, and was also shown on BBC TV. The show is both traditionally animated and computer animated. It takes place from 69 - 71 AD. There are three series each of 13 Episodes: Series 1 is set in Alexandria, Egypt; Series 2 in Jerusalem and Series 3 in Rome. The series was created by Brian D. Brown and Eric J. Danenberg, who also worked on The Storykeepers.",
+    "popularity": 5.4311,
+    "poster_path": "/gOSRh3fMV18SzQzAWDEwTDraa0R.jpg",
+    "first_air_date": "2007-03-12",
+    "softcore": false,
+    "name": "Friends and Heroes",
+    "vote_average": 10.0,
+    "vote_count": 2
+   }
+  ],
+  "total_pages": 28,
+  "total_results": 551
+ }
+}

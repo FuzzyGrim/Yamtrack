@@ -19,6 +19,11 @@ class IntegrationTest(StaticLiveServerTestCase):
         # use headless=False, slow_mo=200 to see the browser
         cls.browser = cls.playwright.chromium.launch()
         cls.page = cls.browser.new_page()
+        # cover images are hosted by the providers
+        cls.page.route(
+            lambda url: not url.startswith(cls.live_server_url),
+            lambda route: route.abort(),
+        )
 
     def setUp(self):
         """Set up test data for CustomList model."""

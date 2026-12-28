@@ -1,0 +1,40 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/find/tt1117563?external_source=imdb_id&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "movie_results": [
+   {
+    "adult": false,
+    "backdrop_path": "/sGVOhdD4nlzJX5PV8xArhLSJZC9.jpg",
+    "genre_ids": [
+     28,
+     80,
+     16,
+     18,
+     878
+    ],
+    "id": 13851,
+    "title": "Batman: Gotham Knight",
+    "original_language": "en",
+    "original_title": "Batman: Gotham Knight",
+    "overview": "Six interlocking stories reveal Bruce Wayne's earliest adventures as Batman and the steps he took to become the grim avenger of Gotham City.",
+    "popularity": 3.1246,
+    "poster_path": "/3i1o0sHBP0VUpuSVmkdCRKYoDBC.jpg",
+    "release_date": "2008-07-08",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.748,
+    "vote_count": 817,
+    "media_type": "movie"
+   }
+  ],
+  "person_results": [],
+  "tv_results": [],
+  "tv_episode_results": [],
+  "tv_season_results": []
+ }
+}

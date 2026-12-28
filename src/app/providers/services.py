@@ -72,9 +72,11 @@ session.mount(
     "https://openlibrary.org",
     LimiterAdapter(per_minute=20),
 )
+# Hardcover allows 60 requests per minute but only bursts of 10, so pace the
+# requests evenly instead of allowing a burst of the whole minute's quota
 session.mount(
     "https://api.hardcover.app/v1/graphql",
-    LimiterAdapter(per_minute=50),
+    LimiterAdapter(per_second=1),
 )
 session.mount(
     "https://boardgamegeek.com/xmlapi2",
@@ -177,6 +179,10 @@ def api_request(
 
     Returns:
         Parsed JSON dict or ElementTree for XML
+
+    Raises:
+        requests.exceptions.HTTPError: The provider responded with an error
+        ProviderAPIError: The provider couldn't be reached or didn't respond
     """
     try:
         request_kwargs = {
@@ -221,6 +227,14 @@ def api_request(
             )
 
         raise error from None
+
+    except (
+        requests.exceptions.ConnectionError,
+        requests.exceptions.Timeout,
+    ) as error:
+        # without a response there is nothing for the provider to handle, so
+        # raise the error callers already expect from a failing provider
+        raise ProviderAPIError(provider, error) from error
 
 
 def get_media_metadata(

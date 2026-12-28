@@ -1,0 +1,66 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/collection/135495?language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "id": 135495,
+  "name": "King Kong (1933) Collection",
+  "original_language": "en",
+  "original_name": "King Kong (1933) Collection",
+  "overview": "A giant monster adventure film series about a gigantic island-dwelling ape creature called Kong and it's sequel about Kong's son.",
+  "poster_path": "/sU6ixEBRpWfCTIEbrQJxD59VgqQ.jpg",
+  "backdrop_path": "/hcAcwtLzqJIFS6xFQzb6noBh6Rq.jpg",
+  "parts": [
+   {
+    "adult": false,
+    "backdrop_path": "/lYfHa1AtkUMtplrKx7SRLHpwonW.jpg",
+    "id": 244,
+    "title": "King Kong",
+    "original_language": "en",
+    "original_title": "King Kong",
+    "overview": "Adventurous filmmaker Carl Denham sets out to produce a motion picture unlike anything the world has seen before. Alongside his leading lady Ann Darrow and his first mate Jack Driscoll, they arrive on an island and discover a legendary creature said to be neither beast nor man. Denham captures the monster to be displayed on Broadway as King Kong, the eighth wonder of the world.",
+    "poster_path": "/lHlnxKL5GbgRibyRFI7n1Ey850i.jpg",
+    "media_type": "movie",
+    "genre_ids": [
+     12,
+     14,
+     27
+    ],
+    "popularity": 6.6302,
+    "release_date": "1933-04-07",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.6,
+    "vote_count": 1724
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/r8Ao60h2qk7R95QoTcV4ClyUfB0.jpg",
+    "id": 43149,
+    "title": "The Son of Kong",
+    "original_language": "en",
+    "original_title": "The Son of Kong",
+    "overview": "Beleaguered adventurer Carl Denham returns to the island where he found King Kong.",
+    "poster_path": "/eJ2Qe3tesoKUtWNJRDpHKz1xCJc.jpg",
+    "media_type": "movie",
+    "genre_ids": [
+     12,
+     28,
+     27,
+     10751,
+     878,
+     53
+    ],
+    "popularity": 1.8535,
+    "release_date": "1933-12-22",
+    "softcore": false,
+    "video": false,
+    "vote_average": 5.4,
+    "vote_count": 144
+   }
+  ]
+ }
+}

@@ -1,0 +1,943 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/49598332713",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 49598332713,
+  "title": "Historie",
+  "url": "https://www.mangaupdates.com/series/ms9keg9/historie",
+  "associated": [
+   {
+    "title": "Historié"
+   },
+   {
+    "title": "Вехи истории"
+   },
+   {
+    "title": "हिस्टोरी"
+   },
+   {
+    "title": "ยูเมเนส จอมคนพลิกโลก (SIC)"
+   },
+   {
+    "title": "ヒストリエ"
+   },
+   {
+    "title": "历史之眼"
+   },
+   {
+    "title": "히스토리에"
+   }
+  ],
+  "description": "From K Manga:  \nA historical epic set in ancient times, Historie tells the story of Eumenes, a young man with quick wits and a vast destiny to fulfill. In time, he'll become a famed army commander and personal secretary to Alexander the Great but the road to this glory is fraught with danger.\n\nNote: Won the 16th Tezuka Osamu Cultural Prize's Grand Prize in 2012. Won the 14th Japan Media Arts Festival Grand Prize for Manga.",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i454654.png",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i454654.png"
+   },
+   "height": 228,
+   "width": 160
+  },
+  "type": "Manga",
+  "year": "2004",
+  "bayesian_rating": 8.63,
+  "rating_votes": 1029,
+  "genres": [
+   {
+    "genre": "Adventure"
+   },
+   {
+    "genre": "Drama"
+   },
+   {
+    "genre": "Historical"
+   },
+   {
+    "genre": "Mature"
+   },
+   {
+    "genre": "Psychological"
+   },
+   {
+    "genre": "Seinen"
+   },
+   {
+    "genre": "Tragedy"
+   }
+  ],
+  "categories": [
+   {
+    "series_id": 49598332713,
+    "category": "Adapted to Anime",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Age Progression",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Alexander the Great",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 66241806562
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Ancient Civilization",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Ancient Era",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Ancient Rome/Greece",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Armed Combat",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Arranged Marriage",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Award-Nominated Work",
+    "votes": 38,
+    "votes_plus": 40,
+    "votes_minus": 2,
+    "added_by": 49675064980
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Award-Winning Work",
+    "votes": 31,
+    "votes_plus": 31,
+    "votes_minus": 0,
+    "added_by": 29565209641
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Blood and Gore",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Body Horror",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Calm Protagonist",
+    "votes": 16,
+    "votes_plus": 16,
+    "votes_minus": 0,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Character Growth",
+    "votes": 39,
+    "votes_plus": 41,
+    "votes_minus": 2,
+    "added_by": 64985117458
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Child of a Concubine",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Classic Manga",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Dead Family Member/s",
+    "votes": 6,
+    "votes_plus": 6,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Europe",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Extended Flashbacks",
+    "votes": 43,
+    "votes_plus": 46,
+    "votes_minus": 3,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 49598332713,
+    "category": "General/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Genius Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Genius/es",
+    "votes": 34,
+    "votes_plus": 34,
+    "votes_minus": 0,
+    "added_by": 64985117458
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Greece",
+    "votes": 48,
+    "votes_plus": 49,
+    "votes_minus": 1,
+    "added_by": 74608409215
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Greece Ambience",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Historical Fiction",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Historical Persons",
+    "votes": 6,
+    "votes_plus": 7,
+    "votes_minus": 1,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Historical References",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Influential Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Influential Male Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Influential Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "King/s",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Large Scale Battle/s",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Long-Running Story",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Loyal Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Mediterranean",
+    "votes": 45,
+    "votes_plus": 48,
+    "votes_minus": 3,
+    "added_by": 36478430256
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Military",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Murder/s",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Nudity",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Outsider",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Polite Male Lead",
+    "votes": 12,
+    "votes_plus": 13,
+    "votes_minus": 1,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Political Intrigue",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Politician/s",
+    "votes": 59,
+    "votes_plus": 59,
+    "votes_minus": 0,
+    "added_by": 0
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Politics Involving Royalty",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Power Dynamics",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Prince/s",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Prodigy/ies",
+    "votes": 46,
+    "votes_plus": 48,
+    "votes_minus": 2,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Queen/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Rape",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Realistic Art Style",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Realistic Characters",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Revenge",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Rich Character/s",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Romantic Subplot",
+    "votes": 2,
+    "votes_plus": 10,
+    "votes_minus": 8,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Royalty",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Serial Killer/s",
+    "votes": 25,
+    "votes_plus": 33,
+    "votes_minus": 8,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Slavery",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Smart Male Lead",
+    "votes": 34,
+    "votes_plus": 34,
+    "votes_minus": 0,
+    "added_by": 5524972492
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Smart Protagonist",
+    "votes": 39,
+    "votes_plus": 39,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Social Hierarchy",
+    "votes": 36,
+    "votes_plus": 36,
+    "votes_minus": 0,
+    "added_by": 34716102167
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Sociopath/s",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Strategic Battles",
+    "votes": 23,
+    "votes_plus": 23,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Strategic Male Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Strategic Minds",
+    "votes": 38,
+    "votes_plus": 38,
+    "votes_minus": 0,
+    "added_by": 64985117458
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Strategic Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Strong Male Lead",
+    "votes": 32,
+    "votes_plus": 32,
+    "votes_minus": 0,
+    "added_by": 5524972492
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Sword/s",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Swordsman/men",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Tactician Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Tactics",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Time Progression",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Time Skip",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Torture",
+    "votes": 2,
+    "votes_plus": 3,
+    "votes_minus": 1,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Travel/Journey",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Tribe/s",
+    "votes": 3,
+    "votes_plus": 4,
+    "votes_minus": 1,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Turkey",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 36657097639
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Unrequited Love",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 36657097639
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Unrequited Love Stays Unrequited",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 36657097639
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Violence",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 49598332713,
+    "category": "War/s",
+    "votes": 51,
+    "votes_plus": 53,
+    "votes_minus": 2,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 49598332713,
+    "category": "Warrior/s",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   }
+  ],
+  "latest_chapter": 124,
+  "forum_id": 6809863310,
+  "status": "12 Volumes (Ongoing)",
+  "licensed": true,
+  "completed": false,
+  "anime": {
+   "start": null,
+   "end": null
+  },
+  "related_series": [],
+  "authors": [
+   {
+    "name": "IWAAKI Hitoshi",
+    "author_id": 5598910263,
+    "url": "https://www.mangaupdates.com/author/2klg2t3/iwaaki-hitoshi",
+    "type": "Author"
+   },
+   {
+    "name": "IWAAKI Hitoshi",
+    "author_id": 5598910263,
+    "url": "https://www.mangaupdates.com/author/2klg2t3/iwaaki-hitoshi",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "K Manga",
+    "publisher_id": 77915197366,
+    "url": "https://www.mangaupdates.com/publisher/zskp31y/k-manga",
+    "type": "English",
+    "notes": null
+   },
+   {
+    "publisher_name": "Kodansha",
+    "publisher_id": 52396899975,
+    "url": "https://www.mangaupdates.com/publisher/o2jrerr/kodansha",
+    "type": "Original",
+    "notes": ""
+   },
+   {
+    "publisher_name": "Kodansha USA",
+    "publisher_id": 68330060825,
+    "url": "https://www.mangaupdates.com/publisher/ve1ycd5/kodansha-usa",
+    "type": "English",
+    "notes": "Spring 2027 - Print"
+   }
+  ],
+  "publications": [
+   {
+    "publication_name": "Afternoon",
+    "publisher_name": "Kodansha",
+    "publisher_id": 52396899975
+   }
+  ],
+  "recommendations": [
+   {
+    "series_name": "VINLAND SAGA",
+    "series_url": "https://www.mangaupdates.com/series/cql4c43/vinland-saga",
+    "series_id": 27728982867,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i502447.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i502447.jpg"
+     },
+     "height": 400,
+     "width": 281
+    },
+    "weight": 156
+   },
+   {
+    "series_name": "Shin Angyo Onshi",
+    "series_url": "https://www.mangaupdates.com/series/g05ej4n/shin-angyo-onshi",
+    "series_id": 34837593431,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i231290.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i231290.jpg"
+     },
+     "height": 223,
+     "width": 160
+    },
+    "weight": 106
+   },
+   {
+    "series_name": "Monster",
+    "series_url": "https://www.mangaupdates.com/series/x7a8kfp/monster",
+    "series_id": 72274276213,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i216517.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i216517.png"
+     },
+     "height": 229,
+     "width": 160
+    },
+    "weight": 101
+   },
+   {
+    "series_name": "Ares",
+    "series_url": "https://www.mangaupdates.com/series/svna798/ares",
+    "series_id": 62863463996,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i113116.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i113116.jpg"
+     },
+     "height": 244,
+     "width": 160
+    },
+    "weight": 90
+   },
+   {
+    "series_name": "Vagabond",
+    "series_url": "https://www.mangaupdates.com/series/su6blie/vagabond",
+    "series_id": 62774509478,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i426098.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i426098.png"
+     },
+     "height": 228,
+     "width": 160
+    },
+    "weight": 85
+   }
+  ],
+  "category_recommendations": [
+   {
+    "series_name": "Liu Yao: The Revitalization of Fuyao Sect (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/n35jtaz/liu-yao-the-revitalization-of-fuyao-sect-novel",
+    "series_id": 50256714779,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i266240.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i266240.jpg"
+     },
+     "height": 224,
+     "width": 160
+    },
+    "weight": 21977
+   },
+   {
+    "series_name": "Chang Ge Xing",
+    "series_url": "https://www.mangaupdates.com/series/tkrf8sc/chang-ge-xing",
+    "series_id": 64382072124,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i348208.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i348208.png"
+     },
+     "height": 235,
+     "width": 160
+    },
+    "weight": 21129
+   },
+   {
+    "series_name": "Glau Standear Koukoku Monogatari (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/u0dvp0z/glau-standear-koukoku-monogatari-novel",
+    "series_id": 65326783859,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i265145.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i265145.jpg"
+     },
+     "height": 223,
+     "width": 160
+    },
+    "weight": 21000
+   },
+   {
+    "series_name": "Usagi Yojimbo",
+    "series_url": "https://www.mangaupdates.com/series/ugs5k9n/usagi-yojimbo",
+    "series_id": 66318217691,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i491760.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i491760.jpg"
+     },
+     "height": 400,
+     "width": 260
+    },
+    "weight": 20384
+   },
+   {
+    "series_name": "Bokko",
+    "series_url": "https://www.mangaupdates.com/series/vy7plaf/bokko",
+    "series_id": 69549053703,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i188055.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i188055.jpg"
+     },
+     "height": 227,
+     "width": 160
+    },
+    "weight": 20163
+   }
+  ],
+  "rank": {
+   "position": {
+    "week": 325,
+    "month": 403,
+    "three_months": 395,
+    "six_months": 445,
+    "year": 487
+   },
+   "old_position": {
+    "week": 390,
+    "month": 413,
+    "three_months": 393,
+    "six_months": 569,
+    "year": 603
+   },
+   "lists": {
+    "reading": 3594,
+    "wish": 1810,
+    "complete": 95,
+    "unfinished": 125,
+    "custom": 573
+   }
+  },
+  "last_updated": {
+   "timestamp": 1796427027,
+   "as_rfc3339": "2026-12-04T15:30:27-08:00",
+   "as_string": "December 4th, 2026 3:30pm PST"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/find/tt0475293?external_source=imdb_id&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "movie_results": [
+   {
+    "adult": false,
+    "backdrop_path": "/2p1nyBVSEBiCTrrZeVSV9nIsqHr.jpg",
+    "genre_ids": [
+     35,
+     10751,
+     10770,
+     10402,
+     10749
+    ],
+    "id": 10947,
+    "title": "High School Musical",
+    "original_language": "en",
+    "original_title": "High School Musical",
+    "overview": "A popular high school athlete and an academically gifted girl get roles in the school musical and develop a friendship that threatens East High's social order.",
+    "popularity": 5.3735,
+    "poster_path": "/1DGmWZjUJPeKGFRHGCA6VPFUBML.jpg",
+    "release_date": "2006-01-20",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.542,
+    "vote_count": 4915,
+    "media_type": "movie"
+   }
+  ],
+  "person_results": [],
+  "tv_results": [],
+  "tv_episode_results": [],
+  "tv_season_results": []
+ }
+}

@@ -1,0 +1,468 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/58347848594",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 58347848594,
+  "title": "A Compendium of Ghosts",
+  "url": "https://www.mangaupdates.com/series/qsysw42/a-compendium-of-ghosts",
+  "associated": [
+   {
+    "title": "Histoire de fantômes"
+   },
+   {
+    "title": "Singirok"
+   },
+   {
+    "title": "신기록"
+   }
+  ],
+  "description": "Sang, once the little boy too afraid to jump into the lake with the older children, comes back home a brave new man – a huntsman, to be exact. It's only after reuniting with his friend Sejin, the shaman’s daughter, that he notices a black shadow has been following him... The experience reminds him that there are spirits that walk amongst us, and not always in the dark.\n\n**Original Webtoon:**  \n[Lezhin](https://www.lezhin.com/ko/comic/shingi), [Bomtoon](https://www.bomtoon.com/detail/shingi), [KakaoPage](https://page.kakao.com/content/57820922), [Ridibooks](https://ridibooks.com/books/4419005500)\n\n**Official English:**  \n[Lezhin US](https://www.lezhinus.com/en/comic/compendium_ghosts), [Lezhin X](https://www.lezhinx.com/detail/compendium_ghosts), [Lalatoon](https://lalatoon.com/en/webtoon/episode/toon/6951), [Tapas](https://tapas.io/series/a-compendium-of-ghosts/info) ",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i540667.jpg",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i540667.jpg"
+   },
+   "height": 400,
+   "width": 266
+  },
+  "type": "Manhwa",
+  "year": "2013",
+  "bayesian_rating": 6.91,
+  "rating_votes": 15,
+  "genres": [
+   {
+    "genre": "Drama"
+   },
+   {
+    "genre": "Fantasy"
+   },
+   {
+    "genre": "Historical"
+   },
+   {
+    "genre": "Mystery"
+   },
+   {
+    "genre": "Shoujo"
+   },
+   {
+    "genre": "Supernatural"
+   }
+  ],
+  "categories": [
+   {
+    "series_id": 58347848594,
+    "category": "Adapted to Game",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 67804095307
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Ancient Korea",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 49114397449
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Anthology/Collection of Stories",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 42405511632
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Award-Nominated Work",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 45981143256
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Award-Winning Work",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 45981143256
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Bittersweet Ending",
+    "votes": -1,
+    "votes_plus": 0,
+    "votes_minus": 1,
+    "added_by": 42405511632
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Calm Female Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 42405511632
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Faded-Color Art Style",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Folklore",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 45981143256
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Friendship",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 45981143256
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Full Color",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 45981143256
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Ghost Story/ies",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 42405511632
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Korean Ambience",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 45981143256
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Korean Folklore",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 45981143256
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Seeing Things Other Humans Can't",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 45981143256
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Shaman/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 42405511632
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Shamanism",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Spirit/s",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 45981143256
+   },
+   {
+    "series_id": 58347848594,
+    "category": "Webtoon/Webcomic",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 45981143256
+   }
+  ],
+  "latest_chapter": 0,
+  "forum_id": 3492483574,
+  "status": "115 Chapters + Prologue (Complete)  \n6 Volumes (Ongoing)",
+  "licensed": true,
+  "completed": true,
+  "anime": {
+   "start": null,
+   "end": null
+  },
+  "related_series": [],
+  "authors": [
+   {
+    "name": "Lee Yul",
+    "author_id": 39859186711,
+    "url": "https://www.mangaupdates.com/author/ib74pav/lee-yul",
+    "type": "Author"
+   },
+   {
+    "name": "Lee Yul",
+    "author_id": 39859186711,
+    "url": "https://www.mangaupdates.com/author/ib74pav/lee-yul",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "Copin Comics",
+    "publisher_id": 11945916686,
+    "url": "https://www.mangaupdates.com/publisher/5hkagb2/copin-comics",
+    "type": "English",
+    "notes": "Defunct"
+   },
+   {
+    "publisher_name": "Lalatoon",
+    "publisher_id": 35112905587,
+    "url": "https://www.mangaupdates.com/publisher/g4pbfcj/lalatoon",
+    "type": "English",
+    "notes": null
+   },
+   {
+    "publisher_name": "Lezhin",
+    "publisher_id": 53821671329,
+    "url": "https://www.mangaupdates.com/publisher/oq417dt/lezhin",
+    "type": "Original",
+    "notes": ""
+   },
+   {
+    "publisher_name": "Lezhin US",
+    "publisher_id": 58351550609,
+    "url": "https://www.mangaupdates.com/publisher/qt108lt/lezhin-us",
+    "type": "English",
+    "notes": ""
+   },
+   {
+    "publisher_name": "Lezhin X",
+    "publisher_id": 9665990126,
+    "url": "https://www.mangaupdates.com/publisher/4fuvppq/lezhin-x",
+    "type": "English",
+    "notes": null
+   },
+   {
+    "publisher_name": "Manta",
+    "publisher_id": 32657438941,
+    "url": "https://www.mangaupdates.com/publisher/f03e95p/manta",
+    "type": "English",
+    "notes": "Expired"
+   },
+   {
+    "publisher_name": "Tapas",
+    "publisher_id": 72584007081,
+    "url": "https://www.mangaupdates.com/publisher/xcen6ax/tapas",
+    "type": "English",
+    "notes": null
+   }
+  ],
+  "publications": [
+   {
+    "publication_name": "Lezhin",
+    "publisher_name": "Lezhin",
+    "publisher_id": 53821671329
+   }
+  ],
+  "recommendations": [
+   {
+    "series_name": "Sengoku Komachi Kuroutan",
+    "series_url": "https://www.mangaupdates.com/series/9lxi9rz/sengoku-komachi-kuroutan",
+    "series_id": 20917110527,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i500949.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i500949.jpg"
+     },
+     "height": 400,
+     "width": 282
+    },
+    "weight": 2
+   },
+   {
+    "series_name": "Majo no Tabitabi: The Journey of Elaina",
+    "series_url": "https://www.mangaupdates.com/series/ajz2gxv/majo-no-tabitabi-the-journey-of-elaina",
+    "series_id": 22975582531,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i498249.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i498249.jpg"
+     },
+     "height": 400,
+     "width": 281
+    },
+    "weight": 2
+   },
+   {
+    "series_name": "Kingdom of the Queen",
+    "series_url": "https://www.mangaupdates.com/series/bey4hz2/kingdom-of-the-queen",
+    "series_id": 24848449022,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i353325.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i353325.jpg"
+     },
+     "height": 230,
+     "width": 160
+    },
+    "weight": 2
+   },
+   {
+    "series_name": "Hengoku no Schwester",
+    "series_url": "https://www.mangaupdates.com/series/ldelq3w/hengoku-no-schwester",
+    "series_id": 46523017580,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i268822.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i268822.png"
+     },
+     "height": 225,
+     "width": 160
+    },
+    "weight": 2
+   },
+   {
+    "series_name": "Sousou no Frieren",
+    "series_url": "https://www.mangaupdates.com/series/ugf5dzu/sousou-no-frieren",
+    "series_id": 66296374554,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i525134.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i525134.jpg"
+     },
+     "height": 400,
+     "width": 254
+    },
+    "weight": 2
+   }
+  ],
+  "category_recommendations": [
+   {
+    "series_name": "Frosty Sea",
+    "series_url": "https://www.mangaupdates.com/series/v8frxum/frosty-sea",
+    "series_id": 67990479646,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i516990.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i516990.jpg"
+     },
+     "height": 400,
+     "width": 288
+    },
+    "weight": 18708
+   },
+   {
+    "series_name": "Cutting Off",
+    "series_url": "https://www.mangaupdates.com/series/rw3udbe/cutting-off",
+    "series_id": 60714496490,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i501268.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i501268.png"
+     },
+     "height": 400,
+     "width": 300
+    },
+    "weight": 17335
+   },
+   {
+    "series_name": "The Great Sage",
+    "series_url": "https://www.mangaupdates.com/series/rznafji/the-great-sage",
+    "series_id": 60928557102,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i356760.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i356760.jpg"
+     },
+     "height": 213,
+     "width": 160
+    },
+    "weight": 17321
+   },
+   {
+    "series_name": "City Witch Mirinae",
+    "series_url": "https://www.mangaupdates.com/series/sm65h9j/city-witch-mirinae",
+    "series_id": 62290494631,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i411407.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i411407.jpg"
+     },
+     "height": 226,
+     "width": 160
+    },
+    "weight": 17321
+   },
+   {
+    "series_name": "Exhuma: Blind Faith",
+    "series_url": "https://www.mangaupdates.com/series/uumknd5/exhuma-blind-faith",
+    "series_id": 67155370313,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i527256.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i527256.jpg"
+     },
+     "height": 400,
+     "width": 276
+    },
+    "weight": 17321
+   }
+  ],
+  "rank": {
+   "position": {
+    "week": 509,
+    "month": 1066,
+    "three_months": 1192,
+    "six_months": 1147,
+    "year": 1560
+   },
+   "old_position": {
+    "week": 741,
+    "month": 1184,
+    "three_months": 1156,
+    "six_months": 1694,
+    "year": 759
+   },
+   "lists": {
+    "reading": 24,
+    "wish": 53,
+    "complete": 24,
+    "unfinished": 1,
+    "custom": 60
+   }
+  },
+  "last_updated": {
+   "timestamp": 1792224442,
+   "as_rfc3339": "2026-10-17T01:07:22-07:00",
+   "as_string": "October 17th, 2026 1:07am PDT"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}

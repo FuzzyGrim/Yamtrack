@@ -1,0 +1,506 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/movie/245?append_to_response=recommendations%2Cexternal_ids%2Ccredits%2Cwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/xxiPjhXigJ4zPiqqrA77FK10ULo.jpg",
+  "belongs_to_collection": null,
+  "budget": 27000000,
+  "genres": [
+   {
+    "id": 18,
+    "name": "Drama"
+   },
+   {
+    "id": 35,
+    "name": "Comedy"
+   },
+   {
+    "id": 10749,
+    "name": "Romance"
+   }
+  ],
+  "homepage": "http://movies.uip.de/aboutaboy/",
+  "id": 245,
+  "imdb_id": "tt0276751",
+  "origin_country": [
+   "GB"
+  ],
+  "original_language": "en",
+  "original_title": "About a Boy",
+  "overview": "Will Freeman is a good-looking, smooth-talking bachelor whose primary goal in life is avoiding any kind of responsibility. But when he invents an imaginary son in order to meet attractive single mums, Will gets a hilarious lesson about life from a bright but hopelessly geeky 12-year-old named Marcus. Now, as Will struggles to teach Marcus the art of being cool, Marcus teaches Will that you're never too old to grow up.",
+  "popularity": 4.9788,
+  "poster_path": "/qoZ1bD0q9EFqcNiEYbEigsRcNCt.jpg",
+  "production_companies": [
+   {
+    "id": 33,
+    "logo_path": "/8lvHyhjr8oUKOOy2dKXoALWKdp0.png",
+    "name": "Universal Pictures",
+    "origin_country": "US"
+   },
+   {
+    "id": 11391,
+    "logo_path": "/t6m0uRTzaFHCsvEpikENE0PWJGb.png",
+    "name": "Tribeca Productions",
+    "origin_country": "US"
+   },
+   {
+    "id": 10163,
+    "logo_path": "/16KWBMmfPX0aJzDExDrPxSLj0Pg.png",
+    "name": "Working Title",
+    "origin_country": "GB"
+   },
+   {
+    "id": 7385,
+    "logo_path": null,
+    "name": "Kalima Productions",
+    "origin_country": "DE"
+   },
+   {
+    "id": 694,
+    "logo_path": "/5LEHONGkZBIoWvp1ygHOF8iyi1M.png",
+    "name": "StudioCanal",
+    "origin_country": "FR"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "GB",
+    "name": "United Kingdom"
+   },
+   {
+    "iso_3166_1": "US",
+    "name": "United States"
+   },
+   {
+    "iso_3166_1": "FR",
+    "name": "France"
+   },
+   {
+    "iso_3166_1": "DE",
+    "name": "Germany"
+   }
+  ],
+  "release_date": "2002-04-26",
+  "revenue": 129000000,
+  "runtime": 101,
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   }
+  ],
+  "status": "Released",
+  "tagline": "Growing up has nothing to do with age.",
+  "title": "About a Boy",
+  "video": false,
+  "vote_average": 6.703,
+  "vote_count": 2548,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/nJSPkq5dtASykhiYIZhpCX9Zgeq.jpg",
+     "genre_ids": [
+      35,
+      18,
+      10749
+     ],
+     "id": 449176,
+     "title": "Love, Simon",
+     "original_language": "en",
+     "original_title": "Love, Simon",
+     "overview": "Everyone deserves a great love story, but for 17-year-old Simon Spier, it's a little more complicated. He hasn't told his family or friends that he's gay, and he doesn't know the identity of the anonymous classmate that he's fallen for online.",
+     "popularity": 6.3546,
+     "poster_path": "/snIsqVPmlu4LPjvToHpDotxa7Eh.jpg",
+     "release_date": "2018-02-16",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.95,
+     "vote_count": 6412,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/xy5YazEiPb3Nij6TUEP9Dq3LDhp.jpg",
+     "genre_ids": [
+      35,
+      18,
+      10749
+     ],
+     "id": 157386,
+     "title": "The Spectacular Now",
+     "original_language": "en",
+     "original_title": "The Spectacular Now",
+     "overview": "Sutter, a popular party animal, unexpectedly meets the introverted Aimee after waking up on a stranger's lawn. As Sutter deals with the problems in his life and Aimee plans for her future beyond school, an unexpected romance blossoms between them.",
+     "popularity": 3.6711,
+     "poster_path": "/obDS8pTWVWZiNAaTyfIFWYZbRsZ.jpg",
+     "release_date": "2013-08-02",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.693,
+     "vote_count": 3147,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/zwSDvbnN51JqU1ULzPnEc22DkqV.jpg",
+     "genre_ids": [
+      10749,
+      35,
+      18
+     ],
+     "id": 1272149,
+     "title": "Bridget Jones: Mad About the Boy",
+     "original_language": "en",
+     "original_title": "Bridget Jones: Mad About the Boy",
+     "overview": "Bridget Jones navigates life as a widow and single mum with the help of her family, friends, and former lover, Daniel. Back to work and on the apps, she's pursued by a younger man and maybe – just maybe – her son's science teacher.",
+     "popularity": 6.489,
+     "poster_path": "/e5VR3nhLYG60znxaqU84wv4VSCb.jpg",
+     "release_date": "2025-02-12",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.3,
+     "vote_count": 630,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/rpsHpJj7FgnNBXhaO2KFthPwqH6.jpg",
+     "genre_ids": [
+      10749,
+      18,
+      35
+     ],
+     "id": 200727,
+     "title": "Love, Rosie",
+     "original_language": "en",
+     "original_title": "Love, Rosie",
+     "overview": "Since the moment they met at age 5, Rosie and Alex have been best friends, facing the highs and lows of growing up side by side. A fleeting shared moment, one missed opportunity, and the decisions that follow send their lives in completely different directions. As each navigates the complexities of life, love, and everything in between, they always find their way back to each other - but is it just friendship, or something more?",
+     "popularity": 7.0483,
+     "poster_path": "/2HOd431LX9ggqSpBIJ7qyYhATyo.jpg",
+     "release_date": "2014-10-16",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.8,
+     "vote_count": 6653,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/dE0NoGwzU81sYTLY9gUGEzLjozG.jpg",
+     "genre_ids": [
+      18,
+      35,
+      10749
+     ],
+     "id": 84199,
+     "title": "The First Time",
+     "original_language": "en",
+     "original_title": "The First Time",
+     "overview": "A spark of attraction smolders, then ignites, between two teens from different high schools who meet by chance at a party.",
+     "popularity": 2.932,
+     "poster_path": "/tG6jUndWd9FRuvI4j5Z2bhTuq0V.jpg",
+     "release_date": "2012-10-19",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.988,
+     "vote_count": 2194,
+     "media_type": "movie"
+    }
+   ],
+   "total_pages": 29,
+   "total_results": 562
+  },
+  "external_ids": {
+   "imdb_id": "tt0276751",
+   "wikidata_id": "Q1129227",
+   "facebook_id": null,
+   "instagram_id": null,
+   "twitter_id": null
+  },
+  "credits": {
+   "cast": [
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3291,
+     "known_for_department": "Acting",
+     "name": "Hugh Grant",
+     "original_name": "Hugh Grant",
+     "popularity": 5.4899,
+     "profile_path": "/dvV843fOuzsEPXHtFvdzsHpy1rC.jpg",
+     "cast_id": 7,
+     "character": "Will Freeman",
+     "credit_id": "52fe422cc3a36847f8009b23",
+     "order": 0
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3292,
+     "known_for_department": "Acting",
+     "name": "Nicholas Hoult",
+     "original_name": "Nicholas Hoult",
+     "popularity": 6.3718,
+     "profile_path": "/pXm8GWTm9eIA8pUGOjvmYjlxamu.jpg",
+     "cast_id": 8,
+     "character": "Marcus Brewer",
+     "credit_id": "52fe422cc3a36847f8009b27",
+     "order": 1
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 3051,
+     "known_for_department": "Acting",
+     "name": "Toni Collette",
+     "original_name": "Toni Collette",
+     "popularity": 4.2878,
+     "profile_path": "/lzXRh16qe4HHeBN6tMyw0DHvaMn.jpg",
+     "cast_id": 9,
+     "character": "Fiona Brewer",
+     "credit_id": "52fe422cc3a36847f8009b2b",
+     "order": 2
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 3293,
+     "known_for_department": "Acting",
+     "name": "Rachel Weisz",
+     "original_name": "Rachel Weisz",
+     "popularity": 5.979,
+     "profile_path": "/9tfHL5tholha1YF6bSKt422ETPM.jpg",
+     "cast_id": 10,
+     "character": "Rachel",
+     "credit_id": "52fe422cc3a36847f8009b2f",
+     "order": 3
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 3300,
+     "known_for_department": "Acting",
+     "name": "Natalia Tena",
+     "original_name": "Natalia Tena",
+     "popularity": 2.9923,
+     "profile_path": "/7kN9NpECZoR4NLXb4SlpHOaJx7T.jpg",
+     "cast_id": 17,
+     "character": "Ellie",
+     "credit_id": "52fe422cc3a36847f8009b4b",
+     "order": 4
+    }
+   ],
+   "crew": []
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/movie/245-about-a-boy/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 7
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 11
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/8elWdxrKbdc3WNNEPaJqvzgHoiC.png",
+       "provider_id": 2241,
+       "provider_name": "Movistar Plus+",
+       "display_priority": 6
+      },
+      {
+       "logo_path": "/o2B6Vnw6yDdl1d0S2YfB5O8iqfb.png",
+       "provider_id": 149,
+       "provider_name": "Movistar Plus+ Ficción Total ",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/6G2IByuOJt2neoOW2MfHdMFy8ch.png",
+       "provider_id": 63,
+       "provider_name": "Filmin",
+       "display_priority": 10
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 7
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 11
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/movie/245-about-a-boy/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 9
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 27
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 9
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 27
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/movie/245-about-a-boy/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ]
+    }
+   }
+  }
+ }
+}

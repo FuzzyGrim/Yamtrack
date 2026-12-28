@@ -1,0 +1,489 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/movie/247?append_to_response=recommendations%2Cexternal_ids%2Ccredits%2Cwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/2EltoldCMsYmP2BXJVGiuNalEWv.jpg",
+  "belongs_to_collection": null,
+  "budget": 320000,
+  "genres": [
+   {
+    "id": 80,
+    "name": "Crime"
+   },
+   {
+    "id": 53,
+    "name": "Thriller"
+   },
+   {
+    "id": 18,
+    "name": "Drama"
+   }
+  ],
+  "homepage": "",
+  "id": 247,
+  "imdb_id": "tt0049406",
+  "origin_country": [
+   "US"
+  ],
+  "original_language": "en",
+  "original_title": "The Killing",
+  "overview": "Career criminal Johnny Clay recruits a sharpshooter, a crooked police officer, a bartender and a betting teller named George, among others, for one last job before he goes straight and gets married. But when George tells his restless wife about the scheme to steal millions from the racetrack where he works, she hatches a plot of her own.",
+  "popularity": 4.4847,
+  "poster_path": "/A6VzUPcADZGYdGHlVdWvpMNDF5d.jpg",
+  "production_companies": [
+   {
+    "id": 60,
+    "logo_path": "/4YldLvCWQL9VIAHQ2Fu3Ffkh9Si.png",
+    "name": "United Artists",
+    "origin_country": "US"
+   },
+   {
+    "id": 52795,
+    "logo_path": null,
+    "name": "Harris-Kubrick Productions",
+    "origin_country": "US"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "US",
+    "name": "United States"
+   }
+  ],
+  "release_date": "1956-06-06",
+  "revenue": 0,
+  "runtime": 85,
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   }
+  ],
+  "status": "Released",
+  "tagline": "In all its fury and violence...",
+  "title": "The Killing",
+  "video": false,
+  "vote_average": 7.648,
+  "vote_count": 1832,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/41D8Z0OXw3qCUhFxACBSMilGTIO.jpg",
+     "genre_ids": [
+      18,
+      53,
+      80
+     ],
+     "id": 13641,
+     "title": "The Air I Breathe",
+     "original_language": "en",
+     "original_title": "The Air I Breathe",
+     "overview": "A gambler’s bet spiraling into chaos, a gangster's prophetic visions, a pop star’s dark entanglement, a doctor’s desperate race against time to rescue his beloved... Four interconnected stories reveal life unfolding through four emotional pillars — joy, passion, grief, and love.",
+     "popularity": 3.0399,
+     "poster_path": "/hx89b5sinoXmkMNyK1PUgwjWQX4.jpg",
+     "release_date": "2007-02-07",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.326,
+     "vote_count": 432,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/p5rzxEZmzKc20ofvKbiMoerq8wc.jpg",
+     "genre_ids": [
+      18,
+      53,
+      80
+     ],
+     "id": 379,
+     "title": "Miller's Crossing",
+     "original_language": "en",
+     "original_title": "Miller's Crossing",
+     "overview": "Set in 1929, a political boss and his advisor have a parting of the ways when they both fall for the same woman.",
+     "popularity": 4.2515,
+     "poster_path": "/mbFUr8hTOzrBCgAekAVRiXYgj2H.jpg",
+     "release_date": "1990-09-21",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.45,
+     "vote_count": 1986,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/7QshsnWS3NIZp60qMgcYm1C6dxm.jpg",
+     "genre_ids": [
+      80,
+      18,
+      53
+     ],
+     "id": 1381273,
+     "title": "Paper Tiger",
+     "original_language": "en",
+     "original_title": "Paper Tiger",
+     "overview": "Two brothers become entangled in a scheme that turns out to be too good to be true. As they try to navigate their way through the dangerous world of the Russian mafia, family bonds begin to fray with life-altering consequences.",
+     "popularity": 41.086,
+     "poster_path": "/p6oLmq5KmuWY6uRXBQBL2q30jia.jpg",
+     "release_date": "2026-11-13",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.068,
+     "vote_count": 213,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/pMvTpyls1l3OEGKBvgRwKMT8a6O.jpg",
+     "genre_ids": [
+      18,
+      53,
+      80
+     ],
+     "id": 9303,
+     "title": "Bound",
+     "original_language": "en",
+     "original_title": "Bound",
+     "overview": "Corky, a tough female ex-convict working on an apartment renovation in a Chicago building, meets a couple living next door, Caesar, a paranoid mobster, and Violet, his seductive girlfriend, who is immediately attracted to her.",
+     "popularity": 7.6457,
+     "poster_path": "/9qAy6UWVw44dGrsyKrdEMt5qIUM.jpg",
+     "release_date": "1996-09-13",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.245,
+     "vote_count": 1209,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/qCsaZ2GoaCn5vmOUD9kCsyabr9o.jpg",
+     "genre_ids": [
+      18,
+      80
+     ],
+     "id": 97367,
+     "title": "The Place Beyond the Pines",
+     "original_language": "en",
+     "original_title": "The Place Beyond the Pines",
+     "overview": "A motorcycle stunt rider considers committing a crime in order to provide for his wife and child, an act that puts him on a collision course with a cop-turned-politician.",
+     "popularity": 6.4979,
+     "poster_path": "/vY5j2xQzMGWmxBuhQo0HfA4Lxqb.jpg",
+     "release_date": "2013-03-20",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.989,
+     "vote_count": 5467,
+     "media_type": "movie"
+    }
+   ],
+   "total_pages": 34,
+   "total_results": 675
+  },
+  "external_ids": {
+   "imdb_id": "tt0049406",
+   "wikidata_id": "Q592072",
+   "facebook_id": null,
+   "instagram_id": null,
+   "twitter_id": null
+  },
+  "credits": {
+   "cast": [
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3088,
+     "known_for_department": "Acting",
+     "name": "Sterling Hayden",
+     "original_name": "Sterling Hayden",
+     "popularity": 1.6431,
+     "profile_path": "/dCTe6BsGSp9QTcva2Pz4wbxxYMY.jpg",
+     "cast_id": 5,
+     "character": "Johnny Clay",
+     "credit_id": "52fe422cc3a36847f8009c9b",
+     "order": 0
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 3336,
+     "known_for_department": "Acting",
+     "name": "Coleen Gray",
+     "original_name": "Coleen Gray",
+     "popularity": 1.1356,
+     "profile_path": "/9DLWFJofnWiXlzIBVweDRRPed90.jpg",
+     "cast_id": 6,
+     "character": "Fay",
+     "credit_id": "52fe422cc3a36847f8009c9f",
+     "order": 1
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3337,
+     "known_for_department": "Acting",
+     "name": "Vince Edwards",
+     "original_name": "Vince Edwards",
+     "popularity": 1.1833,
+     "profile_path": "/goXXCXM1YFH0kiQ2Lw8TO0BudoI.jpg",
+     "cast_id": 7,
+     "character": "Val Cannon",
+     "credit_id": "52fe422cc3a36847f8009ca3",
+     "order": 2
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3338,
+     "known_for_department": "Acting",
+     "name": "Jay C. Flippen",
+     "original_name": "Jay C. Flippen",
+     "popularity": 1.1681,
+     "profile_path": "/rfIPu6mEFDiJSnDMDZXLJTU04xT.jpg",
+     "cast_id": 8,
+     "character": "Marvin Unger",
+     "credit_id": "52fe422cc3a36847f8009ca7",
+     "order": 3
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 2097,
+     "known_for_department": "Acting",
+     "name": "Ted de Corsia",
+     "original_name": "Ted de Corsia",
+     "popularity": 1.4082,
+     "profile_path": "/o3gh6BOXOjrRDXBND1mmeif9nlo.jpg",
+     "cast_id": 11,
+     "character": "Patrolman Randy Kennan",
+     "credit_id": "52fe422cc3a36847f8009cb3",
+     "order": 4
+    }
+   ],
+   "crew": []
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/movie/247-the-killing/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 7
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/6G2IByuOJt2neoOW2MfHdMFy8ch.png",
+       "provider_id": 63,
+       "provider_name": "Filmin",
+       "display_priority": 10
+      },
+      {
+       "logo_path": "/7jEI6TaNr6V9jZrd19NFnxQAGUt.png",
+       "provider_id": 257,
+       "provider_name": "fuboTV",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/8QQtE9qpTIBxTYdvKRcwHOYfklo.png",
+       "provider_id": 2141,
+       "provider_name": "MGM Plus Amazon Channel",
+       "display_priority": 69
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 7
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/movie/247-the-killing/watch?locale=GB",
+     "ads": [
+      {
+       "logo_path": "/bgJgtAcu1GZDvqUZq58xXXz2DCW.png",
+       "provider_id": 235,
+       "provider_name": "YouTube Free",
+       "display_priority": 164
+      }
+     ],
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/8QQtE9qpTIBxTYdvKRcwHOYfklo.png",
+       "provider_id": 2141,
+       "provider_name": "MGM Plus Amazon Channel",
+       "display_priority": 105
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/movie/247-the-killing/watch?locale=US",
+     "ads": [
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 332,
+       "provider_name": "Fandango at Home Free",
+       "display_priority": 46
+      },
+      {
+       "logo_path": "/bgJgtAcu1GZDvqUZq58xXXz2DCW.png",
+       "provider_id": 235,
+       "provider_name": "YouTube Free",
+       "display_priority": 102
+      }
+     ],
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/7jEI6TaNr6V9jZrd19NFnxQAGUt.png",
+       "provider_id": 257,
+       "provider_name": "fuboTV",
+       "display_priority": 15
+      },
+      {
+       "logo_path": "/8QQtE9qpTIBxTYdvKRcwHOYfklo.png",
+       "provider_id": 583,
+       "provider_name": "MGM+ Amazon Channel",
+       "display_priority": 20
+      },
+      {
+       "logo_path": "/ayl159JbbPi1VccsaNeLxkKTCgv.png",
+       "provider_id": 2383,
+       "provider_name": "Philo",
+       "display_priority": 24
+      },
+      {
+       "logo_path": "/74KcHWKZFq8wjycghHG3DWCJowu.png",
+       "provider_id": 636,
+       "provider_name": "MGM Plus Roku Premium Channel",
+       "display_priority": 39
+      },
+      {
+       "logo_path": "/8IZzPSbNeBX72X5Jb3iRUVbSnK7.png",
+       "provider_id": 2528,
+       "provider_name": "YouTube TV",
+       "display_priority": 45
+      },
+      {
+       "logo_path": "/8JAY4r4aYkdQ7RipeB4eyGve4aH.png",
+       "provider_id": 34,
+       "provider_name": "MGM Plus",
+       "display_priority": 56
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      }
+     ]
+    }
+   }
+  }
+ }
+}

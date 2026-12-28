@@ -1,0 +1,808 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/36529479380",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 36529479380,
+  "title": "Pluto",
+  "url": "https://www.mangaupdates.com/series/gs4piok/pluto",
+  "associated": [
+   {
+    "title": "Pluto ตามล่านักฆ่าแอนดรอยด์"
+   },
+   {
+    "title": "Pluto: Urasawa x Tezuka"
+   },
+   {
+    "title": "PLUTO冥王"
+   },
+   {
+    "title": "Плутон"
+   },
+   {
+    "title": "بلوتو"
+   },
+   {
+    "title": "प्लुटो - नाओकी उरासावा × ओसामु तेजुका"
+   },
+   {
+    "title": "プルートウ"
+   },
+   {
+    "title": "플루토"
+   }
+  ],
+  "description": "From Viz:  \nIn an ideal world where man and robots coexist, someone or something has destroyed the powerful Swiss robot Mont Blanc. Elsewhere a key figure in a robot rights group is murdered. The two incidents appear to be unrelated except for one very conspicuous clue - the bodies of both victims have been fashioned into some sort of bizarre collage complete with makeshift horns placed by the victims' heads. Interpol assigns robot detective Gesicht to this most strange and complex case - and he eventually discovers that he too, as one of the seven great robots of the world, is one of the targets.\n\nA remake of the *The Greatest Robot on Earth* arc from [Astro Boy](https://www.mangaupdates.com/series.html?id=65844543890). \n\nNote: Won the Tezuka Osamu Cultural Prize and the Excellence Prize at Japan Media Arts Festival in 2005, the Seiun Award for Best Comic, the Best Series at Italy's Lucca Comics Awards and the Prix Asie-ACBD in 2010 and the Intergenerational Award at the Angoulême International Comics Festival in 2011. Nominated for the Harvey Award in the Best American Edition of Foreign Material category and for Best Limited Series or Story Arc and Best U.S. Edition of International Material - Asia at the Eisner Awards and Urasawa was nominated for the Best Writer/Artist award for both Pluto and 20th Century Boys in 2010.",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i425031.jpg",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i425031.jpg"
+   },
+   "height": 225,
+   "width": 160
+  },
+  "type": "Manga",
+  "year": "2003",
+  "bayesian_rating": 8.65,
+  "rating_votes": 1284,
+  "genres": [
+   {
+    "genre": "Action"
+   },
+   {
+    "genre": "Drama"
+   },
+   {
+    "genre": "Mystery"
+   },
+   {
+    "genre": "Psychological"
+   },
+   {
+    "genre": "Sci-fi"
+   },
+   {
+    "genre": "Seinen"
+   },
+   {
+    "genre": "Tragedy"
+   }
+  ],
+  "categories": [
+   {
+    "series_id": 36529479380,
+    "category": "Adapted to Anime",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68735649884
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Adapted to Stage Play",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 67743880265
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Adult Protagonist",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 42696169499
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Alternative Future",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Android/s",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 42696169499
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Artificial Intelligence",
+    "votes": 14,
+    "votes_plus": 14,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Attempted Suicide",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Award-Winning Work",
+    "votes": 20,
+    "votes_plus": 21,
+    "votes_minus": 1,
+    "added_by": 49675064980
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Based on a Classic",
+    "votes": 29,
+    "votes_plus": 29,
+    "votes_minus": 0,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Character Growth",
+    "votes": 17,
+    "votes_plus": 18,
+    "votes_minus": 1,
+    "added_by": 70424420959
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Conspiracy/ies",
+    "votes": 29,
+    "votes_plus": 29,
+    "votes_minus": 0,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Crime/s",
+    "votes": 15,
+    "votes_plus": 15,
+    "votes_minus": 0,
+    "added_by": 64985117458
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Dark Ambience",
+    "votes": 6,
+    "votes_plus": 6,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Dark Past",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Death",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Death of Loved One/s",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Detective/s",
+    "votes": 19,
+    "votes_plus": 19,
+    "votes_minus": 0,
+    "added_by": 64985117458
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Europe",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Existential",
+    "votes": 14,
+    "votes_plus": 14,
+    "votes_minus": 0,
+    "added_by": 64985117458
+   },
+   {
+    "series_id": 36529479380,
+    "category": "False Memories",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 42696169499
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Flashback/s",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Future",
+    "votes": 6,
+    "votes_plus": 6,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Futuristic City",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 42696169499
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Futuristic Technology",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Germany",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Hidden Past",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Human-Nonhuman Friendship",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 8380938937
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Inventor/s",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Investigation",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 42696169499
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Japan",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 42696169499
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Male Author",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 1770072780
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Marriage",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Married Couple",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Middle-Aged Protagonist",
+    "votes": 6,
+    "votes_plus": 6,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Military Background",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Murder/s",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Nonhuman Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 42696169499
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Nonhuman/s",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 8380938937
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Observant Male Lead",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Older Male Lead",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Optimist/s",
+    "votes": 9,
+    "votes_plus": 10,
+    "votes_minus": 1,
+    "added_by": 64985117458
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Philosophical",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Police",
+    "votes": 17,
+    "votes_plus": 17,
+    "votes_minus": 0,
+    "added_by": 64985117458
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Police Investigation",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Politician/s",
+    "votes": 15,
+    "votes_plus": 15,
+    "votes_minus": 0,
+    "added_by": 64985117458
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Racism",
+    "votes": 11,
+    "votes_plus": 15,
+    "votes_minus": 4,
+    "added_by": 64985117458
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Realistic Art Style",
+    "votes": 6,
+    "votes_plus": 6,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Reflections on Human Existence",
+    "votes": 16,
+    "votes_plus": 16,
+    "votes_minus": 0,
+    "added_by": 53632714273
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Revenge",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Robot/s",
+    "votes": 33,
+    "votes_plus": 33,
+    "votes_minus": 0,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Scientist/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 42696169499
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Serial Killer/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Serious/Studious Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Smart Male Lead",
+    "votes": 14,
+    "votes_plus": 14,
+    "votes_minus": 0,
+    "added_by": 64985117458
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Social Commentary",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Social Hierarchy",
+    "votes": 9,
+    "votes_plus": 10,
+    "votes_minus": 1,
+    "added_by": 53632714273
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Strong Male Lead",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Terrorist/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "Violence",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "War/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 36529479380,
+    "category": "World Travel",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   }
+  ],
+  "latest_chapter": 65,
+  "forum_id": 21694485102,
+  "status": "8 Volumes (Complete)",
+  "licensed": true,
+  "completed": true,
+  "anime": {
+   "start": "Vol 1, Chap 1",
+   "end": "Vol 8, Chap 65"
+  },
+  "related_series": [
+   {
+    "relation_id": 103758,
+    "relation_type": "Alternate Version",
+    "related_series_id": 65844543890,
+    "related_series_name": "Tetsuwan Atom",
+    "related_series_url": "https://www.mangaupdates.com/series/u8y5382/tetsuwan-atom",
+    "triggered_by_relation_id": 103743
+   }
+  ],
+  "authors": [
+   {
+    "name": "NAGASAKI Takashi",
+    "author_id": 13508651501,
+    "url": "https://www.mangaupdates.com/author/67epa7h/nagasaki-takashi",
+    "type": "Author"
+   },
+   {
+    "name": "TEZUKA Osamu",
+    "author_id": 62946077196,
+    "url": "https://www.mangaupdates.com/author/sx0gw0c/tezuka-osamu",
+    "type": "Author"
+   },
+   {
+    "name": "URASAWA Naoki",
+    "author_id": 44744005507,
+    "url": "https://www.mangaupdates.com/author/kjzfblv/urasawa-naoki",
+    "type": "Author"
+   },
+   {
+    "name": "URASAWA Naoki",
+    "author_id": 44744005507,
+    "url": "https://www.mangaupdates.com/author/kjzfblv/urasawa-naoki",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388,
+    "url": "https://www.mangaupdates.com/publisher/rmcy4fo/shogakukan",
+    "type": "Original",
+    "notes": ""
+   },
+   {
+    "publisher_name": "Viz",
+    "publisher_id": 19696828225,
+    "url": "https://www.mangaupdates.com/publisher/91qzdxd/viz",
+    "type": "English",
+    "notes": "8 Volumes - Complete; print"
+   }
+  ],
+  "publications": [
+   {
+    "publication_name": "Big Comic Original",
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388
+   }
+  ],
+  "recommendations": [
+   {
+    "series_name": "Monster",
+    "series_url": "https://www.mangaupdates.com/series/x7a8kfp/monster",
+    "series_id": 72274276213,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i216517.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i216517.png"
+     },
+     "height": 229,
+     "width": 160
+    },
+    "weight": 104
+   },
+   {
+    "series_name": "20 Seiki Shounen",
+    "series_url": "https://www.mangaupdates.com/series/ktr1ti2/20-seiki-shounen",
+    "series_id": 45334600346,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i508562.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i508562.jpg"
+     },
+     "height": 400,
+     "width": 282
+    },
+    "weight": 71
+   },
+   {
+    "series_name": "Hagane no Renkinjutsushi",
+    "series_url": "https://www.mangaupdates.com/series/8q91xb4/hagane-no-renkinjutsushi",
+    "series_id": 19001585632,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i513279.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i513279.jpg"
+     },
+     "height": 400,
+     "width": 254
+    },
+    "weight": 53
+   },
+   {
+    "series_name": "Bokurano",
+    "series_url": "https://www.mangaupdates.com/series/a9q15my/bokurano",
+    "series_id": 22355742922,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i229327.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i229327.jpg"
+     },
+     "height": 228,
+     "width": 160
+    },
+    "weight": 48
+   },
+   {
+    "series_name": "Vampire Juujikai",
+    "series_url": "https://www.mangaupdates.com/series/3sukxlr/vampire-juujikai",
+    "series_id": 8274765087,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i540233.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i540233.jpg"
+     },
+     "height": 400,
+     "width": 254
+    },
+    "weight": 48
+   }
+  ],
+  "category_recommendations": [
+   {
+    "series_name": "Liu Yao: The Revitalization of Fuyao Sect (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/n35jtaz/liu-yao-the-revitalization-of-fuyao-sect-novel",
+    "series_id": 50256714779,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i266240.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i266240.jpg"
+     },
+     "height": 224,
+     "width": 160
+    },
+    "weight": 18841
+   },
+   {
+    "series_name": "The Powerful Eunuch (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/tsk6358/the-powerful-eunuch-novel",
+    "series_id": 64853617004,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i536517.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i536517.jpg"
+     },
+     "height": 400,
+     "width": 225
+    },
+    "weight": 18762
+   },
+   {
+    "series_name": "Kidou Senshi Gundam Gyakushuu no Char - Beltorchika Children",
+    "series_url": "https://www.mangaupdates.com/series/hpob6sg/kidou-senshi-gundam-gyakushuu-no-char-beltorchika-children",
+    "series_id": 38557786912,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i285082.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i285082.jpg"
+     },
+     "height": 227,
+     "width": 160
+    },
+    "weight": 18385
+   },
+   {
+    "series_name": "Psycho-Pass 3: First Inspector",
+    "series_url": "https://www.mangaupdates.com/series/tlp1l16/psycho-pass-3-first-inspector",
+    "series_id": 64438541754,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i419111.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i419111.jpg"
+     },
+     "height": 228,
+     "width": 160
+    },
+    "weight": 18111
+   },
+   {
+    "series_name": "The Defectives (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/psmvy47/the-defectives-novel",
+    "series_id": 56151053431,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i503241.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i503241.jpg"
+     },
+     "height": 400,
+     "width": 291
+    },
+    "weight": 18083
+   }
+  ],
+  "rank": {
+   "position": {
+    "week": 386,
+    "month": 567,
+    "three_months": 589,
+    "six_months": 715,
+    "year": 850
+   },
+   "old_position": {
+    "week": 493,
+    "month": 584,
+    "three_months": 574,
+    "six_months": 1051,
+    "year": 1238
+   },
+   "lists": {
+    "reading": 1008,
+    "wish": 1610,
+    "complete": 2648,
+    "unfinished": 80,
+    "custom": 461
+   }
+  },
+  "last_updated": {
+   "timestamp": 1789939970,
+   "as_rfc3339": "2026-09-20T14:32:50-07:00",
+   "as_string": "September 20th, 2026 2:32pm PDT"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}
