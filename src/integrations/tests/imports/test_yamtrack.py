@@ -739,6 +739,37 @@ class ImportYamtrackNewMode(TestCase):
         self.assertEqual(Episode.objects.count(), 0)
         self.assertEqual(Movie.objects.filter(user=self.user).count(), 1)
 
+    def test_metadata_of_existing_items_is_never_replaced(self):
+        """The title and image of an item are shared, so no mode replaces them."""
+        for source in (Sources.TMDB.value, Sources.MANUAL.value):
+            for mode in ("new", "overwrite", "invalid"):
+                with self.subTest(source=source, mode=mode):
+                    item, _ = Item.objects.get_or_create(
+                        media_id="shared-id",
+                        source=source,
+                        media_type=MediaTypes.MOVIE.value,
+                        defaults={
+                            "title": "Original",
+                            "image": "https://example.com/original.jpg",
+                        },
+                    )
+                    csv = self.HEADER + self.row(
+                        MediaTypes.MOVIE.value,
+                        "shared-id",
+                        source=source,
+                        title="Replaced",
+                        image="https://example.com/replaced.jpg",
+                        status=Status.PLANNING.value,
+                    )
+                    yamtrack.importer(BytesIO(csv.encode()), self.user, mode)
+
+                    item.refresh_from_db()
+                    self.assertEqual(item.title, "Original")
+                    self.assertEqual(item.image, "https://example.com/original.jpg")
+                    self.assertTrue(
+                        Movie.objects.filter(user=self.user, item=item).exists(),
+                    )
+
 
 class ImportYamtrackShowAdultTitles(TestCase):
     """Test the Yamtrack importer applies the adult titles preference."""

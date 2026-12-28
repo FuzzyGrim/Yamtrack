@@ -176,13 +176,9 @@ class YamtrackImporter:
         ):
             return
 
-        # "new" mode doesn't replace the metadata of existing items with the file's
-        get_item = (
-            app.models.Item.objects.get_or_create
-            if self.mode == "new"
-            else app.models.Item.objects.update_or_create
-        )
-        item, _created = get_item(
+        # Items are shared between users, so never replace the metadata of existing
+        # ones with the file's
+        item, _created = app.models.Item.objects.get_or_create(
             media_id=row["media_id"],
             source=row["source"],
             media_type=media_type,
