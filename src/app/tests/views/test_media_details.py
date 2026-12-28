@@ -219,6 +219,49 @@ class MediaDetailsViewTests(TestCase):
         self.assertNotIn("align-bottom blur", content)
 
     @patch("app.providers.services.get_media_metadata")
+    def test_untracked_season_card_shows_episode_count(self, mock_get_metadata):
+        """An untracked season card shows its episode count in the progress badge."""
+        mock_get_metadata.return_value = {
+            "title": "Test TV Show",
+            "media_id": "1668",
+            "source": Sources.TMDB.value,
+            "media_type": MediaTypes.TV.value,
+            "image": "http://example.com/image.jpg",
+            "related": {
+                "seasons": [
+                    {
+                        "media_id": "1668",
+                        "source": Sources.TMDB.value,
+                        "media_type": MediaTypes.SEASON.value,
+                        "title": "Test TV Show",
+                        "season_title": "Season 1",
+                        "season_number": 1,
+                        "image": "http://example.com/season.jpg",
+                        "max_progress": 24,
+                    },
+                ],
+            },
+        }
+
+        response = self.client.get(
+            reverse(
+                "media_details",
+                kwargs={
+                    "source": Sources.TMDB.value,
+                    "media_type": MediaTypes.TV.value,
+                    "media_id": "1668",
+                    "title": "test-tv-show",
+                },
+            ),
+        )
+
+        self.assertContains(
+            response,
+            '<span class="text-sm text-white">0 / 24</span>',
+            html=True,
+        )
+
+    @patch("app.providers.services.get_media_metadata")
     def test_media_details_refreshes_missing_item_image(self, mock_get_metadata):
         """Item.image is updated when missing and live metadata has one."""
         live_image = "http://example.com/fresh.jpg"
