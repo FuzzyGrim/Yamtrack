@@ -1,0 +1,1565 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://api.mangaupdates.com/v1/series/search",
+  "body": "{\"exclude_genre\": [\"Adult\", \"Hentai\", \"Doujinshi\"], \"page\": 1, \"perpage\": 30, \"search\": \"One Piece\", \"stype\": \"title\"}"
+ },
+ "status": 200,
+ "body": {
+  "total_hits": 5190,
+  "page": 1,
+  "per_page": 30,
+  "results": [
+   {
+    "record": {
+     "series_id": 55099564912,
+     "title": "One Piece",
+     "url": "https://www.mangaupdates.com/series/pb8uwds/one-piece",
+     "description": "From Viz:  \nAs a child, Monkey D. Luffy was inspired to become a pirate by listening to the tales of \"Red-Haired\" Shanks. But his life changed when Luffy accidentally ate the Gum-Gum Devil Fruit and gained the power to stretch like rubber at the cost of never being able to swim again. Years later, still vowing to become the king of the pirates, Luffy sets out on his adventure one guy alone in a rowboat, in search of the legendary \"One Piece,\" said to be the greatest treasure in the world.\n\nThe best-selling manga in history and tied with Superman for the best-selling comics in history.\n\n**Official Japanese:**  \n[Jump Comics](https://www.shueisha.co.jp/books/items/contents.html?isbn=4-08-872509-3), [Jump Comics DIGITAL](https://www.s-manga.net/items/contents.html?jdcn=08872509872509315501), [Shonen Jump Plus](https://shonenjumpplus.com/episode/10833519556325021794), [Yangjiang+](https://ynjn.jp/comicList/1619), [Zebrack](https://zebrack-comic.shueisha.co.jp/title/59/volume/1716)\n\n**Official Translations:**  \nRead for FREE on Manga Plus ([English](https://mangaplus.shueisha.co.jp/titles/100020), [French](https://mangaplus.shueisha.co.jp/titles/700005), [German](https://mangaplus.shueisha.co.jp/titles/800001), [Indonesian](https://mangaplus.shueisha.co.jp/titles/100140), [Portugese](https://mangaplus.shueisha.co.jp/titles/100149), [Spanish](https://mangaplus.shueisha.co.jp/titles/200016), [Thai](https://mangaplus.shueisha.co.jp/titles/100079), [Vietnamese](https://mangaplus.shueisha.co.jp/titles/1000001))     \n\n[English](https://www.viz.com/manga-books/one-piece/series/5/section/62123/more), [French](https://www.ono.live/manga/one-piece-chapitres), Korean ([Kakao Page](https://page.kakao.com/content/46347471), [Manyeo Comics](https://www.mcomics.co.kr/cartoon/9688?from=cartoon), [MrBlue](https://www.mrblue.com/comic/dcwcm_0121), [Naver Series](https://series.naver.com/comic/detail.series?productNo=2549781), [RIDI](https://ridibooks.com/books/1019015746))\n\nNote: Nominated for the Tezuka Osamu Cultural Prize from 2000 to 2002. Won the Sondermann audience award at the Frankfurt Book Fair Comics Centre in 2005, 2008 and 2009. Won the 41st Japan Cartoonists Association Award Grand Prize alongside [Neko Darake](https://www.mangaupdates.com/series.html?id=48911469395) in 2012. Received the Kumamoto Prefecture Honorary Prize in 2018",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i543411.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i543411.jpg"
+      },
+      "height": 400,
+      "width": 256
+     },
+     "type": "Manga",
+     "year": "1997",
+     "bayesian_rating": 8.89,
+     "rating_votes": 5372,
+     "genres": [
+      {
+       "genre": "Action"
+      },
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1795481268,
+      "as_rfc3339": "2026-11-23T16:47:48-08:00",
+      "as_string": "November 23rd, 2026 4:47pm PST"
+     }
+    },
+    "hit_title": "One Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 34866131632,
+     "title": "Odekake One Piece",
+     "url": "https://www.mangaupdates.com/series/g0me7cg/odekake-one-piece",
+     "description": "",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i239965.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i239965.jpg"
+      },
+      "height": 102,
+      "width": 160
+     },
+     "type": "Manga",
+     "year": "2015",
+     "bayesian_rating": null,
+     "rating_votes": 0,
+     "genres": [
+      {
+       "genre": "Seinen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1467061452,
+      "as_rfc3339": "2016-06-27T14:04:12-07:00",
+      "as_string": "June 27th, 2016 2:04pm PDT"
+     }
+    },
+    "hit_title": "Odekake One Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 49512032547,
+     "title": "One Piece Party",
+     "url": "https://www.mangaupdates.com/series/mqu6otf/one-piece-party",
+     "description": "Spin-off of One Piece, which takes place post-timeskip, showing the cast in SD/chibi form and features their hilarious antics around various islands while out in the sea.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i335811.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i335811.jpg"
+      },
+      "height": 250,
+      "width": 158
+     },
+     "type": "Manga",
+     "year": "2014",
+     "bayesian_rating": 6.31,
+     "rating_votes": 26,
+     "genres": [
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1691731724,
+      "as_rfc3339": "2023-08-10T22:28:44-07:00",
+      "as_string": "August 10th, 2023 10:28pm PDT"
+     }
+    },
+    "hit_title": "One Piece Party",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 77556276839,
+     "title": "Koisuru One Piece",
+     "url": "https://www.mangaupdates.com/series/zmn067b/koisuru-one-piece",
+     "description": "The premise of this gag manga is about three high school students: a young male student, his girlfriend and a third wheel who is a One Piece fanatic. Their names are similar to the Straw Hat Pirates and the group form a fan club dedicated to One Piece.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i523110.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i523110.jpg"
+      },
+      "height": 400,
+      "width": 254
+     },
+     "type": "Manga",
+     "year": "2018",
+     "bayesian_rating": 6.21,
+     "rating_votes": 6,
+     "genres": [
+      {
+       "genre": "Action"
+      },
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Romance"
+      },
+      {
+       "genre": "Shounen"
+      },
+      {
+       "genre": "Slice of Life"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1788972732,
+      "as_rfc3339": "2026-09-09T09:52:12-07:00",
+      "as_string": "September 9th, 2026 9:52am PDT"
+     }
+    },
+    "hit_title": "Koisuru One Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 15967490973,
+     "title": "One Piece Gakuen",
+     "url": "https://www.mangaupdates.com/series/7c2mqvx/one-piece-gakuen",
+     "description": "Koby is a teenager who has recently transferred to the New World Academy. Fed up with his former upperclassman Alvida's dealings, Koby is willing to make one hundred friends at his new school. It is not long until he meets a boy made of rubber named Monkey D. Luffy, with whom he becomes inseparable in a matter of minutes.\n\nUnder the guidance of their apathetic teacher, Koby and Luffy are bound to have eventful lives and interact with their eccentric classmates. During their everyday adventures at the academy, they face the seven most powerful students in the school, the Shichibukai, and defy the rules imposed by the student council headed by the teachers' lackey, Rob Lucci.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i530463.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i530463.jpg"
+      },
+      "height": 400,
+      "width": 254
+     },
+     "type": "Manga",
+     "year": "2019",
+     "bayesian_rating": 6.13,
+     "rating_votes": 9,
+     "genres": [
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "School Life"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1789403323,
+      "as_rfc3339": "2026-09-14T09:28:43-07:00",
+      "as_string": "September 14th, 2026 9:28am PDT"
+     }
+    },
+    "hit_title": "One Piece Gakuen",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 48642213704,
+     "title": "Boku no One Piece",
+     "url": "https://www.mangaupdates.com/series/mcgbgaw/boku-no-one-piece",
+     "description": "*Boku no One Piece* begins with the main character, Hitoshi Hitotonoya, dressed in a beautiful dress on his way to the funeral of a certain person. He proudly wears women's clothing, but behind it all is his friend from college, Masato Sawara... This work depicts the story of a man who is troubled by his gender and a man who shines a light on it.\n\n(Source: Comic Natalie, translated via DeepL)",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i395828.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i395828.jpg"
+      },
+      "height": 227,
+      "width": 160
+     },
+     "type": "Manga",
+     "year": "2017",
+     "bayesian_rating": 6.36,
+     "rating_votes": 1,
+     "genres": [
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Gender Bender"
+      },
+      {
+       "genre": "Shoujo"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1662764114,
+      "as_rfc3339": "2022-09-09T15:55:14-07:00",
+      "as_string": "September 9th, 2022 3:55pm PDT"
+     }
+    },
+    "hit_title": "Boku no One Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 51801206166,
+     "title": "Kenkoukotsu to One Piece",
+     "url": "https://www.mangaupdates.com/series/nsp3mhi/kenkoukotsu-to-one-piece",
+     "description": "He wants to see those innocent eyes fill with desire. He wants to be handled roughly by those young hands. He wants to get intimate... though he knows he has no right to wish for anything like that. Mr. Futaba is a crossdresser who loves things that are cute and pretty. Because of this secret, he's given up on looking for glorious relationships, believing that he has no right to be happy and has been living quietly as a teacher of classic literature. But Hikaru, a handsome high school student he teaches who is exactly his type, seems interested in him... A little dark and with a lot of tenderness, this is a story about love and life featuring a high school boy who's gone from a good little Samaritan to a radiant Prince Charming and an introverted teacher who likes to dress like a woman.\n\n[English release on Renta](https://www.ebookrenta.com/renta/sc/frm/item/141786/)",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i521388.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i521388.jpg"
+      },
+      "height": 400,
+      "width": 281
+     },
+     "type": "Manga",
+     "year": "2019",
+     "bayesian_rating": 6.5,
+     "rating_votes": 6,
+     "genres": [
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Gender Bender"
+      },
+      {
+       "genre": "Yaoi"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1775623320,
+      "as_rfc3339": "2026-04-07T21:42:00-07:00",
+      "as_string": "April 7th, 2026 9:42pm PDT"
+     }
+    },
+    "hit_title": "Kenkoukotsu to One Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 4449274402,
+     "title": "Noroi no one piece",
+     "url": "https://www.mangaupdates.com/series/21kze3m/noroi-no-one-piece",
+     "description": "IT WILL GET OVER YOUR SKIN!\n\n\"I want to be pretty. I want to be pretty. I want to be pretty... I want to wear nice clothes and be more beautiful than anyone else... If I do, he'll turn around and look at me! He'll turn around, because I'm pretty!\"\n\n3 horror stories about girls who face strange fates after wearing a mysterious beautiful dress. 4 more stories were published in Nemuki+ through 2021-2022. The sequel about adults has 6 chapters.\n\nIt was adapted into an OVA.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i481575.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i481575.jpg"
+      },
+      "height": 400,
+      "width": 281
+     },
+     "type": "Manga",
+     "year": "1993",
+     "bayesian_rating": null,
+     "rating_votes": 0,
+     "genres": [
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Horror"
+      },
+      {
+       "genre": "Mystery"
+      },
+      {
+       "genre": "School Life"
+      },
+      {
+       "genre": "Shoujo"
+      },
+      {
+       "genre": "Slice of Life"
+      },
+      {
+       "genre": "Supernatural"
+      },
+      {
+       "genre": "Tragedy"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1797741316,
+      "as_rfc3339": "2026-12-19T20:35:16-08:00",
+      "as_string": "December 19th, 2026 8:35pm PST"
+     }
+    },
+    "hit_title": "Noroi no one piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 66041204484,
+     "title": "One Piece Color Walk",
+     "url": "https://www.mangaupdates.com/series/uc787ic/one-piece-color-walk",
+     "description": "From Viz:  \nThis first volume covers the early parts of the series from the East Blue arc where the main characters of the Straw Hat pirates first meet, to the Skypiea arc where Luffy and friends face their greatest adventures yet.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i424342.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i424342.jpg"
+      },
+      "height": 213,
+      "width": 160
+     },
+     "type": "Artbook",
+     "year": "2001",
+     "bayesian_rating": 6.33,
+     "rating_votes": 3,
+     "genres": [
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Fantasy"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1727984686,
+      "as_rfc3339": "2024-10-03T12:44:46-07:00",
+      "as_string": "October 3rd, 2024 12:44pm PDT"
+     }
+    },
+    "hit_title": "One Piece Color Walk",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 42064105448,
+     "title": "One Piece Film: Gold",
+     "url": "https://www.mangaupdates.com/series/jbnvrhk/one-piece-film-gold",
+     "description": "Made out of full-color illustrated stills from the 2016 film.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i265501.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i265501.jpg"
+      },
+      "height": 250,
+      "width": 158
+     },
+     "type": "Manga",
+     "year": "2017",
+     "bayesian_rating": 6.08,
+     "rating_votes": 4,
+     "genres": [
+      {
+       "genre": "Action"
+      },
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1699823372,
+      "as_rfc3339": "2023-11-12T13:09:32-08:00",
+      "as_string": "November 12th, 2023 1:09pm PST"
+     }
+    },
+    "hit_title": "One Piece Film: Gold",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 29914497193,
+     "title": "One Piece (Databook)",
+     "url": "https://www.mangaupdates.com/series/dqqbhrd/one-piece-databook",
+     "description": "1) One Piece Red: Grand Characters - Collects Romance Dawn Version 1: The original one-shot that led to One Piece. There are 3 versions of Romance Dawn: This one was written first, the second version is featured in [Wanted!](https://www.mangaupdates.com/series.html?id=14853239448) and the last is the first chapter of [One Piece](https://www.mangaupdates.com/series.html?id=55099564912).\n\n2) One Piece Blue: Grand Data File  \n3) One Piece Yellow: Grand Elements   \n4) One Piece Green: Secret Pieces  \n5) One Piece Blue Deep: Characters World - Collects Chapter 0: The prequel to the movie One Piece: Strong World.\n\nContinued as: *Vivre Card - One Piece Visual Dictionary*",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i94630.png",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i94630.png"
+      },
+      "height": 247,
+      "width": 160
+     },
+     "type": "Artbook",
+     "year": "2002",
+     "bayesian_rating": 7.31,
+     "rating_votes": 45,
+     "genres": [
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1705862971,
+      "as_rfc3339": "2024-01-21T10:49:31-08:00",
+      "as_string": "January 21st, 2024 10:49am PST"
+     }
+    },
+    "hit_title": "One Piece (Databook)",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 46471835179,
+     "title": "One Piece Straw Hat Theater",
+     "url": "https://www.mangaupdates.com/series/lck4pij/one-piece-straw-hat-theater",
+     "description": "A series of 3-page omake strips. Their stories tend to parody other genres such as science fiction or fairy tales. Most were published as bonus content in the One Piece Complete Collection between the 2nd Log (2005) and the 20th Log (2012). All 13 chapters were digitally collected in 2020 as One Piece Straw Hat Grand Theater.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i423838.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i423838.jpg"
+      },
+      "height": 217,
+      "width": 160
+     },
+     "type": "Manga",
+     "year": "2005",
+     "bayesian_rating": 6.14,
+     "rating_votes": 4,
+     "genres": [
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1691107202,
+      "as_rfc3339": "2023-08-03T17:00:02-07:00",
+      "as_string": "August 3rd, 2023 5:00pm PDT"
+     }
+    },
+    "hit_title": "ONE PIECE 麦わら大劇場",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 6279374590,
+     "title": "Cross Epoch",
+     "url": "https://www.mangaupdates.com/series/2vuksfy/cross-epoch",
+     "description": "Cross Epoch is a one-shot Japanese manga collaboration by Akira Toriyama and Eiichiro Oda. It is a crossover between their respective manga Dragon Ball and One Piece.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i84956.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i84956.jpg"
+      },
+      "height": 234,
+      "width": 160
+     },
+     "type": "Manga",
+     "year": "2006",
+     "bayesian_rating": 6.2,
+     "rating_votes": 349,
+     "genres": [
+      {
+       "genre": "Action"
+      },
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1694058140,
+      "as_rfc3339": "2023-09-06T20:42:20-07:00",
+      "as_string": "September 6th, 2023 8:42pm PDT"
+     }
+    },
+    "hit_title": "Dragon Ball X One Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 74145780592,
+     "title": "Luff",
+     "url": "https://www.mangaupdates.com/series/y28hegg/luff",
+     "description": "Special Episode \"Luff\" is a three chapter \"what if\" storyline showing what would happen if Sabo had rescued Luffy and Ace at Marineford. It ran in the first three volumes of the official One Piece magazine.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i361131.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i361131.jpg"
+      },
+      "height": 179,
+      "width": 160
+     },
+     "type": "Manga",
+     "year": "2017",
+     "bayesian_rating": 6.07,
+     "rating_votes": 6,
+     "genres": [
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1658351255,
+      "as_rfc3339": "2022-07-20T14:07:35-07:00",
+      "as_string": "July 20th, 2022 2:07pm PDT"
+     }
+    },
+    "hit_title": "One Piece Special Episode \"Luff\"",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 50425009910,
+     "title": "One Piece Cover Comic Project",
+     "url": "https://www.mangaupdates.com/series/n5xqynq/one-piece-cover-comic-project",
+     "description": "One Piece's chapters redrawn by Shueisha's mangaka.\n\n1) Roronoa Zoro Falls Into the Sea, by Boichi (2019, Shuukan Shounen Jump)  \nBased on chapters 51 and 52.  \n2) Vivi's Adventure, by KOMI Naoshi (2021, Shuukan Shounen Jump)  \nBased on chapters 215 and 216.  \n3) Nami vs. Kalifa, by Boichi (2022, One Piece Magazine)  \nBased on chapters 410 to 412.\n\nNote: Chapters 1 and 3 are collected in [One Piece Episode A](https://www.mangaupdates.com/series.html?id=23499427437).",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i424340.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i424340.jpg"
+      },
+      "height": 233,
+      "width": 160
+     },
+     "type": "Manga",
+     "year": "2019",
+     "bayesian_rating": 6.33,
+     "rating_votes": 4,
+     "genres": [
+      {
+       "genre": "Action"
+      },
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1706036638,
+      "as_rfc3339": "2024-01-23T11:03:58-08:00",
+      "as_string": "January 23rd, 2024 11:03am PST"
+     }
+    },
+    "hit_title": "One Piece Cover Comic Project",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 23499427437,
+     "title": "One Piece Episode A",
+     "url": "https://www.mangaupdates.com/series/asmya99/one-piece-episode-a",
+     "description": "From Viz:  \nExperience the origin story of Fire Fist Ace, the legendary older brother of Straw Hat Luffy, in this exciting manga by renowned artist Boichi! Adventure along with Ace as he gathers a ragtag crew of like-minded buccaneers, including Masked Deuce, Mihal, Skull, and the wild Kotatsu, and forms the Spade Pirates. Witness the power of the Devil Fruit as it bestows Fire Fist’s fearsome punching power. Piratical feats abound as Ace and his Spade Pirates head toward the New World and the dreaded Captain Whitebeard.\n\nBased on both volumes of [One Piece novel A (Novel)](https://www.mangaupdates.com/series.html?id=19206830993). The manga has differences and omitted characters but features an original epilogue. \n\nIncluding Boichi´s one-shots from the [One Piece Cover Comic Project](https://www.mangaupdates.com/series.html?id=50425009910):  \n1) Roronoa Zoro Falls Into the Sea (Based on Chap 51-52)  \n2) Nami vs. Kalifa (Based on Chap 410-412)\n\n[Webcomic on Shonen Jump+](https://shonenjumpplus.com/episode/13933686331709463898)",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i392252.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i392252.jpg"
+      },
+      "height": 250,
+      "width": 159
+     },
+     "type": "Manga",
+     "year": "2020",
+     "bayesian_rating": 7.17,
+     "rating_votes": 43,
+     "genres": [
+      {
+       "genre": "Action"
+      },
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1778152973,
+      "as_rfc3339": "2026-05-07T04:22:53-07:00",
+      "as_string": "May 7th, 2026 4:22am PDT"
+     }
+    },
+    "hit_title": "One Piece Episode A",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 14853239448,
+     "title": "Wanted!",
+     "url": "https://www.mangaupdates.com/series/6tn8gwo/wanted",
+     "description": "From Viz:  \nSee another version of Luffy in the original short story that launched a legend. The creator of One Piece presents this unique collection of his earliest works. From Western to fantasy to ghost story, this special volume has it al. Including “Romance Dawn,” the one-shot that would become the international megahit One Piece.\n\nIncluded are:  \n1) Wanted!  \n2) God's Gift For The Future  \n3) Ikki Yako  \n4) Monsters   \nCanon to One Piece introducing Shimotsuki Ryuma.   \n5) Romance Dawn Version 2  \nThe second of two One Piece pilots.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i170229.png",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i170229.png"
+      },
+      "height": 244,
+      "width": 160
+     },
+     "type": "Manga",
+     "year": "1998",
+     "bayesian_rating": 7.21,
+     "rating_votes": 330,
+     "genres": [
+      {
+       "genre": "Action"
+      },
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Mystery"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1766907913,
+      "as_rfc3339": "2025-12-27T23:45:13-08:00",
+      "as_string": "December 27th, 2025 11:45pm PST"
+     }
+    },
+    "hit_title": "Wanted! Eiichiro Oda Before One Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 69465560784,
+     "title": "One Piece x Toriko",
+     "url": "https://www.mangaupdates.com/series/vwu01qo/one-piece-x-toriko",
+     "description": "A crossover between One Piece and Toriko.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i103492.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i103492.jpg"
+      },
+      "height": 233,
+      "width": 160
+     },
+     "type": "Manga",
+     "year": "2011",
+     "bayesian_rating": 7.01,
+     "rating_votes": 116,
+     "genres": [
+      {
+       "genre": "Action"
+      },
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1763722615,
+      "as_rfc3339": "2025-11-21T02:56:55-08:00",
+      "as_string": "November 21st, 2025 2:56am PST"
+     }
+    },
+    "hit_title": "One Piece x Toriko",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 60737708220,
+     "title": "Fischer's x One Piece",
+     "url": "https://www.mangaupdates.com/series/rwhnvlo/fischer-s-x-one-piece",
+     "description": "One Piece crossover with the YouTuber group Fischer's.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i495033.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i495033.jpg"
+      },
+      "height": 400,
+      "width": 254
+     },
+     "type": "Manga",
+     "year": "2018",
+     "bayesian_rating": 5.66,
+     "rating_votes": 7,
+     "genres": [
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1753181250,
+      "as_rfc3339": "2025-07-22T03:47:30-07:00",
+      "as_string": "July 22nd, 2025 3:47am PDT"
+     }
+    },
+    "hit_title": "Fischer's x One Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 29564439351,
+     "title": "One Piece Novel Heroines (Novel)",
+     "url": "https://www.mangaupdates.com/series/dkxwjef/one-piece-novel-heroines-novel",
+     "description": "From Viz:  \nGo behind the runway as style icon Nami stars in a life-changing fashion show, observe wise Robin as she helps to decipher an ancient tablet with Koala and Sabo, watch as solemn Princess Vivi receives a love letter from an unexpected admirer, and check out Ghost Princess Perona’s battle over the last bottle of wine with Zolo and Mihawk!",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i495510.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i495510.jpg"
+      },
+      "height": 400,
+      "width": 254
+     },
+     "type": "Novel",
+     "year": "2021",
+     "bayesian_rating": 0,
+     "rating_votes": 0,
+     "genres": [
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1783387154,
+      "as_rfc3339": "2026-07-06T18:19:14-07:00",
+      "as_string": "July 6th, 2026 6:19pm PDT"
+     }
+    },
+    "hit_title": "One Piece Novel Heroines (Novel)",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 19206830993,
+     "title": "One Piece novel A (Novel)",
+     "url": "https://www.mangaupdates.com/series/8tn91n5/one-piece-novel-a-novel",
+     "description": "From Viz:  \nWashed up on the shores of a deserted island at the edge of the East Blue Sea, two men from different backgrounds unite in their shared thirst for adventure. One of them, Portgaz D. Ace, will follow in his infamous father’s footsteps as the fearless captain of a pirate crew. The other, Masked Deuce, becomes the reluctant first member of Ace’s Spade Pirates. Survival is not enough for these seafaring buccaneers, as together they seek treasure, excitement, and a route to the New World.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i360367.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i360367.jpg"
+      },
+      "height": 250,
+      "width": 154
+     },
+     "type": "Novel",
+     "year": "2017",
+     "bayesian_rating": 6.18,
+     "rating_votes": 4,
+     "genres": [
+      {
+       "genre": "Action"
+      },
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1784536438,
+      "as_rfc3339": "2026-07-20T01:33:58-07:00",
+      "as_string": "July 20th, 2026 1:33am PDT"
+     }
+    },
+    "hit_title": "One Piece novel A (Novel)",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 10602649749,
+     "title": "One Piece novel Law (Novel)",
+     "url": "https://www.mangaupdates.com/series/4vcjkwl/one-piece-novel-law-novel",
+     "description": "From Viz:  \nFuture Warlord of the Sea and fierce ally of Luffy’s Straw Hat Crew, young Trafalgar Law says farewell to his savior Corazon and starts his career as a surgeon and buccaneer! Along the way he meets an eccentric inventor named Wolf, Bepo the talking polar bear, and the mischievous orphans Shachi and Penguin. Follow along as the Heart Pirates begin their adventures together in this exciting novelization of Law’s youth!\n\nVol 1: One Piece novel Law  \nVol 2: One Piece novel Law: The Hour of Kikoku",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i506347.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i506347.jpg"
+      },
+      "height": 400,
+      "width": 253
+     },
+     "type": "Novel",
+     "year": "2020",
+     "bayesian_rating": 0,
+     "rating_votes": 0,
+     "genres": [
+      {
+       "genre": "Action"
+      },
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1763038549,
+      "as_rfc3339": "2025-11-13T04:55:49-08:00",
+      "as_string": "November 13th, 2025 4:55am PST"
+     }
+    },
+    "hit_title": "One Piece novel Law (Novel)",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 3789664759,
+     "title": "Shokugeki no Sanji",
+     "url": "https://www.mangaupdates.com/series/1qo9o1j/shokugeki-no-sanji",
+     "description": "From the creators of Shokugeki no Soma, comes the  tales of  Sanji and his cooking adventures in the world of One Piece.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i391307.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i391307.jpg"
+      },
+      "height": 250,
+      "width": 159
+     },
+     "type": "Manga",
+     "year": "2018",
+     "bayesian_rating": 6.56,
+     "rating_votes": 70,
+     "genres": [
+      {
+       "genre": "Adventure"
+      },
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      },
+      {
+       "genre": "Slice of Life"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1763170941,
+      "as_rfc3339": "2025-11-14T17:42:21-08:00",
+      "as_string": "November 14th, 2025 5:42pm PST"
+     }
+    },
+    "hit_title": "One Piece: Shokugeki no Sanji",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 46219761913,
+     "title": "Chin Piece",
+     "url": "https://www.mangaupdates.com/series/l8e1wjd/chin-piece",
+     "description": "The manga's story centers on Chinpy, a boy who aspires to take up after Luffy, the protagonist of Eiichiro Oda's One Piece manga. Like Luffy, he is able to elongate \"a certain part\" of his body to fight.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i326921.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i326921.jpg"
+      },
+      "height": 250,
+      "width": 158
+     },
+     "type": "Manga",
+     "year": "2018",
+     "bayesian_rating": 6.15,
+     "rating_votes": 3,
+     "genres": [
+      {
+       "genre": "Comedy"
+      },
+      {
+       "genre": "Ecchi"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Shounen"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1658857165,
+      "as_rfc3339": "2022-07-26T10:39:25-07:00",
+      "as_string": "July 26th, 2022 10:39am PDT"
+     }
+    },
+    "hit_title": "Chin Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 74334033620,
+     "title": "Green Peace",
+     "url": "https://www.mangaupdates.com/series/y5ckbf8/green-peace",
+     "description": "From [Blissful Sin](http://www.mangaupdates.com/groups.html?id=1088):\n\nKosakabe Chihiro is enrolled as a first year in an agricultural high school. In this all boy’s school, Kosakabe treats his admirer, Kawana Ginji, like a slave. One day, Kawana suddenly steals Kosakabe’s first kiss! From then on, Kosakabe decides to skip morning duties. With a pale face, Kawana throws him into the storage room and then…! The real Kawana is actually…?",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i73460.png",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i73460.png"
+      },
+      "height": 230,
+      "width": 160
+     },
+     "type": "Manga",
+     "year": "2006",
+     "bayesian_rating": 7.32,
+     "rating_votes": 176,
+     "genres": [
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Romance"
+      },
+      {
+       "genre": "School Life"
+      },
+      {
+       "genre": "Yaoi"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1592975487,
+      "as_rfc3339": "2020-06-23T22:11:27-07:00",
+      "as_string": "June 23rd, 2020 10:11pm PDT"
+     }
+    },
+    "hit_title": "Green Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 2331936317,
+     "title": "Koma Hibiki",
+     "url": "https://www.mangaupdates.com/series/12kdhkt/koma-hibiki",
+     "description": "",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i363035.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i363035.jpg"
+      },
+      "height": 226,
+      "width": 160
+     },
+     "type": "Manga",
+     "year": "2014",
+     "bayesian_rating": 6.38,
+     "rating_votes": 2,
+     "genres": [
+      {
+       "genre": "School Life"
+      },
+      {
+       "genre": "Shounen"
+      },
+      {
+       "genre": "Sports"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1632198629,
+      "as_rfc3339": "2021-09-20T21:30:29-07:00",
+      "as_string": "September 20th, 2021 9:30pm PDT"
+     }
+    },
+    "hit_title": "Piece Echo",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 35878801851,
+     "title": "Lost Piece",
+     "url": "https://www.mangaupdates.com/series/ghdb8or/lost-piece",
+     "description": "Haruya is a university student who's eager to get a girlfriend and he is one of those so-called \"people who can see\". While he was looking for a part-time job for his summer holidays, he met Kyouji, a doctor who's very interested in ghosts. Then after a strange turn of events, Haruya started working at the clinic that Kyouji runs.\n\nTo Haruya, Kyouji gives off the aura of someone who can't be left alone and for some reason there's always the ghost of a small child near him. Haruya continued to work while having these strange feelings and just when he had started getting used to his work, a (ghost) lady who fell in love with Kyouji asked for his help to give him her love letter.\n\nWhile Haruya was giving the love letter to Kyouji, the latter misunderstood Haruya's intentions and he then got caught up in the misunderstanding and now, they're dating!?",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i355747.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i355747.jpg"
+      },
+      "height": 225,
+      "width": 160
+     },
+     "type": "Manga",
+     "year": "2020",
+     "bayesian_rating": null,
+     "rating_votes": 0,
+     "genres": [
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Romance"
+      },
+      {
+       "genre": "Slice of Life"
+      },
+      {
+       "genre": "Yaoi"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1752722386,
+      "as_rfc3339": "2025-07-16T20:19:46-07:00",
+      "as_string": "July 16th, 2025 8:19pm PDT"
+     }
+    },
+    "hit_title": "Lost Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 28374332795,
+     "title": "Missing Piece",
+     "url": "https://www.mangaupdates.com/series/d19cfaz/missing-piece",
+     "description": "Sawatari Ai is an insatiably curious high school student. One day, she notices that a boy named Akizuki Tooru has joined her class, but according to her friends, he's always been around! He was a childhood friend of hers, so why doesn't Ai remember him? But the weird thing is...Ai's memory lapse isn't the only weird thing. She's about to be faced with hyper psychic action!\n\nNote: Volume 2 only has one chapter that deals with the main story; the rest of the volume consists of unrelated oneshots.\n\nDusk Is Twittering (Tasogare wa Sasayaku) - Is a school story about a boy--who draws--that transfers to a new school for follow a girl he has a crush on.  Unfortunately for him, she already has a boyfriend.\n\nThe Sound of Melting (Tokeru Koe) - Is school life story about a girl that dislikes her own voice due to being compared to her mother, who is a singer.  Despite this, she loves to sing.  So, there is a boy the sends her slips of a love letter after her voice lessons based on her voice.\n\nMidsummer's Criminal (Natsu no Ran) - About an adult that tutors a 6th grader, who looks like an adult.",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i83942.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i83942.jpg"
+      },
+      "height": 250,
+      "width": 157
+     },
+     "type": "Manga",
+     "year": "1996",
+     "bayesian_rating": 6.66,
+     "rating_votes": 89,
+     "genres": [
+      {
+       "genre": "Drama"
+      },
+      {
+       "genre": "Fantasy"
+      },
+      {
+       "genre": "Mystery"
+      },
+      {
+       "genre": "Romance"
+      },
+      {
+       "genre": "School Life"
+      },
+      {
+       "genre": "Shoujo"
+      },
+      {
+       "genre": "Supernatural"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1337413025,
+      "as_rfc3339": "2012-05-19T00:37:05-07:00",
+      "as_string": "May 19th, 2012 12:37am PDT"
+     }
+    },
+    "hit_title": "Missing Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 45018290550,
+     "title": "Nakushita Piece",
+     "url": "https://www.mangaupdates.com/series/koiq7au/nakushita-piece",
+     "description": "",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i254992.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i254992.jpg"
+      },
+      "height": 233,
+      "width": 160
+     },
+     "type": "Manga",
+     "year": "1991",
+     "bayesian_rating": null,
+     "rating_votes": 0,
+     "genres": null,
+     "last_updated": {
+      "timestamp": 1581011640,
+      "as_rfc3339": "2020-02-06T09:54:00-08:00",
+      "as_string": "February 6th, 2020 9:54am PST"
+     }
+    },
+    "hit_title": "Nakushita Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   },
+   {
+    "record": {
+     "series_id": 46290595113,
+     "title": "Parabellum Piece",
+     "url": "https://www.mangaupdates.com/series/l9k83s9/parabellum-piece",
+     "description": "",
+     "image": {
+      "url": {
+       "original": "https://cdn.mangaupdates.com/image/i183017.jpg",
+       "thumb": "https://cdn.mangaupdates.com/image/thumb/i183017.jpg"
+      },
+      "height": 116,
+      "width": 160
+     },
+     "type": "Manga",
+     "year": "2014",
+     "bayesian_rating": null,
+     "rating_votes": 0,
+     "genres": [
+      {
+       "genre": "Yaoi"
+      }
+     ],
+     "last_updated": {
+      "timestamp": 1525483982,
+      "as_rfc3339": "2018-05-04T18:33:02-07:00",
+      "as_string": "May 4th, 2018 6:33pm PDT"
+     }
+    },
+    "hit_title": "Parabellum Piece",
+    "metadata": {
+     "user_list": {
+      "list_type": null,
+      "list_icon": null,
+      "status": {
+       "volume": null,
+       "chapter": null
+      }
+     },
+     "user_genre_highlights": []
+    }
+   }
+  ]
+ }
+}

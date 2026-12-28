@@ -1,0 +1,371 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://comicvine.gamespot.com/api/volumes/?field_list=id%2Cname%2Cimage%2Cstart_year%2Cpublisher&filter=publisher%3A31&format=json&limit=16",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "error": "OK",
+  "limit": 16,
+  "offset": 0,
+  "number_of_page_results": 16,
+  "number_of_total_results": 162835,
+  "status_code": 1,
+  "results": [
+   {
+    "id": 766,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/9116/880845-1.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/9116/880845-1.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/9116/880845-1.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/9116/880845-1.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/9116/880845-1.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/9116/880845-1.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/9116/880845-1.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/9116/880845-1.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/880845-1.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "Single Series",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-5/",
+     "id": 5,
+     "name": "United Feature Syndicate"
+    },
+    "start_year": "1938"
+   },
+   {
+    "id": 769,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/9116/1556940-38491.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/9116/1556940-38491.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/9116/1556940-38491.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/9116/1556940-38491.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/9116/1556940-38491.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/9116/1556940-38491.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/9116/1556940-38491.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/9116/1556940-38491.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1556940-38491.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "Jumbo Comics",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-8/",
+     "id": 8,
+     "name": "Fiction House"
+    },
+    "start_year": "1938"
+   },
+   {
+    "id": 771,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/4/59474-771-92469-1-movie-comics.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/59474-771-92469-1-movie-comics.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/4/59474-771-92469-1-movie-comics.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/4/59474-771-92469-1-movie-comics.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/4/59474-771-92469-1-movie-comics.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/4/59474-771-92469-1-movie-comics.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/4/59474-771-92469-1-movie-comics.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/4/59474-771-92469-1-movie-comics.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/4/59474-771-92469-1-movie-comics.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "Movie Comics",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10/",
+     "id": 10,
+     "name": "DC Comics"
+    },
+    "start_year": "1939"
+   },
+   {
+    "id": 773,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/3/38826/851086-01.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/3/38826/851086-01.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/3/38826/851086-01.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/3/38826/851086-01.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/3/38826/851086-01.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/3/38826/851086-01.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/3/38826/851086-01.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/3/38826/851086-01.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/3/38826/851086-01.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "Superman",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10/",
+     "id": 10,
+     "name": "DC Comics"
+    },
+    "start_year": "1939"
+   },
+   {
+    "id": 776,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/1/13923/778783-magiccomics0001.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/1/13923/778783-magiccomics0001.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/1/13923/778783-magiccomics0001.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/1/13923/778783-magiccomics0001.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/1/13923/778783-magiccomics0001.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/1/13923/778783-magiccomics0001.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/1/13923/778783-magiccomics0001.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/1/13923/778783-magiccomics0001.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/1/13923/778783-magiccomics0001.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "Magic Comics",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-14/",
+     "id": 14,
+     "name": "David McKay"
+    },
+    "start_year": "1939"
+   },
+   {
+    "id": 777,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/4/59543-777-92538-1-four-color.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/59543-777-92538-1-four-color.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/4/59543-777-92538-1-four-color.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/4/59543-777-92538-1-four-color.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/4/59543-777-92538-1-four-color.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/4/59543-777-92538-1-four-color.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/4/59543-777-92538-1-four-color.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/4/59543-777-92538-1-four-color.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/4/59543-777-92538-1-four-color.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "Four Color",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4/",
+     "id": 4,
+     "name": "Dell"
+    },
+    "start_year": "1939"
+   },
+   {
+    "id": 778,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/4/59563-778-92558-1-large-feature-comic.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/59563-778-92558-1-large-feature-comic.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/4/59563-778-92558-1-large-feature-comic.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/4/59563-778-92558-1-large-feature-comic.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/4/59563-778-92558-1-large-feature-comic.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/4/59563-778-92558-1-large-feature-comic.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/4/59563-778-92558-1-large-feature-comic.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/4/59563-778-92558-1-large-feature-comic.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/4/59563-778-92558-1-large-feature-comic.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "Large Feature Comic",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-4/",
+     "id": 4,
+     "name": "Dell"
+    },
+    "start_year": "1939"
+   },
+   {
+    "id": 794,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/9116/1557160-38.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/9116/1557160-38.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/9116/1557160-38.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/9116/1557160-38.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/9116/1557160-38.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/9116/1557160-38.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/9116/1557160-38.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/9116/1557160-38.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1557160-38.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "New Heroic Comics",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-22/",
+     "id": 22,
+     "name": "Eastern Color"
+    },
+    "start_year": "1946"
+   },
+   {
+    "id": 796,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/10/103530/3421824-2.png",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/10/103530/3421824-2.png",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/10/103530/3421824-2.png",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/10/103530/3421824-2.png",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/10/103530/3421824-2.png",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/10/103530/3421824-2.png",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/10/103530/3421824-2.png",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/10/103530/3421824-2.png",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/10/103530/3421824-2.png",
+     "image_tags": "All Images"
+    },
+    "name": "Batman",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-10/",
+     "id": 10,
+     "name": "DC Comics"
+    },
+    "start_year": "1940"
+   },
+   {
+    "id": 806,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/4/59648-806-92643-1-future-comics.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/59648-806-92643-1-future-comics.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/4/59648-806-92643-1-future-comics.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/4/59648-806-92643-1-future-comics.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/4/59648-806-92643-1-future-comics.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/4/59648-806-92643-1-future-comics.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/4/59648-806-92643-1-future-comics.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/4/59648-806-92643-1-future-comics.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/4/59648-806-92643-1-future-comics.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "Future Comics",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-14/",
+     "id": 14,
+     "name": "David McKay"
+    },
+    "start_year": "1940"
+   },
+   {
+    "id": 816,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/11114/111149159/4641116-1441336221-0.jpg.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/11114/111149159/4641116-1441336221-0.jpg.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/11114/111149159/4641116-1441336221-0.jpg.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/11114/111149159/4641116-1441336221-0.jpg.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/11114/111149159/4641116-1441336221-0.jpg.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/11114/111149159/4641116-1441336221-0.jpg.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/11114/111149159/4641116-1441336221-0.jpg.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/11114/111149159/4641116-1441336221-0.jpg.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/11114/111149159/4641116-1441336221-0.jpg.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "Planet Comics",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-8/",
+     "id": 8,
+     "name": "Fiction House"
+    },
+    "start_year": "1940"
+   },
+   {
+    "id": 832,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/229/251258-832-119476-1-human-torch-the.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/229/251258-832-119476-1-human-torch-the.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/229/251258-832-119476-1-human-torch-the.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/229/251258-832-119476-1-human-torch-the.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/229/251258-832-119476-1-human-torch-the.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/229/251258-832-119476-1-human-torch-the.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/229/251258-832-119476-1-human-torch-the.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/229/251258-832-119476-1-human-torch-the.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/229/251258-832-119476-1-human-torch-the.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "The Human Torch",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-31/",
+     "id": 31,
+     "name": "Marvel"
+    },
+    "start_year": "1940"
+   },
+   {
+    "id": 836,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/27783/702894-sm_1.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/27783/702894-sm_1.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/27783/702894-sm_1.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/27783/702894-sm_1.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/27783/702894-sm_1.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/27783/702894-sm_1.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/27783/702894-sm_1.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/27783/702894-sm_1.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/27783/702894-sm_1.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "Super-Mystery Comics",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-32/",
+     "id": 32,
+     "name": "Ace Magazines"
+    },
+    "start_year": "1940"
+   },
+   {
+    "id": 839,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/6/69951/3242408-38081.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/69951/3242408-38081.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/6/69951/3242408-38081.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/6/69951/3242408-38081.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/6/69951/3242408-38081.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/6/69951/3242408-38081.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/6/69951/3242408-38081.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/6/69951/3242408-38081.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/6/69951/3242408-38081.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "Master Comics",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-34/",
+     "id": 34,
+     "name": "Fawcett Publications"
+    },
+    "start_year": "1940"
+   },
+   {
+    "id": 843,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/0/9116/1618220-2.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/9116/1618220-2.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/0/9116/1618220-2.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/0/9116/1618220-2.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/0/9116/1618220-2.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/0/9116/1618220-2.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/0/9116/1618220-2.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/0/9116/1618220-2.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1618220-2.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "Whiz Comics",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-34/",
+     "id": 34,
+     "name": "Fawcett Publications"
+    },
+    "start_year": "1940"
+   },
+   {
+    "id": 874,
+    "image": {
+     "icon_url": "https://comicvine.gamespot.com/a/uploads/square_avatar/2/27783/789831-spark_1.jpg",
+     "medium_url": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/27783/789831-spark_1.jpg",
+     "screen_url": "https://comicvine.gamespot.com/a/uploads/screen_medium/2/27783/789831-spark_1.jpg",
+     "screen_large_url": "https://comicvine.gamespot.com/a/uploads/screen_kubrick/2/27783/789831-spark_1.jpg",
+     "small_url": "https://comicvine.gamespot.com/a/uploads/scale_small/2/27783/789831-spark_1.jpg",
+     "super_url": "https://comicvine.gamespot.com/a/uploads/scale_large/2/27783/789831-spark_1.jpg",
+     "thumb_url": "https://comicvine.gamespot.com/a/uploads/scale_avatar/2/27783/789831-spark_1.jpg",
+     "tiny_url": "https://comicvine.gamespot.com/a/uploads/square_mini/2/27783/789831-spark_1.jpg",
+     "original_url": "https://comicvine.gamespot.com/a/uploads/original/2/27783/789831-spark_1.jpg",
+     "image_tags": "All Images"
+    },
+    "name": "Sparkler Comics",
+    "publisher": {
+     "api_detail_url": "https://comicvine.gamespot.com/api/publisher/4010-5/",
+     "id": 5,
+     "name": "United Feature Syndicate"
+    },
+    "start_year": "1941"
+   }
+  ],
+  "version": "1.0"
+ }
+}

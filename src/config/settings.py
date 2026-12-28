@@ -166,6 +166,7 @@ MIDDLEWARE = [
     "simple_history.middleware.HistoryRequestMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "app.middleware.ProviderAPIErrorMiddleware",
+    "api.middleware.ApiEnabledMiddleware",
     # Convert HTML 404s for API requests into JSON responses
     "api.middleware.ApiJsonErrorMiddleware",
 ]
@@ -388,6 +389,8 @@ VERSION = config("VERSION", default="dev")
 
 ADMIN_ENABLED = config("ADMIN_ENABLED", default=False, cast=bool)
 
+API_ENABLED = config("API_ENABLED", default=False, cast=bool)
+
 TRACK_TIME = config("TRACK_TIME", default=True, cast=bool)
 
 SPECTACULAR_ENABLE_SERVE = config(
@@ -536,7 +539,7 @@ TRAKT_API = config(
     "TRAKT_API",
     default=secret(
         "TRAKT_API_FILE",
-        "b4d9702b11cfaddf5e863001f68ce9d4394b678926e8a3f64d47bf69a55dd0fe",
+        "",
     ),
 )
 

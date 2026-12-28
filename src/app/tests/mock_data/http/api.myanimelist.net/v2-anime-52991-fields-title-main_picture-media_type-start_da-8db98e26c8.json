@@ -1,0 +1,224 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.myanimelist.net/v2/anime/52991?fields=title%2Cmain_picture%2Cmedia_type%2Cstart_date%2Cend_date%2Csynopsis%2Cstatus%2Cgenres%2Cmean%2Cnum_scoring_users%2Crecommendations%2Cnum_episodes%2Caverage_episode_duration%2Cstudios%2Cstart_season%2Cbroadcast%2Csource%2Crelated_anime",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "id": 52991,
+  "title": "Sousou no Frieren",
+  "main_picture": {
+   "medium": "https://cdn.myanimelist.net/images/anime/1015/138006.jpg",
+   "large": "https://cdn.myanimelist.net/images/anime/1015/138006l.jpg"
+  },
+  "media_type": "tv",
+  "start_date": "2023-09-29",
+  "end_date": "2024-03-22",
+  "synopsis": "During their decade-long quest to defeat the Demon King, the members of the hero's party—Himmel himself, the priest Heiter, the dwarf warrior Eisen, and the elven mage Frieren—forge bonds through adventures and battles, creating unforgettable precious memories for most of them.\n\nHowever, the time that Frieren spends with her comrades is equivalent to merely a fraction of her life, which has lasted over a thousand years. When the party disbands after their victory, Frieren casually returns to her \"usual\" routine of collecting spells across the continent. Due to her different sense of time, she seemingly holds no strong feelings toward the experiences she went through.\n\nAs the years pass, Frieren gradually realizes how her days in the hero's party truly impacted her. Witnessing the deaths of two of her former companions, Frieren begins to regret having taken their presence for granted; she vows to better understand humans and create real personal connections. Although the story of that once memorable journey has long ended, a new tale is about to begin.\n\n[Written by MAL Rewrite]",
+  "status": "finished_airing",
+  "genres": [
+   {
+    "id": 2,
+    "name": "Adventure"
+   },
+   {
+    "id": 46,
+    "name": "Award Winning"
+   },
+   {
+    "id": 8,
+    "name": "Drama"
+   },
+   {
+    "id": 10,
+    "name": "Fantasy"
+   },
+   {
+    "id": 27,
+    "name": "Shounen"
+   }
+  ],
+  "mean": 9.24,
+  "num_scoring_users": 964199,
+  "recommendations": [
+   {
+    "node": {
+     "id": 33352,
+     "title": "Violet Evergarden",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1795/95088.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/1795/95088l.webp"
+     }
+    },
+    "num_recommendations": 31
+   },
+   {
+    "node": {
+     "id": 41025,
+     "title": "Fumetsu no Anata e",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1880/118484.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1880/118484l.jpg"
+     }
+    },
+    "num_recommendations": 20
+   },
+   {
+    "node": {
+     "id": 35851,
+     "title": "Sayonara no Asa ni Yakusoku no Hana wo Kazarou",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/11/89556.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/11/89556l.webp"
+     }
+    },
+    "num_recommendations": 15
+   },
+   {
+    "node": {
+     "id": 52701,
+     "title": "Dungeon Meshi",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1711/142478.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1711/142478l.jpg"
+     }
+    },
+    "num_recommendations": 14
+   },
+   {
+    "node": {
+     "id": 40571,
+     "title": "Majo no Tabitabi",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1802/108501.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1802/108501l.jpg"
+     }
+    },
+    "num_recommendations": 12
+   },
+   {
+    "node": {
+     "id": 39535,
+     "title": "Mushoku Tensei: Isekai Ittara Honki Dasu",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1530/117776.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1530/117776l.jpg"
+     }
+    },
+    "num_recommendations": 10
+   },
+   {
+    "node": {
+     "id": 457,
+     "title": "Mushishi",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/2/73862.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/2/73862l.webp"
+     }
+    },
+    "num_recommendations": 9
+   },
+   {
+    "node": {
+     "id": 486,
+     "title": "Kino no Tabi: The Beautiful World",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1763/95397.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1763/95397l.jpg"
+     }
+    },
+    "num_recommendations": 9
+   },
+   {
+    "node": {
+     "id": 2966,
+     "title": "Ookami to Koushinryou",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/5/59401.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/5/59401l.jpg"
+     }
+    },
+    "num_recommendations": 7
+   },
+   {
+    "node": {
+     "id": 59459,
+     "title": "Silent Witch: Chinmoku no Majo no Kakushigoto",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1669/149732.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/1669/149732l.webp"
+     }
+    },
+    "num_recommendations": 6
+   }
+  ],
+  "num_episodes": 28,
+  "average_episode_duration": 1470,
+  "studios": [
+   {
+    "id": 11,
+    "name": "Madhouse"
+   }
+  ],
+  "start_season": {
+   "year": 2023,
+   "season": "fall"
+  },
+  "broadcast": {
+   "day_of_the_week": "friday",
+   "start_time": "23:00"
+  },
+  "source": "manga",
+  "related_anime": [
+   {
+    "node": {
+     "id": 56805,
+     "title": "Yuusha",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1947/138863.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1947/138863l.jpg"
+     }
+    },
+    "relation_type": "other",
+    "relation_type_formatted": "Other"
+   },
+   {
+    "node": {
+     "id": 56885,
+     "title": "Sousou no Frieren: ●● no Mahou",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1045/150038.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1045/150038l.jpg"
+     }
+    },
+    "relation_type": "side_story",
+    "relation_type_formatted": "Side story"
+   },
+   {
+    "node": {
+     "id": 58313,
+     "title": "Haru (2024)",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1434/142159.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1434/142159l.jpg"
+     }
+    },
+    "relation_type": "other",
+    "relation_type_formatted": "Other"
+   },
+   {
+    "node": {
+     "id": 59978,
+     "title": "Sousou no Frieren 2nd Season",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1921/154528.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/1921/154528l.webp"
+     }
+    },
+    "relation_type": "sequel",
+    "relation_type_formatted": "Sequel"
+   }
+  ]
+ }
+}

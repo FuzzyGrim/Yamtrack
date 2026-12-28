@@ -1,0 +1,176 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.myanimelist.net/v2/manga/1?fields=title%2Cmain_picture%2Cmedia_type%2Cstart_date%2Cend_date%2Csynopsis%2Cstatus%2Cgenres%2Cmean%2Cnum_scoring_users%2Crecommendations%2Cnum_chapters%2Crelated_manga%2Crecommendations",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "id": 1,
+  "title": "Monster",
+  "main_picture": {
+   "medium": "https://cdn.myanimelist.net/images/manga/3/258224.jpg",
+   "large": "https://cdn.myanimelist.net/images/manga/3/258224l.jpg"
+  },
+  "media_type": "manga",
+  "start_date": "1994-12-05",
+  "end_date": "2001-12-20",
+  "synopsis": "Kenzou Tenma, a renowned Japanese neurosurgeon working in post-war Germany, faces a difficult choice: to operate on Johan Liebert, an orphan boy on the verge of death, or on the mayor of Düsseldorf. In the end, Tenma decides to gamble his reputation by saving Johan, effectively leaving the mayor for dead.\n\nAs a consequence of his actions, hospital director Heinemann strips Tenma of his position, and Heinemann's daughter Eva breaks off their engagement. Disgraced and shunned by his colleagues, Tenma loses all hope of a successful career—that is, until the mysterious killing of Heinemann gives him another chance.\n\nNine years later, Tenma is the head of the surgical department and close to becoming the director himself. Although all seems well for him at first, he soon becomes entangled in a chain of gruesome murders that have taken place throughout Germany. The culprit is a monster—the same one that Tenma saved on that fateful day nine years ago.\n\n[Written by MAL Rewrite]",
+  "status": "finished",
+  "genres": [
+   {
+    "id": 50,
+    "name": "Adult Cast"
+   },
+   {
+    "id": 46,
+    "name": "Award Winning"
+   },
+   {
+    "id": 8,
+    "name": "Drama"
+   },
+   {
+    "id": 7,
+    "name": "Mystery"
+   },
+   {
+    "id": 40,
+    "name": "Psychological"
+   },
+   {
+    "id": 41,
+    "name": "Seinen"
+   }
+  ],
+  "mean": 9.16,
+  "num_scoring_users": 120843,
+  "recommendations": [
+   {
+    "node": {
+     "id": 3,
+     "title": "20th Century Boys",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/5/260006.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/5/260006l.jpg"
+     }
+    },
+    "num_recommendations": 13
+   },
+   {
+    "node": {
+     "id": 21,
+     "title": "Death Note",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/1/258245.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/1/258245l.jpg"
+     }
+    },
+    "num_recommendations": 12
+   },
+   {
+    "node": {
+     "id": 745,
+     "title": "Pluto",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/1/264496.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/1/264496l.jpg"
+     }
+    },
+    "num_recommendations": 9
+   },
+   {
+    "node": {
+     "id": 11054,
+     "title": "Billy Bat",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/3/181197.webp",
+      "large": "https://cdn.myanimelist.net/images/manga/3/181197l.webp"
+     }
+    },
+    "num_recommendations": 6
+   },
+   {
+    "node": {
+     "id": 1695,
+     "title": "Adolf ni Tsugu",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/2/258872.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/2/258872l.jpg"
+     }
+    },
+    "num_recommendations": 5
+   },
+   {
+    "node": {
+     "id": 111213,
+     "title": "Bastard",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/1/205549.webp",
+      "large": "https://cdn.myanimelist.net/images/manga/1/205549l.webp"
+     }
+    },
+    "num_recommendations": 4
+   },
+   {
+    "node": {
+     "id": 1677,
+     "title": "MW",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/1/176646.webp",
+      "large": "https://cdn.myanimelist.net/images/manga/1/176646l.webp"
+     }
+    },
+    "num_recommendations": 4
+   },
+   {
+    "node": {
+     "id": 344,
+     "title": "ES: Eternal Sabbath",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/2/174740.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/2/174740l.jpg"
+     }
+    },
+    "num_recommendations": 3
+   },
+   {
+    "node": {
+     "id": 1929,
+     "title": "Loose Senki: Old Boy",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/1/179835.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/1/179835l.jpg"
+     }
+    },
+    "num_recommendations": 3
+   },
+   {
+    "node": {
+     "id": 936,
+     "title": "Homunculus",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/1/318.webp",
+      "large": "https://cdn.myanimelist.net/images/manga/1/318l.webp"
+     }
+    },
+    "num_recommendations": 2
+   }
+  ],
+  "num_chapters": 162,
+  "related_manga": [
+   {
+    "node": {
+     "id": 10968,
+     "title": "Mou Hitotsu no Monster: The Investigative Report",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/manga/3/14776.jpg",
+      "large": "https://cdn.myanimelist.net/images/manga/3/14776l.jpg"
+     }
+    },
+    "relation_type": "side_story",
+    "relation_type_formatted": "Side story"
+   }
+  ]
+ }
+}

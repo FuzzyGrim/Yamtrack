@@ -1,0 +1,428 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/77011590548",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 77011590548,
+  "title": "Mou Hitotsu no Monster: The Investigative Report (Novel)",
+  "url": "https://www.mangaupdates.com/series/zdmpnkk/mou-hitotsu-no-monster-the-investigative-report-novel",
+  "associated": [
+   {
+    "title": "Another Monster: The Investigative Report (Novel)"
+   },
+   {
+    "title": "अर्को मोंस्टर - खोज रिपोर्ट -"
+   },
+   {
+    "title": "दूसरा मॉन्स्टर - खोज रिपोर्ट -"
+   },
+   {
+    "title": "もうひとつのMONSTER -The investigative report-"
+   }
+  ],
+  "description": "The \"Johan incident\" once spooked Germany. But the truth of the incident is still left undisclosed. This document is a vivid report of the \"Johan incident\" put together by an Austrian journalist, who found similarities between the \"Johan incident\" and a murder case that happened in the suburbs of Salzburg for which the writer was in the field. Are you ready to accept the striking reality that emerged out of the report!?",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i243657.jpg",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i243657.jpg"
+   },
+   "height": 231,
+   "width": 160
+  },
+  "type": "Novel",
+  "year": "2002",
+  "bayesian_rating": 6.46,
+  "rating_votes": 9,
+  "genres": [
+   {
+    "genre": "Horror"
+   },
+   {
+    "genre": "Mystery"
+   },
+   {
+    "genre": "Psychological"
+   },
+   {
+    "genre": "Seinen"
+   },
+   {
+    "genre": "Tragedy"
+   }
+  ],
+  "categories": [
+   {
+    "series_id": 77011590548,
+    "category": "Austria",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Crime/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Czechoslovakia",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Determined Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "First-Person Narrative",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Germany",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Historical References",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Human Experiment/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Interview/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Investigation",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Journalist/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Lawyer/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Meta",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 6196747482
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Mistaken Identity",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Monster/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Murder/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Noir Fiction",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Past Plays a Big Role",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Plot Twist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Police",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Real Life Facts",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Searching for Answers",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Smart Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Story within Story",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Sudden Disappearance/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Thriller",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 77011590548,
+    "category": "Travel/Journey",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   }
+  ],
+  "latest_chapter": 19,
+  "forum_id": 2411795886,
+  "status": "1 Volume (Complete)",
+  "licensed": false,
+  "completed": true,
+  "anime": {
+   "start": null,
+   "end": null
+  },
+  "related_series": [
+   {
+    "relation_id": 54854,
+    "relation_type": "Main Story",
+    "related_series_id": 72274276213,
+    "related_series_name": "Monster",
+    "related_series_url": "https://www.mangaupdates.com/series/x7a8kfp/monster",
+    "triggered_by_relation_id": 54853
+   }
+  ],
+  "authors": [
+   {
+    "name": "URASAWA Naoki",
+    "author_id": 44744005507,
+    "url": "https://www.mangaupdates.com/author/kjzfblv/urasawa-naoki",
+    "type": "Author"
+   },
+   {
+    "name": "URASAWA Naoki",
+    "author_id": 44744005507,
+    "url": "https://www.mangaupdates.com/author/kjzfblv/urasawa-naoki",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388,
+    "url": "https://www.mangaupdates.com/publisher/rmcy4fo/shogakukan",
+    "type": "Original",
+    "notes": ""
+   }
+  ],
+  "publications": [
+   {
+    "publication_name": "Big Comic Special",
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388
+   }
+  ],
+  "recommendations": [],
+  "category_recommendations": [
+   {
+    "series_name": "Monster",
+    "series_url": "https://www.mangaupdates.com/series/x7a8kfp/monster",
+    "series_id": 72274276213,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i216517.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i216517.png"
+     },
+     "height": 229,
+     "width": 160
+    },
+    "weight": 24290
+   },
+   {
+    "series_name": "Kanzen datsugoku + marakotto shinkai",
+    "series_url": "https://www.mangaupdates.com/series/jhwn17f/kanzen-datsugoku-marakotto-shinkai",
+    "series_id": 42441611739,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i509025.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i509025.jpg"
+     },
+     "height": 400,
+     "width": 285
+    },
+    "weight": 20000
+   },
+   {
+    "series_name": "Kusuriya no Hitorigoto (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/zw7k3xp/kusuriya-no-hitorigoto-novel",
+    "series_id": 78134994925,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i543554.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i543554.jpg"
+     },
+     "height": 400,
+     "width": 276
+    },
+    "weight": 19647
+   },
+   {
+    "series_name": "Killer Killer",
+    "series_url": "https://www.mangaupdates.com/series/wp96alw/killer-killer",
+    "series_id": 71184099380,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i257373.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i257373.png"
+     },
+     "height": 227,
+     "width": 160
+    },
+    "weight": 19157
+   },
+   {
+    "series_name": "Grasping the Evil (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/zty44va/grasping-the-evil-novel",
+    "series_id": 77998200742,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i496060.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i496060.jpg"
+     },
+     "height": 400,
+     "width": 300
+    },
+    "weight": 18708
+   }
+  ],
+  "rank": {
+   "position": {
+    "week": 602,
+    "month": 1176,
+    "three_months": 1332,
+    "six_months": 1804,
+    "year": 2288
+   },
+   "old_position": {
+    "week": 835,
+    "month": 1201,
+    "three_months": 1379,
+    "six_months": 2716,
+    "year": 3467
+   },
+   "lists": {
+    "reading": 17,
+    "wish": 37,
+    "complete": 25,
+    "unfinished": 3,
+    "custom": 27
+   }
+  },
+  "last_updated": {
+   "timestamp": 1797528213,
+   "as_rfc3339": "2026-12-17T09:23:33-08:00",
+   "as_string": "December 17th, 2026 9:23am PST"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}

@@ -1,0 +1,129 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://openlibrary.org/authors/OL118077A.json",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "name": "George Orwell",
+  "remote_ids": {
+   "librarything": "orwellgeorge",
+   "amazon": "B000AQ0KKY",
+   "wikidata": "Q3335",
+   "isni": "0000000121441305",
+   "storygraph": "7260bc5d-c5c2-4a69-904e-7bd71349372b",
+   "goodreads": "3706",
+   "viaf": "95155403",
+   "bookbrainz": "606e3f0b-4a73-40a9-8b1e-79e30139f47f",
+   "musicbrainz": "3705ef0e-1de7-42cf-a1ea-334e1128b1f7",
+   "imdb": "nm0000567",
+   "lc_naf": "n79058639",
+   "librivox": "1537",
+   "opac_sbn": "CFIV000470",
+   "gnd": "118590359"
+  },
+  "source_records": [
+   "amazon:2377315119",
+   "amazon:5751616804",
+   "amazon:240107855X",
+   "amazon:8466357564",
+   "bwb:9798552032730",
+   "amazon:3730610988",
+   "bwb:9798473046007",
+   "bwb:9798490929895",
+   "bwb:9798402948938",
+   "bwb:9798548564603",
+   "amazon:9962904919",
+   "amazon:6587817033",
+   "bwb:9781913025663",
+   "amazon:9381607796",
+   "amazon:6257120934",
+   "bwb:9798404158311",
+   "amazon:1781399352",
+   "bwb:9798753759672",
+   "bwb:9781804250396",
+   "amazon:014027085X",
+   "amazon:9390213703",
+   "bwb:9798533735179",
+   "bwb:9781794047211",
+   "bwb:9798490937784",
+   "promise:bwb_daily_pallets_2022-05-25",
+   "marc:harvard_bibliographic_metadata/ab.bib.12.20150123.full.mrc:381542133:1042",
+   "bwb:9781804250518",
+   "amazon:8467783397",
+   "amazon:8377586029",
+   "promise:bwb_daily_pallets_2023-03-07:KS-189-253",
+   "bwb:9798459029529",
+   "promise:bwb_daily_pallets_2023-08-23:W8-AXO-023",
+   "bwb:9798839515840",
+   "amazon:6257120896",
+   "bwb:9798597889450",
+   "bwb:9781015176485",
+   "promise:bwb_daily_pallets_2023-10-26:KT-051-700",
+   "bwb:9781038770288",
+   "promise:bwb_daily_pallets_2024-07-31:KU-009-799",
+   "promise:bwb_daily_pallets_2024-08-16:W9-BFL-612",
+   "bwb:9781983693915",
+   "ia:19840000geor",
+   "ia:bwb_KP-150-212",
+   "ia:bwb_S0-BEV-732",
+   "ia:criticalessays030089mbp",
+   "bwb:9781280507991",
+   "bwb:9798686352520",
+   "amazon:8483310392",
+   "ia:animalfarm0000geor_e8c6",
+   "ia:bwb_S0-AWJ-404",
+   "bwb:9780571394388",
+   "ia:isbn_9788194215813",
+   "marc:marc_bnportugal/bibliographics_55962_to_119177_b.mrc:24093046:634",
+   "ia:animalfarm0000geor_v8w2",
+   "ia:bwb_Y0-BSV-590",
+   "amazon:9387390519"
+  ],
+  "key": "/authors/OL118077A",
+  "death_date": "21 January 1950",
+  "title": "pseud",
+  "photos": [
+   9160343,
+   6388323
+  ],
+  "personal_name": "George Orwell",
+  "entity_type": "person",
+  "birth_date": "25 June 1903",
+  "alternate_names": [
+   "Eric Arthur Blair",
+   "George Orwel",
+   "George Orwell's",
+   "George Orwelll",
+   "george orwelll",
+   "george orwell",
+   "Orwell, George pseud",
+   "GEORGE ORWELL",
+   "Georgeorwell"
+  ],
+  "bio": "George Orwell, originally born as Eric Arthur Blair, was an English novelist and journalist. His work is marked by keen intelligence and wit, a profound awareness of social injustice, an intense, revolutionary opposition to totalitarianism, a passion for clarity in language and a belief in democratic socialism. ([Source][1].)\r\n\r\n[1]:https://en.wikipedia.org/wiki/George_Orwell",
+  "links": [
+   {
+    "title": "George Orwell",
+    "url": "https://love-books-review.com/reviews-by-author/george-orwell/",
+    "type": {
+     "key": "/type/link"
+    }
+   }
+  ],
+  "type": {
+   "key": "/type/author"
+  },
+  "latest_revision": 41,
+  "revision": 41,
+  "created": {
+   "type": "/type/datetime",
+   "value": "2008-04-01T03:28:50.625462"
+  },
+  "last_modified": {
+   "type": "/type/datetime",
+   "value": "2026-12-09T20:39:04.285447"
+  }
+ }
+}

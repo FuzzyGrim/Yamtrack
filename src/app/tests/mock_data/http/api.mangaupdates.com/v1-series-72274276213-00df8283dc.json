@@ -1,0 +1,1343 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/72274276213",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 72274276213,
+  "title": "Monster",
+  "url": "https://www.mangaupdates.com/series/x7a8kfp/monster",
+  "associated": [
+   {
+    "title": "Monsutaa"
+   },
+   {
+    "title": "Naoki Urasawa's Monster"
+   },
+   {
+    "title": "Монстр"
+   },
+   {
+    "title": "मॉन्स्टर"
+   },
+   {
+    "title": "मोंस्टर"
+   },
+   {
+    "title": "คนปีศาจ"
+   },
+   {
+    "title": "モンスター"
+   },
+   {
+    "title": "怪物"
+   },
+   {
+    "title": "몬스터"
+   }
+  ],
+  "description": "From Viz:  \nEveryone faces uncertainty at some point in their lives. Even a brilliant surgeon like Kenzo Tenma is no exception. But there’s no way he could have known that his decision to stop chasing professional success and instead concentrate on his oath to save peoples’ lives would result in the birth of an abomination. The questions of good and evil now take on a terrifyingly real dimension. Years later, in Germany during the tumultuous post-reunification period, middle-aged childless couples are being killed one after another. The serial killer’s identity is known. The reasons why he kills are not. Dr. Tenma sets out on a journey to find the killer’s twin sister, who may hold some clues to solving the enigma of the “Monster.”\n\n\n[Official English](https://www.viz.com/manga-books/monster/section/128962/more)\n\nNote: Won the 46th Shogakukan Manga Award in the general category.\n\n",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i216517.png",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i216517.png"
+   },
+   "height": 229,
+   "width": 160
+  },
+  "type": "Manga",
+  "year": "1994",
+  "bayesian_rating": 8.76,
+  "rating_votes": 2037,
+  "genres": [
+   {
+    "genre": "Drama"
+   },
+   {
+    "genre": "Horror"
+   },
+   {
+    "genre": "Mature"
+   },
+   {
+    "genre": "Mystery"
+   },
+   {
+    "genre": "Psychological"
+   },
+   {
+    "genre": "Seinen"
+   },
+   {
+    "genre": "Tragedy"
+   }
+  ],
+  "categories": [
+   {
+    "series_id": 72274276213,
+    "category": "20th Century",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Abusive Sibling/s",
+    "votes": 1,
+    "votes_plus": 0,
+    "votes_minus": 1,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Adapted to Anime",
+    "votes": 45,
+    "votes_plus": 45,
+    "votes_minus": 0,
+    "added_by": 70424420959
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Adopted Child/ren",
+    "votes": 9,
+    "votes_plus": 8,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Adult Protagonist",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 42696169499
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Alternating POV",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Ambiguous / Inconclusive Ending",
+    "votes": 8,
+    "votes_plus": 9,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Ambiguous Relationship/s",
+    "votes": 5,
+    "votes_plus": 7,
+    "votes_minus": 2,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Amnesia",
+    "votes": 33,
+    "votes_plus": 34,
+    "votes_minus": 1,
+    "added_by": 49772972295
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Assassin/s",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Atonement",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Award-Winning Work",
+    "votes": 39,
+    "votes_plus": 39,
+    "votes_minus": 0,
+    "added_by": 49675064980
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Beautiful Female Lead",
+    "votes": 9,
+    "votes_plus": 8,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Betrayal",
+    "votes": 9,
+    "votes_plus": 10,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Blood and Gore",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Character Growth",
+    "votes": 39,
+    "votes_plus": 39,
+    "votes_minus": 0,
+    "added_by": 70424420959
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Charismatic Character/s",
+    "votes": 9,
+    "votes_plus": 9,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Charismatic Protagonist",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Childhood Trauma",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Classic Manga",
+    "votes": 5,
+    "votes_plus": 8,
+    "votes_minus": 3,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Communism",
+    "votes": 5,
+    "votes_plus": 7,
+    "votes_minus": 2,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Conspiracy/ies",
+    "votes": 30,
+    "votes_plus": 29,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Cover Up",
+    "votes": 9,
+    "votes_plus": 9,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Crime/s",
+    "votes": 49,
+    "votes_plus": 49,
+    "votes_minus": 0,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Criminal/s",
+    "votes": 9,
+    "votes_plus": 9,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Cross-dressing",
+    "votes": 6,
+    "votes_plus": 11,
+    "votes_minus": 5,
+    "added_by": 70020080814
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Cruelty",
+    "votes": 9,
+    "votes_plus": 9,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Czechoslovakia",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Dark Ambience",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Dark Past",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Death of Loved One/s",
+    "votes": 6,
+    "votes_plus": 6,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Death Wish",
+    "votes": 6,
+    "votes_plus": 6,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Detective/s",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Determined Protagonist",
+    "votes": 9,
+    "votes_plus": 9,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Difficult Childhood",
+    "votes": 11,
+    "votes_plus": 10,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Doctor Male Lead",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Doctor/s",
+    "votes": 36,
+    "votes_plus": 35,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Epic",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Europe",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Experiment/s",
+    "votes": 45,
+    "votes_plus": 45,
+    "votes_minus": 0,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Extended Flashbacks",
+    "votes": 37,
+    "votes_plus": 39,
+    "votes_minus": 2,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Flashback/s",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Friendship",
+    "votes": 7,
+    "votes_plus": 8,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Fugitive/s",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Genius/es",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Germany",
+    "votes": 50,
+    "votes_plus": 50,
+    "votes_minus": 0,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Guilt",
+    "votes": 8,
+    "votes_plus": 9,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Hard-Working Male Lead",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Hard-Working Protagonist",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Helpful Protagonist",
+    "votes": 8,
+    "votes_plus": 9,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Historical References",
+    "votes": 4,
+    "votes_plus": 5,
+    "votes_minus": 1,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Hostility",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Huge Cast of Characters",
+    "votes": 9,
+    "votes_plus": 10,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Human Experiment/s",
+    "votes": 35,
+    "votes_plus": 35,
+    "votes_minus": 0,
+    "added_by": 30035778127
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Hunted Protagonist",
+    "votes": 33,
+    "votes_plus": 33,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Important Non-Romantic Relationship/s",
+    "votes": 26,
+    "votes_plus": 26,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Influential Character/s",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Investigation",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Investigator/s",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Kind Female Lead",
+    "votes": 8,
+    "votes_plus": 9,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Kind Male Lead",
+    "votes": 8,
+    "votes_plus": 9,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Liar/s",
+    "votes": 11,
+    "votes_plus": 10,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Lost Family",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Lost Memories",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Makeshift Family",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Male Author",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 1770072780
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Male Protagonist",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 1770072780
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Manipulation",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Manipulative Antagonist/s",
+    "votes": 33,
+    "votes_plus": 33,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Mass Murder/s",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Mental Breakdown",
+    "votes": 6,
+    "votes_plus": 6,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Middle-Aged Protagonist",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Mind Break",
+    "votes": 6,
+    "votes_plus": 6,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Mistaken Identity",
+    "votes": 9,
+    "votes_plus": 10,
+    "votes_minus": 1,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Moral Dilemma",
+    "votes": 32,
+    "votes_plus": 33,
+    "votes_minus": 1,
+    "added_by": 62831995376
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Multiple POVs",
+    "votes": 9,
+    "votes_plus": 9,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Murder/s",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Nazi",
+    "votes": 10,
+    "votes_plus": 9,
+    "votes_minus": 1,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Nihilism",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Noir Fiction",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Non-Linear Storytelling",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Nudity",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Observant Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Obsession",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Older Protagonist",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "On the Run",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Orphan/s",
+    "votes": 15,
+    "votes_plus": 15,
+    "votes_minus": 0,
+    "added_by": 70020080814
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Orphanage",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 70020080814
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Parental Abandonment",
+    "votes": 9,
+    "votes_plus": 8,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Past Plays a Big Role",
+    "votes": 30,
+    "votes_plus": 30,
+    "votes_minus": 0,
+    "added_by": 50478727920
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Platonic Love",
+    "votes": 6,
+    "votes_plus": 6,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Plot Twist",
+    "votes": 9,
+    "votes_plus": 9,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Police",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Police Investigation",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Political Crime/s",
+    "votes": 9,
+    "votes_plus": 9,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Post-War",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Prodigy/ies",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Psychopath/s",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Racism",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Real Life Facts",
+    "votes": 5,
+    "votes_plus": 6,
+    "votes_minus": 1,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Realistic Art Style",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Repressed Memories",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Rich Character/s",
+    "votes": 9,
+    "votes_plus": 10,
+    "votes_minus": 1,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Ruthless Character/s",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Sadistic Character/s",
+    "votes": 9,
+    "votes_plus": 9,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Searching for Answers",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Searching for Someone",
+    "votes": 8,
+    "votes_plus": 9,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Secret Organization/s",
+    "votes": 28,
+    "votes_plus": 28,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Serial Killer/s",
+    "votes": 51,
+    "votes_plus": 53,
+    "votes_minus": 2,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Smart Protagonist",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Sociopath/s",
+    "votes": 9,
+    "votes_plus": 8,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Story within Story",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Strategic Minds",
+    "votes": 32,
+    "votes_plus": 32,
+    "votes_minus": 0,
+    "added_by": 16657405474
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Strong Female Lead",
+    "votes": 7,
+    "votes_plus": 8,
+    "votes_minus": 1,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Strong Male Lead",
+    "votes": 8,
+    "votes_plus": 9,
+    "votes_minus": 1,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Strong-Willed Female Lead",
+    "votes": 10,
+    "votes_plus": 9,
+    "votes_minus": 1,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Strong-Willed Male Lead",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Thriller",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 21935363335
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Time Skip",
+    "votes": 23,
+    "votes_plus": 26,
+    "votes_minus": 3,
+    "added_by": 62831995376
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Torture",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Tragic Past",
+    "votes": 28,
+    "votes_plus": 28,
+    "votes_minus": 0,
+    "added_by": 50478727920
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Traumatic Past",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Travel/Journey",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Twin/s",
+    "votes": 50,
+    "votes_plus": 50,
+    "votes_minus": 0,
+    "added_by": 0
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Ulterior Motive/s",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Underworld",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Village/s",
+    "votes": 9,
+    "votes_plus": 10,
+    "votes_minus": 1,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Violence",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 72274276213,
+    "category": "Workaholic",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   }
+  ],
+  "latest_chapter": 0,
+  "forum_id": 35081849548,
+  "status": "18 Volumes (Complete)  \n9 Volumes (Kanzenban, Complete)",
+  "licensed": true,
+  "completed": true,
+  "anime": {
+   "start": "Vol 1, Chap 1",
+   "end": "Vol 18, Chap 162"
+  },
+  "related_series": [
+   {
+    "relation_id": 54853,
+    "relation_type": "Side Story",
+    "related_series_id": 77011590548,
+    "related_series_name": "Mou Hitotsu no Monster: The Investigative Report (Novel)",
+    "related_series_url": "https://www.mangaupdates.com/series/zdmpnkk/mou-hitotsu-no-monster-the-investigative-report-novel",
+    "triggered_by_relation_id": 0
+   }
+  ],
+  "authors": [
+   {
+    "name": "URASAWA Naoki",
+    "author_id": 44744005507,
+    "url": "https://www.mangaupdates.com/author/kjzfblv/urasawa-naoki",
+    "type": "Author"
+   },
+   {
+    "name": "URASAWA Naoki",
+    "author_id": 44744005507,
+    "url": "https://www.mangaupdates.com/author/kjzfblv/urasawa-naoki",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388,
+    "url": "https://www.mangaupdates.com/publisher/rmcy4fo/shogakukan",
+    "type": "Original",
+    "notes": "1995, 2008"
+   },
+   {
+    "publisher_name": "Viz",
+    "publisher_id": 19696828225,
+    "url": "https://www.mangaupdates.com/publisher/91qzdxd/viz",
+    "type": "English",
+    "notes": "18 Physical Volumes; Complete | 9 Physical Perfect Edition Omnibuses; Complete"
+   }
+  ],
+  "publications": [
+   {
+    "publication_name": "Big Comic Original",
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388
+   }
+  ],
+  "recommendations": [
+   {
+    "series_name": "20 Seiki Shounen",
+    "series_url": "https://www.mangaupdates.com/series/ktr1ti2/20-seiki-shounen",
+    "series_id": 45334600346,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i508562.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i508562.jpg"
+     },
+     "height": 400,
+     "width": 282
+    },
+    "weight": 143
+   },
+   {
+    "series_name": "VINLAND SAGA",
+    "series_url": "https://www.mangaupdates.com/series/cql4c43/vinland-saga",
+    "series_id": 27728982867,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i502447.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i502447.jpg"
+     },
+     "height": 400,
+     "width": 281
+    },
+    "weight": 109
+   },
+   {
+    "series_name": "Pluto",
+    "series_url": "https://www.mangaupdates.com/series/gs4piok/pluto",
+    "series_id": 36529479380,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i425031.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i425031.jpg"
+     },
+     "height": 225,
+     "width": 160
+    },
+    "weight": 104
+   },
+   {
+    "series_name": "Historie",
+    "series_url": "https://www.mangaupdates.com/series/ms9keg9/historie",
+    "series_id": 49598332713,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i454654.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i454654.png"
+     },
+     "height": 228,
+     "width": 160
+    },
+    "weight": 101
+   },
+   {
+    "series_name": "Shin Angyo Onshi",
+    "series_url": "https://www.mangaupdates.com/series/g05ej4n/shin-angyo-onshi",
+    "series_id": 34837593431,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i231290.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i231290.jpg"
+     },
+     "height": 223,
+     "width": 160
+    },
+    "weight": 100
+   }
+  ],
+  "category_recommendations": [
+   {
+    "series_name": "Boku Dake ga Inai Machi",
+    "series_url": "https://www.mangaupdates.com/series/rz5pjxl/boku-dake-ga-inai-machi",
+    "series_id": 60899029545,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i525627.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i525627.jpg"
+     },
+     "height": 400,
+     "width": 283
+    },
+    "weight": 25430
+   },
+   {
+    "series_name": "Mou Hitotsu no Monster: The Investigative Report (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/zdmpnkk/mou-hitotsu-no-monster-the-investigative-report-novel",
+    "series_id": 77011590548,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i243657.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i243657.jpg"
+     },
+     "height": 231,
+     "width": 160
+    },
+    "weight": 24290
+   },
+   {
+    "series_name": "Inma Tsuihou: Hentai Gift o Sazukatta Sei de Outo o Owareru mo, Onnanoko to \"Nakayoku\" Suru dake de Chouzetsu Level Up (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/zt1oyci/inma-tsuihou-hentai-gift-o-sazukatta-sei-de-outo-o-owareru-mo-onnanoko-to-nakayoku-suru-dake-de-chouzetsu-level-up-novel",
+    "series_id": 77943744738,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i541612.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i541612.jpg"
+     },
+     "height": 400,
+     "width": 280
+    },
+    "weight": 24104
+   },
+   {
+    "series_name": "Kusuriya no Hitorigoto (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/zw7k3xp/kusuriya-no-hitorigoto-novel",
+    "series_id": 78134994925,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i543554.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i543554.jpg"
+     },
+     "height": 400,
+     "width": 276
+    },
+    "weight": 24002
+   },
+   {
+    "series_name": "Grasping the Evil (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/zty44va/grasping-the-evil-novel",
+    "series_id": 77998200742,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i496060.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i496060.jpg"
+     },
+     "height": 400,
+     "width": 300
+    },
+    "weight": 21378
+   }
+  ],
+  "rank": {
+   "position": {
+    "week": 119,
+    "month": 115,
+    "three_months": 91,
+    "six_months": 80,
+    "year": 98
+   },
+   "old_position": {
+    "week": 134,
+    "month": 87,
+    "three_months": 71,
+    "six_months": 139,
+    "year": 193
+   },
+   "lists": {
+    "reading": 1334,
+    "wish": 2087,
+    "complete": 4033,
+    "unfinished": 121,
+    "custom": 732
+   }
+  },
+  "last_updated": {
+   "timestamp": 1789939930,
+   "as_rfc3339": "2026-09-20T14:32:10-07:00",
+   "as_string": "September 20th, 2026 2:32pm PDT"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://api.igdb.com/v4/external_games",
+  "body": "fields game; where uid = \"292030\" & external_game_source = 1;"
+ },
+ "status": 200,
+ "body": [
+  {
+   "id": 11306,
+   "game": 1942
+  }
+ ]
+}

@@ -18,6 +18,11 @@ class IntegrationTest(StaticLiveServerTestCase):
         # use headless=False, slow_mo=400 to see the browser
         cls.browser = cls.playwright.chromium.launch()
         cls.page = cls.browser.new_page()
+        # cover images are hosted by the providers
+        cls.page.route(
+            lambda url: not url.startswith(cls.live_server_url),
+            lambda route: route.abort(),
+        )
 
     def setUp(self):
         """Set up test data for CustomList model."""
@@ -31,6 +36,11 @@ class IntegrationTest(StaticLiveServerTestCase):
             self.credentials["password"],
         )
         self.page.get_by_role("button", name="Sign in").click()
+        self.wait_for_page("/")
+
+    def wait_for_page(self, path):
+        """Wait for a page to load, as its buttons do nothing until Alpine starts."""
+        self.page.wait_for_url(f"{self.live_server_url}{path}")
 
     @classmethod
     def tearDownClass(cls):
@@ -56,6 +66,7 @@ class IntegrationTest(StaticLiveServerTestCase):
         """Test the flow of adding an item to a list and editing the list."""
         # Create list
         self.page.get_by_role("link", name="Lists").click()
+        self.wait_for_page("/lists")
         self.page.get_by_role("button", name="New List").click()
         expect(self.page.locator("h2")).to_contain_text("Create New List")
         self.page.locator("#id_name").click()
@@ -81,6 +92,7 @@ class IntegrationTest(StaticLiveServerTestCase):
 
         # Edit list
         self.page.get_by_role("link", name="Lists").click()
+        self.wait_for_page("/lists")
         expect(
             self.page.locator("#lists-grid div").filter(has_text="T 1 item").nth(1),
         ).to_be_visible()

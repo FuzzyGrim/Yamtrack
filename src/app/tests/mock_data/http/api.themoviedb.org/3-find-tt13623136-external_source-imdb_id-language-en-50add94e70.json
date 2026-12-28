@@ -1,0 +1,38 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/find/tt13623136?external_source=imdb_id&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "movie_results": [
+   {
+    "adult": false,
+    "backdrop_path": "/rfnmMYuZ6EKOBvQLp2wqP21v7sI.jpg",
+    "genre_ids": [
+     35,
+     878,
+     12
+    ],
+    "id": 774752,
+    "title": "The Guardians of the Galaxy Holiday Special",
+    "original_language": "en",
+    "original_title": "The Guardians of the Galaxy Holiday Special",
+    "overview": "On a mission to make Christmas unforgettable for Quill, the Guardians head to Earth in search of the perfect present.",
+    "popularity": 14.4352,
+    "poster_path": "/8dqXyslZ2hv49Oiob9UjlGSHSTR.jpg",
+    "release_date": "2022-11-18",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.065,
+    "vote_count": 2605,
+    "media_type": "movie"
+   }
+  ],
+  "person_results": [],
+  "tv_results": [],
+  "tv_episode_results": [],
+  "tv_season_results": []
+ }
+}

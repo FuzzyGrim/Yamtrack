@@ -1,0 +1,243 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/tv/123?append_to_response=recommendations%2Cexternal_ids%2Cwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/vNDmspYMfwfPJ6tauchiwRkPJCZ.jpg",
+  "created_by": [
+   {
+    "id": 1016448,
+    "credit_id": "52533ba819c295794006f3af",
+    "name": "Mary-Ellis Bunim",
+    "original_name": "Mary-Ellis Bunim",
+    "gender": 1,
+    "profile_path": null
+   },
+   {
+    "id": 587827,
+    "credit_id": "52533ba819c295794006f3a9",
+    "name": "Jonathan Murray",
+    "original_name": "Jonathan Murray",
+    "gender": 2,
+    "profile_path": null
+   }
+  ],
+  "episode_run_time": [
+   60
+  ],
+  "first_air_date": "2003-09-09",
+  "genres": [
+   {
+    "id": 18,
+    "name": "Drama"
+   },
+   {
+    "id": 10764,
+    "name": "Reality"
+   }
+  ],
+  "homepage": "",
+  "id": 123,
+  "in_production": false,
+  "languages": [],
+  "last_air_date": "2004-11-05",
+  "last_episode_to_air": {
+   "id": 5920,
+   "name": "Boot Camp",
+   "overview": "",
+   "vote_average": 0.0,
+   "vote_count": 0,
+   "air_date": "2004-11-05",
+   "episode_number": 40,
+   "episode_type": "finale",
+   "production_code": "",
+   "runtime": 60,
+   "season_number": 2,
+   "show_id": 123,
+   "still_path": null
+  },
+  "name": "Starting Over",
+  "next_episode_to_air": null,
+  "networks": [],
+  "number_of_episodes": 235,
+  "number_of_seasons": 2,
+  "origin_country": [
+   "US"
+  ],
+  "original_language": "en",
+  "original_name": "Starting Over",
+  "overview": "Starting Over is an American reality TV show that follows the lives of women who are experiencing difficulty in their lives and want to make changes, with the help of life coaches. It was the first reality TV show to be nominated for a Daytime Emmy Award. Six women at a time work to overcome obstacles and meet personal goals. When it is determined that a woman has met all her goals, she \"graduates\" from the house and is replaced by a new roommate. On the other hand, if it's determined that she's not met her goals, she could be put on probation, or even asked to leave.",
+  "popularity": 4.9199,
+  "poster_path": "/dfoTgMdVKF08Sqp4AeLlMcLaVV7.jpg",
+  "production_companies": [],
+  "production_countries": [],
+  "seasons": [
+   {
+    "air_date": "2003-09-08",
+    "episode_count": 195,
+    "id": 358,
+    "name": "Season 1",
+    "overview": "",
+    "poster_path": null,
+    "season_number": 1,
+    "vote_average": 8.8
+   },
+   {
+    "air_date": "2004-09-13",
+    "episode_count": 40,
+    "id": 359,
+    "name": "Season 2",
+    "overview": "",
+    "poster_path": null,
+    "season_number": 2,
+    "vote_average": 0.0
+   }
+  ],
+  "softcore": false,
+  "spoken_languages": [],
+  "status": "Ended",
+  "tagline": "",
+  "type": "Scripted",
+  "vote_average": 7.0,
+  "vote_count": 4,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/iUOr6fduYnrdddnQkG39lHWEd8c.jpg",
+     "genre_ids": [
+      10764,
+      18
+     ],
+     "id": 46910,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Catfish: The TV Show",
+     "overview": "Nev and his co-hosts -- from Max to Kamie to celebrity guests -- help people in dubious online relationships track down their baes IRL so they can sort out what's fact and what's fiction.",
+     "popularity": 15.2097,
+     "poster_path": "/vSBWIh0Bz8SjU7MUDLOErMqK6Dd.jpg",
+     "first_air_date": "2012-11-12",
+     "softcore": false,
+     "name": "Catfish: The TV Show",
+     "vote_average": 6.773,
+     "vote_count": 150,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/4wIz8NVBYZ6ntOyCGrSuEKeKc7n.jpg",
+     "genre_ids": [
+      18,
+      10766
+     ],
+     "id": 1948,
+     "origin_country": [
+      "CA"
+     ],
+     "original_language": "en",
+     "original_name": "Degrassi",
+     "overview": "The life of a group of adolescents going through the trials and tribulations of teendom at Degrassi Community School.",
+     "popularity": 40.5213,
+     "poster_path": "/AfqQ4lZAi9LWyhnHm3VCpm2hLpB.jpg",
+     "first_air_date": "2001-10-14",
+     "softcore": false,
+     "name": "Degrassi",
+     "vote_average": 7.56,
+     "vote_count": 116,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/oZ2ST23FHaAWgN2A04oTBQU9lqE.jpg",
+     "genre_ids": [
+      18
+     ],
+     "id": 133908,
+     "origin_country": [
+      "CA"
+     ],
+     "original_language": "en",
+     "original_name": "SkyMed",
+     "overview": "Life, death and drama at 20,000 feet. The series weaves together intense character journeys and high-stakes medical rescues, as we follow the triumphs, heartbreaks and tribulations of budding nurses and pilots flying air ambulances in remote Northern Canada. They’re all in over their heads, and on their own, with no one to rely on but each other.",
+     "popularity": 15.3263,
+     "poster_path": "/tOKUKERvfaOf7Dy2IAKT5HYYXJJ.jpg",
+     "first_air_date": "2022-07-10",
+     "softcore": false,
+     "name": "SkyMed",
+     "vote_average": 6.7,
+     "vote_count": 100,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/yz3bZqwaaLmVri3DPz30aay6XLo.jpg",
+     "genre_ids": [
+      10764,
+      18
+     ],
+     "id": 73012,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Siesta Key",
+     "overview": "Docuseries following a group of young adults confronting issues of love, heartbreak, betrayal, class, and looming adulthood as they spend the summer together in their beautiful hometown.",
+     "popularity": 4.8099,
+     "poster_path": "/62rc1bgsMD7ZoG4KEtcKkU6hYgc.jpg",
+     "first_air_date": "2017-07-31",
+     "softcore": false,
+     "name": "Siesta Key",
+     "vote_average": 7.5,
+     "vote_count": 26,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/bAfVWU5A2ZWEc6fnbDKZnLtY4SO.jpg",
+     "genre_ids": [
+      18,
+      80
+     ],
+     "id": 988,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "The Rookies",
+     "overview": "The Rookies is an American crime drama series that aired on ABC from 1972 until 1976. It follows the exploits of three rookie police officers working in an unidentified city for the fictitious Southern California Police Department.",
+     "popularity": 21.5503,
+     "poster_path": "/Aprq6E5NO2GiBwKwjFop7kOGiO1.jpg",
+     "first_air_date": "1972-09-11",
+     "softcore": false,
+     "name": "The Rookies",
+     "vote_average": 6.9,
+     "vote_count": 23,
+     "media_type": "tv"
+    }
+   ],
+   "total_pages": 34,
+   "total_results": 669
+  },
+  "external_ids": {
+   "imdb_id": "tt0398571",
+   "freebase_mid": "/m/07bg8y",
+   "freebase_id": null,
+   "tvdb_id": 73792,
+   "tvrage_id": 5332,
+   "wikidata_id": "Q7602579",
+   "facebook_id": null,
+   "instagram_id": null,
+   "twitter_id": null
+  },
+  "watch/providers": {
+   "results": {}
+  }
+ }
+}
