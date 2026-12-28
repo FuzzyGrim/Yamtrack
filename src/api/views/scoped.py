@@ -364,6 +364,7 @@ class ConsumptionHistoryView(ScopedView):
         self.get_tracked_medias(user, path)
 
         data["status"] = data.get("status") or MediaStatusChoices.COMPLETED
+        data["progress"] = data.get("progress") or 0
         try:
             return tracking.track_media(
                 user,

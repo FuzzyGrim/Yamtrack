@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 from uuid import UUID
 
+from django.apps import apps
 from django.conf import settings
 from django.core.cache import cache
 from django.utils import timezone
@@ -1679,6 +1680,41 @@ class MediaCoreTests(YamtrackApiTestCase):
         movie = movies.get(id=response.json()["consumption_id"])
         self.assertEqual(movie.status, Status.COMPLETED.value)
         self.assertEqual(movie.end_date, datetime(2025, 1, 2, 20, tzinfo=UTC))
+
+    def test_media_consumption_history_post_empty_body_for_each_media_type(self):
+        """An empty body should add a completed consumption of every media type."""
+        for media_type in (
+            MediaTypes.ANIME.value,
+            MediaTypes.BOARDGAME.value,
+            MediaTypes.BOOK.value,
+            MediaTypes.COMIC.value,
+            MediaTypes.GAME.value,
+            MediaTypes.MANGA.value,
+            MediaTypes.MOVIE.value,
+        ):
+            with self.subTest(media_type=media_type):
+                item = self.items_by_type[media_type][0]
+                model = apps.get_model("app", media_type)
+                model.objects.get_or_create(item=item, user=self.user1)
+                consumptions = model.objects.filter(item=item, user=self.user1)
+                consumption_count = consumptions.count()
+
+                with patch(
+                    "app.providers.services.get_media_metadata",
+                    return_value=self._movie_metadata(item),
+                ):
+                    response = self.call_api(
+                        "post",
+                        "api_media_consumption_history",
+                        args=(media_type, item.source, item.media_id),
+                        payload={},
+                        headers=self.auth_headers,
+                    )
+
+                self.assertEqual(response.status_code, 201, response.content)
+                self.assertEqual(consumptions.count(), consumption_count + 1)
+                consumption = consumptions.get(id=response.json()["consumption_id"])
+                self.assertEqual(consumption.status, Status.COMPLETED.value)
 
     def test_media_consumption_history_post_returns_form_errors(self):
         """The consumption should be validated by the app form."""
