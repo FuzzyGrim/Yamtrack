@@ -36,11 +36,12 @@
       {% endif %}
     {% endwith %}
 
-    {% if media.progress and media_type != MediaTypes.MOVIE.value %}
+    {% firstof media.max_progress item.max_progress as max_progress %}
+    {% if media.progress and media_type != MediaTypes.MOVIE.value or item.media_type == MediaTypes.SEASON.value and max_progress %}
       <div class="absolute bottom-2 left-2 bg-gray-900/90 text-white text-xs px-2 py-1 rounded-md flex items-center shadow-md">
         <span class="text-sm text-white">
-          {{ media.formatted_progress }}
-          {% if media.max_progress %}/ {{ media.max_progress }}{% endif %}
+          {{ media.formatted_progress|default:0 }}
+          {% if max_progress %}/ {{ max_progress }}{% endif %}
         </span>
       </div>
     {% endif %}
@@ -110,13 +111,6 @@
        title="{{ title }}">{{ title }}</a>
     {% if item.release_year %}
       <div class="text-xs text-gray-400 mt-1">{{ item.release_year }}</div>
-    {% endif %}
-    {% if item.media_type == MediaTypes.SEASON.value %}
-      {% if item.max_progress %}
-        <div class="text-xs text-gray-400 mt-1 line-clamp-1">
-          {% blocktrans count count=item.max_progress %}{{ count }} Episode{% plural %}{{ count }} Episodes{% endblocktrans %}
-        </div>
-      {% endif %}
     {% endif %}
   </div>
 
