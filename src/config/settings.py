@@ -651,6 +651,12 @@ DAILY_DIGEST_HOUR = config(
     default=8,
     cast=int,
 )
+# Hosts of private networks that notifications can be sent to
+NOTIFICATION_ALLOWED_HOSTS = config(
+    "NOTIFICATION_ALLOWED_HOSTS",
+    default="",
+    cast=Csv(),
+)
 USER_MESSAGE_RETENTION_DAYS = config(
     "USER_MESSAGE_RETENTION_DAYS",
     default=30,

@@ -1,6 +1,5 @@
 import logging
 
-import apprise
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
@@ -16,6 +15,7 @@ from django_celery_beat.models import PeriodicTask
 
 from app.models import Item, MediaTypes
 from app.providers import tmdb
+from events import apprise_client
 from users.forms import NotificationSettingsForm, PasswordChangeForm, UserUpdateForm
 from users.models import (
     WATCH_PROVIDER_REGION_UNSET,
@@ -182,9 +182,6 @@ def include_item(request):
 def test_notification(request):
     """Send a test notification to the user."""
     try:
-        # Create Apprise instance
-        apobj = apprise.Apprise()
-
         # Add all notification URLs
         notification_urls = [
             url.strip()
@@ -195,11 +192,9 @@ def test_notification(request):
             messages.error(request, _("No notification URLs configured."))
             return redirect("notifications")
 
-        for url in notification_urls:
-            apobj.add(url)
-
         # Send test notification
-        result = apobj.notify(
+        sent, blocked_hosts = apprise_client.notify(
+            notification_urls,
             title=_("YamTrack Test Notification"),
             body=_(
                 "This is a test notification from YamTrack. "
@@ -207,8 +202,17 @@ def test_notification(request):
             ),
         )
 
-        if result:
+        if sent:
             messages.success(request, _("Test notification sent successfully!"))
+        elif blocked_hosts:
+            messages.error(
+                request,
+                _(
+                    "Notifications can't be sent to %(hosts)s. "
+                    "Ask your administrator to allow it."
+                )
+                % {"hosts": ", ".join(dict.fromkeys(blocked_hosts))},
+            )
         else:
             messages.error(request, _("Failed to send test notification."))
     except Exception:

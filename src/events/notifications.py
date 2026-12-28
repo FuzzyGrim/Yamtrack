@@ -1,7 +1,6 @@
 import logging
 from datetime import UTC
 
-import apprise
 from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.db.models import Q
@@ -11,6 +10,7 @@ from django.utils.translation import gettext_lazy
 
 from app.models import TV, MediaTypes, Season
 from app.templatetags import app_tags
+from events import apprise_client
 from events.models import INACTIVE_TRACKING_STATUSES, Event
 
 logger = logging.getLogger(__name__)
@@ -468,14 +468,10 @@ def send_user_notification(user, urls, title, body):
         title: Notification title
         body: Notification body
     """
-    apobj = apprise.Apprise()
-    for url in urls:
-        apobj.add(url)
-
     try:
-        result = apobj.notify(title=title, body=body)
+        sent, _blocked_hosts = apprise_client.notify(urls, title, body)
 
-        if result:
+        if sent:
             logger.info(
                 "Notification sent to %s",
                 user.username,

@@ -23,6 +23,9 @@ SECRET_PARAMS = {"api_key", "client_id", "client_secret", "apikey"}
 
 MAX_SLUG_LENGTH = 60
 
+# for the tests that run their own local server
+real_send = requests.Session.send
+
 
 class UnmockedRequestError(AssertionError):
     """Raised when a test makes a request that has no stored response."""

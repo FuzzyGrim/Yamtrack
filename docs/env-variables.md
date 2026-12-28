@@ -84,6 +84,16 @@ services:
       - "9117:9117"
 ```
 
+## Notifications
+
+| Name                         | Notes                                                                                                                                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NOTIFICATION_ALLOWED_HOSTS` | Comma-separated list of hostnames, IP addresses or networks of your private network that notifications can be sent to (e.g., `ntfy,192.168.1.10,10.0.0.0/24`). By default, notifications can only be sent to public addresses. |
+
+!!! warning "Private networks"
+
+    Any user can send requests to the hosts allowed here with their notification URLs. Only add the hosts of notification services, such as a self-hosted ntfy or Gotify, and never the one of Redis or a network that includes it.
+
 ## Celery Health Check
 
 | Name                              | Notes                                                                                                           |
