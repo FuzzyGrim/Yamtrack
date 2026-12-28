@@ -587,6 +587,17 @@
                             <p class="text-sm text-gray-400">
                               {% trans "Episode" %} {{ episode.episode_number }} • {{ episode.air_date|iso_date_format:request.user|default_if_none:unknown_air_date }}
                               {% if episode.runtime %}• {{ episode.runtime }}{% endif %}
+                              {% if episode.score_count > 1 %}
+                                •
+                                <span class="inline-flex items-center align-bottom {% if user.obfuscate_unseen_episodes and not episode.history %}blur cursor-pointer{% endif %}"
+                                      :class="{ 'blur': obfuscated, 'cursor-pointer': obfuscated }"
+                                      @click="obfuscated = false"
+                                      title="{% blocktrans count count=episode.score_count with votes=episode.score_count|intcomma %}{{ votes }} vote{% plural %}{{ votes }} votes{% endblocktrans %}">
+                                  {{ episode.source|upper }}
+                                  {% include "app/icons/star.svg" with classes="w-4 h-4 ml-1 mr-1 fill-current" %}
+                                  {{ episode.score }}
+                                </span>
+                              {% endif %}
                             </p>
                           </div>
                           <div class="flex space-x-2">

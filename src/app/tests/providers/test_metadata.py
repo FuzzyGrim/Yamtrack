@@ -428,6 +428,8 @@ class Metadata(TestCase):
                     "name": "Pilot",
                     "overview": "overview of the episode",
                     "runtime": 90,
+                    "vote_average": 8.246,
+                    "vote_count": 1200,
                 },
                 {
                     "episode_number": 2,
@@ -436,6 +438,8 @@ class Metadata(TestCase):
                     "name": "Cat's in the Bag...",
                     "overview": "overview of the episode",
                     "runtime": 23,
+                    "vote_average": 0.0,
+                    "vote_count": 0,
                 },
                 {
                     "episode_number": 3,
@@ -444,6 +448,8 @@ class Metadata(TestCase):
                     "name": "...And the Bag's in the River",
                     "overview": "overview of the episode",
                     "runtime": 23,
+                    "vote_average": 7.0,
+                    "vote_count": 1,
                 },
             ],
         }
@@ -478,6 +484,8 @@ class Metadata(TestCase):
         self.assertEqual(result[0]["runtime"], "1h 30m")
         self.assertEqual(result[0]["runtime_minutes"], 90)
         self.assertEqual(result[0]["history"], [episode_1])
+        self.assertEqual(result[0]["score"], 8.2)
+        self.assertEqual(result[0]["score_count"], 1200)
 
         self.assertEqual(result[1]["episode_number"], 2)
         self.assertEqual(result[1]["title"], "Cat's in the Bag...")
@@ -485,6 +493,8 @@ class Metadata(TestCase):
         self.assertEqual(result[1]["runtime"], "23m")
         self.assertEqual(result[1]["runtime_minutes"], 23)
         self.assertEqual(result[1]["history"], [episode_2])
+        self.assertEqual(result[1]["score"], 0.0)
+        self.assertEqual(result[1]["score_count"], 0)
 
         self.assertEqual(result[2]["episode_number"], 3)
         self.assertEqual(result[2]["title"], "...And the Bag's in the River")

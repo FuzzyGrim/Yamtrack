@@ -740,6 +740,8 @@ def process_episodes(season_metadata, tracked_episodes):
                 "history": tracked_episodes.get(episode_number, []),
                 "runtime": get_readable_duration(episode["runtime"]),
                 "runtime_minutes": episode["runtime"],
+                "score": get_score(episode["vote_average"]),
+                "score_count": episode["vote_count"],
             },
         )
     return episodes_metadata
