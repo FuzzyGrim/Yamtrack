@@ -267,6 +267,64 @@ class MediaManagerTests(TestCase):
 
         self.assertEqual(len(media_list), 1)
 
+    def _add_book_entry(self, status, created_at):
+        """Add another entry for the book item with the given creation time."""
+        entry = Book.objects.create(
+            item=self.book_item,
+            user=self.user,
+            status=status,
+        )
+        Book.objects.filter(pk=entry.pk).update(created_at=created_at)
+        return entry
+
+    def _get_book_list(self, status_filter):
+        """Return the book media list for a status."""
+        return MediaManager().get_media_list(
+            user=self.user,
+            media_type=MediaTypes.BOOK.value,
+            status_filter=status_filter,
+            sort_filter=None,
+        )
+
+    def test_get_media_list_status_filter_uses_latest_entry(self):
+        """An older entry does not match once a newer one has another status."""
+        Book.objects.filter(pk=self.book.pk).update(
+            created_at=timezone.now() - timedelta(days=1),
+        )
+        latest = self._add_book_entry(Status.COMPLETED.value, timezone.now())
+
+        self.assertEqual(len(self._get_book_list(Status.PLANNING.value)), 0)
+
+        completed = self._get_book_list(Status.COMPLETED.value)
+        self.assertEqual(list(completed), [latest])
+        self.assertEqual(completed[0].repeats, 2)
+
+    def test_get_media_list_status_filter_matches_latest_entry(self):
+        """The item is listed when its newest entry has the filtered status."""
+        self._add_book_entry(
+            Status.COMPLETED.value,
+            timezone.now() - timedelta(days=1),
+        )
+        Book.objects.filter(pk=self.book.pk).update(created_at=timezone.now())
+
+        planning = self._get_book_list(Status.PLANNING.value)
+        self.assertEqual(list(planning), [self.book])
+        self.assertEqual(planning[0].repeats, 2)
+
+        self.assertEqual(len(self._get_book_list(Status.COMPLETED.value)), 0)
+
+    def test_get_media_list_latest_entry_tie_uses_highest_id(self):
+        """Entries created at the same time resolve to the highest id."""
+        created_at = timezone.now()
+        Book.objects.filter(pk=self.book.pk).update(created_at=created_at)
+        latest = self._add_book_entry(Status.COMPLETED.value, created_at)
+
+        self.assertEqual(len(self._get_book_list(Status.PLANNING.value)), 0)
+        self.assertEqual(
+            list(self._get_book_list(MediaStatusChoices.ALL)),
+            [latest],
+        )
+
     def test_get_media_list_with_search(self):
         """Test the get_media_list method with search parameter."""
         manager = MediaManager()
