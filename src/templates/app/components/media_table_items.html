@@ -10,7 +10,8 @@
            data-src="{{ media.item.image }}"
            src="{{ IMG_NONE }}">
       {% if request.user == target_user %}
-        <button class="w-10 h-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md transition-colors items-center justify-center hidden cursor-pointer parent-hover-tap:flex"
+        <button type="button"
+                class="w-10 h-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md transition-colors items-center justify-center hidden cursor-pointer parent-hover-tap:flex"
                 hx-get="{% media_view_url 'track_modal' media.item %}"
                 hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}", "instance_id": "{{ media.id }}"}'
                 hx-target="#{% component_id 'track' media.item media.id %}"

@@ -1,7 +1,8 @@
 {% load i18n %}
 
 {% if has_item %}
-  <button hx-post="{% url 'list_item_toggle' %}"
+  <button type="button"
+          hx-post="{% url 'list_item_toggle' %}"
           hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
           hx-vals='{"custom_list_id": "{{ custom_list.id }}", "item_id": "{{ item.id }}"}'
           hx-swap="outerHTML"
@@ -9,7 +10,8 @@
     {% trans "Remove" %}
   </button>
 {% else %}
-  <button hx-post="{% url 'list_item_toggle' %}"
+  <button type="button"
+          hx-post="{% url 'list_item_toggle' %}"
           hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
           hx-vals='{"custom_list_id": "{{ custom_list.id }}", "item_id": "{{ item.id }}"}'
           hx-swap="outerHTML"

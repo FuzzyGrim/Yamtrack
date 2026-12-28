@@ -17,7 +17,8 @@
         <h1 class="text-3xl font-bold mb-2">{% trans "Lists" %}</h1>
         <p class="text-gray-400">{% trans "Organize and share your media lists" %}</p>
       </div>
-      <button @click="showModal = true"
+      <button type="button"
+              @click="showModal = true"
               class="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors cursor-pointer">
         {% include "app/icons/plus.svg" with classes="w-5 h-5 mr-2" %}
         {% trans "New List" %}
@@ -61,7 +62,7 @@
           {% trans "Newest First" as sort_newest_first_label %}
           {% trans "Items Count" as sort_items_count_label %}
           <span class="text-sm"
-            x-text="sort === 'last_item_added' ? '{{ sort_last_item_added_label|escapejs }}' : (sort === 'name' ? '{{ sort_name_label|escapejs }}' : (sort === 'newest_first' ? '{{ sort_newest_first_label|escapejs }}' : '{{ sort_items_count_label|escapejs }}'))"></span>
+                x-text="sort === 'last_item_added' ? '{{ sort_last_item_added_label|escapejs }}' : (sort === 'name' ? '{{ sort_name_label|escapejs }}' : (sort === 'newest_first' ? '{{ sort_newest_first_label|escapejs }}' : '{{ sort_items_count_label|escapejs }}'))"></span>
           {% include "app/icons/chevron-down.svg" with classes="w-4 h-4" %}
         </button>
 
@@ -102,7 +103,8 @@
           </div>
           <h3 class="text-xl font-semibold mb-2">{% trans "No Lists Created Yet" %}</h3>
           <p class="text-gray-400 mb-6">{% trans "Create custom lists to organize your media collection and share with friends." %}</p>
-          <button @click="showModal = true"
+          <button type="button"
+                  @click="showModal = true"
                   class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors cursor-pointer">
             {% trans "Create Your First List" %}
           </button>
