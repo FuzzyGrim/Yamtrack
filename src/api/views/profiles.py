@@ -79,8 +79,9 @@ class UserMediaTypeListView(drf_views.APIView):
         description=(
             "Doesn't require authentication, but an invalid API key returns 401. "
             "Private profiles, and media types the user disabled, return 404 "
-            "except to their owner. The lists of the media are only shown to "
-            "their owner."
+            "except to their owner. The lists and the notes of the media are "
+            "only shown to their owner, and `search` only looks in the notes for "
+            "them."
         ),
         parameters=[
             UsernameParam,
@@ -110,6 +111,6 @@ class UserMediaTypeListView(drf_views.APIView):
             raise ApiError(msg, HTTP.NOT_FOUND)
 
         return Response(
-            get_media_type_page(request, user, media_type, with_lists=is_owner),
+            get_media_type_page(request, user, media_type, is_owner=is_owner),
             status=HTTP.OK,
         )

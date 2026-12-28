@@ -13,11 +13,16 @@ class PublicProfileTests(YamtrackApiTestCase):
         user.profile_private = False
         user.save(update_fields=["profile_private"])
 
-    def _get_movies(self, username, headers=None):
+    def _write_note(self, media):
+        media.notes = "secret diary"
+        media.save(update_fields=["notes"])
+
+    def _get_media(self, media_type, headers=None, params=None):
         return self.call_api(
             "get",
             "api_user_media_type_list",
-            args=(username, MediaTypes.MOVIE.value),
+            args=("api-test-user1", media_type),
+            params=params,
             headers=headers,
         )
 
@@ -41,7 +46,7 @@ class PublicProfileTests(YamtrackApiTestCase):
 
         for headers in (None, self.auth_headers2):
             with self.subTest(authenticated=headers is not None):
-                response = self._get_movies("api-test-user1", headers)
+                response = self._get_media(MediaTypes.MOVIE.value, headers)
 
                 self.assertEqual(response.status_code, 200)
                 payload = response.json()
@@ -56,7 +61,7 @@ class PublicProfileTests(YamtrackApiTestCase):
 
     def test_owner_media_list_shows_the_lists(self):
         """The owner should see their lists, as on the media list endpoint."""
-        response = self._get_movies("api-test-user1", self.auth_headers)
+        response = self._get_media(MediaTypes.MOVIE.value, self.auth_headers)
 
         self.assertEqual(response.status_code, 200)
         list_ids = [
@@ -65,6 +70,52 @@ class PublicProfileTests(YamtrackApiTestCase):
             for media_list in media["lists"]
         ]
         self.assertIn(self.lists_by_name["favorites"].id, list_ids)
+
+    def test_public_media_list_hides_the_notes(self):
+        """Only the owner should read the notes of the media of a public profile."""
+        self._make_public(self.user1)
+        movie = self.movie_medias[0]
+        self._write_note(movie)
+
+        for headers, expected in (
+            (None, None),
+            (self.auth_headers2, None),
+            (self.auth_headers, "secret diary"),
+        ):
+            with self.subTest(headers=headers):
+                response = self._get_media(MediaTypes.MOVIE.value, headers)
+
+                self.assertEqual(response.status_code, 200)
+                notes = {
+                    media["consumption_id"]: media["notes"]
+                    for media in response.json()["results"]
+                }
+                self.assertEqual(notes[movie.id], expected)
+
+    def test_public_media_list_does_not_search_the_notes(self):
+        """Only the owner should find the media of a public profile by its notes."""
+        self._make_public(self.user1)
+        movie = self.movie_medias[0]
+        self._write_note(movie)
+
+        for headers, search, expected in (
+            (None, "secret", []),
+            (self.auth_headers2, "secret", []),
+            (self.auth_headers, "secret", [movie.id]),
+            (None, movie.item.title, [movie.id]),
+        ):
+            with self.subTest(headers=headers, search=search):
+                response = self._get_media(
+                    MediaTypes.MOVIE.value,
+                    headers,
+                    {"search": search},
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    [media["consumption_id"] for media in response.json()["results"]],
+                    expected,
+                )
 
     def test_private_profile_returns_not_found_except_to_its_owner(self):
         """Private profiles should look like missing users to others."""
@@ -104,11 +155,11 @@ class PublicProfileTests(YamtrackApiTestCase):
         self.user1.movie_enabled = False
         self.user1.save(update_fields=["movie_enabled"])
 
-        response = self._get_movies("api-test-user1")
+        response = self._get_media(MediaTypes.MOVIE.value)
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.json()["detail"], "Media type not found.")
 
-        response = self._get_movies("api-test-user1", self.auth_headers)
+        response = self._get_media(MediaTypes.MOVIE.value, self.auth_headers)
         self.assertEqual(response.status_code, 200)
 
     def test_invalid_media_type_returns_bad_request(self):

@@ -8443,7 +8443,8 @@ paths:
       operationId: user_media_type_list_get
       description: Doesn't require authentication, but an invalid API key returns
         401. Private profiles, and media types the user disabled, return 404 except
-        to their owner. The lists of the media are only shown to their owner.
+        to their owner. The lists and the notes of the media are only shown to their
+        owner, and `search` only looks in the notes for them.
       summary: Get the media list by type of a public profile
       parameters:
       - in: query

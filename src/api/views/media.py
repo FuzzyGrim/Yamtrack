@@ -89,7 +89,7 @@ from .scoped import (
 )
 
 
-def get_media_type_page(request, user, media_type, *, with_lists=True):
+def get_media_type_page(request, user, media_type, *, is_owner=True):
     """Return a page of the media of a type tracked by `user`."""
     status = request.GET.get("status", "")
     search = request.GET.get("search", "")
@@ -113,6 +113,7 @@ def get_media_type_page(request, user, media_type, *, with_lists=True):
             sort,
             sort_order,
             search,
+            search_notes=is_owner,
         )
     except InvalidSortError:
         msg = "Invalid sorting"
@@ -120,13 +121,14 @@ def get_media_type_page(request, user, media_type, *, with_lists=True):
 
     paginated_data = paginate_data(request, results, limit, offset)
     lists_by_item_id = (
-        build_lists_by_item_id(user, paginated_data["results"]) if with_lists else {}
+        build_lists_by_item_id(user, paginated_data["results"]) if is_owner else {}
     )
     paginated_data["results"] = MixedMediaSerializer(
         paginated_data["results"],
         context={
             "request": request,
             "lists_by_item_id": lists_by_item_id,
+            "hide_notes": not is_owner,
         },
         many=True,
     ).data

@@ -540,6 +540,13 @@ class MediaSerializer(serializers.Serializer):
     notes = serializers.CharField(allow_null=True)
     lists = serializers.SerializerMethodField()
 
+    def to_representation(self, instance):
+        """Serialize the media, without its notes if the context hides them."""
+        data = super().to_representation(instance)
+        if self.context.get("hide_notes"):
+            data["notes"] = None
+        return data
+
     def get_tracked(self, obj) -> bool:
         """Return whether the user tracks the media."""
         return obj.id is not None
