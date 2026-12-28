@@ -41,7 +41,7 @@ class JellyfinWebhookTests(TestCase):
         raw_json = (
             '{"Event": "Stop", "Item": {"Type": "Episode", '
             '"Name": "Test\nWith\tChars", '
-            '"ProviderIds": {"Tvdb": "12345"}, "SeriesName": "Show", '
+            '"ProviderIds": {"Tvdb": "303821"}, "SeriesName": "Friends", '
             '"ParentIndexNumber": 1, "IndexNumber": 1, "UserData": {"Played": true}}}'
         )
         response = self.client.post(
