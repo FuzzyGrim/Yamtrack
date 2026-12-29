@@ -8,7 +8,7 @@ from django.test import TestCase
 
 from app.models import Item, MediaTypes, Movie, Sources
 from app.providers import services
-from integrations.exports import generate_list_rows
+from integrations.exports import LIST_ROW_TYPE, generate_list_rows
 from integrations.imports import helpers, yamtrack_lists
 from lists.models import CustomList, CustomListItem
 
@@ -88,7 +88,7 @@ class ImportYamtrackLists(TestCase):
         )
 
         self.assertEqual(warnings, "")
-        self.assertEqual(counts, {MediaTypes.MOVIE.value: 1})
+        self.assertEqual(counts, {LIST_ROW_TYPE: 2, MediaTypes.MOVIE.value: 1})
         favorites = CustomList.objects.get(name="Favorites", owner=self.user)
         self.assertEqual(favorites.description, "The best")
         self.assertEqual(favorites.items.get().title, "Movie")
@@ -133,7 +133,7 @@ class ImportYamtrackLists(TestCase):
             "new",
         )
 
-        self.assertEqual(counts, {})
+        self.assertEqual(counts, {LIST_ROW_TYPE: 1})
         self.assertIn("Missing list row for Late", warnings)
         self.assertIn("Missing list row for Missing", warnings)
         self.assertIn("Missing list row for Existing", warnings)
@@ -154,7 +154,7 @@ class ImportYamtrackLists(TestCase):
             "new",
         )
 
-        self.assertEqual(counts, {MediaTypes.MOVIE.value: 1})
+        self.assertEqual(counts, {LIST_ROW_TYPE: 1, MediaTypes.MOVIE.value: 1})
         self.assertEqual(CustomListItem.objects.count(), 1)
 
     def test_new_mode_keeps_existing_list(self):
@@ -217,13 +217,27 @@ class ImportYamtrackLists(TestCase):
         custom_list = CustomList.objects.create(name="Favorites", owner=self.user)
         self.add_movie(custom_list)
 
-        yamtrack_lists.importer(
+        counts, _ = yamtrack_lists.importer(
             make_file(list_row("Favorites")),
             self.user,
             "overwrite",
         )
 
+        self.assertEqual(counts, {LIST_ROW_TYPE: 1})
         self.assertEqual(custom_list.items.count(), 0)
+
+    def test_new_mode_does_not_count_unchanged_list(self):
+        """Test an existing list that gets no new items isn't counted."""
+        custom_list = CustomList.objects.create(name="Favorites", owner=self.user)
+        self.add_movie(custom_list)
+
+        counts, _ = yamtrack_lists.importer(
+            make_file(list_row("Favorites"), movie_row("Favorites")),
+            self.user,
+            "new",
+        )
+
+        self.assertEqual(counts, {})
 
     def test_import_only_changes_owned_lists(self):
         """Test lists of other users with the same name are left alone."""
@@ -368,7 +382,7 @@ class ImportYamtrackLists(TestCase):
             "new",
         )
 
-        self.assertEqual(counts, {MediaTypes.MOVIE.value: 1})
+        self.assertEqual(counts, {LIST_ROW_TYPE: 1, MediaTypes.MOVIE.value: 1})
         self.assertIn("No results found for Unknown", warnings)
         self.assertIn("Missing metadata for", warnings)
         self.assertEqual(Item.objects.get().media_id, "2")
@@ -421,7 +435,7 @@ class ImportYamtrackLists(TestCase):
             "new",
         )
 
-        self.assertEqual(counts, {MediaTypes.MOVIE.value: 1})
+        self.assertEqual(counts, {LIST_ROW_TYPE: 1, MediaTypes.MOVIE.value: 1})
         self.assertIn("Error processing entry with ID 404", warnings)
         self.assertEqual(Item.objects.get().media_id, "2")
 
@@ -452,7 +466,7 @@ class ImportYamtrackLists(TestCase):
             "new",
         )
 
-        self.assertEqual(counts, {MediaTypes.MOVIE.value: 1})
+        self.assertEqual(counts, {LIST_ROW_TYPE: 1, MediaTypes.MOVIE.value: 1})
         self.assertIn("Missing list name", warnings)
 
     def test_import_invalid_list_becomes_warning(self):
@@ -470,7 +484,7 @@ class ImportYamtrackLists(TestCase):
             "new",
         )
 
-        self.assertEqual(counts, {MediaTypes.MOVIE.value: 1})
+        self.assertEqual(counts, {LIST_ROW_TYPE: 1, MediaTypes.MOVIE.value: 1})
         self.assertIn(long_name, warnings)
         custom_list = CustomList.objects.get()
         self.assertEqual(custom_list.name, "Favorites")
@@ -558,7 +572,11 @@ class ImportYamtrackLists(TestCase):
         self.assertEqual(warnings, "")
         self.assertEqual(
             counts,
-            {MediaTypes.MOVIE.value: 1, MediaTypes.SEASON.value: 1},
+            {
+                LIST_ROW_TYPE: 2,
+                MediaTypes.MOVIE.value: 1,
+                MediaTypes.SEASON.value: 1,
+            },
         )
         imported = CustomList.objects.get(owner=self.user, name=custom_list.name)
         self.assertEqual(imported.description, "Line one\nLine two")

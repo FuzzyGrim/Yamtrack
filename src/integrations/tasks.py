@@ -4,11 +4,13 @@ from celery import shared_task
 from django.contrib.auth import get_user_model
 from django.utils import translation
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 import events
 from app.mixins import disable_fetch_releases
 from app.models import MediaTypes
 from app.templatetags import app_tags
+from integrations.exports import LIST_ROW_TYPE
 from integrations.imports import (
     anilist,
     goodreads,
@@ -33,6 +35,8 @@ def format_media_type_display(count, media_type):
     """Format media type display with proper pluralization."""
     if count == 0:
         return None
+    if media_type == LIST_ROW_TYPE:
+        return ngettext("%(count)s list", "%(count)s lists", count) % {"count": count}
     if count == 1:
         return f"{count} {dict(MediaTypes.choices).get(media_type, media_type)}"
     return f"{count} {app_tags.media_type_readable_plural(media_type)}"

@@ -191,6 +191,7 @@ class YamtrackListsImporter:
                 custom_list = form.save()
                 # Only has items when an existing list is overwritten
                 custom_list.items.clear()
+                imported_counts[LIST_ROW_TYPE] += 1
 
             for item in values["items"]:
                 # Items already in the list are not added again
