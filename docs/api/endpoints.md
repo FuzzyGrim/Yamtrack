@@ -38,6 +38,7 @@
     - [x] GET: Get changes history of tracked item
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/history/`
     - [x] GET: Get consumption history of tracked item
+    - [x] POST: Add consumption to tracked item
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/history/{consumption_id}/`
     - [x] DELETE: Delete specific consumption entry
     - [x] GET: Get specific consumption entry
@@ -63,6 +64,7 @@
     - [x] GET: Get changes history of tracked season
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/history/`
     - [x] GET: Get consumption history of tracked season
+    - [x] POST: Add consumption to tracked season
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/history/{consumption_id}/`
     - [x] DELETE: Delete specific consumption entry
     - [x] GET: Get specific consumption entry
@@ -82,6 +84,7 @@
     - [x] GET: Get changes history of tracked episode
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/history/`
     - [x] GET: Get consumption history of tracked episode
+    - [x] POST: Add consumption to tracked episode
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/history/{consumption_id}/`
     - [x] DELETE: Delete specific consumption entry
     - [x] GET: Get specific consumption entry
