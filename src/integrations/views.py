@@ -21,7 +21,7 @@ import users
 from app import helpers as app_helpers
 from integrations import exports, tasks
 from integrations.imports import anilist, helpers, simkl, trakt
-from integrations.webhooks import emby, jellyfin, plex
+from integrations.webhooks import emby, jellyfin, kodi, plex
 
 logger = logging.getLogger(__name__)
 
@@ -655,5 +655,38 @@ def emby_webhook(request, token):
         return HttpResponse("Invalid JSON payload", status=400)
 
     processor = emby.EmbyWebhookProcessor()
+    processor.process_payload(payload, user)
+    return HttpResponse(status=200)
+
+
+@login_not_required
+@csrf_exempt
+@require_POST
+def kodi_webhook(request, token):
+    """Handle Kodi webhook notifications for media playback."""
+    try:
+        user = users.models.User.objects.get(token=token)
+    except ObjectDoesNotExist:
+        logger.warning(
+            "Could not process Kodi webhook: Invalid token: %s",
+            token,
+        )
+        return HttpResponse(status=401)
+
+    # Attach User instance so history_user_id is populated
+    request.user = user
+
+    data = request.body
+    if not data:
+        logger.warning("Missing payload in Kodi webhook request")
+        return HttpResponse(_("Missing payload"), status=400)
+
+    try:
+        payload = json.loads(data, strict=False)
+    except json.JSONDecodeError as exc:
+        logger.warning("Invalid JSON in Kodi webhook request: %s", exc)
+        return HttpResponse("Invalid JSON payload", status=400)
+
+    processor = kodi.KodiWebhookProcessor()
     processor.process_payload(payload, user)
     return HttpResponse(status=200)

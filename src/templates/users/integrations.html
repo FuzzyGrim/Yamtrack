@@ -14,6 +14,8 @@
   {% absolute_app_url plex_webhook_path as plex_webhook_url %}
   {% url 'emby_webhook' request.user.token as emby_webhook_path %}
   {% absolute_app_url emby_webhook_path as emby_webhook_url %}
+  {% url 'kodi_webhook' request.user.token as kodi_webhook_path %}
+  {% absolute_app_url kodi_webhook_path as kodi_webhook_url %}
   <div class="space-y-6">
     <div class="bg-[#2a2f35] rounded-lg p-6">
       <div class="flex items-center mb-4">
@@ -96,6 +98,15 @@
                   :aria-selected="activeIntegration === 'emby'">
             {% include "app/icons/server.svg" with classes="w-4 h-4 mr-2" %}
             {% trans "Emby" %}
+          </button>
+          <button type="button"
+                  class="flex items-center px-4 py-2 rounded-md transition-colors text-sm cursor-pointer"
+                  :class="activeIntegration === 'kodi' ? 'bg-indigo-600 text-white' : 'bg-[#39404b] text-gray-300 hover:bg-[#454d59]'"
+                  @click="activeIntegration = 'kodi'"
+                  role="tab"
+                  :aria-selected="activeIntegration === 'kodi'">
+            {% include "app/icons/server.svg" with classes="w-4 h-4 mr-2" %}
+            {% trans "Kodi" %}
           </button>
         </div>
         <div x-cloak x-show="activeIntegration === 'jellyfin'" role="tabpanel">
@@ -389,6 +400,102 @@
                     <li>{% trans '"Limit library events to" and "Limit devices events to" are optional' %}</li>
                   </ul>
                 </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+        <div x-cloak x-show="activeIntegration === 'kodi'" role="tabpanel">
+          <div class="bg-[#39404b] p-5 rounded-lg mb-6">
+            <div class="flex items-center mb-3">
+              {% include "app/icons/server.svg" with classes="w-5 h-5 text-indigo-400 mr-2" %}
+              <h3 class="text-base font-medium">{% trans "Kodi" %}</h3>
+            </div>
+            <p class="text-gray-400 mb-4 text-sm">
+              {% blocktrans trimmed %}
+                Connect Kodi to automatically track your watching progress.
+              {% endblocktrans %}
+            </p>
+            <div class="bg-[#262a2f] p-4 rounded-md mb-4">
+              <h4 class="text-sm font-medium mb-3">{% trans "Get the Kodi Add-on" %}</h4>
+              <ol class="list-decimal list-inside space-y-2 text-sm text-gray-300">
+                {% with html_class="text-indigo-400 hover:underline" %}
+                  <li>
+                    {% inline_link "https://github.com/Programie/KodiAddon-HttpScrobbler/archive/refs/heads/main.zip" html_class "KodiAddon-HttpScrobbler" new_tab=True as addon_link %}
+                    {% blocktrans trimmed %}
+                      Download the {{ addon_link }}.
+                    {% endblocktrans %}
+                  </li>
+                  <li>
+                    {# Translators: In "Follow the installation instructions in the README.", this is the linked text. #}
+                    {% trans "installation instructions" as addon_instructions_label %}
+                    {% inline_link "https://github.com/Programie/KodiAddon-HttpScrobbler#installation" html_class addon_instructions_label new_tab=True as addon_instructions_link %}
+                    {% blocktrans trimmed %}
+                      Follow the {{ addon_instructions_link }} in the README.
+                    {% endblocktrans %}
+                  </li>
+                {% endwith %}
+              </ol>
+            </div>
+            <div class="bg-[#262a2f] p-4 rounded-md">
+              <h4 class="text-sm font-medium mb-3">{% trans "Setup Instructions" %}</h4>
+              <p class="text-gray-400 mb-4 text-sm">
+                {% blocktrans trimmed %}
+                  Kodi doesn't support pasting text directly, but you can send the webhook URL to it from its web interface.
+                {% endblocktrans %}
+              </p>
+              <ol class="list-decimal list-inside space-y-2 text-sm text-gray-300">
+                <li>{% trans "In Kodi, go to Settings > Services > Control" %}</li>
+                <li>
+                  {% blocktrans trimmed %}
+                    Enable "Allow remote control via HTTP". You will have to set a password first if "Require authentication" is on.
+                  {% endblocktrans %}
+                </li>
+                <li>
+                  {% inline_code "http://KODI_IP:8080" "bg-[#39404b] px-1 py-0.5 rounded" as kodi_web_url %}
+                  {% blocktrans trimmed %}
+                    Open the Kodi web interface in a browser. With the default port, the address is {{ kodi_web_url }}.
+                  {% endblocktrans %}
+                </li>
+                <li>
+                  {% trans "In Kodi, go to Settings > Add-ons > My add-ons > Services > HTTP Scrobbler > Configure" %}
+                </li>
+                <li>{% trans "Select the URL field, so the on-screen keyboard is open." %}</li>
+                <li>
+                  {% blocktrans trimmed %}
+                    In the Kodi web interface, click the three-dot menu in the lower left and select "Send text to Kodi".
+                  {% endblocktrans %}
+                </li>
+                <li>
+                  {% trans "Paste the following URL there to send it to Kodi:" %}
+                  <ul class="list-disc list-inside ml-6 mt-2 space-y-2 text-gray-400">
+                    {# djlint:off #}
+                  <li>
+                    <div class="inline-flex items-center gap-2 w-[calc(100%-30px)]">URL:
+                      <input readonly id="kodi-webhook-url"
+                        class="w-full bg-[#262a2f] rounded-md text-gray-400 text-sm border-0 focus:ring-0 outline-none font-mono"
+                        type="text" value="{{ kodi_webhook_url }}">
+                      <span class="flex items-center cursor-pointer group" title="{% trans 'Copy' %}"
+                        data-copy-target="#kodi-webhook-url">
+                        {% include "app/icons/copy.svg" with classes="w-5 h-5 text-gray-400 group-hover:text-indigo-400 transition-colors" %}
+                      </span>
+                    </div>
+                  </li>
+                    {# djlint:on #}
+                  </ul>
+                </li>
+                <li>
+                  {% trans "Back in the add-on settings:" %}
+                  <ul class="list-disc list-inside ml-6 mt-2 space-y-2 text-gray-400">
+                    <li>{% trans "Leave the username and password blank" %}</li>
+                    <li>
+                      {% blocktrans trimmed %}
+                        Enable only the start, stop and end events, the others are not used
+                      {% endblocktrans %}
+                    </li>
+                    <li>{% trans "Keep both movies and episodes enabled" %}</li>
+                  </ul>
+                </li>
+                <li>{% trans "Turn the Kodi web interface off again if you don't use it for anything else." %}</li>
               </ol>
             </div>
           </div>
