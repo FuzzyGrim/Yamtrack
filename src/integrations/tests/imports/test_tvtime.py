@@ -2,8 +2,12 @@ import io
 import zipfile
 from unittest.mock import patch
 
+import requests
 from django.contrib.auth import get_user_model
+from django.contrib.messages import get_messages
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from app.models import (
@@ -16,8 +20,10 @@ from app.models import (
     Sources,
     Status,
 )
+from app.providers import services
+from integrations import tasks
 from integrations.imports import tvtime
-from integrations.imports.helpers import MediaImportError
+from integrations.imports.helpers import MediaImportError, MediaImportUnexpectedError
 from integrations.imports.tvtime import TVTimeImporter
 from lists.models import CustomList, CustomListItem
 
@@ -772,4 +778,264 @@ class ImportTVTime(TestCase):
                     "description": "Shows to watch: comedies",
                 },
             },
+        )
+
+
+def provider_error(status_code):
+    """Return a TMDB ProviderAPIError with the given HTTP status code."""
+    response = requests.Response()
+    response.status_code = status_code
+    return services.ProviderAPIError(
+        Sources.TMDB.value,
+        requests.exceptions.HTTPError(response=response),
+    )
+
+
+class TVTimeImporterEdgeCases(TestCase):
+    """Test the TV Time importer's error and fallback paths."""
+
+    def setUp(self):
+        """Create user and importer for the tests."""
+        credentials = {"username": "test", "password": "12345"}
+        self.user = get_user_model().objects.create_user(**credentials)
+        self.importer = TVTimeImporter(io.BytesIO(), self.user, "new")
+
+    def test_unsupported_compression(self):
+        """An archive member that can't be decompressed asks for a new zip."""
+        zip_file = build_zip({"user_tv_show_data.csv": SHOW_DATA})
+
+        with (
+            patch.object(zipfile.ZipFile, "read", side_effect=NotImplementedError),
+            self.assertRaisesMessage(MediaImportError, "unsupported compression"),
+        ):
+            tvtime.importer(zip_file, self.user, "new")
+
+    def test_csv_not_utf8(self):
+        """A CSV that isn't UTF-8 names the file that couldn't be read."""
+        zip_file = build_zip({"user_tv_show_data.csv": b"tv_show_name\n\xff\xfe\n"})
+
+        with self.assertRaisesMessage(MediaImportError, "user_tv_show_data.csv"):
+            tvtime.importer(zip_file, self.user, "new")
+
+    @patch("integrations.imports.tvtime.TVTimeImporter._map_series")
+    @patch("integrations.imports.tvtime.TVTimeImporter._get_metadata")
+    def test_followed_shows_file(self, mock_get_metadata, mock_map_series):
+        """Shows only in followed_tv_show.csv are imported as planned."""
+        mock_get_metadata.side_effect = tv_metadata_side_effect
+        mock_map_series.side_effect = lambda series_id, _: (
+            "700" if series_id == "333" else None
+        )
+        followed = (
+            "tv_show_id,tv_show_name,active\n333,Followed Show,1\n,No Id Show,1\n"
+        )
+        zip_file = build_zip({"followed_tv_show.csv": followed})
+
+        imported_counts, _ = tvtime.importer(zip_file, self.user, "new")
+
+        self.assertEqual(imported_counts[MediaTypes.TV.value], 1)
+        planned = TV.objects.get(item__media_id="700")
+        self.assertEqual(planned.status, Status.PLANNING.value)
+
+    def test_watched_entry_without_series_id(self):
+        """A watched episode without a series id is skipped with a warning."""
+        self.importer._add_watched_entry(
+            {},
+            series_id="",
+            series_name="Mystery Show",
+            season="1",
+            episode="1",
+            episode_id="e1",
+            watched_at=None,
+        )
+
+        self.assertEqual(
+            self.importer.warnings,
+            ["Mystery Show: could not determine its TV Time series id."],
+        )
+
+    def test_watched_entry_with_bad_numbers(self):
+        """A watched episode with a non-numeric season is skipped silently."""
+        watched = {}
+        self.importer._add_watched_entry(
+            watched,
+            series_id="111",
+            series_name="Test Show",
+            season="special",
+            episode="1",
+            episode_id="e1",
+            watched_at=None,
+        )
+
+        self.assertEqual(watched, {})
+        self.assertEqual(self.importer.warnings, [])
+
+    def test_comments_warning(self):
+        """A comments file in the export adds a warning that they're skipped."""
+        zip_file = build_zip(
+            {
+                "user_tv_show_data.csv": SHOW_DATA.splitlines()[0] + "\n",
+                "comments.csv": "id,comment\n1,Nice\n",
+            },
+        )
+
+        _, warnings = tvtime.importer(zip_file, self.user, "new")
+
+        self.assertIn("Comments were not imported", warnings)
+
+    @patch("integrations.imports.tvtime.services.get_media_metadata")
+    def test_get_metadata_not_found(self, mock_metadata):
+        """A season missing from TMDB is skipped with a warning naming it."""
+        mock_metadata.side_effect = provider_error(404)
+
+        result = self.importer._get_metadata(
+            MediaTypes.SEASON.value,
+            "500",
+            "Test Show",
+            2,
+        )
+
+        self.assertIsNone(result)
+        self.assertEqual(
+            self.importer.warnings,
+            [f"Test Show S2: not found in {Sources.TMDB.label} with ID 500."],
+        )
+
+    @patch("integrations.imports.tvtime.services.get_media_metadata")
+    def test_get_metadata_not_found_without_warning(self, mock_metadata):
+        """A lookup that isn't meant to warn stays quiet on a 404."""
+        mock_metadata.side_effect = provider_error(404)
+
+        result = self.importer._get_metadata(
+            MediaTypes.TV.value,
+            "500",
+            "Test Show",
+            warn=False,
+        )
+
+        self.assertIsNone(result)
+        self.assertEqual(self.importer.warnings, [])
+
+    @patch("integrations.imports.tvtime.services.get_media_metadata")
+    def test_get_metadata_other_errors_raise(self, mock_metadata):
+        """Errors other than a 404 aren't hidden."""
+        mock_metadata.side_effect = provider_error(500)
+
+        with self.assertRaises(services.ProviderAPIError):
+            self.importer._get_metadata(MediaTypes.TV.value, "500", "Test Show")
+
+    @patch("integrations.imports.tvtime.tmdb.find")
+    def test_find_episode(self, mock_find):
+        """A TheTVDB episode id resolves to its TMDB show, season and episode."""
+        mock_find.return_value = {
+            "tv_episode_results": [
+                {"show_id": 500, "season_number": 2, "episode_number": 3},
+            ],
+        }
+
+        self.assertEqual(
+            self.importer._find_episode("9001"),
+            {"tmdb_show_id": "500", "season": 2, "episode": 3},
+        )
+
+    @patch("integrations.imports.tvtime.tmdb.find")
+    def test_find_episode_unresolved(self, mock_find):
+        """An episode id TMDB doesn't know, or can't look up, gives None."""
+        self.assertIsNone(self.importer._find_episode(""))
+
+        mock_find.return_value = {"tv_episode_results": []}
+        self.assertIsNone(self.importer._find_episode("9001"))
+
+        mock_find.side_effect = provider_error(500)
+        self.assertIsNone(self.importer._find_episode("9002"))
+
+    @patch("integrations.imports.tvtime.services.search")
+    @patch("integrations.imports.tvtime.tmdb.find")
+    def test_map_series_find_error_falls_back_to_search(self, mock_find, mock_search):
+        """A failed TheTVDB lookup falls back to the title search."""
+        mock_find.side_effect = provider_error(500)
+        mock_search.return_value = {
+            "results": [{"media_id": 24313, "title": "Gumball", "image": "g"}],
+        }
+
+        self.assertEqual(self.importer._map_series("999", "Gumball"), "24313")
+
+    @patch("integrations.imports.tvtime.services.search")
+    def test_search_tv_failures(self, mock_search):
+        """The title search gives None without a name or when TMDB fails."""
+        self.assertIsNone(self.importer._search_tv(""))
+
+        mock_search.side_effect = provider_error(500)
+        self.assertIsNone(self.importer._search_tv("Gumball"))
+
+    @patch("integrations.imports.tvtime.TVTimeImporter._process_series")
+    def test_unexpected_series_error(self, mock_process_series):
+        """An unexpected error names the series it happened on."""
+        mock_process_series.side_effect = KeyError("episodes")
+        self.importer.show_meta["111"] = {"name": "Test Show"}
+
+        with self.assertRaisesMessage(
+            MediaImportUnexpectedError,
+            "Error processing TV Time series: Test Show",
+        ):
+            self.importer._process_watched({"111": []})
+
+    def test_parse_dt(self):
+        """Timestamps without a timezone are read in the server's timezone."""
+        self.assertIsNone(self.importer._parse_dt(""))
+
+        parsed = self.importer._parse_dt("2021-01-01 10:00:00")
+        self.assertTrue(timezone.is_aware(parsed))
+
+
+class TVTimeImportView(TestCase):
+    """Test the TV Time import view and task."""
+
+    def setUp(self):
+        """Create and log in a user."""
+        credentials = {"username": "test", "password": "12345"}
+        self.user = get_user_model().objects.create_user(**credentials)
+        self.client.login(**credentials)
+
+    @patch("integrations.views.tasks.import_tvtime.delay")
+    def test_missing_file(self, mock_delay):
+        """Posting without a zip shows an error and queues nothing."""
+        response = self.client.post(reverse("import_tvtime"), {"mode": "new"})
+
+        self.assertRedirects(response, reverse("import_data"))
+        messages = [str(m) for m in get_messages(response.wsgi_request)]
+        self.assertEqual(messages, ["TV Time export zip file is required."])
+        mock_delay.assert_not_called()
+
+    @patch("integrations.views.tasks.import_tvtime.delay")
+    def test_queues_import(self, mock_delay):
+        """Posting a zip queues the import task with the chosen mode."""
+        upload = SimpleUploadedFile(
+            "tvtime.zip",
+            build_zip({"user_tv_show_data.csv": SHOW_DATA}).getvalue(),
+            content_type="application/zip",
+        )
+
+        response = self.client.post(
+            reverse("import_tvtime"),
+            {"mode": "overwrite", "tvtime_zip": upload},
+        )
+
+        self.assertRedirects(response, reverse("import_data"))
+        mock_delay.assert_called_once()
+        self.assertEqual(mock_delay.call_args.kwargs["user_id"], self.user.id)
+        self.assertEqual(mock_delay.call_args.kwargs["mode"], "overwrite")
+
+    @patch("integrations.tasks.import_media")
+    def test_task_runs_tvtime_importer(self, mock_import_media):
+        """The task runs the shared import with the TV Time importer."""
+        mock_import_media.return_value = "Imported 1 TV show."
+
+        result = tasks.import_tvtime(file="zip", user_id=self.user.id, mode="new")
+
+        self.assertEqual(result, "Imported 1 TV show.")
+        mock_import_media.assert_called_once_with(
+            tvtime.importer,
+            "zip",
+            self.user.id,
+            "new",
         )
