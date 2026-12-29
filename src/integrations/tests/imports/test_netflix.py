@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.utils.timezone import get_current_timezone
 
 from app.models import (
     TV,
@@ -21,6 +22,7 @@ from app.providers.services import ProviderAPIError
 from integrations.imports import (
     netflix,
 )
+from integrations.imports.helpers import MediaImportError
 
 mock_path = Path(__file__).resolve().parent.parent / "mock_data"
 
@@ -45,14 +47,14 @@ class ImportNetflix(TestCase):
         """Test importing movies and TV shows from Netflix watch history CSV."""
         imported_counts, warnings = self.import_results
 
-        self.assertEqual(imported_counts[MediaTypes.MOVIE.value], 2)
+        self.assertEqual(imported_counts[MediaTypes.MOVIE.value], 3)
         self.assertEqual(imported_counts[MediaTypes.TV.value], 3)
         self.assertEqual(imported_counts[MediaTypes.SEASON.value], 4)
         self.assertEqual(imported_counts[MediaTypes.EPISODE.value], 5)
 
-        self.assertIn(
-            "'Infinite' is ambiguous, multiple movies found. Watched 10/10/24",
-            warnings,
+        # TMDB has several movies named Infinite, the first result is used
+        self.assertEqual(
+            Movie.objects.get(item__title="Infinite").item.media_id, "581726"
         )
         self.assertIn(
             "': Episode 7, 8/8/22' information removed by Netflix",
@@ -104,31 +106,27 @@ class ImportNetflix(TestCase):
         )
         self.assertEqual(netflix._parse_date("1/1/11"), expected)
 
-    def test_series_completion_status(self):
-        """Test series completion status."""
-        # in progress tests
+    def test_completion_status(self):
+        """Test season and series completion status."""
+        completed = Status.COMPLETED.value
+        in_progress = Status.IN_PROGRESS.value
+
+        self.assertEqual(netflix._season_completion_status([], 1), in_progress)
+        self.assertEqual(netflix._season_completion_status([1, 1], 2), in_progress)
+        self.assertEqual(netflix._season_completion_status([1, 2], 2), completed)
+
+        self.assertEqual(netflix._series_completion_status(1, []), in_progress)
         self.assertEqual(
-            netflix._series_completion_status(1, []), Status.IN_PROGRESS.value
+            netflix._series_completion_status(2, [completed, in_progress]), in_progress
         )
-        self.assertEqual(
-            netflix._series_completion_status(
-                1, [{"number_of_episodes": 1, "watched_episodes": []}]
-            ),
-            Status.IN_PROGRESS.value,
-        )
-        # completed test
-        self.assertEqual(
-            netflix._series_completion_status(
-                1,
-                [
-                    {
-                        "number_of_episodes": 1,
-                        "watched_episodes": [{"episode_number": 1}],
-                    }
-                ],
-            ),
-            Status.COMPLETED.value,
-        )
+        self.assertEqual(netflix._series_completion_status(1, [completed]), completed)
+
+    def test_invalid_file(self):
+        """Test a file that isn't UTF-8 text shows a readable error."""
+        with self.assertRaisesMessage(
+            MediaImportError, "Invalid file format. Please upload a CSV file."
+        ):
+            netflix.importer(BytesIO(b"\xff\xfe\x00binary"), self.user, "new")
 
 
 @patch("app.providers.tmdb.tv_with_seasons")
@@ -143,6 +141,7 @@ class ImportNetflixMatching(TestCase):
         self.user = get_user_model().objects.create_user(**self.credentials)
         self.movies = {}
         self.shows = {}
+        self.release_years = {}
 
     def mock_tmdb(self, mock_search, mock_tv, mock_tv_with_seasons):
         """Answer the TMDB calls from the movies and shows of the test."""
@@ -151,9 +150,14 @@ class ImportNetflixMatching(TestCase):
             media = self.movies if media_type == MediaTypes.MOVIE.value else self.shows
             return {
                 "results": [
-                    {"media_id": media_id, "title": title, "image": "image.jpg"}
+                    {
+                        "media_id": media_id,
+                        "title": title,
+                        "image": "image.jpg",
+                        "release_year": self.release_years.get(media_id),
+                    }
                     for media_id, title in media.items()
-                    if title.lower() == query.lower()
+                    if query.lower() in title.lower()
                 ]
             }
 
@@ -276,3 +280,117 @@ class ImportNetflixMatching(TestCase):
         self.assertEqual(Movie.objects.count(), 1)
         self.assertEqual(TV.objects.count(), 1)
         self.assertEqual(Episode.objects.count(), 1)
+
+    def test_ambiguous_movie(self, *mocks):
+        """Test the first movie with the title that was already released is used."""
+        self.mock_tmdb(*mocks)
+        self.movies = {1: "The Movie Returns", 2: "The Movie", 3: "The Movie"}
+        self.release_years = {1: 2000, 2: 2025, 3: 2010}
+
+        _, warnings = self.import_rows('"The Movie","1/1/24"')
+
+        self.assertEqual(warnings, "")
+        self.assertEqual(Movie.objects.get().item.media_id, "3")
+
+    def test_ambiguous_movie_without_same_title(self, *mocks):
+        """Test movies that only contain the title are not imported."""
+        self.mock_tmdb(*mocks)
+        self.movies = {1: "The Movie Returns", 2: "The Movie Begins"}
+
+        _, warnings = self.import_rows('"The Movie","1/1/24"')
+
+        self.assertIn("'The Movie' is ambiguous", warnings)
+        self.assertFalse(Movie.objects.exists())
+
+    def test_ambiguous_movie_tries_show(self, *mocks):
+        """Test a title with an episode is tried as a show if no movie has it."""
+        self.mock_tmdb(*mocks)
+        self.movies = {1: "Making The Show: Pilot", 2: "The Show: Pilot Tour"}
+        self.shows = {3: "The Show"}
+
+        self.import_rows('"The Show: Pilot","1/1/24"')
+
+        self.assertFalse(Movie.objects.exists())
+        self.assertEqual(Episode.objects.get().item.media_id, "3")
+
+    def test_new_mode_adds_missing_episodes(self, *mocks):
+        """Test a later export only adds the new watches and completes the show."""
+        self.mock_tmdb(*mocks)
+        self.shows = {1: "The Show"}
+        pilot = '"The Show: Season 1: Pilot","1/1/24"'
+        self.import_rows(pilot)
+        # other sources know the time of the watch
+        Episode.objects.update(
+            end_date=datetime(2024, 1, 1, 20, 30, tzinfo=get_current_timezone())
+        )
+
+        imported_counts, _ = self.import_rows(
+            '"The Show: Season 1: Finale","1/2/24"',
+            pilot,
+        )
+
+        self.assertEqual(imported_counts, {MediaTypes.EPISODE.value: 1})
+        self.assertEqual(Episode.objects.count(), 2)
+        self.assertEqual(Season.objects.get().status, Status.COMPLETED.value)
+        self.assertEqual(TV.objects.get().status, Status.COMPLETED.value)
+
+    def test_new_mode_reopens_completed_show(self, *mocks):
+        """Test the first watch of an episode reopens a completed show."""
+        self.mock_tmdb(*mocks)
+        self.shows = {1: "The Show"}
+        self.import_rows('"The Show: Season 1: Pilot","1/1/24"')
+        for model in (TV, Season):
+            model.objects.update(status=Status.COMPLETED.value)
+        mocks[1].side_effect = lambda _media_id: {
+            "title": "The Show",
+            "image": "image.jpg",
+            "details": {"seasons": 2},
+        }
+
+        imported_counts, _ = self.import_rows('"The Show: Season 2: Pilot","1/2/24"')
+
+        self.assertEqual(
+            imported_counts,
+            {MediaTypes.SEASON.value: 1, MediaTypes.EPISODE.value: 1},
+        )
+        self.assertEqual(TV.objects.get().status, Status.IN_PROGRESS.value)
+        # the first season got nothing new
+        self.assertEqual(
+            Season.objects.get(item__season_number=1).status, Status.COMPLETED.value
+        )
+
+    def test_new_mode_keeps_dropped_show(self, *mocks):
+        """Test new watches don't change a status set by the user."""
+        self.mock_tmdb(*mocks)
+        self.shows = {1: "The Show"}
+        self.import_rows('"The Show: Season 1: Pilot","1/1/24"')
+        for model in (TV, Season):
+            model.objects.update(status=Status.DROPPED.value)
+
+        self.import_rows('"The Show: Season 1: Finale","1/2/24"')
+
+        self.assertEqual(Episode.objects.count(), 2)
+        self.assertEqual(Season.objects.get().status, Status.DROPPED.value)
+        self.assertEqual(TV.objects.get().status, Status.DROPPED.value)
+
+    def test_new_mode_movies(self, *mocks):
+        """Test planned movies are completed and rewatches are added."""
+        self.mock_tmdb(*mocks)
+        self.movies = {1: "The Movie"}
+        self.import_rows('"The Movie","1/1/24"')
+        Movie.objects.update(
+            status=Status.PLANNING.value, progress=0, start_date=None, end_date=None
+        )
+
+        self.import_rows('"The Movie","1/2/24"')
+
+        movie = Movie.objects.get()
+        self.assertEqual(movie.status, Status.COMPLETED.value)
+        self.assertEqual(movie.progress, 1)
+        self.assertEqual(movie.end_date, netflix._parse_date("1/2/24"))
+
+        self.import_rows('"The Movie","1/2/24"')
+        self.assertEqual(Movie.objects.count(), 1)
+
+        self.import_rows('"The Movie","1/3/24"')
+        self.assertEqual(Movie.objects.count(), 2)
