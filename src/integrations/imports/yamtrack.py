@@ -4,13 +4,11 @@ from csv import DictReader
 from io import StringIO
 
 from django.apps import apps
-from django.conf import settings
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
 
 import app
-from app import config
-from app.models import MediaTypes, Sources, Status
+from app.models import MediaTypes, Status
 from app.providers import services
 from app.templatetags import app_tags
 from integrations.imports import helpers
@@ -45,11 +43,7 @@ class YamtrackImporter:
         self.existing_media = helpers.get_existing_media(user)
 
         # Track the IDs of manual media by title, for the rows without one
-        self.manual_ids = {
-            (media_type, media.item.title): media_id
-            for media_type, sources in self.existing_media.items()
-            for media_id, media in sources.get(Sources.MANUAL.value, {}).items()
-        }
+        self.manual_ids = helpers.get_manual_ids(self.existing_media)
 
         # Track existing seasons, watches and entries to only add what is missing
         # in "new" mode
@@ -162,11 +156,13 @@ class YamtrackImporter:
         # Rows without an ID get one from the metadata, even if they have a title and
         # an image, as they would all share the same item otherwise
         if row.get("media_id", "") == "" or row["title"] == "" or row["image"] == "":
-            self._handle_missing_metadata(
+            helpers.handle_missing_metadata(
                 row,
                 media_type,
                 season_number,
                 episode_number,
+                self.user,
+                self.manual_ids,
             )
 
         parent_type = (
@@ -441,76 +437,3 @@ class YamtrackImporter:
             self.warnings.append(error_msg)
             return False
         return True
-
-    def _handle_missing_metadata(self, row, media_type, season_number, episode_number):
-        """Handle missing metadata by fetching from provider."""
-        has_media_id = row.get("media_id", "") != ""
-
-        if row["source"] == Sources.MANUAL.value:
-            if not has_media_id and row["title"] != "":
-                row["media_id"] = self._get_manual_id(media_type, row["title"])
-                row["image"] = row["image"] or settings.IMG_NONE
-                return
-
-            if has_media_id and row["image"] == "":
-                row["image"] = settings.IMG_NONE
-                return
-
-        if has_media_id:
-            metadata = services.get_media_metadata(
-                media_type,
-                row["media_id"],
-                row["source"],
-                [season_number],
-                episode_number,
-            )
-            row["title"] = metadata["title"]
-            row["image"] = metadata["image"]
-            return
-
-        if row.get("title", "") != "":
-            source = row.get("source", "")
-            if source == "":
-                source = config.get_default_source_name(media_type).value
-
-            metadata = services.search(
-                media_type,
-                row["title"],
-                1,
-                source,
-                show_adult_titles=self.user.show_adult_titles,
-            )
-
-            if not metadata["results"]:
-                msg = _("No results found for %(title)s (%(media_type)s)") % {
-                    "title": row["title"],
-                    "media_type": app_tags.media_type_readable(media_type),
-                }
-                raise MediaImportError(msg)
-
-            first_result = metadata["results"][0]
-            row["title"] = first_result["title"]
-            row["source"] = first_result["source"]
-            row["media_id"] = first_result["media_id"]
-            row["media_type"] = media_type
-            row["image"] = first_result["image"]
-
-            logger.info("Added title from %s: %s", source, row["title"])
-            logger.info("Obtained media id: %s", row["media_id"])
-            return
-
-        msg = _("Missing metadata for: %(row)s") % {"row": row}
-        raise MediaImportError(msg)
-
-    def _get_manual_id(self, media_type, title):
-        """Return the ID of the manual media with the title, or a new one.
-
-        Seasons and episodes use the ID of their show.
-        """
-        if media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
-            media_type = MediaTypes.TV.value
-
-        return self.manual_ids.setdefault(
-            (media_type, title),
-            app.models.Item.generate_manual_id(),
-        )

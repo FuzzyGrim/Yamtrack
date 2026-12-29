@@ -1,10 +1,29 @@
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.utils import translation
 
-from integrations.tasks import import_media
+from app.models import MediaTypes
+from integrations.exports import LIST_ROW_TYPE
+from integrations.tasks import format_import_message, import_media
+
+
+class FormatImportMessageTests(SimpleTestCase):
+    """Test the summary of an import."""
+
+    def test_lists_are_included(self):
+        """Test lists are mentioned with and without media."""
+        movies = MediaTypes.MOVIE.value
+        messages = (
+            ({LIST_ROW_TYPE: 1}, "Imported 1 list."),
+            ({LIST_ROW_TYPE: 2, movies: 5}, "Imported 2 lists and 5 Movies."),
+            ({}, "No media was imported."),
+        )
+
+        for counts, message in messages:
+            with self.subTest(counts=counts):
+                self.assertEqual(format_import_message(counts), message)
 
 
 class ImportMediaLanguageTests(TestCase):
