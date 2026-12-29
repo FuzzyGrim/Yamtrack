@@ -423,7 +423,16 @@ def order_media_queryset(queryset, direction):
     return queryset.order_by(primary, *tiebreakers)
 
 
-def fetch_media_list(user, media_type, status, sort_filter, search, direction="asc"):
+def fetch_media_list(
+    user,
+    media_type,
+    status,
+    sort_filter,
+    search,
+    direction="asc",
+    *,
+    search_notes=True,
+):
     """Return a plain list of the requested media."""
     if media_type == MediaTypes.EPISODE.value:
         qs = Episode.objects.filter(related_season__user=user).select_related("item")
@@ -439,13 +448,23 @@ def fetch_media_list(user, media_type, status, sort_filter, search, direction="a
         status_filter=status,
         sort_filter=sort_filter,
         search=search,
+        search_notes=search_notes,
     )
     if sort_filter:
         qs = order_media_queryset(qs, direction)
     return list(qs)
 
 
-def fetch_results_for_type(user, media_type, status, sort, direction, search):
+def fetch_results_for_type(
+    user,
+    media_type,
+    status,
+    sort,
+    direction,
+    search,
+    *,
+    search_notes=True,
+):
     """Fetch and sort results for a specific media type.
 
     Raise InvalidSortError if the sort is not supported for the media type.
@@ -458,7 +477,15 @@ def fetch_results_for_type(user, media_type, status, sort, direction, search):
         if sort in MEDIA_EXISTING_SORTS and media_type != MediaTypes.EPISODE.value
         else ""
     )
-    results = fetch_media_list(user, media_type, status, db_sort, search, direction)
+    results = fetch_media_list(
+        user,
+        media_type,
+        status,
+        db_sort,
+        search,
+        direction,
+        search_notes=search_notes,
+    )
 
     if db_sort:
         return results

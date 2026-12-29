@@ -491,6 +491,16 @@ class UserSerializer(serializers.Serializer):
     username = serializers.CharField()
 
 
+class PublicProfileSerializer(serializers.Serializer):
+    """Serializer for the public information of a user."""
+
+    username = serializers.CharField()
+    enabled_media_types = serializers.ListField(
+        child=MediaTypeCompleteChoiceField(),
+        source="get_enabled_media_types",
+    )
+
+
 class UntrackedMedia:
     """Media-like wrapper of an Item that the user doesn't track."""
 
@@ -529,6 +539,13 @@ class MediaSerializer(serializers.Serializer):
     end_date = UTCDateTimeField(allow_null=True)
     notes = serializers.CharField(allow_null=True)
     lists = serializers.SerializerMethodField()
+
+    def to_representation(self, instance):
+        """Serialize the media, without its notes if the context hides them."""
+        data = super().to_representation(instance)
+        if self.context.get("hide_notes"):
+            data["notes"] = None
+        return data
 
     def get_tracked(self, obj) -> bool:
         """Return whether the user tracks the media."""
