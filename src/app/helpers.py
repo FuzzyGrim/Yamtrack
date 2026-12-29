@@ -1,3 +1,4 @@
+import json
 from datetime import date, datetime
 from urllib.parse import parse_qsl, urlencode, urljoin, urlparse
 
@@ -6,13 +7,38 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import Q
-from django.http import Http404, HttpResponseRedirect
+from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import redirect
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.encoding import iri_to_uri
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from app.models import BasicMedia, Item, MediaTypes, Status
+from app.models import (
+    TV,
+    Anime,
+    BasicMedia,
+    BoardGame,
+    Book,
+    Comic,
+    Game,
+    Item,
+    Manga,
+    MediaTypes,
+    Movie,
+    Status,
+)
+
+MODEL_MAP = {
+    MediaTypes.TV.value: TV,
+    MediaTypes.MOVIE.value: Movie,
+    MediaTypes.ANIME.value: Anime,
+    MediaTypes.MANGA.value: Manga,
+    MediaTypes.GAME.value: Game,
+    MediaTypes.BOOK.value: Book,
+    MediaTypes.COMIC.value: Comic,
+    MediaTypes.BOARDGAME.value: BoardGame,
+}
 
 YEAR_ONLY_PARTS = 1
 YEAR_MONTH_PARTS = 2
@@ -76,8 +102,25 @@ def minutes_to_hhmm(total_minutes):
     return f"{hours}h {minutes:02d}min"
 
 
+def safe_next_url(next_url, default="/"):
+    """Return next_url if it stays on this site, otherwise default.
+
+    Used for redirect targets that come from the request, so a crafted
+    value cannot send the browser to another site.
+    """
+    if next_url and url_has_allowed_host_and_scheme(next_url, None):
+        return next_url
+    return default
+
+
 def redirect_back(request):
-    """Redirect to the previous page, removing the 'page' parameter if present."""
+    """Redirect to the previous page, removing the 'page' parameter if present.
+
+    For HTMX requests, respond with an ``HX-Location`` header so htmx re-renders
+    the target page in place via an AJAX body swap instead of doing a full
+    browser reload. The ``X-Soft-Navigation`` marker tells partial-returning
+    views (e.g. the media list) to serve the full page for these navigations.
+    """
     if url_has_allowed_host_and_scheme(request.GET.get("next"), None):
         next_url = request.GET["next"]
 
@@ -89,27 +132,38 @@ def redirect_back(request):
         query_params.pop("page", None)
         query_params.pop("load_media_type", None)
 
-        # Reconstruct the URL
+        # Reconstruct the URL without the removed params
         new_query = urlencode(query_params)
-        new_parts = list(parsed_url)
-        new_parts[4] = new_query  # index 4 is the query part
-
-        # Convert back to a URL string
         clean_url = iri_to_uri(parsed_url._replace(query=new_query).geturl())
+    else:
+        clean_url = None
 
+    if request.headers.get("HX-Request"):
+        response = HttpResponse(status=204)
+        response["HX-Location"] = json.dumps(
+            {
+                "path": clean_url or reverse("home"),
+                "target": "body",
+                # show:none keeps the current scroll position after the swap
+                "swap": "innerHTML show:none",
+                "headers": {"X-Soft-Navigation": "true"},
+            },
+        )
+        return response
+
+    if clean_url:
         return HttpResponseRedirect(clean_url)
 
     return redirect("home")
 
 
 def form_error_messages(form, request):
-    """Display form errors as messages."""
+    """Display form errors as messages, prefixed by the translated field label."""
     for field, errors in form.errors.items():
+        form_field = form.fields.get(field)
+        label = form_field.label if form_field and form_field.label else None
         for error in errors:
-            messages.error(
-                request,
-                f"{field.replace('_', ' ').title()}: {error}",
-            )
+            messages.error(request, f"{label}: {error}" if label else error)
 
 
 def format_search_response(page, per_page, total_results, results):

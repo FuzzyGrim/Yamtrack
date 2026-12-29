@@ -1,30 +1,28 @@
 import logging
 from pathlib import Path
+from urllib.parse import urlencode
 
 from django.apps import apps
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
-from django.core.cache import cache
 from django.core.paginator import Paginator
-from django.db import IntegrityError
-from django.db.models import prefetch_related_objects
+from django.db.models import Prefetch, prefetch_related_objects
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.dateparse import parse_date
-from django.utils.text import slugify
-from django.utils.timezone import datetime
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from app import config, helpers, history_processor
+from app import config, details, helpers, history_processor, sync, tracking
+from app import home as home_helpers
 from app import statistics as stats
-from app.forms import EpisodeForm, ManualItemForm, get_form_class
+from app.forms import EpisodeForm, get_form_class
 from app.models import (
     TV,
     BasicMedia,
-    Item,
+    Episode,
     MediaTypes,
     Season,
     Sources,
@@ -33,6 +31,7 @@ from app.models import (
 )
 from app.providers import manual, services, tmdb
 from app.templatetags import app_tags
+from events.models import Event
 from users.models import (
     DateFormatChoices,
     HomeSortChoices,
@@ -49,47 +48,56 @@ def home(request):
     """Home page with media items in progress and planning."""
     sort_by = request.user.update_preference("home_sort", request.GET.get("sort"))
     media_type_to_load = request.GET.get("load_media_type")
-    status_to_load = request.GET.get("load_status", Status.IN_PROGRESS.value)
+    section_to_load = request.GET.get("load_status", Status.IN_PROGRESS.value)
+    hide_unreleased_param = request.GET.get("hide_unreleased")
+    hide_unreleased = request.user.update_preference(
+        "home_hide_unreleased",
+        None if hide_unreleased_param is None else hide_unreleased_param == "true",
+    )
     items_limit = 14
 
     # If this is an HTMX request to load more items for a specific media type
     if request.headers.get("HX-Request") and media_type_to_load:
-        list_by_type = BasicMedia.objects.get_home_status(
-            user=request.user,
-            status=status_to_load,
-            sort_by=sort_by,
-            items_limit=items_limit,
-            specific_media_type=media_type_to_load,
+        list_by_type = home_helpers.get_home_media_types(
+            request,
+            sort_by,
+            section_to_load,
+            items_limit,
+            media_type_to_load,
+            hide_unreleased=hide_unreleased,
         )
-        context = {
-            "media_list": list_by_type.get(media_type_to_load, []),
-            "home_status": status_to_load,
-        }
-        return render(request, "app/components/home_grid.html", context)
-
-    home_sections = []
-    for status in (Status.IN_PROGRESS.value, Status.PLANNING.value):
-        media_types = BasicMedia.objects.get_home_status(
-            user=request.user,
-            status=status,
-            sort_by=sort_by,
-            items_limit=items_limit,
-        )
-        home_sections.append(
+        return render(
+            request,
+            "app/components/home_grid.html",
             {
-                "key": status,
-                "id": slugify(status),
-                "media_types": media_types,
-                "count": sum(
-                    media_list["total"] for media_list in media_types.values()
+                "media_list": list_by_type.get(
+                    media_type_to_load,
+                    {"items": [], "total": 0},
                 ),
+                "home_status": section_to_load,
             },
         )
+
+    home_sections = [
+        home_helpers.build_home_section(
+            section_key,
+            home_helpers.get_home_media_types(
+                request,
+                sort_by,
+                section_key,
+                items_limit,
+                hide_unreleased=hide_unreleased,
+            ),
+        )
+        for section_key in (Status.IN_PROGRESS.value, Status.PLANNING.value)
+    ]
 
     context = {
         "home_sections": home_sections,
         "current_sort": sort_by,
+        "current_sort_label": dict(HomeSortChoices.choices).get(sort_by, sort_by),
         "sort_choices": HomeSortChoices.choices,
+        "hide_unreleased": hide_unreleased,
         "items_limit": items_limit,
     }
     return render(request, "app/home.html", context)
@@ -99,6 +107,8 @@ def home(request):
 def progress_edit(request, media_type, instance_id):
     """Increase or decrease the progress of a media item from home page."""
     operation = request.POST["operation"]
+    hide_unreleased = request.user.home_hide_unreleased
+    home_status = request.POST.get("home_status")
 
     media = helpers.get_owned_media_or_404(
         request, media_type, instance_id, prefetch=True
@@ -112,10 +122,33 @@ def progress_edit(request, media_type, instance_id):
     if media_type == MediaTypes.SEASON.value:
         # clear prefetch cache to get the updated episodes
         media.refresh_from_db()
-        prefetch_related_objects([media], "episodes")
+        prefetch_related_objects(
+            [media],
+            Prefetch(
+                "episodes",
+                queryset=Episode.objects.select_related("item"),
+            ),
+            Prefetch(
+                "item__event_set",
+                queryset=Event.objects.all(),
+                to_attr="prefetched_events",
+            ),
+        )
+
+    if hide_unreleased and home_status == Status.IN_PROGRESS.value:
+        if media_type == MediaTypes.SEASON.value:
+            BasicMedia.objects.annotate_max_progress([media], media_type)
+        BasicMedia.objects._annotate_next_event([media])
+
+        if not home_helpers.is_active_in_progress_media(media):
+            response = HttpResponse()
+            response["HX-Retarget"] = f"#home-media-{media.item.media_type}-{media.id}"
+            response["HX-Reswap"] = "delete"
+            return response
 
     context = {
         "media": media,
+        "home_status": home_status,
     }
     return render(
         request,
@@ -189,6 +222,7 @@ def media_list(request, username, media_type):
         status_filter=status_filter,
         sort_filter=sort_filter,
         search=search_query,
+        search_notes=request.user == target_user,
     )
 
     # Paginate results
@@ -214,8 +248,11 @@ def media_list(request, username, media_type):
         "target_user": target_user,
     }
 
-    # Handle HTMX requests for partial updates
-    if request.headers.get("HX-Request"):
+    # Handle HTMX requests for partial updates. Soft-navigation requests (e.g.
+    # after saving from an edit modal) need the full page for the body swap.
+    if request.headers.get("HX-Request") and not request.headers.get(
+        "X-Soft-Navigation"
+    ):
         # Filtering from empty list
         if request.headers.get("HX-Target") == "empty_list":
             # If still empty, keep user in the same page
@@ -253,7 +290,13 @@ def media_search(request):
         config.get_default_source_name(media_type).value,
     )
 
-    data = services.search(media_type, query, page, source)
+    data = services.search(
+        media_type,
+        query,
+        page,
+        source,
+        show_adult_titles=request.user.show_adult_titles,
+    )
 
     # Enrich search results with user tracking data
     if data.get("results"):
@@ -275,18 +318,14 @@ def media_search(request):
 def media_details(request, source, media_type, media_id, title):  # noqa: ARG001 title for URL
     """Return the details page for a media item."""
     media_metadata = services.get_media_metadata(media_type, media_id, source)
-    user_medias = BasicMedia.objects.filter_media_prefetch(
+    user_medias = details.get_user_medias(
         request.user,
-        media_id,
+        media_metadata,
         media_type,
+        media_id,
         source,
     )
     current_instance = user_medias[0] if user_medias else None
-
-    if current_instance is not None:
-        helpers.refresh_item_image_if_missing(
-            current_instance.item, media_metadata.get("image")
-        )
 
     # Enrich related items with user tracking data
     if media_metadata.get("related"):
@@ -327,31 +366,31 @@ def season_details(request, source, media_id, title, season_number):  # noqa: AR
     )
     season_metadata = tv_with_seasons_metadata[f"season/{season_number}"]
 
-    user_medias = BasicMedia.objects.filter_media_prefetch(
+    user_medias = details.get_user_medias(
         request.user,
-        media_id,
+        season_metadata,
         MediaTypes.SEASON.value,
+        media_id,
         source,
         season_number=season_number,
     )
-
     current_instance = user_medias[0] if user_medias else None
-    episodes_in_db = current_instance.episodes.all() if current_instance else []
 
-    if current_instance is not None:
-        helpers.refresh_item_image_if_missing(
-            current_instance.item, season_metadata.get("image")
-        )
-
+    tracked_episodes = details.get_tracked_episodes(
+        request.user,
+        media_id,
+        source,
+        season_number,
+    )
     if source == Sources.MANUAL.value:
         season_metadata["episodes"] = manual.process_episodes(
             season_metadata,
-            episodes_in_db,
+            tracked_episodes,
         )
     else:
         season_metadata["episodes"] = tmdb.process_episodes(
             season_metadata,
-            episodes_in_db,
+            tracked_episodes,
         )
 
     # Enrich related items with user tracking data
@@ -405,107 +444,34 @@ def update_media_score(request, media_type, instance_id):
 @require_POST
 def sync_metadata(request, source, media_type, media_id, season_number=None):
     """Refresh the metadata for a media item."""
-    if source == Sources.MANUAL.value:
-        msg = "Manual items cannot be synced."
+    try:
+        item = sync.sync_metadata(media_type, media_id, source, season_number)
+    except sync.ManualSyncError:
+        msg = _("Manual items cannot be synced.")
         messages.error(request, msg)
         return HttpResponse(
             msg,
             status=400,
-            headers={"HX-Redirect": request.POST.get("next", "/")},
+            headers={"HX-Redirect": helpers.safe_next_url(request.POST.get("next"))},
         )
-
-    cache_key = f"{source}_{media_type}_{media_id}"
-    if media_type == MediaTypes.SEASON.value:
-        cache_key += f"_{season_number}"
-
-    ttl = cache.ttl(cache_key)
-    logger.debug("%s - Cache TTL for: %s", cache_key, ttl)
-
-    if ttl is not None and ttl > (settings.CACHE_TIMEOUT - 3):
-        msg = "The data was recently synced, please wait a few seconds."
+    except sync.RecentlySyncedError:
+        msg = _("The data was recently synced, please wait a few seconds.")
         messages.error(request, msg)
-        logger.error(msg)
+        logger.warning(msg)
     else:
-        deleted = cache.delete(cache_key)
-        logger.debug("%s - Old cache deleted: %s", cache_key, deleted)
-
-        metadata = services.get_media_metadata(
-            media_type,
-            media_id,
-            source,
-            [season_number],
-        )
-        item, _ = Item.objects.update_or_create(
-            media_id=media_id,
-            source=source,
-            media_type=media_type,
-            season_number=season_number,
-            defaults={
-                "title": metadata["title"],
-                "image": metadata["image"],
-            },
-        )
-        title = metadata["title"]
+        title = item.title
         if season_number:
             title += f" - Season {season_number}"
-
-        if media_type == MediaTypes.SEASON.value:
-            metadata["episodes"] = tmdb.process_episodes(
-                metadata,
-                [],
-            )
-
-            # Create a dictionary of existing episodes keyed by episode number
-            existing_episodes = {
-                ep.episode_number: ep
-                for ep in Item.objects.filter(
-                    source=source,
-                    media_type=MediaTypes.EPISODE.value,
-                    media_id=media_id,
-                    season_number=season_number,
-                )
-            }
-
-            episodes_to_update = []
-            episode_count = 0
-
-            for episode_data in metadata["episodes"]:
-                episode_number = episode_data["episode_number"]
-                if episode_number in existing_episodes:
-                    episode_item = existing_episodes[episode_number]
-                    episode_item.title = metadata["title"]
-                    episode_item.image = episode_data["image"]
-                    episodes_to_update.append(episode_item)
-                    episode_count += 1
-
-            logger.info(
-                "Found %s existing episodes to update for %s",
-                episode_count,
-                title,
-            )
-
-            if episodes_to_update:
-                updated_count = Item.objects.bulk_update(
-                    episodes_to_update,
-                    ["title", "image"],
-                    batch_size=100,
-                )
-                logger.info(
-                    "Successfully updated %s episodes for %s",
-                    updated_count,
-                    title,
-                )
-
-        item.fetch_releases(delay=False)
-
-        msg = f"{title} was synced to {Sources(source).label} successfully."
+        msg = _("%(title)s was synced to %(source)s successfully.") % (
+            {"title": title, "source": Sources(source).label}
+        )
         messages.success(request, msg)
 
     if request.headers.get("HX-Request"):
         return HttpResponse(
             status=204,
             headers={
-                "HX-Redirect": request.POST["next"],
+                "HX-Redirect": helpers.safe_next_url(request.POST.get("next")),
             },
         )
     return helpers.redirect_back(request)
@@ -587,42 +553,34 @@ def media_save(request):
     season_number = request.POST.get("season_number")
     instance_id = request.POST.get("instance_id")
 
-    if instance_id:
-        instance = helpers.get_owned_media_or_404(request, media_type, instance_id)
-    else:
-        metadata = services.get_media_metadata(
-            media_type,
-            media_id,
-            source,
-            [season_number],
-        )
-        item, _ = Item.objects.get_or_create(
-            media_id=media_id,
-            source=source,
-            media_type=media_type,
-            season_number=season_number,
-            defaults={
-                "title": metadata["title"],
-                "image": metadata["image"],
-            },
-        )
-        model = apps.get_model(app_label="app", model_name=media_type)
-        instance = model(item=item, user=request.user)
+    if not instance_id:
+        try:
+            tracking.track_media(
+                request.user,
+                media_type,
+                media_id,
+                source,
+                request.POST,
+                season_number,
+            )
+        except tracking.InvalidFormError as error:
+            logger.warning(error.form.errors.as_json())
+            helpers.form_error_messages(error.form, request)
+        except tracking.AlreadyTrackedError as error:
+            messages.error(
+                request,
+                _("%(item)s is already tracked.") % {"item": error.item},
+            )
+        return helpers.redirect_back(request)
 
-    # Validate the form and save the instance if it's valid
-    form_class = get_form_class(media_type)
-    form = form_class(request.POST, instance=instance)
+    instance = helpers.get_owned_media_or_404(request, media_type, instance_id)
+    form = get_form_class(media_type)(request.POST, instance=instance)
     if form.is_valid():
         form.save()
         logger.info("%s saved successfully.", form.instance)
     else:
         logger.error(form.errors.as_json())
-        for field, errors in form.errors.items():
-            for error in errors:
-                messages.error(
-                    request,
-                    f"{field.replace('_', ' ').title()}: {error}",
-                )
+        helpers.form_error_messages(form, request)
 
     return helpers.redirect_back(request)
 
@@ -669,46 +627,17 @@ def episode_save(request):
     form = EpisodeForm(request.POST)
     if not form.is_valid():
         logger.error("Form validation failed: %s", form.errors)
-        return HttpResponseBadRequest("Invalid form data")
+        return HttpResponseBadRequest(_("Invalid form data"))
 
-    try:
-        related_season = Season.objects.get(
-            item__media_id=media_id,
-            item__source=source,
-            item__season_number=season_number,
-            item__episode_number=None,
-            user=request.user,
-        )
-    except Season.DoesNotExist:
-        tv_with_seasons_metadata = services.get_media_metadata(
-            "tv_with_seasons",
-            media_id,
-            source,
-            [season_number],
-        )
-        season_metadata = tv_with_seasons_metadata[f"season/{season_number}"]
-
-        item, _ = Item.objects.get_or_create(
-            media_id=media_id,
-            source=Sources.TMDB.value,
-            media_type=MediaTypes.SEASON.value,
-            season_number=season_number,
-            defaults={
-                "title": tv_with_seasons_metadata["title"],
-                "image": season_metadata["image"],
-            },
-        )
-        related_season = Season.objects.create(
-            item=item,
-            user=request.user,
-            score=None,
-            status=Status.IN_PROGRESS.value,
-            notes="",
-        )
-
-        logger.info("%s did not exist, it was created successfully.", related_season)
-
-    related_season.watch(episode_number, form.cleaned_data["end_date"])
+    tracking.watch_episode(
+        request.user,
+        media_id,
+        source,
+        season_number,
+        episode_number,
+        end_date=form.cleaned_data["end_date"],
+        notes=form.cleaned_data["notes"],
+    )
 
     return helpers.redirect_back(request)
 
@@ -720,60 +649,31 @@ def create_entry(request):
         media_types = MediaTypes.values
         return render(request, "app/create_entry.html", {"media_types": media_types})
 
-    # Process the form submission
-    form = ManualItemForm(request.POST, user=request.user)
-    if not form.is_valid():
-        # Handle form validation errors
-        logger.error(form.errors.as_json())
-        helpers.form_error_messages(form, request)
-        return redirect("create_entry")
-
-    # Try to save the item
     try:
-        item = form.save()
-    except IntegrityError:
-        # Handle duplicate item
-        media_name = form.cleaned_data["title"]
-        if form.cleaned_data.get("season_number"):
-            media_name += f" - Season {form.cleaned_data['season_number']}"
-        if form.cleaned_data.get("episode_number"):
-            media_name += f" - Episode {form.cleaned_data['episode_number']}"
-
-        logger.exception("%s already exists in the database.", media_name)
-        messages.error(request, f"{media_name} already exists in the database.")
-        return redirect("create_entry")
-
-    # Prepare and validate the media form
-    updated_request = request.POST.copy()
-    updated_request.update({"source": item.source, "media_id": item.media_id})
-    media_form = get_form_class(item.media_type)(updated_request)
-
-    if not media_form.is_valid():
-        # Handle media form validation errors
-        logger.error(media_form.errors.as_json())
-        helpers.form_error_messages(media_form, request)
-
-        # Delete the item since the media creation failed
-        item.delete()
-        logger.info("%s was deleted due to media form validation failure", item)
-        return redirect("create_entry")
-
-    # Save the media instance
-    media_form.instance.user = request.user
-    media_form.instance.item = item
-
-    # Handle relationships based on media type
-    if item.media_type == MediaTypes.SEASON.value:
-        media_form.instance.related_tv = form.cleaned_data["parent_tv"]
-    elif item.media_type == MediaTypes.EPISODE.value:
-        media_form.instance.related_season = form.cleaned_data["parent_season"]
-
-    media_form.save()
-
-    # Success message
-    msg = f"{item} added successfully."
-    messages.success(request, msg)
-    logger.info(msg)
+        media = tracking.track_manual_media(request.user, request.POST)
+    except tracking.InvalidFormError as error:
+        logger.warning(error.form.errors.as_json())
+        helpers.form_error_messages(error.form, request)
+    except tracking.DuplicateItemError as error:
+        media_name = error.item.title
+        if error.item.season_number:
+            media_name += " - " + _("Season %(season_number)s") % {
+                "season_number": error.item.season_number
+            }
+        if error.item.episode_number:
+            media_name += " - " + _("Episode %(episode_number)s") % {
+                "episode_number": error.item.episode_number
+            }
+        logger.warning("%s already exists in the database.", media_name)
+        messages.error(
+            request,
+            _("%(media_name)s already exists in the database.")
+            % {"media_name": media_name},
+        )
+    else:
+        msg = _("%(item)s added successfully.") % {"item": media.item}
+        messages.success(request, msg)
+        logger.info(msg)
 
     return redirect("create_entry")
 
@@ -906,38 +806,13 @@ def delete_history_record(request, media_type, history_id):
             str(history_id),
             str(request.user),
         )
-        return HttpResponse("Record not found", status=404)
+        return HttpResponse(_("Record not found"), status=404)
 
 
 @require_GET
 def statistics(request):
     """Return the statistics page."""
-    # Set default date range to last year
-    timeformat = "%Y-%m-%d"
-    today = timezone.localdate()
-    one_year_ago = today.replace(year=today.year - 1)
-
-    # Get date parameters with defaults
-    start_date_str = request.GET.get("start-date") or one_year_ago.strftime(timeformat)
-    end_date_str = request.GET.get("end-date") or today.strftime(timeformat)
-
-    if start_date_str == "all" and end_date_str == "all":
-        start_date = None
-        end_date = None
-    else:
-        start_date = parse_date(start_date_str)
-        end_date = parse_date(end_date_str)
-
-        if start_date and end_date:
-            # Convert to datetime with timezone awareness
-            start_date = timezone.make_aware(
-                datetime.combine(start_date, datetime.min.time()),
-            )
-
-            # End date should be end of day
-            end_date = timezone.make_aware(
-                datetime.combine(end_date, datetime.max.time()),
-            )
+    start_date, end_date = stats.parse_activity_date_range(request)
 
     # Get all user media data in a single operation
     user_media, media_count = stats.get_user_media(
@@ -955,25 +830,112 @@ def statistics(request):
     status_pie_chart_data = stats.get_status_pie_chart_data(
         status_distribution,
     )
-    timeline = stats.get_timeline(user_media)
+    consumption_stats = stats.get_consumption_stats(user_media, media_count)
 
-    activity_data = stats.get_activity_data(request.user, start_date, end_date)
+    total = media_count["total"]
+    in_progress_count = stats.get_status_total(
+        status_distribution,
+        Status.IN_PROGRESS.value,
+    )
+    rated_percent = (
+        round(score_distribution["total_scored"] / total * 100) if total else None
+    )
 
     context = {
         "start_date": start_date,
         "end_date": end_date,
         "media_count": media_count,
-        "activity_data": activity_data,
         "media_type_distribution": media_type_distribution,
         "score_distribution": score_distribution,
         "top_rated": top_rated,
         "status_distribution": status_distribution,
         "status_pie_chart_data": status_pie_chart_data,
-        "timeline": timeline,
+        "consumption_stats": consumption_stats,
+        "in_progress_count": in_progress_count,
+        "rated_percent": rated_percent,
         "date_format_values": DateFormatChoices.values,
     }
 
     return render(request, "app/statistics.html", context)
+
+
+@require_GET
+def journal(request):
+    """Return the journal page: a global feed of the user's tracking activity."""
+    start_date, end_date = stats.parse_activity_date_range(request)
+
+    items_per_page = 20
+    # Keyset pagination: the cursor points just past the previous page's last
+    # row, so each request reads at most one page per media type regardless of
+    # scroll depth (never re-scanning everything above the current page).
+    cursor = history_processor.parse_journal_cursor(request)
+    page_rows, has_next = history_processor.get_journal_page(
+        request.user,
+        start_date,
+        end_date,
+        limit=items_per_page,
+        cursor=cursor,
+    )
+    entries = history_processor.build_journal_entries(page_rows, request.user)
+    journal_days = history_processor.build_journal_days(entries, request.user)
+
+    # Preserve the active date range when the feed paginates via HTMX.
+    date_params = {
+        key: request.GET[key]
+        for key in ("start-date", "end-date")
+        if key in request.GET
+    }
+
+    # Cursor for the next page: the last row rendered on this one.
+    next_params = dict(date_params)
+    if page_rows:
+        last_date, last_type, last_id = page_rows[-1]
+        next_params["cursor_date"] = last_date.isoformat()
+        next_params["cursor_type"] = last_type
+        next_params["cursor_id"] = last_id
+
+    prev_day = request.GET.get("last_day", "")
+
+    context = {
+        "entries": entries,
+        "journal_days": journal_days,
+        # The previous page's last day, so a day split across pages isn't
+        # relabelled; the last day on this page, forwarded to the next page.
+        # Falls back to prev_day when this page rendered no days, so a day that
+        # spans an all-filtered page isn't shown twice.
+        "prev_day": prev_day,
+        "last_day": journal_days[-1]["day_iso"] if journal_days else prev_day,
+        "has_next": has_next,
+        "next_query": urlencode(next_params),
+        "filter_query": urlencode(date_params),
+        "start_date": start_date,
+        "end_date": end_date,
+    }
+
+    # The activity dashboard only appears on the full page, so skip its queries
+    # on the HTMX partial requests that load additional feed pages. Soft
+    # navigations (body swaps) still need the full page.
+    if request.headers.get("HX-Request") and not request.headers.get(
+        "X-Soft-Navigation"
+    ):
+        return render(request, "app/components/journal_items.html", context)
+
+    context.update(
+        {
+            "activity_data": stats.get_activity_data(
+                request.user,
+                start_date,
+                end_date,
+            ),
+            "activity_total": history_processor.get_journal_count(
+                request.user,
+                start_date,
+                end_date,
+            ),
+            "date_format_values": DateFormatChoices.values,
+        },
+    )
+    return render(request, "app/journal.html", context)
 
 
 @require_GET

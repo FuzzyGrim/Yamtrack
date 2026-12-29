@@ -1,0 +1,322 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://openlibrary.org/works/OL1168083W.json",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "description": "One of the most celebrated classics of the twentieth century, this cautionary tale of a man trapped under the gaze of an authoritarian state is more relevant now than ever before. Winston Smith works in the Ministry of Truth-or Minitrue as it is called in Newspeak-where he alters newspapers and reports to follow the arbitrary dictates of Big Brother's propaganda. Beneath his outward conformity, however, Winston dreams of sharing his treasonable thoughts and breaking through the loneliness in which he lives. Thus, he takes his first dangerous steps, writing a diary of his doubts and then falling in love with a woman of the Party, the beautiful and brave Julia. They know their love is doomed, but Julia says, \"They can make you say anything-anything-but they can't make you believe it.\" But in Oceania, there is no possibility of solidarity, rebellion, or love-and the Party can reach anywhere. \r\n\r\n1984 is one of the greatest political novels of the last century, capable of shaking our conscience with its visionary nature. It is both a denunciation of totalitarianism and a strenuous defense of individual integrity. The entire novel focuses on the contradictions of power, the conflict between the individual and society, and the deceptions of utopia. Never before, in the age of the Internet, has it been so surprisingly relevant.",
+  "title": "1984",
+  "key": "/works/OL1168083W",
+  "authors": [
+   {
+    "author": {
+     "key": "/authors/OL118077A"
+    },
+    "type": {
+     "key": "/type/author_role"
+    }
+   }
+  ],
+  "type": {
+   "key": "/type/work"
+  },
+  "links": [
+   {
+    "title": "Nineteen Eighty-Four - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Nineteen_Eighty-Four",
+    "type": {
+     "key": "/type/link"
+    }
+   },
+   {
+    "title": "Nineteen Eighty-four | Summary, Characters, Analysis, & Facts ...",
+    "url": "https://www.britannica.com/topic/Nineteen-Eighty-four",
+    "type": {
+     "key": "/type/link"
+    }
+   },
+   {
+    "title": "1984: The masterpiece that killed George Orwell | Books | The Guardian",
+    "url": "https://www.theguardian.com/books/2009/may/10/1984-george-orwell",
+    "type": {
+     "key": "/type/link"
+    }
+   },
+   {
+    "title": "The 100 best novels: No 70 – Nineteen Eighty-Four by George Orwell ...",
+    "url": "https://www.theguardian.com/books/2015/jan/19/100-best-novels-1984-george-orwell-nineteen-eighty-four-robert-mccrum",
+    "type": {
+     "key": "/type/link"
+    }
+   }
+  ],
+  "covers": [
+   9267242,
+   14416004,
+   12804575,
+   8579152,
+   10507965,
+   107837,
+   10096094,
+   10308909,
+   10447490,
+   10483577,
+   10509172,
+   10538061,
+   10856490,
+   10522004,
+   10867263,
+   10867262,
+   11185286,
+   11185285,
+   10740338,
+   10856341,
+   10524811,
+   11377284,
+   11963963,
+   10833087,
+   11384764,
+   12373832,
+   10497578,
+   12255380,
+   12270312,
+   12302903,
+   12359001,
+   12369992,
+   12554163,
+   11317779,
+   12459175,
+   12509941,
+   11394456,
+   -1,
+   11187836,
+   13195444,
+   13459134,
+   13614819,
+   13770046,
+   13009792,
+   13451438,
+   13622349,
+   13873094,
+   14059002,
+   14059003,
+   14254419,
+   14301221,
+   14301222,
+   14301223,
+   14301224,
+   15026601,
+   14934776,
+   14862408,
+   14911098,
+   15196195
+  ],
+  "subject_places": [
+   "England",
+   "London",
+   "Londres (Inglaterra)",
+   "Airstrip One",
+   "Oceania",
+   "Eastasia",
+   "Ministry of Truth",
+   "Ministry of Love",
+   "Ministry of Plenty",
+   "Ministry of Peace",
+   "Room 101",
+   "Eurasia",
+   "Records Department",
+   "Great Britain",
+   "London (England)",
+   "United States",
+   "Oceanía"
+  ],
+  "subjects": [
+   "futurology",
+   "censorship",
+   "surveillance",
+   "rebels",
+   "sting operations",
+   "historical negationism",
+   "memory holes",
+   "thoughtcrime",
+   "Outer Party",
+   "resistance movements",
+   "Newspeak",
+   "perpetual war",
+   "telescreens",
+   "cult of personality",
+   "Ingsoc",
+   "Satirical literature",
+   "English science fiction",
+   "FICTION CLASSICS",
+   "Man-woman relationships",
+   "Politique",
+   "Political fiction",
+   "Totalitarisme",
+   "Fiction",
+   "Romans",
+   "Facsimiles",
+   "Totalitarismo",
+   "Husbands",
+   "Classic Literature",
+   "Manuscripts",
+   "Novela política",
+   "Middle aged men",
+   "Insurance agents",
+   "open_syllabus_project",
+   "Distopías",
+   "Dystopias",
+   "Ficción",
+   "Ciencia-ficción",
+   "Cautionary tales and verse",
+   "Dystopias in literature",
+   "Suburban life",
+   "English fiction",
+   "Totalitarianism",
+   "Indic fiction (English)",
+   "Science Fiction",
+   "Traducciones al español",
+   "Novela",
+   "Novela inglesa",
+   "Zukunft",
+   "Polizeistaat",
+   "English Political fiction",
+   "Totalitarianism and literature",
+   "History and criticism",
+   "Reading Level-Grade 11",
+   "Reading Level-Grade 12",
+   "British and irish fiction (fictional works by one author)",
+   "London (england), fiction",
+   "Fiction, political",
+   "Fiction, dystopian",
+   "Fiction, science fiction, general",
+   "English literature",
+   "Correspondence",
+   "Journalists",
+   "English Authors",
+   "Correspondence..",
+   "Authors and publishers",
+   "Fiction, short stories (single author)",
+   "British and irish drama (dramatic works by one author)",
+   "Brainwashing",
+   "Authoritarianism",
+   "NOVELAS INGLESAS",
+   "Fiction, historical, general",
+   "Political science",
+   "Satire",
+   "Romans, nouvelles",
+   "Literature",
+   "Fiction, general",
+   "Psychological fiction",
+   "Drama",
+   "Dystopian plays",
+   "Essays",
+   "Literary",
+   "Nationalism",
+   "Lexicography",
+   "Language & literary studies",
+   "English manuscripts",
+   "Translations into russian",
+   "Translations into urdu",
+   "Fantasy",
+   "Translations into spanish",
+   "Nineteen eighty-four (orwell, george)",
+   "Translating and interpreting",
+   "Comic books, strips",
+   "Adaptations",
+   "Totalitarianism--fiction",
+   "Pr6029.r8 n49 2003",
+   "Dystopies",
+   "SciFi",
+   "Fiction, visionary & metaphysical",
+   "Social sciences",
+   "Computers",
+   "1984",
+   "mil novecientos ochenta y cuatro",
+   "Big Brother",
+   "Translations into Arabic",
+   "Contemporary Fiction",
+   "Classics",
+   "Long Now Manual for Civilization",
+   "Politique-fiction",
+   "Siena Donor: Halpert, Ph.D., Leon"
+  ],
+  "subject_people": [
+   "Big Brother",
+   "Emmanuel Goldstein",
+   "Thought Police",
+   "Winston Smith",
+   "Julia",
+   "O'Brien",
+   "Aaronson",
+   "Jones",
+   "Rutherford",
+   "Ampleforth",
+   "God",
+   "Rudyard Kipling",
+   "Charrington",
+   "Katharine Smith",
+   "Tom Parsons",
+   "Mrs. Parsons",
+   "Syme",
+   "Leonard Moore",
+   "René-Noël Raimbault",
+   "George Orwell (1862-1931)"
+  ],
+  "subject_times": [
+   "20th century",
+   "1984"
+  ],
+  "excerpts": [
+   {
+    "excerpt": "It was a bright cold day in April, and the clocks were striking thirteen.",
+    "comment": "first sentence",
+    "author": {
+     "key": "/people/seabelis"
+    }
+   }
+  ],
+  "literary_forms": [
+   {
+    "key": "/tags/OL183T"
+   }
+  ],
+  "genres": [
+   {
+    "key": "/tags/OL170T"
+   },
+   {
+    "key": "/tags/OL174T"
+   },
+   {
+    "key": "/tags/OL179T"
+   }
+  ],
+  "identifiers": {
+   "wikidata": [
+    "Q208460"
+   ],
+   "goodreads": [
+    "153313"
+   ],
+   "librarything": [
+    "1472"
+   ],
+   "isfdb": [
+    "15862"
+   ]
+  },
+  "latest_revision": 74,
+  "revision": 74,
+  "created": {
+   "type": "/type/datetime",
+   "value": "2009-12-09T20:37:56.502212"
+  },
+  "last_modified": {
+   "type": "/type/datetime",
+   "value": "2026-12-25T11:32:14.153058"
+  }
+ }
+}

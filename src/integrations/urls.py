@@ -10,6 +10,7 @@ urlpatterns = [
         name="import_trakt_private",
     ),
     path("import/trakt/public", views.import_trakt_public, name="import_trakt_public"),
+    path("import/trakt/export", views.import_trakt_export, name="import_trakt_export"),
     path("import/simkl-oauth", views.simkl_oauth, name="simkl_oauth"),
     path(
         "import/simkl_private",
@@ -34,6 +35,7 @@ urlpatterns = [
     path("import/steam", views.import_steam, name="import_steam"),
     path("import/imdb", views.import_imdb, name="import_imdb"),
     path("import/goodreads", views.import_goodreads, name="import_goodreads"),
+    path("import/netflix", views.import_netflix, name="import_netflix"),
     path("export/csv", views.export_csv, name="export_csv"),
     path(
         "webhook/jellyfin/<str:token>",

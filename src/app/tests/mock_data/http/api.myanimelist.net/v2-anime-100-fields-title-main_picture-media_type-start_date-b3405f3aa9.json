@@ -1,0 +1,175 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.myanimelist.net/v2/anime/100?fields=title%2Cmain_picture%2Cmedia_type%2Cstart_date%2Cend_date%2Csynopsis%2Cstatus%2Cgenres%2Cmean%2Cnum_scoring_users%2Crecommendations%2Cnum_episodes%2Caverage_episode_duration%2Cstudios%2Cstart_season%2Cbroadcast%2Csource%2Crelated_anime",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "id": 100,
+  "title": "Shin Shirayuki-hime Densetsu Prétear",
+  "main_picture": {
+   "medium": "https://cdn.myanimelist.net/images/anime/9/11709.webp",
+   "large": "https://cdn.myanimelist.net/images/anime/9/11709l.webp"
+  },
+  "media_type": "tv",
+  "start_date": "2001-04-04",
+  "end_date": "2001-06-27",
+  "synopsis": "Due to her father's remarriage, robust 16-year-old Himeno Awayuki moves into a large mansion with a beautiful garden—the quintessential dream house for any girl her age. However, much to Himeno's disappointment, her new stepfamily doesn't really seem to like her, as her stepmother often occupies herself with her father, her younger stepsister Mawata ignores her, and her other stepsister—the equally aged Mayune—tries to prank her at every opportunity.\n\nBut Himeno doesn't have time to dwell into thoughts of hopelessness—her new life has now become involved with a group of seven magical boys known as the Leafe Knights, after they ask her to become a magical princess who can borrow their powers! Although Himeno accepts their request and becomes the Prétear, she feels doubtful in her abilities to protect the world and its Leafe, the source of energy for all life. Will Himeno be able to find happiness among her new family and also save the Earth from the enemy, the Princess of Disaster?\n\n[Written by MAL Rewrite]",
+  "status": "finished_airing",
+  "genres": [
+   {
+    "id": 8,
+    "name": "Drama"
+   },
+   {
+    "id": 66,
+    "name": "Mahou Shoujo"
+   },
+   {
+    "id": 73,
+    "name": "Reverse Harem"
+   },
+   {
+    "id": 22,
+    "name": "Romance"
+   },
+   {
+    "id": 25,
+    "name": "Shoujo"
+   }
+  ],
+  "mean": 7.16,
+  "num_scoring_users": 30555,
+  "recommendations": [
+   {
+    "node": {
+     "id": 721,
+     "title": "Princess Tutu",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1145/93646.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1145/93646l.jpg"
+     }
+    },
+    "num_recommendations": 8
+   },
+   {
+    "node": {
+     "id": 530,
+     "title": "Bishoujo Senshi Sailor Moon",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1440/92258.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1440/92258l.jpg"
+     }
+    },
+    "num_recommendations": 7
+   },
+   {
+    "node": {
+     "id": 123,
+     "title": "Fushigi Yuugi",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1281/101838.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/1281/101838l.webp"
+     }
+    },
+    "num_recommendations": 5
+   },
+   {
+    "node": {
+     "id": 12461,
+     "title": "Hiiro no Kakera",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/3/36925.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/3/36925l.jpg"
+     }
+    },
+    "num_recommendations": 4
+   },
+   {
+    "node": {
+     "id": 3615,
+     "title": "Neo Angelique Abyss",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/3/20960.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/3/20960l.jpg"
+     }
+    },
+    "num_recommendations": 4
+   },
+   {
+    "node": {
+     "id": 687,
+     "title": "Tokyo Mew Mew",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/4/89298.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/4/89298l.webp"
+     }
+    },
+    "num_recommendations": 3
+   },
+   {
+    "node": {
+     "id": 1533,
+     "title": "Ai Tenshi Densetsu Wedding Peach",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/7/20446.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/7/20446l.jpg"
+     }
+    },
+    "num_recommendations": 3
+   },
+   {
+    "node": {
+     "id": 2923,
+     "title": "Shugo Chara!",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1615/145754.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1615/145754l.jpg"
+     }
+    },
+    "num_recommendations": 3
+   },
+   {
+    "node": {
+     "id": 232,
+     "title": "Cardcaptor Sakura",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/8/60781.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/8/60781l.webp"
+     }
+    },
+    "num_recommendations": 3
+   },
+   {
+    "node": {
+     "id": 1578,
+     "title": "Koisuru Tenshi Angelique: Kokoro no Mezameru Toki",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1488/153479.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/1488/153479l.webp"
+     }
+    },
+    "num_recommendations": 2
+   }
+  ],
+  "num_episodes": 13,
+  "average_episode_duration": 1380,
+  "studios": [
+   {
+    "id": 34,
+    "name": "HAL Film Maker"
+   }
+  ],
+  "start_season": {
+   "year": 2001,
+   "season": "spring"
+  },
+  "broadcast": {
+   "day_of_the_week": "wednesday",
+   "start_time": "18:30"
+  },
+  "source": "manga",
+  "related_anime": []
+ }
+}

@@ -1,0 +1,106 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/collection/2344?language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "id": 2344,
+  "name": "The Matrix Collection",
+  "original_language": "en",
+  "original_name": "The Matrix Collection",
+  "overview": "The Matrix collection depicts a complex science fiction story incorporating many philosophical elements. Written and directed by the Wachowskis and produced by Joel Silver.",
+  "poster_path": "/bV9qTVHTVf0gkW0j7p7M0ILD4pG.jpg",
+  "backdrop_path": "/bRm2DEgUiYciDw3myHuYFInD7la.jpg",
+  "parts": [
+   {
+    "adult": false,
+    "backdrop_path": "/bFrAd2tAgmuS81EOSrNobqZ0eks.jpg",
+    "id": 603,
+    "title": "The Matrix",
+    "original_language": "en",
+    "original_title": "The Matrix",
+    "overview": "The Matrix tells the story of a computer hacker who joins a group of underground insurgents fighting the vast and powerful computers who now rule the earth.",
+    "poster_path": "/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg",
+    "media_type": "movie",
+    "genre_ids": [
+     28,
+     878
+    ],
+    "popularity": 51.5621,
+    "release_date": "1999-03-31",
+    "softcore": false,
+    "video": false,
+    "vote_average": 8.268,
+    "vote_count": 29645
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/ihOJcrorpDQtHTzIOrobbOhpJsj.jpg",
+    "id": 604,
+    "title": "The Matrix Reloaded",
+    "original_language": "en",
+    "original_title": "The Matrix Reloaded",
+    "overview": "The Resistance builds in numbers as humans are freed from the Matrix and brought to the city of Zion. Neo discovers his superpowers, including the ability to see the code inside the Matrix. With machine sentinels digging to Zion in 72 hours, Neo, Morpheus and Trinity must find the Keymaker to ultimately reach the Source.",
+    "poster_path": "/8xEVAe84zlL9rkfYT6dZXero4KK.jpg",
+    "media_type": "movie",
+    "genre_ids": [
+     28,
+     53,
+     878
+    ],
+    "popularity": 17.6386,
+    "release_date": "2003-05-15",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.09,
+    "vote_count": 12726
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/533xAMhhVyjTy8hwMUFEt5TuDfR.jpg",
+    "id": 605,
+    "title": "The Matrix Revolutions",
+    "original_language": "en",
+    "original_title": "The Matrix Revolutions",
+    "overview": "The human city of Zion defends itself against the massive invasion of the machines as Neo fights to end the war at another front while also opposing the rogue Agent Smith.",
+    "poster_path": "/qEWiBXJGXK28jGBAm8oFKKTB0WD.jpg",
+    "media_type": "movie",
+    "genre_ids": [
+     28,
+     53,
+     878
+    ],
+    "popularity": 12.0267,
+    "release_date": "2003-11-05",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.767,
+    "vote_count": 11491
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/eNI7PtK6DEYgZmHWP9gQNuff8pv.jpg",
+    "id": 624860,
+    "title": "The Matrix Resurrections",
+    "original_language": "en",
+    "original_title": "The Matrix Resurrections",
+    "overview": "Plagued by strange memories, Neo's life takes an unexpected turn when he finds himself back inside the Matrix.",
+    "poster_path": "/8c4a8kE7PizaGQQnditMmI1xbRp.jpg",
+    "media_type": "movie",
+    "genre_ids": [
+     878,
+     28,
+     12
+    ],
+    "popularity": 11.9565,
+    "release_date": "2021-12-16",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.291,
+    "vote_count": 6994
+   }
+  ]
+ }
+}
