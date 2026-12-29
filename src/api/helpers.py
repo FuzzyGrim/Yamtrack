@@ -149,6 +149,13 @@ def validate_media_path(
         raise ApiError(msg, HTTP.BAD_REQUEST)
 
 
+def forbid_demo_user(user):
+    """Return 403 to demo accounts, whose settings are view-only."""
+    if user.is_demo:
+        msg = "This section is view-only for demo accounts."
+        raise ApiError(msg, HTTP.FORBIDDEN)
+
+
 def require_update_fields(validated_data):
     """Raise a ParseError if the request has no updatable fields.
 

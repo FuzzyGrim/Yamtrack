@@ -25,6 +25,12 @@
 - [x] `/api/v1/lists/{list_id}/items/{list_item_id}/`
     - [x] DELETE: Delete item from list
     - [x] GET: Get tracked item
+- [x] `/api/v1/me/preferences/`
+    - [x] GET: Get the general preferences (enabled media types, language, adult titles, week start, watch provider region)
+    - [x] PATCH: Update the general preferences
+- [x] `/api/v1/me/preferences/webui/`
+    - [x] GET: Get the preferences that only affect the web UI (home, layouts, sorting, status filters, date and time formats, ...)
+    - [x] PATCH: Update the web UI preferences
 - [x] `/api/v1/media/`
     - [x] GET: List tracked media
 - [x] `/api/v1/media/{media_type}/`
