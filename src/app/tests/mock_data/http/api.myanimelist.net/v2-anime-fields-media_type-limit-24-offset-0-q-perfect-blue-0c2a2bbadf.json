@@ -1,0 +1,24 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.myanimelist.net/v2/anime?fields=media_type&limit=24&offset=0&q=perfect+blue",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "data": [
+   {
+    "node": {
+     "id": 437,
+     "title": "Perfect Blue",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1254/134212.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/1254/134212l.webp"
+     },
+     "media_type": "movie"
+    }
+   }
+  ],
+  "paging": {}
+ }
+}

@@ -1,3 +1,5 @@
+import json
+
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
 from django.test import TestCase
@@ -91,3 +93,25 @@ class DeleteImportScheduleTests(TestCase):
         self.assertIn("Import schedule not found", str(messages[0]))
 
         self.assertTrue(PeriodicTask.objects.filter(id=self.other_task.id).exists())
+
+    def test_delete_import_schedule_user_id_with_same_prefix(self):
+        """User 1 must not be able to delete the schedules of user 12."""
+        self.other_task.kwargs = json.dumps(
+            {"username": "otheruser", "user_id": int(f"{self.user.id}2")}
+        )
+        self.other_task.save()
+
+        self.client.post(
+            reverse("delete_import_schedule"),
+            {"task_name": self.other_task.name},
+        )
+
+        self.assertTrue(PeriodicTask.objects.filter(id=self.other_task.id).exists())
+
+    def test_delete_system_task(self):
+        """Tasks that belong to no user can't be deleted."""
+        task = PeriodicTask.objects.create(name="System task", crontab=self.crontab)
+
+        self.client.post(reverse("delete_import_schedule"), {"task_name": task.name})
+
+        self.assertTrue(PeriodicTask.objects.filter(id=task.id).exists())

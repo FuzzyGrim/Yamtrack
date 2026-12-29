@@ -4,6 +4,7 @@ import time
 import requests
 from defusedxml import ElementTree
 from django.conf import settings
+from django.utils.translation import gettext as _
 from pyrate_limiter import RedisBucket
 from redis import Redis
 from requests.adapters import HTTPAdapter
@@ -11,6 +12,7 @@ from requests_ratelimiter import LimiterAdapter, LimiterSession
 
 from app.models import MediaTypes, Sources
 from app.providers import (
+    anilist,
     bgg,
     comicvine,
     hardcover,
@@ -23,6 +25,9 @@ from app.providers import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Longest Retry-After the request is retried for; longer waits fail fast.
+MAX_RATE_LIMIT_WAIT = 60
 
 
 def get_redis_client():
@@ -52,7 +57,7 @@ session.mount(
 )
 session.mount(
     "https://graphql.anilist.co",
-    LimiterAdapter(per_minute=85),
+    LimiterAdapter(per_minute=28),
 )
 session.mount(
     "https://api.igdb.com/v4",
@@ -70,9 +75,11 @@ session.mount(
     "https://openlibrary.org",
     LimiterAdapter(per_minute=20),
 )
+# Hardcover allows 60 requests per minute but only bursts of 10, so pace the
+# requests evenly instead of allowing a burst of the whole minute's quota
 session.mount(
     "https://api.hardcover.app/v1/graphql",
-    LimiterAdapter(per_minute=50),
+    LimiterAdapter(per_second=1),
 )
 session.mount(
     "https://boardgamegeek.com/xmlapi2",
@@ -96,15 +103,33 @@ class ProviderAPIError(Exception):
         error_text = getattr(response, "text", str(error))
         logger.error("%s error: %s", provider_label, error_text)
 
-        message = f"There was an error contacting the {provider_label} API"
-        if self.status_code is None:
-            message += " (network error)"
+        message_params = {
+            "provider": provider_label,
+            "status_code": self.status_code,
+            "details": details,
+        }
+        if self.status_code is None and details:
+            message = _(
+                "There was an error contacting the %(provider)s API "
+                "(network error): %(details)s. Check the logs for more details.",
+            )
+        elif self.status_code is None:
+            message = _(
+                "There was an error contacting the %(provider)s API "
+                "(network error). Check the logs for more details.",
+            )
+        elif details:
+            message = _(
+                "There was an error contacting the %(provider)s API "
+                "(HTTP %(status_code)s): %(details)s. "
+                "Check the logs for more details.",
+            )
         else:
-            message += f" (HTTP {self.status_code})"
-        if details:
-            message += f": {details}"
-        message += ". Check the logs for more details."
-        super().__init__(message)
+            message = _(
+                "There was an error contacting the %(provider)s API "
+                "(HTTP %(status_code)s). Check the logs for more details.",
+            )
+        super().__init__(message % message_params)
 
 
 def raise_not_found_error(provider, media_id, media_type="item"):
@@ -130,7 +155,8 @@ def raise_not_found_error(provider, media_id, media_type="item"):
     )()
     mock_error = requests.exceptions.HTTPError(response=mock_response)
 
-    raise ProviderAPIError(provider, mock_error, error_msg)
+    details = _("No result found with ID %(media_id)s") % {"media_id": media_id}
+    raise ProviderAPIError(provider, mock_error, details)
 
 
 def api_request(
@@ -156,6 +182,10 @@ def api_request(
 
     Returns:
         Parsed JSON dict or ElementTree for XML
+
+    Raises:
+        requests.exceptions.HTTPError: The provider responded with an error
+        ProviderAPIError: The provider couldn't be reached or didn't respond
     """
     try:
         request_kwargs = {
@@ -185,7 +215,17 @@ def api_request(
 
         # handle rate limiting
         if status_code == requests.codes.too_many_requests:
-            seconds_to_wait = int(error_resp.headers.get("Retry-After", 5))
+            seconds_to_wait = _retry_after_seconds(error_resp)
+            if seconds_to_wait > MAX_RATE_LIMIT_WAIT:
+                # Sleeping here blocks the web worker, so a long quota reset
+                # (e.g. a daily limit) would hang the page until the proxy
+                # times out. Fail now and let the caller report the error.
+                logger.warning(
+                    "Rate limited for %s seconds, longer than %s; not retrying",
+                    seconds_to_wait,
+                    MAX_RATE_LIMIT_WAIT,
+                )
+                raise error from None
             logger.warning("Rate limited, waiting %s seconds", seconds_to_wait)
             time.sleep(seconds_to_wait + 3)
             logger.info("Retrying request")
@@ -200,6 +240,23 @@ def api_request(
             )
 
         raise error from None
+
+    except (
+        requests.exceptions.ConnectionError,
+        requests.exceptions.Timeout,
+    ) as error:
+        # without a response there is nothing for the provider to handle, so
+        # raise the error callers already expect from a failing provider
+        raise ProviderAPIError(provider, error) from error
+
+
+def _retry_after_seconds(response):
+    """Return the Retry-After delay of a 429 response, defaulting to 5 seconds."""
+    try:
+        return max(0, int(response.headers.get("Retry-After", 5)))
+    except (TypeError, ValueError):
+        # Retry-After can also be an HTTP date; fall back to the default.
+        return 5
 
 
 def get_media_metadata(
@@ -220,12 +277,15 @@ def get_media_metadata(
         return manual.metadata(media_id, media_type)
 
     metadata_retrievers = {
-        MediaTypes.ANIME.value: lambda: mal.anime(media_id),
-        MediaTypes.MANGA.value: lambda: (
-            mangaupdates.manga(media_id)
-            if source == Sources.MANGAUPDATES.value
-            else mal.manga(media_id)
+        MediaTypes.ANIME.value: lambda: (
+            anilist.anime(media_id)
+            if source == Sources.ANILIST.value
+            else mal.anime(media_id)
         ),
+        MediaTypes.MANGA.value: lambda: {
+            Sources.MANGAUPDATES.value: mangaupdates.manga,
+            Sources.ANILIST.value: anilist.manga,
+        }.get(source, mal.manga)(media_id),
         MediaTypes.TV.value: lambda: tmdb.tv(media_id),
         "tv_with_seasons": lambda: tmdb.tv_with_seasons(media_id, season_numbers),
         MediaTypes.SEASON.value: lambda: tmdb.tv_with_seasons(media_id, season_numbers)[
@@ -249,20 +309,62 @@ def get_media_metadata(
     return metadata_retrievers[media_type]()
 
 
-def search(media_type, query, page, source=None):
+def search(  # noqa: PLR0913
+    media_type,
+    query,
+    page,
+    source=None,
+    *,
+    limit=None,
+    offset=None,
+    user=None,
+    show_adult_titles=True,
+):
     """Search for media based on the query and return the results."""
+    if source == Sources.MANUAL.value:
+        return manual.search(
+            media_type,
+            query,
+            page=page,
+            limit=limit,
+            offset=offset,
+            user=user,
+        )
+
     search_handlers = {
         MediaTypes.MANGA.value: lambda: (
-            mangaupdates.search(query, page)
+            mangaupdates.search(query, page, show_adult_titles=show_adult_titles)
             if source == Sources.MANGAUPDATES.value
-            else mal.search(media_type, query, page)
+            else anilist.search(
+                media_type, query, page, show_adult_titles=show_adult_titles
+            )
+            if source == Sources.ANILIST.value
+            else mal.search(
+                media_type, query, page, show_adult_titles=show_adult_titles
+            )
         ),
-        MediaTypes.ANIME.value: lambda: mal.search(media_type, query, page),
-        MediaTypes.TV.value: lambda: tmdb.search(media_type, query, page),
-        MediaTypes.MOVIE.value: lambda: tmdb.search(media_type, query, page),
-        MediaTypes.SEASON.value: lambda: tmdb.search(MediaTypes.TV.value, query, page),
-        MediaTypes.EPISODE.value: lambda: tmdb.search(MediaTypes.TV.value, query, page),
-        MediaTypes.GAME.value: lambda: igdb.search(query, page),
+        MediaTypes.ANIME.value: lambda: (
+            anilist.search(media_type, query, page, show_adult_titles=show_adult_titles)
+            if source == Sources.ANILIST.value
+            else mal.search(
+                media_type, query, page, show_adult_titles=show_adult_titles
+            )
+        ),
+        MediaTypes.TV.value: lambda: tmdb.search(
+            media_type, query, page, show_adult_titles=show_adult_titles
+        ),
+        MediaTypes.MOVIE.value: lambda: tmdb.search(
+            media_type, query, page, show_adult_titles=show_adult_titles
+        ),
+        MediaTypes.SEASON.value: lambda: tmdb.search(
+            MediaTypes.TV.value, query, page, show_adult_titles=show_adult_titles
+        ),
+        MediaTypes.EPISODE.value: lambda: tmdb.search(
+            MediaTypes.TV.value, query, page, show_adult_titles=show_adult_titles
+        ),
+        MediaTypes.GAME.value: lambda: igdb.search(
+            query, page, show_adult_titles=show_adult_titles
+        ),
         MediaTypes.BOOK.value: lambda: (
             openlibrary.search(query, page)
             if source == Sources.OPENLIBRARY.value

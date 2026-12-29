@@ -16,7 +16,7 @@ MEDIA_MODELS_WITH_START_AND_END_DATE = [
 
 
 def truncate_date_seconds(apps, _schema_editor):
-    """Strip seconds/microseconds from start_date/end_date, imported with full precision."""
+    """Strip the seconds and microseconds from the start and end dates."""
     for model_name in MEDIA_MODELS_WITH_START_AND_END_DATE:
         model = apps.get_model("app", model_name)
         for field in ("start_date", "end_date"):

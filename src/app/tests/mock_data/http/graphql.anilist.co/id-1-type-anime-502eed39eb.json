@@ -1,0 +1,460 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://graphql.anilist.co/",
+  "body": "{\"query\": \"\\nquery ($id: Int, $type: MediaType) {\\n    Media(id: $id, type: $type) {\\n        id\\n        idMal\\n        siteUrl\\n        title {\\n            userPreferred\\n        }\\n        coverImage {\\n            extraLarge\\n            large\\n        }\\n        description\\n        format\\n        status\\n        startDate {\\n            year\\n            month\\n            day\\n        }\\n        endDate {\\n            year\\n            month\\n            day\\n        }\\n        season\\n        seasonYear\\n        episodes\\n        duration\\n        chapters\\n        source\\n        genres\\n        averageScore\\n        stats {\\n            scoreDistribution {\\n                amount\\n            }\\n        }\\n        studios(isMain: true) {\\n            nodes {\\n                name\\n            }\\n        }\\n        nextAiringEpisode {\\n            airingAt\\n        }\\n        relations {\\n            edges {\\n                node {\\n                    ...MediaCard\\n                }\\n            }\\n        }\\n        recommendations(sort: RATING_DESC) {\\n            nodes {\\n                mediaRecommendation {\\n                    ...MediaCard\\n                }\\n            }\\n        }\\n    }\\n}\\n\\nfragment MediaCard on Media {\\n    id\\n    type\\n    title {\\n        userPreferred\\n    }\\n    coverImage {\\n        large\\n    }\\n}\\n\", \"variables\": {\"id\": 1, \"type\": \"ANIME\"}}"
+ },
+ "status": 200,
+ "body": {
+  "data": {
+   "Media": {
+    "id": 1,
+    "idMal": 1,
+    "siteUrl": "https://anilist.co/anime/1",
+    "title": {
+     "userPreferred": "Cowboy Bebop"
+    },
+    "coverImage": {
+     "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1-GCsPm7waJ4kS.png",
+     "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1-GCsPm7waJ4kS.png"
+    },
+    "description": "Enter a world in the distant future, where Bounty Hunters roam the solar system. Spike and Jet, bounty hunting partners, set out on journeys in an ever struggling effort to win bounty rewards to survive.<br><br>\nWhile traveling, they meet up with other very interesting people. Could Faye, the beautiful and ridiculously poor gambler, Edward, the computer genius, and Ein, the engineered dog be a good addition to the group?",
+    "format": "TV",
+    "status": "FINISHED",
+    "startDate": {
+     "year": 1998,
+     "month": 4,
+     "day": 3
+    },
+    "endDate": {
+     "year": 1999,
+     "month": 4,
+     "day": 24
+    },
+    "season": "SPRING",
+    "seasonYear": 1998,
+    "episodes": 26,
+    "duration": 24,
+    "chapters": null,
+    "source": "ORIGINAL",
+    "genres": [
+     "Action",
+     "Adventure",
+     "Drama",
+     "Sci-Fi"
+    ],
+    "averageScore": 86,
+    "stats": {
+     "scoreDistribution": [
+      {
+       "amount": 626
+      },
+      {
+       "amount": 202
+      },
+      {
+       "amount": 486
+      },
+      {
+       "amount": 973
+      },
+      {
+       "amount": 2627
+      },
+      {
+       "amount": 5239
+      },
+      {
+       "amount": 15734
+      },
+      {
+       "amount": 34332
+      },
+      {
+       "amount": 56401
+      },
+      {
+       "amount": 53685
+      }
+     ]
+    },
+    "studios": {
+     "nodes": [
+      {
+       "name": "Sunrise"
+      }
+     ]
+    },
+    "nextAiringEpisode": null,
+    "relations": {
+     "edges": [
+      {
+       "node": {
+        "id": 5,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Cowboy Bebop: Tengoku no Tobira"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx5-NozHwXWdNLCz.jpg"
+        }
+       }
+      },
+      {
+       "node": {
+        "id": 17205,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Cowboy Bebop: Ein no Natsuyasumi"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx17205-Dk5nmaKD7hPM.jpg"
+        }
+       }
+      },
+      {
+       "node": {
+        "id": 30173,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Cowboy Bebop"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx30173-SU7cu3H9jLXT.jpg"
+        }
+       }
+      },
+      {
+       "node": {
+        "id": 30174,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Shooting Star Bebop: Cowboy Bebop"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/b30174-RTbUXsQNPNwd.jpg"
+        }
+       }
+      },
+      {
+       "node": {
+        "id": 4037,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Cowboy Bebop: Yoseatsume Blues"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx4037-zpDbjycoZhNI.png"
+        }
+       }
+      }
+     ]
+    },
+    "recommendations": {
+     "nodes": [
+      {
+       "mediaRecommendation": {
+        "id": 205,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Samurai Champloo"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx205-7tHVFu6dPBm9.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 6,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "TRIGUN"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx6-wd4saT1JzStH.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 110349,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "GREAT PRETENDER"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx110349-59hhZ9CNHVdk.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 20057,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Space☆Dandy"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20057-tG83EpH5Gu8K.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 889,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "BLACK LAGOON"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx889-4S7N2ciq2cwA.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 167336,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Lazarus"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx167336-KpGIIBie71OX.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 2251,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Baccano!"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx2251-tTQoWxVy4472.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 4087,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Michiko to Hatchin"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx4087-TMc9A0GSKiJf.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 467,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Koukaku Kidoutai: STAND ALONE COMPLEX"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx467-mBTtIoR13qs2.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 400,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Seihou Bukyou Outlaw Star"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx400-CJ2duQT3dCX1.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 1412,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Lupin III"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx1412-70kA9bzDoleV.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 151040,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "TRIGUN STAMPEDE"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx151040-9QXRpaprfNmL.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 120377,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Cyberpunk: Edgerunners"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx120377-ayZPoxiWt4Li.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 30,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Shin Seiki Evangelion"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx30-AI1zr74Dh4ye.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 2025,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "DARKER THAN BLACK: Kuro no Keiyakusha"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b2025-ZKVteVzUyFLH.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 195539,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Cyberpunk: Edgerunners 2"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx195539-4LdfmKIHzuxr.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 567,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "THE Big O"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx567-iWOJNRu4begJ.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 20727,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Kekkai Sensen"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20727-jgVnxLCHAKqZ.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 20666,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Space☆Dandy 2"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20666-uuCrKd28BFsT.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 650,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Gunsmith Cats"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx650-he0bSyXq2pTz.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 474,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Macross Plus"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx474-lyjbbltW5ZX4.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 2451,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Space Cobra"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx2451-nNs4TE6zKxjW.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 918,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Gintama"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx918-iOaeBVUn4uK7.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 20996,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Gintama°"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20996-kBEGEGdeK1r7.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 202,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "Wolf's Rain"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx202-w2OLL3j8WmDm.jpg"
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -12,10 +12,24 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth.decorators import login_not_required
 from django.urls import include, path
+from django.utils import timezone
+from django.views.decorators.http import last_modified
+from django.views.i18n import JavaScriptCatalog
 from health_check.views import HealthCheckView
 from redis.asyncio import Redis as RedisClient
 
+last_modified_date = timezone.now()
+
 urlpatterns = [
+    path(
+        "jsi18n/",
+        login_not_required(
+            last_modified(lambda req, **kw: last_modified_date)(  # noqa: ARG005
+                JavaScriptCatalog.as_view()
+            )
+        ),
+        name="javascript-catalog",
+    ),
     path("", include("app.urls")),
     path("", include("integrations.urls")),
     path("", include("users.urls")),
@@ -42,15 +56,15 @@ urlpatterns = [
             )
         ),
     ),
+    path("api/v1/", include("api.urls")),
 ]
 
 # Build the accounts URLs
 account_patterns = [
     # see allauth/account/urls.py
-    # login, logout, signup, account_inactive
+    # login, logout, account_inactive
     path("login/", allauth_account_views.login, name="account_login"),
     path("logout/", allauth_account_views.logout, name="account_logout"),
-    path("signup/", allauth_account_views.signup, name="account_signup"),
     path(
         "account_inactive/",
         allauth_account_views.account_inactive,
@@ -86,6 +100,12 @@ account_patterns = [
     ),
     *build_provider_urlpatterns(),
 ]
+
+# Local sign-up, which allauth also leaves out when only social accounts are allowed
+if not settings.SOCIALACCOUNT_ONLY:
+    account_patterns.append(
+        path("signup/", allauth_account_views.signup, name="account_signup")
+    )
 
 # Add the accounts URLs to the main urlpatterns
 urlpatterns.append(path("accounts/", include(account_patterns)))

@@ -20,7 +20,9 @@ from django.db.models import (
     Window,
 )
 from django.db.models.functions import RowNumber
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from model_utils import FieldTracker
 from model_utils.fields import MonitorField
 from simple_history.models import HistoricalRecords
@@ -43,28 +45,29 @@ class Sources(models.TextChoices):
 
     TMDB = "tmdb", "The Movie Database"
     MAL = "mal", "MyAnimeList"
+    ANILIST = "anilist", "AniList"
     MANGAUPDATES = "mangaupdates", "MangaUpdates"
     IGDB = "igdb", "Internet Game Database"
     OPENLIBRARY = "openlibrary", "Open Library"
     HARDCOVER = "hardcover", "Hardcover"
     COMICVINE = "comicvine", "Comic Vine"
     BGG = "bgg", "BoardGameGeek"
-    MANUAL = "manual", "Manual"
+    MANUAL = "manual", _("Manual")
 
 
 class MediaTypes(models.TextChoices):
     """Choices for the media type of the item."""
 
-    TV = "tv", "TV Show"
-    SEASON = "season", "TV Season"
-    EPISODE = "episode", "Episode"
-    MOVIE = "movie", "Movie"
-    ANIME = "anime", "Anime"
-    MANGA = "manga", "Manga"
-    GAME = "game", "Game"
-    BOOK = "book", "Book"
-    COMIC = "comic", "Comic"
-    BOARDGAME = "boardgame", "Boardgame"
+    TV = "tv", _("TV Show")
+    SEASON = "season", _("TV Season")
+    EPISODE = "episode", _("Episode")
+    MOVIE = "movie", _("Movie")
+    ANIME = "anime", _("Anime")
+    MANGA = "manga", _("Manga")
+    GAME = "game", _("Game")
+    BOOK = "book", _("Book")
+    COMIC = "comic", _("Comic")
+    BOARDGAME = "boardgame", _("Boardgame")
 
 
 class Item(CalendarTriggerMixin, models.Model):
@@ -226,8 +229,21 @@ class MediaManager(models.Manager):
         """Return list of historical model names."""
         return [f"historical{media_type}" for media_type in MediaTypes.values]
 
-    def get_media_list(self, user, media_type, status_filter, sort_filter, search=None):
-        """Get media list based on filters, sorting and search."""
+    def get_media_list(
+        self,
+        user,
+        media_type,
+        status_filter,
+        sort_filter,
+        search=None,
+        *,
+        search_notes=True,
+    ):
+        """Get media list based on filters, sorting and search.
+
+        Notes are private, so pass search_notes=False when the list is shown to
+        someone other than its owner.
+        """
         model = apps.get_model(app_label="app", model_name=media_type)
         queryset = model.objects.filter(user=user.id)
 
@@ -240,7 +256,9 @@ class MediaManager(models.Manager):
 
         if search:
             search_filter = Q(item__title__icontains=search)
-            if any(field.name == "notes" for field in model._meta.get_fields()):
+            if search_notes and any(
+                field.name == "notes" for field in model._meta.get_fields()
+            ):
                 search_filter |= Q(notes__icontains=search)
             queryset = queryset.filter(search_filter)
 
@@ -746,6 +764,110 @@ class MediaManager(models.Manager):
 
         return queryset
 
+    def get_serie_seasons(
+        self,
+        user,
+        media_id,
+        source,
+        season_numbers=None,
+    ):
+        """Return tracked season consumptions for a show."""
+        queryset = Season.objects.filter(
+            item__media_type=MediaTypes.SEASON.value,
+            item__source=source,
+            item__media_id=media_id,
+            user=user,
+        )
+
+        if season_numbers is not None:
+            season_numbers = [number for number in season_numbers if number is not None]
+            if not season_numbers:
+                return queryset.none()
+            queryset = queryset.filter(item__season_number__in=season_numbers)
+
+        queryset = self._apply_prefetch_related(
+            queryset.select_related("item"),
+            MediaTypes.SEASON.value,
+        )
+        self.annotate_max_progress(queryset, MediaTypes.SEASON.value)
+
+        return queryset
+
+    def get_serie_season_lists_by_number(self, user, tracked_seasons):
+        """Return a dictionary mapping season numbers to their list memberships."""
+        tracked_seasons = list(tracked_seasons)
+        if user is None or not tracked_seasons:
+            return {}
+
+        custom_list_item_model = apps.get_model(
+            app_label="lists",
+            model_name="customlistitem",
+        )
+        lists_by_item_id = custom_list_item_model.objects.get_user_item_lists_map(
+            user,
+            [tracked.item_id for tracked in tracked_seasons],
+        )
+
+        lists_by_number = {}
+        for tracked in tracked_seasons:
+            season_number = getattr(tracked.item, "season_number", None)
+            if season_number is None:
+                continue
+            lists_by_number[season_number] = lists_by_item_id.get(tracked.item_id, [])
+
+        return lists_by_number
+
+    def get_season_episodes(
+        self,
+        user,
+        media_id,
+        source,
+        season_number=None,
+        episode_numbers=None,
+    ):
+        """Return tracked episode consumptions for a show."""
+        queryset = self.filter_media_prefetch(
+            user,
+            media_id,
+            MediaTypes.EPISODE.value,
+            source,
+            season_number=season_number,
+        )
+
+        if episode_numbers is not None:
+            episode_numbers = [
+                number for number in episode_numbers if number is not None
+            ]
+            if not episode_numbers:
+                return queryset.none()
+            queryset = queryset.filter(item__episode_number__in=episode_numbers)
+
+        return queryset
+
+    def get_season_episode_lists_by_number(self, user, tracked_episodes):
+        """Return a dictionary mapping episode numbers to their list memberships."""
+        tracked_episodes = list(tracked_episodes)
+        if user is None or not tracked_episodes:
+            return {}
+
+        custom_list_item_model = apps.get_model(
+            app_label="lists",
+            model_name="customlistitem",
+        )
+        lists_by_item_id = custom_list_item_model.objects.get_user_item_lists_map(
+            user,
+            [tracked.item_id for tracked in tracked_episodes],
+        )
+
+        lists_by_number = {}
+        for tracked in tracked_episodes:
+            episode_number = getattr(tracked.item, "episode_number", None)
+            if episode_number is None:
+                continue
+            lists_by_number[episode_number] = lists_by_item_id.get(tracked.item_id, [])
+
+        return lists_by_number
+
     def _filter_media_params(
         self,
         media_type,
@@ -766,8 +888,10 @@ class MediaManager(models.Manager):
             params["item__season_number"] = season_number
             params["user"] = user
         elif media_type == MediaTypes.EPISODE.value:
-            params["item__season_number"] = season_number
-            params["item__episode_number"] = episode_number
+            if season_number is not None:
+                params["item__season_number"] = season_number
+            if episode_number is not None:
+                params["item__episode_number"] = episode_number
             params["related_season__user"] = user
         else:
             params["user"] = user
@@ -778,20 +902,20 @@ class MediaManager(models.Manager):
 class Status(models.TextChoices):
     """Choices for item status."""
 
-    COMPLETED = "Completed", "Completed"
-    IN_PROGRESS = "In progress", "In Progress"
-    PLANNING = "Planning", "Planning"
-    PAUSED = "Paused", "Paused"
-    DROPPED = "Dropped", "Dropped"
+    COMPLETED = "Completed", _("Completed")
+    IN_PROGRESS = "In progress", _("In Progress")
+    PLANNING = "Planning", _("Planning")
+    PAUSED = "Paused", _("Paused")
+    DROPPED = "Dropped", _("Dropped")
 
 
 class UserMessageLevel(models.TextChoices):
     """Choices for persistent user messages."""
 
-    SUCCESS = "success", "Success"
-    WARNING = "warning", "Warning"
-    ERROR = "error", "Error"
-    INFO = "info", "Info"
+    SUCCESS = "success", _("Success")
+    WARNING = "warning", _("Warning")
+    ERROR = "error", _("Error")
+    INFO = "info", _("Info")
 
 
 class UserMessage(models.Model):
@@ -888,11 +1012,10 @@ class Media(models.Model):
 
         super().save(*args, **kwargs)
 
-    def create_user_message(self, message, level):
+    def create_user_message(self, message, level, **params):
         """Create a persistent user notification."""
-        message_context = str(self)
-        if message_context and not message.startswith(message_context):
-            message = f"{message_context} {message}"
+        with translation.override(self.user.language):
+            message = message % {"title": str(self), **params}
 
         logger.info("Creating user message for %s: %s", self.user, message)
 
@@ -1103,7 +1226,7 @@ class TV(Media):
         for season_number in season_numbers:
             season_metadata = tv_with_seasons_metadata[f"season/{season_number}"]
 
-            item, _ = Item.objects.get_or_create(
+            item, _created = Item.objects.get_or_create(
                 media_id=self.item.media_id,
                 source=self.item.source,
                 media_type=MediaTypes.SEASON.value,
@@ -1165,12 +1288,16 @@ class TV(Media):
         bulk_create_with_history(episodes_to_create, Episode)
 
         if episodes_to_create:
-            created_episodes_count = len(episodes_to_create)
-            episode_label = "episode" if created_episodes_count == 1 else "episodes"
             self.create_user_message(
-                f"had {created_episodes_count} released {episode_label} marked "
-                "as watched automatically.",
+                ngettext_lazy(
+                    "%(title)s had %(count)d released episode marked as watched "
+                    "automatically.",
+                    "%(title)s had %(count)d released episodes marked as watched "
+                    "automatically.",
+                    "count",
+                ),
                 level=UserMessageLevel.INFO,
+                count=len(episodes_to_create),
             )
 
         if not tv_completed:
@@ -1181,7 +1308,10 @@ class TV(Media):
                 fields=["status"],
             )
             self.create_user_message(
-                "was left in progress because unreleased episodes or seasons remain.",
+                _(
+                    "%(title)s was left in progress because unreleased episodes or "
+                    "seasons remain.",
+                ),
                 level=UserMessageLevel.WARNING,
             )
 
@@ -1243,7 +1373,7 @@ class TV(Media):
                 continue
 
             if next_unwatched_season is None:
-                item, _ = Item.objects.get_or_create(
+                item, _created = Item.objects.get_or_create(
                     media_id=self.item.media_id,
                     source=self.item.source,
                     media_type=MediaTypes.SEASON.value,
@@ -1288,9 +1418,12 @@ class TV(Media):
 
         if started_season_number is not None:
             self.create_user_message(
-                f"Season {started_season_number} was marked as in progress "
-                "automatically.",
+                _(
+                    "%(title)s Season %(season_number)s was marked as in progress "
+                    "automatically.",
+                ),
                 level=UserMessageLevel.INFO,
+                season_number=started_season_number,
             )
 
         return season_started
@@ -1323,8 +1456,10 @@ class TV(Media):
                 fields=["status"],
             )
             self.create_user_message(
-                "remains in progress because another season is still "
-                "pending or has not aired yet.",
+                _(
+                    "%(title)s remains in progress because another season is "
+                    "still pending or has not aired yet.",
+                ),
                 level=UserMessageLevel.INFO,
             )
 
@@ -1336,7 +1471,7 @@ class TV(Media):
                 fields=["status"],
             )
             self.create_user_message(
-                "was marked as completed automatically.",
+                _("%(title)s was marked as completed automatically."),
                 level=UserMessageLevel.SUCCESS,
             )
 
@@ -1401,14 +1536,16 @@ class Season(Media):
                         episodes_to_create,
                         Episode,
                     )
-                    created_episodes_count = len(episodes_to_create)
-                    episode_label = (
-                        "episode" if created_episodes_count == 1 else "episodes"
-                    )
                     self.create_user_message(
-                        f"had {created_episodes_count} released {episode_label} "
-                        "marked as watched automatically.",
+                        ngettext_lazy(
+                            "%(title)s had %(count)d released episode marked as "
+                            "watched automatically.",
+                            "%(title)s had %(count)d released episodes marked as "
+                            "watched automatically.",
+                            "count",
+                        ),
                         level=UserMessageLevel.INFO,
+                        count=len(episodes_to_create),
                     )
 
                 if target_status == Status.COMPLETED.value:
@@ -1424,7 +1561,10 @@ class Season(Media):
                         fields=["status"],
                     )
                     self.create_user_message(
-                        "was left in progress because unreleased episodes remain.",
+                        _(
+                            "%(title)s was left in progress because unreleased "
+                            "episodes remain.",
+                        ),
                         level=UserMessageLevel.WARNING,
                     )
 
@@ -1443,6 +1583,7 @@ class Season(Media):
                 self.counts_towards_show
                 and self.status == Status.DROPPED.value
                 and self.related_tv.status != Status.DROPPED.value
+                and self.item.season_number != 0
             ):
                 self.related_tv.status = Status.DROPPED.value
                 bulk_update_with_history(
@@ -1601,19 +1742,21 @@ class Season(Media):
         else:
             logger.info("No more episodes to watch.")
 
-    def watch(self, episode_number, end_date):
-        """Create or add a repeat to an episode of the season."""
+    def watch(self, episode_number, end_date, notes=""):
+        """Create or add a repeat to an episode of the season, and return it."""
         item = self.get_episode_item(episode_number)
 
         episode = Episode.objects.create(
             related_season=self,
             item=item,
             end_date=end_date,
+            notes=notes,
         )
         logger.info(
             "%s created successfully.",
             episode,
         )
+        return episode
 
     def decrease_progress(self):
         """Unwatch the current episode of the season."""
@@ -1675,7 +1818,7 @@ class Season(Media):
             else:
                 status = self.status
 
-            item, _ = Item.objects.get_or_create(
+            item, _created = Item.objects.get_or_create(
                 media_id=self.item.media_id,
                 source=Sources.TMDB.value,
                 media_type=MediaTypes.TV.value,
@@ -1761,7 +1904,7 @@ class Season(Media):
                     image = settings.IMG_NONE
                 break
 
-        item, _ = Item.objects.get_or_create(
+        item, _created = Item.objects.get_or_create(
             media_id=self.item.media_id,
             source=self.item.source,
             media_type=MediaTypes.EPISODE.value,
@@ -1792,6 +1935,7 @@ class Episode(models.Model):
         related_name="episodes",
     )
     end_date = models.DateTimeField(null=True, blank=True)
+    notes = models.TextField(blank=True, default="")
 
     class Meta:
         """Meta options for the model."""
@@ -1836,7 +1980,7 @@ class Episode(models.Model):
                 )
                 season_just_completed = True
                 self.related_season.create_user_message(
-                    "was marked as completed automatically.",
+                    _("%(title)s was marked as completed automatically."),
                     level=UserMessageLevel.SUCCESS,
                 )
 

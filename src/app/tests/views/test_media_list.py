@@ -1,6 +1,9 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import translation
+from django.utils.html import escape
 
 from app.models import (
     TV,
@@ -75,6 +78,42 @@ class MediaListViewTests(TestCase):
             app_tags.media_type_readable_plural(MediaTypes.MOVIE.value).lower(),
         )
 
+    def test_empty_media_list_labels_use_singular_and_plural(self):
+        """The empty state uses a singular title and plural description."""
+        self.addCleanup(translation.deactivate)
+        media_type = MediaTypes.COMIC.value
+
+        for language, _name in settings.LANGUAGES:
+            self.user.language = language
+            self.user.save()
+
+            response = self.client.get(
+                reverse("medialist", args=[self.user.username, media_type])
+            )
+
+            with translation.override(language):
+                expected_title = translation.gettext(
+                    "No %(media_type_label)s Tracked Yet"
+                ) % {
+                    "media_type_label": escape(
+                        app_tags.media_type_readable(media_type)
+                    ),
+                }
+                expected_description = translation.gettext(
+                    "Start tracking your %(media_type_plural)s to keep a record of "
+                    "what you've %(past_verb)s."
+                ) % {
+                    "media_type_plural": escape(
+                        app_tags.media_type_readable_plural(media_type)
+                    ),
+                    "past_verb": escape(app_tags.media_past_verb(media_type)),
+                }
+
+            with self.subTest(language=language):
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, expected_title)
+                self.assertContains(response, expected_description)
+
     def test_media_list_with_filters(self):
         """Test the media list view with filters."""
         response = self.client.get(
@@ -97,6 +136,22 @@ class MediaListViewTests(TestCase):
         self.assertEqual(self.user.movie_status, Status.COMPLETED.value)
         self.assertEqual(self.user.movie_sort, "score")
         self.assertEqual(self.user.movie_layout, "table")
+
+    def test_media_list_search_is_escaped_in_alpine_state(self):
+        """Test the search param can't break out of the x-data JS string."""
+        payload = "x', y: alert(document.domain), z: '"
+        response = self.client.get(
+            reverse("medialist", args=[self.user.username, MediaTypes.MOVIE.value]),
+            {"search": payload},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertNotIn(escape(payload), content)
+        self.assertIn(
+            "search: 'x\\u0027, y: alert(document.domain), z: \\u0027'",
+            content,
+        )
 
     def test_media_list_htmx_request(self):
         """Test the media list view with HTMX request."""
@@ -195,6 +250,26 @@ class MediaListViewTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn("media_list", response.context)
+
+    def test_only_the_owner_can_search_notes(self):
+        """Visitors must not find out what the private notes contain."""
+        Movie.objects.filter(item__media_id="278").update(notes="secret diary")
+        self.user.profile_private = False
+        self.user.save()
+        url = reverse("medialist", args=[self.user.username, MediaTypes.MOVIE.value])
+
+        response = self.client.get(url, {"search": "secret"})
+        self.assertEqual(response.context["media_list"].paginator.count, 1)
+
+        self.client.logout()
+        response = self.client.get(url, {"search": "secret"})
+        self.assertEqual(response.context["media_list"].paginator.count, 0)
+
+        self.client.login(**self.external_credentials)
+        response = self.client.get(url, {"search": "secret"})
+        self.assertEqual(response.context["media_list"].paginator.count, 0)
+        response = self.client.get(url, {"search": "Test Movie 1"})
+        self.assertEqual(response.context["media_list"].paginator.count, 1)
 
 
 class SeasonListSpecialsTests(TestCase):

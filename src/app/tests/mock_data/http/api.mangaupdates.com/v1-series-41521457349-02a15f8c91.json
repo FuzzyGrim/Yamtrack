@@ -1,0 +1,551 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/41521457349",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 41521457349,
+  "title": "Hitsugi Katsugi no Kuro. - Kaichu Tabi no Wa",
+  "url": "https://www.mangaupdates.com/series/j2osxj9/hitsugi-katsugi-no-kuro-kaichu-tabi-no-wa",
+  "associated": [
+   {
+    "title": "\"Kuro\"."
+   },
+   {
+    "title": "Hitsugi Katsugi no Kuro"
+   },
+   {
+    "title": "Kuro Memanggul Peti Mati"
+   },
+   {
+    "title": "Kuro the Coffin Carrier"
+   },
+   {
+    "title": "Le Voyage de Kuro"
+   },
+   {
+    "title": "Shoulder-a-Coffin Kuro"
+   },
+   {
+    "title": "棺担ぎのクロ。～かいちゅうたびのわ～"
+   },
+   {
+    "title": "棺担ぎのクロ。～懐中旅話～"
+   },
+   {
+    "title": "棺材、旅人、怪蝙蝠"
+   },
+   {
+    "title": "관지기 쿠로"
+   }
+  ],
+  "description": "Regularly mistaken for a boy and/or vampire, the traveler Kuro roams the land, clothed in black from head to toe, a Kuro-sized coffin on her back. Accompanied by her snarky bat friend, Sen, the mysterious duo meets all sorts of individuals en route — some good, some evil, some just plain crazy! \n\nBut Kuro never stays in one place for long, begging the question: What exactly is she searching for? And what exactly does she intend to do with that coffin?",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i537502.jpg",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i537502.jpg"
+   },
+   "height": 400,
+   "width": 277
+  },
+  "type": "Manga",
+  "year": "2004",
+  "bayesian_rating": 8.18,
+  "rating_votes": 78,
+  "genres": [
+   {
+    "genre": "Adventure"
+   },
+   {
+    "genre": "Comedy"
+   },
+   {
+    "genre": "Drama"
+   },
+   {
+    "genre": "Fantasy"
+   },
+   {
+    "genre": "Seinen"
+   },
+   {
+    "genre": "Slice of Life"
+   }
+  ],
+  "categories": [
+   {
+    "series_id": 41521457349,
+    "category": "4-koma/Yonkoma",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 67032475363
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Adapted to Audio Drama",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 35490153963
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Androgynous Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Androgynous Female Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Android/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Animal Sidekick",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 55285332140
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Bat/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 10723574951
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Coffin/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Curse/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Emotionally Strong Female Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Glasses-Wearing Female Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 49114397449
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Glasses-Wearing Protagonist",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Human Experiment/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Illness",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Immortal Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Kind Female Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Male Demographic with Female Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 74028121077
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Mysterious Protagonist",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Orphan/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Partially Colored",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Philosophical",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 34486325355
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Scientist/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Searching for Someone",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Steampunk",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Tomboy/s",
+    "votes": 2,
+    "votes_plus": 3,
+    "votes_minus": 1,
+    "added_by": 55285332140
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Travel/Journey",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 34486325355
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Twin/s",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 34486325355
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Witch/es",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 55285332140
+   },
+   {
+    "series_id": 41521457349,
+    "category": "World Travel",
+    "votes": 2,
+    "votes_plus": 3,
+    "votes_minus": 1,
+    "added_by": 51783267921
+   },
+   {
+    "series_id": 41521457349,
+    "category": "Young Female Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 12594761460
+   }
+  ],
+  "latest_chapter": 0,
+  "forum_id": 67829474847,
+  "status": "7 Volumes (Complete)",
+  "licensed": true,
+  "completed": true,
+  "anime": {
+   "start": null,
+   "end": null
+  },
+  "related_series": [
+   {
+    "relation_id": 71576,
+    "relation_type": "Side Story",
+    "related_series_id": 38328366867,
+    "related_series_name": "Hitsugikatsugi no Kuro. - Tsuioku Tabi no Wa",
+    "related_series_url": "https://www.mangaupdates.com/series/hlvpx5f/hitsugikatsugi-no-kuro-tsuioku-tabi-no-wa",
+    "triggered_by_relation_id": 71575
+   }
+  ],
+  "authors": [
+   {
+    "name": "KIYUZUKI Satoko",
+    "author_id": 52156600280,
+    "url": "https://www.mangaupdates.com/author/nykoyc8/kiyuzuki-satoko",
+    "type": "Author"
+   },
+   {
+    "name": "KIYUZUKI Satoko",
+    "author_id": 52156600280,
+    "url": "https://www.mangaupdates.com/author/nykoyc8/kiyuzuki-satoko",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "Houbunsha",
+    "publisher_id": 74232151529,
+    "url": "https://www.mangaupdates.com/publisher/y3nwmp5/houbunsha",
+    "type": "Original",
+    "notes": ""
+   },
+   {
+    "publisher_name": "Yen Press",
+    "publisher_id": 52425676473,
+    "url": "https://www.mangaupdates.com/publisher/o30w6ux/yen-press",
+    "type": "English",
+    "notes": "7 Vols + Side Story - Complete"
+   }
+  ],
+  "publications": [
+   {
+    "publication_name": "Manga Time Kirara",
+    "publisher_name": "Houbunsha",
+    "publisher_id": 74232151529
+   }
+  ],
+  "recommendations": [
+   {
+    "series_name": "Flying Witch",
+    "series_url": "https://www.mangaupdates.com/series/08q3zxf/flying-witch",
+    "series_id": 527585955,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i527277.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i527277.jpg"
+     },
+     "height": 400,
+     "width": 267
+    },
+    "weight": 5
+   },
+   {
+    "series_name": "Yokohama Kaidashi Kikou",
+    "series_url": "https://www.mangaupdates.com/series/u5gszng/yokohama-kaidashi-kikou",
+    "series_id": 65634027388,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i457258.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i457258.jpg"
+     },
+     "height": 234,
+     "width": 160
+    },
+    "weight": 5
+   },
+   {
+    "series_name": "Sketchbook",
+    "series_url": "https://www.mangaupdates.com/series/brimfze/sketchbook",
+    "series_id": 25608472682,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i312331.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i312331.png"
+     },
+     "height": 229,
+     "width": 160
+    },
+    "weight": 5
+   },
+   {
+    "series_name": "Kyoukai Senjou no Rinbo",
+    "series_url": "https://www.mangaupdates.com/series/caaqx6n/kyoukai-senjou-no-rinbo",
+    "series_id": 26744102015,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i229828.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i229828.jpg"
+     },
+     "height": 227,
+     "width": 160
+    },
+    "weight": 5
+   },
+   {
+    "series_name": "Sumikko no Sora-san",
+    "series_url": "https://www.mangaupdates.com/series/4nndpn1/sumikko-no-sora-san",
+    "series_id": 10137122317,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i527072.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i527072.jpg"
+     },
+     "height": 400,
+     "width": 282
+    },
+    "weight": 4
+   }
+  ],
+  "category_recommendations": [
+   {
+    "series_name": "Luuna",
+    "series_url": "https://www.mangaupdates.com/series/vdegczm/luuna",
+    "series_id": 68290590658,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i255155.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i255155.jpg"
+     },
+     "height": 238,
+     "width": 160
+    },
+    "weight": 15000
+   },
+   {
+    "series_name": "Mayme Angel",
+    "series_url": "https://www.mangaupdates.com/series/mw1msu9/mayme-angel",
+    "series_id": 49826872449,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i51645.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i51645.png"
+     },
+     "height": 231,
+     "width": 160
+    },
+    "weight": 14142
+   },
+   {
+    "series_name": "Enoch: The Shining Tree",
+    "series_url": "https://www.mangaupdates.com/series/sztfzfu/enoch-the-shining-tree",
+    "series_id": 63115676202,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i449845.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i449845.jpg"
+     },
+     "height": 231,
+     "width": 160
+    },
+    "weight": 14142
+   },
+   {
+    "series_name": "Koisuru Meiga",
+    "series_url": "https://www.mangaupdates.com/series/xqtvy2m/koisuru-meiga",
+    "series_id": 73456137022,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i308579.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i308579.png"
+     },
+     "height": 227,
+     "width": 160
+    },
+    "weight": 14142
+   },
+   {
+    "series_name": "Inma Tsuihou: Hentai Gift o Sazukatta Sei de Outo o Owareru mo, Onnanoko to \"Nakayoku\" Suru dake de Chouzetsu Level Up (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/zt1oyci/inma-tsuihou-hentai-gift-o-sazukatta-sei-de-outo-o-owareru-mo-onnanoko-to-nakayoku-suru-dake-de-chouzetsu-level-up-novel",
+    "series_id": 77943744738,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i541612.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i541612.jpg"
+     },
+     "height": 400,
+     "width": 280
+    },
+    "weight": 14142
+   }
+  ],
+  "rank": {
+   "position": {
+    "week": 434,
+    "month": 852,
+    "three_months": 884,
+    "six_months": 873,
+    "year": 1154
+   },
+   "old_position": {
+    "week": 629,
+    "month": 926,
+    "three_months": 873,
+    "six_months": 1316,
+    "year": 629
+   },
+   "lists": {
+    "reading": 266,
+    "wish": 384,
+    "complete": 93,
+    "unfinished": 19,
+    "custom": 165
+   }
+  },
+  "last_updated": {
+   "timestamp": 1793781420,
+   "as_rfc3339": "2026-11-04T00:37:00-08:00",
+   "as_string": "November 4th, 2026 12:37am PST"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}

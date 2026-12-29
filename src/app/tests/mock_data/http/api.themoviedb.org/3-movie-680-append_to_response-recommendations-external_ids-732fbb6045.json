@@ -1,0 +1,573 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/movie/680?append_to_response=recommendations%2Cexternal_ids%2Ccredits%2Cwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/suaEOtk1N1sgg2MTM7oZd2cfVp3.jpg",
+  "belongs_to_collection": null,
+  "budget": 8000000,
+  "genres": [
+   {
+    "id": 53,
+    "name": "Thriller"
+   },
+   {
+    "id": 80,
+    "name": "Crime"
+   },
+   {
+    "id": 35,
+    "name": "Comedy"
+   }
+  ],
+  "homepage": "https://www.miramax.com/movie/pulp-fiction/",
+  "id": 680,
+  "imdb_id": "tt0110912",
+  "origin_country": [
+   "US"
+  ],
+  "original_language": "en",
+  "original_title": "Pulp Fiction",
+  "overview": "A burger-loving hit man, his philosophical partner, a drug-addled gangster's moll and a washed-up boxer converge in this sprawling, comedic crime caper. Their adventures unfurl in three stories that ingeniously trip back and forth in time.",
+  "popularity": 36.8685,
+  "poster_path": "/vQWk5YBFWF4bZaofAbv0tShwBvQ.jpg",
+  "production_companies": [
+   {
+    "id": 14,
+    "logo_path": "/m6AHu84oZQxvq7n1rsvMNJIAsMu.png",
+    "name": "Miramax",
+    "origin_country": "US"
+   },
+   {
+    "id": 59,
+    "logo_path": "/b1tj5EWcFQLYaQrw1D9V4s8kUgN.png",
+    "name": "A Band Apart",
+    "origin_country": "US"
+   },
+   {
+    "id": 216,
+    "logo_path": "/iKPzC6YxqNAk6fMoTtFhIF5p6yw.png",
+    "name": "Jersey Films",
+    "origin_country": "US"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "US",
+    "name": "United States"
+   }
+  ],
+  "release_date": "1994-09-10",
+  "revenue": 213928762,
+  "runtime": 154,
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   },
+   {
+    "english_name": "Spanish",
+    "iso_639_1": "es",
+    "name": "Español"
+   },
+   {
+    "english_name": "French",
+    "iso_639_1": "fr",
+    "name": "français"
+   }
+  ],
+  "status": "Released",
+  "tagline": "You won’t know the facts until you’ve seen the fiction.",
+  "title": "Pulp Fiction",
+  "video": false,
+  "vote_average": 8.479,
+  "vote_count": 31683,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/jwt159hXWA9Q5xpBo8hWb3zwLi7.jpg",
+     "genre_ids": [
+      80,
+      53
+     ],
+     "id": 500,
+     "title": "Reservoir Dogs",
+     "original_language": "en",
+     "original_title": "Reservoir Dogs",
+     "overview": "A botched robbery indicates a police informant, and the pressure mounts in the aftermath at a warehouse. Crime begets violence as the survivors -- veteran Mr. White, newcomer Mr. Orange, psychopathic parolee Mr. Blonde, bickering weasel Mr. Pink and Nice Guy Eddie -- unravel.",
+     "popularity": 14.2123,
+     "poster_path": "/xi8Iu6qyTfyZVDVy60raIOYJJmk.jpg",
+     "release_date": "1992-09-02",
+     "softcore": false,
+     "video": false,
+     "vote_average": 8.106,
+     "vote_count": 16237,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/4SqkcTDow3cgXUsN2DC2RETbhAZ.jpg",
+     "genre_ids": [
+      53,
+      80
+     ],
+     "id": 9558,
+     "title": "King of New York",
+     "original_language": "en",
+     "original_title": "King of New York",
+     "overview": "A former drug lord returns from prison determined to wipe out all his competition and distribute the profits of his operations to New York's poor and lower classes in this stylish and ultra violent modern twist on Robin Hood.",
+     "popularity": 5.1219,
+     "poster_path": "/1MyH4MJAJZJbb6wDVeOc2bTECtK.jpg",
+     "release_date": "1990-07-18",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.8,
+     "vote_count": 861,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/swLWMlUCAIoof8m05E8y7MwYPqt.jpg",
+     "genre_ids": [
+      28,
+      35,
+      80,
+      53
+     ],
+     "id": 7516,
+     "title": "Smokin' Aces",
+     "original_language": "en",
+     "original_title": "Smokin' Aces",
+     "overview": "When a Las Vegas performer-turned-snitch named Buddy Israel decides to turn state's evidence and testify against the mob, it seems that a whole lot of people would like to make sure he's no longer breathing.",
+     "popularity": 4.6642,
+     "poster_path": "/nrdnN8WqvyOt8Bnl3hgWcZD6ZyM.jpg",
+     "release_date": "2006-12-09",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.476,
+     "vote_count": 1965,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/glNHP57gEZqm42ybpToCV9oZ1AP.jpg",
+     "genre_ids": [
+      80,
+      28,
+      53
+     ],
+     "id": 534490,
+     "title": "Avengement",
+     "original_language": "en",
+     "original_title": "Avengement",
+     "overview": "While on a prison furlough, a lowly criminal evades his guards and returns to his old stomping ground to take revenge on the people who turned him into a cold blooded killer.",
+     "popularity": 5.3876,
+     "poster_path": "/rXPxSAYf3FdQktnOtQnvhUPMhFp.jpg",
+     "release_date": "2019-05-24",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.854,
+     "vote_count": 675,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/omalLKaiwcLE1H9K22T6rLXmxtg.jpg",
+     "genre_ids": [
+      28,
+      80,
+      53
+     ],
+     "id": 13054,
+     "title": "Rise of the Footsoldier",
+     "original_language": "en",
+     "original_title": "Rise of the Footsoldier",
+     "overview": "Carlton Leach rises from one of the most feared generals of the football terraces to becoming a member of a notorious gang of criminals who rampaged their way through London and Essex in the late '80s and early '90s.",
+     "popularity": 1.7758,
+     "poster_path": "/k8lbsM0Nl0c1Qp7NnARWjS6TTRA.jpg",
+     "release_date": "2007-09-07",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.31,
+     "vote_count": 255,
+     "media_type": "movie"
+    }
+   ],
+   "total_pages": 4,
+   "total_results": 66
+  },
+  "external_ids": {
+   "imdb_id": "tt0110912",
+   "wikidata_id": "Q104123",
+   "facebook_id": null,
+   "instagram_id": null,
+   "twitter_id": null
+  },
+  "credits": {
+   "cast": [
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 8891,
+     "known_for_department": "Acting",
+     "name": "John Travolta",
+     "original_name": "John Travolta",
+     "popularity": 6.7548,
+     "profile_path": "/ap8eEYfBKTLixmVVpRlq4NslDD5.jpg",
+     "cast_id": 2,
+     "character": "Vincent Vega",
+     "credit_id": "52fe4269c3a36847f801ca99",
+     "order": 0
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 2231,
+     "known_for_department": "Acting",
+     "name": "Samuel L. Jackson",
+     "original_name": "Samuel L. Jackson",
+     "popularity": 9.2343,
+     "profile_path": "/qdfRtvPCj51C9Uy5VEgjgj69JyV.jpg",
+     "cast_id": 3,
+     "character": "Jules Winnfield",
+     "credit_id": "52fe4269c3a36847f801ca9d",
+     "order": 1
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 139,
+     "known_for_department": "Acting",
+     "name": "Uma Thurman",
+     "original_name": "Uma Thurman",
+     "popularity": 7.1611,
+     "profile_path": "/sBgAZWi3o4FsnaTvnTNtK6jpQcF.jpg",
+     "cast_id": 8,
+     "character": "Mia Wallace",
+     "credit_id": "52fe4269c3a36847f801cab7",
+     "order": 2
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 62,
+     "known_for_department": "Acting",
+     "name": "Bruce Willis",
+     "original_name": "Bruce Willis",
+     "popularity": 9.8789,
+     "profile_path": "/w3aXr1e7gQCn8MSp1vW4sXHn99P.jpg",
+     "cast_id": 1,
+     "character": "Butch Coolidge",
+     "credit_id": "52fe4269c3a36847f801ca95",
+     "order": 3
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 10182,
+     "known_for_department": "Acting",
+     "name": "Ving Rhames",
+     "original_name": "Ving Rhames",
+     "popularity": 4.8427,
+     "profile_path": "/tOVDvu1EQP78AwaUw6uh1wN818E.jpg",
+     "cast_id": 10,
+     "character": "Marsellus Wallace",
+     "credit_id": "52fe4269c3a36847f801cabf",
+     "order": 4
+    }
+   ],
+   "crew": []
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/movie/680-pulp-fiction/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 7
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 11
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/7jEI6TaNr6V9jZrd19NFnxQAGUt.png",
+       "provider_id": 257,
+       "provider_name": "fuboTV",
+       "display_priority": 13
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 7
+      },
+      {
+       "logo_path": "/yaG1B5qWFg0ieYuX7MJIpOLnWjq.png",
+       "provider_id": 2784,
+       "provider_name": "JustWatch TV Store",
+       "display_priority": 9
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 11
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/movie/680-pulp-fiction/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 9
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 27
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/vwr41qF1boRccLUnglH9c5tO12R.png",
+       "provider_id": 531,
+       "provider_name": "Paramount Plus",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/7L69AJEV6705lUXM3ZtJdkTlo3N.png",
+       "provider_id": 29,
+       "provider_name": "Sky Go",
+       "display_priority": 18
+      },
+      {
+       "logo_path": "/lWi7AEUEPDkLKcUatGUPRGCZlv3.png",
+       "provider_id": 582,
+       "provider_name": "Paramount+ Amazon Channel",
+       "display_priority": 76
+      },
+      {
+       "logo_path": "/g4Y6n2mUMQbkhEVvZwMKBLLRRTU.png",
+       "provider_id": 2303,
+       "provider_name": "Paramount Plus Premium",
+       "display_priority": 120
+      },
+      {
+       "logo_path": "/tPbQLJmnNVe4cPgDBO6lZk6kToL.png",
+       "provider_id": 2304,
+       "provider_name": "Paramount Plus Basic with Ads",
+       "display_priority": 121
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/t0q9c8oABop8dkiTlDUI75hEsVq.png",
+       "provider_id": 35,
+       "provider_name": "Rakuten TV",
+       "display_priority": 9
+      },
+      {
+       "logo_path": "/yaG1B5qWFg0ieYuX7MJIpOLnWjq.png",
+       "provider_id": 2784,
+       "provider_name": "JustWatch TV Store",
+       "display_priority": 11
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 27
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/movie/680-pulp-fiction/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/g4Y6n2mUMQbkhEVvZwMKBLLRRTU.png",
+       "provider_id": 2303,
+       "provider_name": "Paramount Plus Premium",
+       "display_priority": 21
+      },
+      {
+       "logo_path": "/uNV1s3S8ygxzuj7H2VJas8ioeXV.png",
+       "provider_id": 2616,
+       "provider_name": "Paramount Plus Essential",
+       "display_priority": 22
+      },
+      {
+       "logo_path": "/lWi7AEUEPDkLKcUatGUPRGCZlv3.png",
+       "provider_id": 582,
+       "provider_name": "Paramount+ Amazon Channel",
+       "display_priority": 33
+      },
+      {
+       "logo_path": "/8IZzPSbNeBX72X5Jb3iRUVbSnK7.png",
+       "provider_id": 2528,
+       "provider_name": "YouTube TV",
+       "display_priority": 45
+      },
+      {
+       "logo_path": "/bpsMryhgMJJ4OZuLoPc3jEKZvte.png",
+       "provider_id": 633,
+       "provider_name": "Paramount+ Roku Premium Channel",
+       "display_priority": 68
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      },
+      {
+       "logo_path": "/evn6Ed6uIHQnTMKt9cuHtV9IqfJ.png",
+       "provider_id": 331,
+       "provider_name": "FlixFling",
+       "display_priority": 101
+      },
+      {
+       "logo_path": "/gpijFQEkC53P6LWgZNvSPi0jX2P.png",
+       "provider_id": 486,
+       "provider_name": "Spectrum On Demand",
+       "display_priority": 126
+      },
+      {
+       "logo_path": "/c9uUCqNjgwqgv9K6NlwDpmDQSjg.png",
+       "provider_id": 538,
+       "provider_name": "Plex",
+       "display_priority": 131
+      }
+     ]
+    }
+   }
+  }
+ }
+}

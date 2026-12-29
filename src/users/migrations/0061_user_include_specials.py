@@ -4,9 +4,8 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ("users", "0056_user_home_hide_unreleased"),
+        ("users", "0060_user_calendar_token"),
     ]
 
     operations = [

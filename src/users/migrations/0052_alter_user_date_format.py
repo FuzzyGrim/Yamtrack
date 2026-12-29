@@ -4,6 +4,7 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Update the date format choices."""
 
     dependencies = [
         ("users", "0051_user_obfuscate_unseen_episodes"),

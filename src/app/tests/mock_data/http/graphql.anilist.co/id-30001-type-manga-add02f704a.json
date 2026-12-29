@@ -1,0 +1,420 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://graphql.anilist.co/",
+  "body": "{\"query\": \"\\nquery ($id: Int, $type: MediaType) {\\n    Media(id: $id, type: $type) {\\n        id\\n        idMal\\n        siteUrl\\n        title {\\n            userPreferred\\n        }\\n        coverImage {\\n            extraLarge\\n            large\\n        }\\n        description\\n        format\\n        status\\n        startDate {\\n            year\\n            month\\n            day\\n        }\\n        endDate {\\n            year\\n            month\\n            day\\n        }\\n        season\\n        seasonYear\\n        episodes\\n        duration\\n        chapters\\n        source\\n        genres\\n        averageScore\\n        stats {\\n            scoreDistribution {\\n                amount\\n            }\\n        }\\n        studios(isMain: true) {\\n            nodes {\\n                name\\n            }\\n        }\\n        nextAiringEpisode {\\n            airingAt\\n        }\\n        relations {\\n            edges {\\n                node {\\n                    ...MediaCard\\n                }\\n            }\\n        }\\n        recommendations(sort: RATING_DESC) {\\n            nodes {\\n                mediaRecommendation {\\n                    ...MediaCard\\n                }\\n            }\\n        }\\n    }\\n}\\n\\nfragment MediaCard on Media {\\n    id\\n    type\\n    title {\\n        userPreferred\\n    }\\n    coverImage {\\n        large\\n    }\\n}\\n\", \"variables\": {\"id\": 30001, \"type\": \"MANGA\"}}"
+ },
+ "status": 200,
+ "body": {
+  "data": {
+   "Media": {
+    "id": 30001,
+    "idMal": 1,
+    "siteUrl": "https://anilist.co/manga/30001",
+    "title": {
+     "userPreferred": "MONSTER"
+    },
+    "coverImage": {
+     "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30001-Knby7l1jevE7.jpg",
+     "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30001-Knby7l1jevE7.jpg"
+    },
+    "description": "Everyone faces uncertainty at some point in their lives. Even a brilliant surgeon like Kenzo Tenma is no exception. But there’s no way he could have known that his decision to stop chasing professional success and instead concentrate on his oath to save peoples’ lives would result in the birth of an abomination. The questions of good and evil now take on a terrifyingly real dimension.\n<br><br>\nYears later, in Germany during the tumultuous post-reunification period, middle-aged childless couples are being killed one after another. The serial killer’s identity is known. The reasons why he kills are not. Dr. Tenma sets out on a journey to find the killer’s twin sister, who may hold some clues to solving the enigma of the “Monster.”\n<br><br>\n(Source: VIZ Media)",
+    "format": "MANGA",
+    "status": "FINISHED",
+    "startDate": {
+     "year": 1994,
+     "month": 12,
+     "day": 5
+    },
+    "endDate": {
+     "year": 2001,
+     "month": 12,
+     "day": 20
+    },
+    "season": null,
+    "seasonYear": null,
+    "episodes": null,
+    "duration": null,
+    "chapters": 162,
+    "source": "ORIGINAL",
+    "genres": [
+     "Drama",
+     "Mystery",
+     "Psychological",
+     "Thriller"
+    ],
+    "averageScore": 90,
+    "stats": {
+     "scoreDistribution": [
+      {
+       "amount": 370
+      },
+      {
+       "amount": 30
+      },
+      {
+       "amount": 73
+      },
+      {
+       "amount": 119
+      },
+      {
+       "amount": 252
+      },
+      {
+       "amount": 377
+      },
+      {
+       "amount": 1320
+      },
+      {
+       "amount": 3467
+      },
+      {
+       "amount": 10724
+      },
+      {
+       "amount": 16692
+      }
+     ]
+    },
+    "studios": {
+     "nodes": []
+    },
+    "nextAiringEpisode": null,
+    "relations": {
+     "edges": [
+      {
+       "node": {
+        "id": 19,
+        "type": "ANIME",
+        "title": {
+         "userPreferred": "MONSTER"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx19-gtMC64182sm4.jpg"
+        }
+       }
+      },
+      {
+       "node": {
+        "id": 40968,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Mou Hitotsu no MONSTER"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx40968-Ws6llGhpmPf4.png"
+        }
+       }
+      }
+     ]
+    },
+    "recommendations": {
+     "nodes": [
+      {
+       "mediaRecommendation": {
+        "id": 30003,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "20 Seiki Shounen"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30003-E84fwIh22LAQ.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 30745,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "PLUTO"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30745-kueBpwriQkvZ.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 41054,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Billy Bat"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx41054-zXqZzpwjJCCR.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 30021,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "DEATH NOTE"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30021-FE6kmrfpuKyb.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 30936,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Homunculus"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30936-P55KMUW1sgLN.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 31695,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Adolf ni Tsugu"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx31695-B6UuE58PIFKX.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 31677,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "MW"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx31677-Aek6lnEGJpnq.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 104487,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Asadora!"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx104487-sct3z5M0DttW.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 30743,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "21 Seiki Shounen"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx30743-eln5xX7mt8ps.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 31600,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Black Jack"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx31600-CCA5TUKJBQJh.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 31408,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "The World Is Mine"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx31408-EnQkVthINjOI.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 98397,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Chi no Wadachi"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx98397-5b3kSYyw7ykd.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 30756,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "BANANA FISH"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30756-rlxjQWBAizHX.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 124139,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Chi. Chikyuu no Undou ni Tsuite"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx124139-OOL1bW0HecJT.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 31344,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Kirihito Sanka"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx31344-QfHP8pywsbqq.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 30002,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Berserk"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30002-Cul4OeN7bYtn.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 30848,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Master Keaton"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx30848-pI1o3k53KCel.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 79865,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Ajin"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/b79865-rwKmISrhJJyP.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 37166,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "SOIL"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx37166-v4yTR62PuPCI.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 106867,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Shinai naru Boku e Satsui wo Komete"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx106867-exeApKyXHJNH.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 30642,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Vinland Saga"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30642-0mjRDkf4THpo.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 108196,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "My Home Hero"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx108196-VwVFnsrLZVKw.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 31668,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Black Jack ni Yoroshiku"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/b31668-u4LJzRLkpx6s.jpg"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 63083,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Montage"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx63083-Wo4WNtYsPIIL.png"
+        }
+       }
+      },
+      {
+       "mediaRecommendation": {
+        "id": 69325,
+        "type": "MANGA",
+        "title": {
+         "userPreferred": "Boku dake ga Inai Machi"
+        },
+        "coverImage": {
+         "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx69325-17ud19Cg0xIO.jpg"
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

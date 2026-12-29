@@ -1,0 +1,157 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://api.igdb.com/v4/multiquery",
+  "body": "query games \"GameData\" {fields name,cover.image_id,artworks.image_id,url,summary,game_type,first_release_date,total_rating,total_rating_count,genres.name,themes.name,platforms.name,involved_companies.company.name,parent_game.name,parent_game.cover.image_id,remasters.name,remasters.cover.image_id,remakes.name,remakes.cover.image_id,expansions.name,expansions.cover.image_id,standalone_expansions.name,standalone_expansions.cover.image_id,expanded_games.name,expanded_games.cover.image_id,similar_games.name,similar_games.cover.image_id,dlcs.name,dlcs.cover.image_id;where id = 1234;};query game_time_to_beats \"TTBData\" {fields hastily,normally,completely;where game_id = 1234;};"
+ },
+ "status": 200,
+ "body": [
+  {
+   "name": "GameData",
+   "result": [
+    {
+     "id": 1234,
+     "cover": {
+      "id": 195392,
+      "image_id": "co46rk"
+     },
+     "first_release_date": 1167177600,
+     "genres": [
+      {
+       "id": 4,
+       "name": "Fighting"
+      }
+     ],
+     "involved_companies": [
+      {
+       "id": 228835,
+       "company": {
+        "id": 25663,
+        "name": "NAMCO BANDAI Games Inc."
+       }
+      }
+     ],
+     "name": "Tekken 5: Dark Resurrection Online",
+     "parent_game": {
+      "id": 1235,
+      "cover": {
+       "id": 195399,
+       "image_id": "co46rr"
+      },
+      "name": "Tekken 5: Dark Resurrection"
+     },
+     "platforms": [
+      {
+       "id": 9,
+       "name": "PlayStation 3"
+      }
+     ],
+     "similar_games": [
+      {
+       "id": 1244,
+       "cover": {
+        "id": 390374,
+        "image_id": "co8d7q"
+       },
+       "name": "Tekken 3"
+      },
+      {
+       "id": 1247,
+       "cover": {
+        "id": 544599,
+        "image_id": "cobo7r"
+       },
+       "name": "Tekken 6"
+      },
+      {
+       "id": 1245,
+       "cover": {
+        "id": 544874,
+        "image_id": "cobofe"
+       },
+       "name": "Tekken 4"
+      },
+      {
+       "id": 1242,
+       "cover": {
+        "id": 387397,
+        "image_id": "co8ax1"
+       },
+       "name": "Tekken"
+      },
+      {
+       "id": 1249,
+       "cover": {
+        "id": 379412,
+        "image_id": "co84r8"
+       },
+       "name": "Tekken Tag Tournament"
+      },
+      {
+       "id": 1243,
+       "cover": {
+        "id": 389548,
+        "image_id": "co8cks"
+       },
+       "name": "Tekken 2"
+      },
+      {
+       "id": 217590,
+       "cover": {
+        "id": 354215,
+        "image_id": "co7lbb"
+       },
+       "name": "Tekken 8"
+      },
+      {
+       "id": 1566,
+       "cover": {
+        "id": 213347,
+        "image_id": "co4kmb"
+       },
+       "name": "SoulCalibur III"
+      },
+      {
+       "id": 1565,
+       "cover": {
+        "id": 282894,
+        "image_id": "co62a6"
+       },
+       "name": "SoulCalibur II"
+      },
+      {
+       "id": 1567,
+       "cover": {
+        "id": 434090,
+        "image_id": "co9ay2"
+       },
+       "name": "SoulCalibur IV"
+      }
+     ],
+     "summary": "The PlayStation 3 version of Tekken 5: Dark Resurrection. A few gameplay elements have been changed, including the addition of Jinpachi Mishima as a playable character after beating him in Arcade Mode. Stages from the original Tekken 5 can also be unlocked after completing the PS3 version five times.",
+     "themes": [
+      {
+       "id": 1,
+       "name": "Action"
+      }
+     ],
+     "total_rating": 91.96824604109571,
+     "total_rating_count": 5,
+     "url": "https://www.igdb.com/games/tekken-5-dark-resurrection-online",
+     "game_type": 11
+    }
+   ]
+  },
+  {
+   "name": "TTBData",
+   "result": [
+    {
+     "id": 6914,
+     "hastily": 360000,
+     "normally": 360000,
+     "completely": 360000
+    }
+   ]
+  }
+ ]
+}

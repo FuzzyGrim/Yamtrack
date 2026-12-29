@@ -4,27 +4,34 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Recreate the unique constraints of the events."""
 
     dependencies = [
-        ('app', '0038_comic_historicalcomic_and_more'),
-        ('events', '0011_remove_event_unique_item_episode_and_more'),
+        ("app", "0038_comic_historicalcomic_and_more"),
+        ("events", "0011_remove_event_unique_item_episode_and_more"),
     ]
 
     operations = [
         migrations.RemoveConstraint(
-            model_name='event',
-            name='unique_item_episode',
+            model_name="event",
+            name="unique_item_episode",
         ),
         migrations.RemoveConstraint(
-            model_name='event',
-            name='unique_item_null_episode',
+            model_name="event",
+            name="unique_item_null_episode",
         ),
         migrations.AddConstraint(
-            model_name='event',
-            constraint=models.UniqueConstraint(fields=('item', 'content_number'), name='unique_item_content_number'),
+            model_name="event",
+            constraint=models.UniqueConstraint(
+                fields=("item", "content_number"), name="unique_item_content_number"
+            ),
         ),
         migrations.AddConstraint(
-            model_name='event',
-            constraint=models.UniqueConstraint(condition=models.Q(('content_number__isnull', True)), fields=('item',), name='unique_item_null_content_number'),
+            model_name="event",
+            constraint=models.UniqueConstraint(
+                condition=models.Q(("content_number__isnull", True)),
+                fields=("item",),
+                name="unique_item_null_content_number",
+            ),
         ),
     ]
