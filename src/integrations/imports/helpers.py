@@ -15,7 +15,10 @@ from django_celery_beat.models import CrontabSchedule, PeriodicTask
 from simple_history.utils import bulk_create_with_history, bulk_update_with_history
 
 import app
-from app.models import MediaTypes, Status
+from app import config
+from app.models import MediaTypes, Sources, Status
+from app.providers import services
+from app.templatetags import app_tags
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +89,97 @@ def get_existing_media(user):
     ]
     logger.debug("Existing media for user %s: %s", user.username, ", ".join(counts))
     return existing
+
+
+def get_manual_ids(existing_media):
+    """Get the IDs of the existing manual media, keyed by media type and title."""
+    return {
+        (media_type, media.item.title): media_id
+        for media_type, sources in existing_media.items()
+        for media_id, media in sources.get(Sources.MANUAL.value, {}).items()
+    }
+
+
+def get_manual_id(manual_ids, media_type, title):
+    """Return the ID of the manual media with the title, or a new one.
+
+    Seasons and episodes use the ID of their show.
+    """
+    if media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
+        media_type = MediaTypes.TV.value
+
+    return manual_ids.setdefault(
+        (media_type, title),
+        app.models.Item.generate_manual_id(),
+    )
+
+
+def handle_missing_metadata(
+    row,
+    media_type,
+    season_number,
+    episode_number,
+    user,
+    manual_ids,
+):
+    """Handle missing metadata by fetching from provider."""
+    has_media_id = row.get("media_id", "") != ""
+
+    if row["source"] == Sources.MANUAL.value:
+        if not has_media_id and row["title"] != "":
+            row["media_id"] = get_manual_id(manual_ids, media_type, row["title"])
+            row["image"] = row["image"] or settings.IMG_NONE
+            return
+
+        if has_media_id and row["image"] == "":
+            row["image"] = settings.IMG_NONE
+            return
+
+    if has_media_id:
+        metadata = services.get_media_metadata(
+            media_type,
+            row["media_id"],
+            row["source"],
+            [season_number],
+            episode_number,
+        )
+        row["title"] = metadata["title"]
+        row["image"] = metadata["image"]
+        return
+
+    if row.get("title", "") != "":
+        source = row.get("source", "")
+        if source == "":
+            source = config.get_default_source_name(media_type).value
+
+        metadata = services.search(
+            media_type,
+            row["title"],
+            1,
+            source,
+            show_adult_titles=user.show_adult_titles,
+        )
+
+        if not metadata["results"]:
+            msg = _("No results found for %(title)s (%(media_type)s)") % {
+                "title": row["title"],
+                "media_type": app_tags.media_type_readable(media_type),
+            }
+            raise MediaImportError(msg)
+
+        first_result = metadata["results"][0]
+        row["title"] = first_result["title"]
+        row["source"] = first_result["source"]
+        row["media_id"] = first_result["media_id"]
+        row["media_type"] = media_type
+        row["image"] = first_result["image"]
+
+        logger.info("Added title from %s: %s", source, row["title"])
+        logger.info("Obtained media id: %s", row["media_id"])
+        return
+
+    msg = _("Missing metadata for: %(row)s") % {"row": row}
+    raise MediaImportError(msg)
 
 
 def get_existing_entries(user, media_types):

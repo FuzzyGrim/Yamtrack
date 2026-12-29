@@ -6,12 +6,12 @@ from io import StringIO
 from django.db import transaction
 from django.utils.translation import gettext as _
 
-from app.models import Item
+from app.models import Item, MediaTypes, Sources
 from app.providers import services
 from app.templatetags import app_tags
 from integrations.exports import LIST_ROW_TYPE
+from integrations.imports import helpers
 from integrations.imports.helpers import MediaImportError, MediaImportUnexpectedError
-from integrations.imports.yamtrack import YamtrackImporter
 from lists.forms import CustomListForm, get_list_update_form
 from lists.models import CustomList
 
@@ -24,11 +24,8 @@ def importer(file, user, mode):
     return csv_importer.import_data()
 
 
-class YamtrackListsImporter(YamtrackImporter):
-    """Class to handle importing custom lists from CSV files.
-
-    Only shares the handling of missing metadata with the media importer.
-    """
+class YamtrackListsImporter:
+    """Class to handle importing custom lists from CSV files."""
 
     def __init__(self, file, user, mode):
         """Initialize the importer with file, user, and mode.
@@ -42,6 +39,18 @@ class YamtrackListsImporter(YamtrackImporter):
         self.user = user
         self.mode = mode
         self.warnings = []
+
+        # Track the IDs of manual media by title, for the rows without one. Items in
+        # lists may not be tracked, so the ones in the user's lists count as well
+        self.manual_ids = helpers.get_manual_ids(helpers.get_existing_media(user))
+        for item in Item.objects.filter(
+            custom_lists__owner=user,
+            source=Sources.MANUAL.value,
+        ):
+            media_type = item.media_type
+            if media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
+                media_type = MediaTypes.TV.value
+            self.manual_ids.setdefault((media_type, item.title), item.media_id)
 
         # Track the lists in the file by name, with their description and items
         self.lists = {}
@@ -75,6 +84,9 @@ class YamtrackListsImporter(YamtrackImporter):
                     "error": error,
                 }
                 self.warnings.append(error_msg)
+                continue
+            except MediaImportError as error:
+                self.warnings.append(str(error))
                 continue
             except Exception as error:
                 error_msg = _("Error processing entry: %(row)s") % {"row": row}
@@ -120,12 +132,16 @@ class YamtrackListsImporter(YamtrackImporter):
             int(row["episode_number"]) if row["episode_number"] != "" else None
         )
 
-        if row["title"] == "" or row["image"] == "":
-            self._handle_missing_metadata(
+        # Rows without an ID get one from the metadata, even if they have a title and
+        # an image, as they would all share the same item otherwise
+        if row.get("media_id", "") == "" or row["title"] == "" or row["image"] == "":
+            helpers.handle_missing_metadata(
                 row,
                 row["media_type"],
                 season_number,
                 episode_number,
+                self.user,
+                self.manual_ids,
             )
 
         # Items are shared between users, so never replace the metadata of existing

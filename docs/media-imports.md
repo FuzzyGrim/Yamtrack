@@ -130,7 +130,7 @@ There are two types of rows:
 | ---------------- | --------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | list_name        | **Yes**   | Comfort watches     | Matched by name against the lists you own.                                                                                           |
 | list_description | No        | For sick days       | Only used on list rows.                                                                                                              |
-| media_id         | No        | 12345               | ID of the item on the chosen provider. Leave blank to let YamTrack fetch the title from the provider automatically with the `title`. |
+| media_id         | No        | 12345               | ID of the item on the chosen provider. Leave blank to let YamTrack find it with the `title`, one of them is required on item rows.   |
 | source           | Cond.     | tmdb                | Required when media_type is not `list`. Same values as in the [Yamtrack CSV format](#yamtrack-csv-format).                           |
 | media_type       | **Yes**   | movie               | `list` for list rows, otherwise same values as in the [Yamtrack CSV format](#yamtrack-csv-format).                                   |
 | title            | No        | Inception           | Leave blank to let YamTrack fetch the title from the provider automatically with the `media_id`.                                     |

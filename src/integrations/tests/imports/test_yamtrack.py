@@ -23,6 +23,7 @@ from app.models import (
 )
 from app.providers import services
 from integrations.imports import (
+    helpers,
     yamtrack,
 )
 
@@ -90,7 +91,7 @@ test","2026-05-14 11:09:00+00:00","2026-05-14 11:09:00+00:00","10","2026-05-14 1
         self.assertEqual(tv.notes, "test\ntest")
 
     def test_missing_metadata_handling(self):
-        """Test _handle_missing_metadata method directly."""
+        """Test handle_missing_metadata directly."""
         test_rows = [
             # TV Show
             {
@@ -123,18 +124,18 @@ test","2026-05-14 11:09:00+00:00","2026-05-14 11:09:00+00:00","10","2026-05-14 1
             },
         ]
 
-        importer = yamtrack.YamtrackImporter(None, self.user, "new")
-
         for row in test_rows:
             # Make copies of original rows to verify they're modified
             original_row = row.copy()
 
-            # Call the method directly
-            importer._handle_missing_metadata(
+            # Call the function directly
+            helpers.handle_missing_metadata(
                 row,
                 row["media_type"],
                 row["season_number"],
                 row["episode_number"],
+                self.user,
+                {},
             )
 
             self.assertNotEqual(row["title"], original_row["title"])
@@ -229,16 +230,16 @@ class ImportYamtrackPartials(TestCase):
             },
         ]
 
-        importer = yamtrack.YamtrackImporter(None, self.user, "new")
-
         for row in test_rows:
             original_row = row.copy()
 
-            importer._handle_missing_metadata(
+            helpers.handle_missing_metadata(
                 row,
                 row["media_type"],
                 int(row["season_number"]) if row["season_number"] else None,
                 int(row["episode_number"]) if row["episode_number"] else None,
+                self.user,
+                {},
             )
 
             # Verify media_id was resolved from TMDB search
@@ -941,8 +942,14 @@ class ImportYamtrackShowAdultTitles(TestCase):
             "image": "",
         }
 
-        importer = yamtrack.YamtrackImporter(None, user, "new")
-        importer._handle_missing_metadata(row, MediaTypes.MOVIE.value, "", "")
+        helpers.handle_missing_metadata(
+            row,
+            MediaTypes.MOVIE.value,
+            "",
+            "",
+            user,
+            {},
+        )
 
         self.assertEqual(row["media_id"], 10494)
         mock_search.assert_called_once_with(

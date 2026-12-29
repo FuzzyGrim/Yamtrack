@@ -321,17 +321,87 @@ class ImportYamtrackLists(TestCase):
         self.assertEqual(item.title, "Found")
         self.assertEqual(item.image, "https://found.url")
 
-    def test_import_without_media_id_and_title_is_rejected(self):
-        """Test a row with nothing to find its metadata with raises an error."""
-        with self.assertRaises(helpers.MediaImportUnexpectedError):
-            yamtrack_lists.importer(
-                make_file(
-                    list_row("Favorites"),
-                    movie_row("Favorites", media_id="", title=""),
-                ),
-                self.user,
-                "new",
-            )
+    @patch("app.providers.services.search")
+    def test_import_searches_without_media_id_if_it_has_an_image(self, mock_search):
+        """Test rows with only the ID missing don't share an item with a blank ID."""
+        media_ids = {"Inception": "27205", "Heat": "949"}
+        mock_search.side_effect = lambda _media_type, title, *_args, **_kwargs: {
+            "results": [
+                {
+                    "title": title,
+                    "source": Sources.TMDB.value,
+                    "media_id": media_ids[title],
+                    "image": "https://found.url",
+                },
+            ],
+        }
+
+        _, warnings = yamtrack_lists.importer(
+            make_file(
+                list_row("Favorites"),
+                *[
+                    movie_row("Favorites", media_id="", title=title)
+                    for title in media_ids
+                ],
+            ),
+            self.user,
+            "new",
+        )
+
+        self.assertEqual(warnings, "")
+        items = CustomList.objects.get().items
+        self.assertEqual(dict(items.values_list("title", "media_id")), media_ids)
+
+    @patch("app.providers.services.search")
+    def test_import_rows_without_match_become_warnings(self, mock_search):
+        """Test rows that can't be identified are skipped, the others imported."""
+        mock_search.return_value = {"results": []}
+
+        counts, warnings = yamtrack_lists.importer(
+            make_file(
+                list_row("Favorites"),
+                movie_row("Favorites", media_id="", title="Unknown"),
+                movie_row("Favorites", media_id="", title=""),
+                movie_row("Favorites", media_id="2"),
+            ),
+            self.user,
+            "new",
+        )
+
+        self.assertEqual(counts, {MediaTypes.MOVIE.value: 1})
+        self.assertIn("No results found for Unknown", warnings)
+        self.assertIn("Missing metadata for", warnings)
+        self.assertEqual(Item.objects.get().media_id, "2")
+
+    def test_import_manual_items_without_media_id(self):
+        """Test manual items without an ID reuse the one of the same title."""
+        tracked = Item.objects.create(
+            media_id=Item.generate_manual_id(),
+            source=Sources.MANUAL.value,
+            media_type=MediaTypes.MOVIE.value,
+            title="Tracked",
+            image=settings.IMG_NONE,
+        )
+        Movie.objects.bulk_create([Movie(item=tracked, user=self.user)])
+        manual = {"media_id": "", "source": Sources.MANUAL.value}
+        season = {"media_type": MediaTypes.SEASON.value, "season_number": "1"}
+        rows = (
+            list_row("Favorites"),
+            movie_row("Favorites", title="Tracked", **manual),
+            movie_row("Favorites", title="Other", image="", **manual),
+            movie_row("Favorites", title="Show", **manual, **season),
+        )
+
+        # Importing again finds the same items, even if they aren't tracked
+        for mode in ("new", "new", "overwrite"):
+            _, warnings = yamtrack_lists.importer(make_file(*rows), self.user, mode)
+
+            self.assertEqual(warnings, "")
+            items = CustomList.objects.get().items
+            self.assertEqual(items.count(), 3)
+            self.assertEqual(Item.objects.count(), 3)
+            self.assertEqual(items.get(title="Tracked"), tracked)
+            self.assertEqual(items.get(title="Other").image, settings.IMG_NONE)
 
     @patch("app.providers.services.get_media_metadata")
     def test_import_provider_error_becomes_warning(self, mock_metadata):
