@@ -432,6 +432,8 @@ SPECTACULAR_SETTINGS = {
     },
 }
 
+SITE_NAME = config("SITE_NAME", default="Yamtrack")
+
 TZ = zoneinfo.ZoneInfo(TIME_ZONE)
 
 # Placeholder for items without artwork. It is served from Yamtrack's own

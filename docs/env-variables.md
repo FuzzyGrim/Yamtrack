@@ -43,6 +43,7 @@ See [media-imports](media-imports.md).
 | `ADMIN_ENABLED`    | Default to `False`. Set to `True` to enable the Django admin interface.                                                                                                                              |
 | `API_ENABLED`      | Default to `False`. Set to `True` to enable the [API](api/api.md), which is still in development.                                                                                                    |
 | `TRACK_TIME`       | Default to `True`. Set to `False` to disable time tracking in Yamtrack.                                                                                                                              |
+| `SITE_NAME`        | Default to `Yamtrack`. The name shown in the header, the login page, browser tab titles and the home screen app name.                                                                                |
 
 ## User and System Configuration
 
