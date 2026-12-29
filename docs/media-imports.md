@@ -93,6 +93,30 @@ Steam import requires a Steam API key and your Steam ID 64.
 - **Steam ID 64**: Instead of your Steam username, you must provide your Steam ID 64. You can find it on your Steam account details page under your username.
 - **Profile Visibility**: Your Steam profile must be public if the API key you are using is not linked to the Steam ID you are requesting.
 
+## Vestigo
+
+[Vestigo](https://github.com/cmgfender/playtracker) is a self-hosted game tracker. Your games are imported with their status, playtime, rating, notes, start date and end date.
+
+### Import Requirements
+
+- **Server address**: The address Yamtrack can reach your Vestigo server at, for example `http://192.168.1.10:7720`.
+- **API token**: Create one in Vestigo under **Settings > TV, calendar & API tokens**. A read-only token is enough. Leave it empty if your Vestigo server has no password.
+
+### Statuses
+
+| Vestigo                                  | Yamtrack     |
+| ---------------------------------------- | ------------ |
+| Playing                                  | In progress  |
+| Paused                                   | Paused       |
+| Beaten, Completed                        | Completed    |
+| Dropped                                  | Dropped      |
+| Backlog, Wishlist                        | Planning     |
+| No status, played in the last two weeks  | In progress  |
+| No status, played before that            | Paused       |
+| No status, never played                  | Not imported |
+
+Games are matched by the IGDB ID Vestigo has for them, or by title when it has none. Hidden games, copies you excluded, hours Vestigo assumes and dates without a day are not imported.
+
 ## Yamtrack CSV format
 
 Use this format to bulk-import media into YamTrack. Every row represents a single media instance.

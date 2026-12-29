@@ -380,6 +380,47 @@
           </form>
         </div>
 
+        {# Vestigo #}
+        <div class="bg-[#39404b] p-4 rounded-lg">
+          <div class="flex items-center mb-3">{% source_display "vestigo" %}</div>
+          <p class="text-sm text-gray-400 mb-3">{% trans "Import games from your Vestigo server" %}</p>
+          <form method="post" action="{% url 'import_vestigo' %}">
+            {% csrf_token %}
+            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="time" x-model="importTime">
+            <input type="hidden" name="mode" x-model="importMode">
+            <input placeholder="http://192.168.1.10:7720"
+                   aria-label="{% trans 'Vestigo server address' %}"
+                   name="url"
+                   class="w-full mb-3 py-2 px-3 bg-[#2a2f35] rounded-md text-white text-sm border border-gray-600 focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
+                   type="url"
+                   required>
+            <div class="flex items-center">
+              <div class="relative flex-1">
+                <input placeholder="{% trans 'API token' %}"
+                       aria-label="{% trans 'Vestigo API token' %}"
+                       name="token"
+                       autocomplete="off"
+                       class="w-full py-2 px-3 bg-[#2a2f35] rounded-l-md text-white text-sm border border-gray-600 focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
+                       type="password">
+                <div class="group absolute right-2 top-1/2 -translate-y-1/2">
+                  {% include "app/icons/info.svg" with classes="w-4 h-4 text-gray-400" %}
+                  <div class="absolute bottom-full right-0 mb-2 w-60 p-2 bg-[#2a2f35] rounded-md text-xs text-gray-300 shadow-lg border border-gray-600 invisible group-hover:visible">
+                    {% trans "Create it in Vestigo under Settings, TV, calendar &amp; API tokens. A read-only token is enough." %}
+                    <br>
+                    <br>
+                    {% trans "Leave it empty if your Vestigo server has no password." %}
+                  </div>
+                </div>
+              </div>
+              <button type="submit"
+                      class="px-3 py-2 bg-indigo-600 text-white rounded-r-md hover:bg-indigo-700 transition-colors text-sm border border-indigo-600 cursor-pointer">
+                {% trans "Import" %}
+              </button>
+            </div>
+          </form>
+        </div>
+
         {# IMDB #}
         <div class="bg-[#39404b] p-4 rounded-lg">
           <div class="flex items-center justify-between mb-3">

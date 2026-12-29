@@ -20,7 +20,7 @@ from django.views.decorators.http import require_GET, require_POST
 import users
 from app import helpers as app_helpers
 from integrations import exports, tasks
-from integrations.imports import anilist, helpers, simkl, trakt
+from integrations.imports import anilist, helpers, simkl, trakt, vestigo
 from integrations.webhooks import emby, jellyfin, plex
 
 logger = logging.getLogger(__name__)
@@ -468,6 +468,45 @@ def import_steam(request):
             frequency,
             import_time,
             "Steam",
+        )
+    return redirect("import_data")
+
+
+@require_POST
+def import_vestigo(request):
+    """View for importing game data from a Vestigo server."""
+    try:
+        url = vestigo.clean_url(request.POST.get("url", ""))
+    except helpers.MediaImportError as error:
+        messages.error(request, str(error))
+        return redirect("import_data")
+
+    token = request.POST.get("token", "").strip()
+    enc_token = helpers.encrypt(token) if token else None
+
+    mode = request.POST["mode"]
+    frequency = request.POST["frequency"]
+
+    if frequency == "once":
+        tasks.import_vestigo.delay(
+            username=url,
+            user_id=request.user.id,
+            mode=mode,
+            token=enc_token,
+        )
+        messages.info(
+            request, _("The task to import media from Vestigo has been queued.")
+        )
+    else:
+        import_time = request.POST["time"]
+        helpers.create_import_schedule(
+            url,
+            request,
+            mode,
+            frequency,
+            import_time,
+            "Vestigo",
+            task_kwargs={"token": enc_token},
         )
     return redirect("import_data")
 
