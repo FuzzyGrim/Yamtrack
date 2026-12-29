@@ -25,12 +25,21 @@
 - [x] `/api/v1/lists/{list_id}/items/{list_item_id}/`
     - [x] DELETE: Delete item from list
     - [x] GET: Get tracked item
+- [x] `/api/v1/me/`
+    - [x] GET: Get the account of the authenticated user (username, profile visibility, demo account)
+    - [x] PATCH: Update the username or the profile visibility
+- [x] `/api/v1/me/password/`
+    - [x] POST: Change the password (signs out the web sessions)
 - [x] `/api/v1/me/preferences/`
     - [x] GET: Get the general preferences (enabled media types, language, adult titles, week start, watch provider region)
     - [x] PATCH: Update the general preferences
 - [x] `/api/v1/me/preferences/webui/`
     - [x] GET: Get the preferences that only affect the web UI (home, layouts, sorting, status filters, date and time formats, ...)
     - [x] PATCH: Update the web UI preferences
+- [x] `/api/v1/me/search-cache/`
+    - [x] DELETE: Clear the search cache
+- [x] `/api/v1/me/token/`
+    - [x] POST: Regenerate the API token
 - [x] `/api/v1/media/`
     - [x] GET: List tracked media
 - [x] `/api/v1/media/{media_type}/`
