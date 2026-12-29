@@ -33,13 +33,99 @@ def get_provider_error(status_code):
     return ProviderAPIError(Sources.TMDB.value, SimpleNamespace(response=response))
 
 
-class ImportNetflix(TestCase):
+class MockTMDBTestCase(TestCase):
+    """Answer the TMDB calls from the movies and shows set by each test."""
+
+    def setUp(self):
+        """Create user and mock TMDB."""
+        self.credentials = {"username": "test", "password": "12345"}
+        self.user = get_user_model().objects.create_user(**self.credentials)
+
+        # titles by TMDB ID
+        self.movies = {}
+        self.shows = {}
+        self.release_years = {}
+        # episode names by TMDB ID and season number
+        self.episodes = {}
+
+        self.mock_search = self.mock_provider("search", self.search)
+        self.mock_tv = self.mock_provider("tv", self.tv)
+        self.mock_tv_with_seasons = self.mock_provider(
+            "tv_with_seasons", self.tv_with_seasons
+        )
+
+    def mock_provider(self, name, side_effect):
+        """Replace a function of the TMDB provider during the test."""
+        patcher = patch(f"app.providers.tmdb.{name}", side_effect=side_effect)
+        self.addCleanup(patcher.stop)
+        return patcher.start()
+
+    def search(self, media_type, query, _page):
+        """Return the media with the query in their title."""
+        media = self.movies if media_type == MediaTypes.MOVIE.value else self.shows
+        return {
+            "results": [
+                {
+                    "media_id": media_id,
+                    "title": title,
+                    "image": "image.jpg",
+                    "release_year": self.release_years.get(media_id),
+                }
+                for media_id, title in media.items()
+                if query.lower() in title.lower()
+            ]
+        }
+
+    def tv(self, media_id):
+        """Return the metadata of a show with one season."""
+        return {
+            "title": self.shows[int(media_id)],
+            "image": "image.jpg",
+            "details": {"seasons": 1},
+        }
+
+    def tv_with_seasons(self, media_id, season_numbers):
+        """Return the metadata of the seasons, with two episodes by default."""
+        seasons = {}
+        for season_number in season_numbers:
+            names = self.episodes.get(
+                (int(media_id), season_number), ["Pilot", "Finale"]
+            )
+            seasons[f"season/{season_number}"] = {
+                "image": "image.jpg",
+                "details": {"episodes": len(names)},
+                "episodes": [
+                    {"name": name, "episode_number": number, "still_path": None}
+                    for number, name in enumerate(names, start=1)
+                ],
+            }
+        return seasons
+
+
+class ImportNetflix(MockTMDBTestCase):
     """Test importing media from Netflix watch history CSV."""
 
     def setUp(self):
-        """Create user for the tests."""
-        self.credentials = {"username": "test", "password": "12345"}
-        self.user = get_user_model().objects.create_user(**self.credentials)
+        """Import the CSV file."""
+        super().setUp()
+        self.movies = {
+            1: "Infinite",
+            2: "Infinite",
+            3: "Meet Joe Black",
+            4: "The Old Guard 2",
+        }
+        self.shows = {
+            1: "White Collar",
+            2: "Travelers",
+            3: "Doctor Who",
+            4: "The Good Place",
+        }
+        self.episodes = {
+            (1, 1): ["Pilot", "The Portrait", "Book of Hours"],
+            (1, 2): ["Withdrawal"],
+            (2, 1): ["Travelers", "Protocol 6"],
+            (4, 1): ["Everything Is Fine"],
+        }
         with Path(mock_path / "import_netflix.csv").open("rb") as file:
             self.import_results = netflix.importer(file, self.user, "new")
 
@@ -53,9 +139,7 @@ class ImportNetflix(TestCase):
         self.assertEqual(imported_counts[MediaTypes.EPISODE.value], 5)
 
         # TMDB has several movies named Infinite, the first result is used
-        self.assertEqual(
-            Movie.objects.get(item__title="Infinite").item.media_id, "581726"
-        )
+        self.assertEqual(Movie.objects.get(item__title="Infinite").item.media_id, "1")
         self.assertIn(
             "': Episode 7, 8/8/22' information removed by Netflix",
             warnings,
@@ -129,70 +213,16 @@ class ImportNetflix(TestCase):
             netflix.importer(BytesIO(b"\xff\xfe\x00binary"), self.user, "new")
 
 
-@patch("app.providers.tmdb.tv_with_seasons")
-@patch("app.providers.tmdb.tv")
-@patch("app.providers.tmdb.search")
-class ImportNetflixMatching(TestCase):
-    """Test matching the Netflix watch history with mocked TMDB responses."""
-
-    def setUp(self):
-        """Create user and the mocked TMDB data."""
-        self.credentials = {"username": "test", "password": "12345"}
-        self.user = get_user_model().objects.create_user(**self.credentials)
-        self.movies = {}
-        self.shows = {}
-        self.release_years = {}
-
-    def mock_tmdb(self, mock_search, mock_tv, mock_tv_with_seasons):
-        """Answer the TMDB calls from the movies and shows of the test."""
-
-        def search(media_type, query, _page):
-            media = self.movies if media_type == MediaTypes.MOVIE.value else self.shows
-            return {
-                "results": [
-                    {
-                        "media_id": media_id,
-                        "title": title,
-                        "image": "image.jpg",
-                        "release_year": self.release_years.get(media_id),
-                    }
-                    for media_id, title in media.items()
-                    if query.lower() in title.lower()
-                ]
-            }
-
-        def tv(media_id):
-            return {
-                "title": self.shows[int(media_id)],
-                "image": "image.jpg",
-                "details": {"seasons": 1},
-            }
-
-        def tv_with_seasons(_media_id, season_numbers):
-            return {
-                f"season/{season_number}": {
-                    "image": "image.jpg",
-                    "details": {"episodes": 2},
-                    "episodes": [
-                        {"name": "Pilot", "episode_number": 1, "still_path": None},
-                        {"name": "Finale", "episode_number": 2, "still_path": None},
-                    ],
-                }
-                for season_number in season_numbers
-            }
-
-        mock_search.side_effect = search
-        mock_tv.side_effect = tv
-        mock_tv_with_seasons.side_effect = tv_with_seasons
+class ImportNetflixMatching(MockTMDBTestCase):
+    """Test matching the Netflix watch history with TMDB."""
 
     def import_rows(self, *rows):
         """Import the rows of a Netflix watch history."""
         content = "\n".join(["Title,Date", *rows])
         return netflix.importer(BytesIO(content.encode()), self.user, "new")
 
-    def test_titles_from_tmdb(self, *mocks):
+    def test_titles_from_tmdb(self):
         """Test the shared items get the TMDB titles instead of the CSV ones."""
-        self.mock_tmdb(*mocks)
         self.movies = {1: "The Movie"}
         self.shows = {2: "The Show"}
 
@@ -211,28 +241,24 @@ class ImportNetflixMatching(TestCase):
             },
         )
 
-    def test_missing_season_tries_next_show(self, *mocks):
+    def test_missing_season_tries_next_show(self):
         """Test a show without the season doesn't stop trying the others."""
-        self.mock_tmdb(*mocks)
         self.shows = {1: "The Show", 2: "The Show"}
-        mock_tv_with_seasons = mocks[2]
-        tv_with_seasons = mock_tv_with_seasons.side_effect
 
         def missing_in_first_show(media_id, season_numbers):
             if media_id == "1":
                 raise get_provider_error(404)
-            return tv_with_seasons(media_id, season_numbers)
+            return self.tv_with_seasons(media_id, season_numbers)
 
-        mock_tv_with_seasons.side_effect = missing_in_first_show
+        self.mock_tv_with_seasons.side_effect = missing_in_first_show
 
         _, warnings = self.import_rows('"The Show: Season 1: Pilot","1/1/24"')
 
         self.assertEqual(warnings, "")
         self.assertEqual(TV.objects.get().item.media_id, "2")
 
-    def test_rewatched_episode_counts_once(self, *mocks):
+    def test_rewatched_episode_counts_once(self):
         """Test watching an episode twice doesn't complete a two episode season."""
-        self.mock_tmdb(*mocks)
         self.shows = {1: "The Show"}
 
         self.import_rows(
@@ -244,19 +270,16 @@ class ImportNetflixMatching(TestCase):
         self.assertEqual(Season.objects.get().status, Status.IN_PROGRESS.value)
         self.assertEqual(TV.objects.get().status, Status.IN_PROGRESS.value)
 
-    def test_provider_error_adds_warning(self, *mocks):
+    def test_provider_error_adds_warning(self):
         """Test a failed lookup is reported and the other rows are imported."""
-        self.mock_tmdb(*mocks)
         self.movies = {1: "The Movie"}
-        mock_search = mocks[0]
-        search = mock_search.side_effect
 
         def fail_other_movie(media_type, query, page):
             if query == "Other Movie":
                 raise get_provider_error(500)
-            return search(media_type, query, page)
+            return self.search(media_type, query, page)
 
-        mock_search.side_effect = fail_other_movie
+        self.mock_search.side_effect = fail_other_movie
 
         imported_counts, warnings = self.import_rows(
             '"Other Movie","1/2/24"',
@@ -266,9 +289,8 @@ class ImportNetflixMatching(TestCase):
         self.assertIn("Other Movie", warnings)
         self.assertEqual(imported_counts, {MediaTypes.MOVIE.value: 1})
 
-    def test_movie_and_show_with_same_id(self, *mocks):
+    def test_movie_and_show_with_same_id(self):
         """Test a movie and a show sharing their TMDB ID are both imported."""
-        self.mock_tmdb(*mocks)
         self.movies = {1: "The Movie"}
         self.shows = {1: "The Show"}
 
@@ -281,9 +303,8 @@ class ImportNetflixMatching(TestCase):
         self.assertEqual(TV.objects.count(), 1)
         self.assertEqual(Episode.objects.count(), 1)
 
-    def test_ambiguous_movie(self, *mocks):
+    def test_ambiguous_movie(self):
         """Test the first movie with the title that was already released is used."""
-        self.mock_tmdb(*mocks)
         self.movies = {1: "The Movie Returns", 2: "The Movie", 3: "The Movie"}
         self.release_years = {1: 2000, 2: 2025, 3: 2010}
 
@@ -292,9 +313,8 @@ class ImportNetflixMatching(TestCase):
         self.assertEqual(warnings, "")
         self.assertEqual(Movie.objects.get().item.media_id, "3")
 
-    def test_ambiguous_movie_without_same_title(self, *mocks):
+    def test_ambiguous_movie_without_same_title(self):
         """Test movies that only contain the title are not imported."""
-        self.mock_tmdb(*mocks)
         self.movies = {1: "The Movie Returns", 2: "The Movie Begins"}
 
         _, warnings = self.import_rows('"The Movie","1/1/24"')
@@ -302,9 +322,8 @@ class ImportNetflixMatching(TestCase):
         self.assertIn("'The Movie' is ambiguous", warnings)
         self.assertFalse(Movie.objects.exists())
 
-    def test_ambiguous_movie_tries_show(self, *mocks):
+    def test_ambiguous_movie_tries_show(self):
         """Test a title with an episode is tried as a show if no movie has it."""
-        self.mock_tmdb(*mocks)
         self.movies = {1: "Making The Show: Pilot", 2: "The Show: Pilot Tour"}
         self.shows = {3: "The Show"}
 
@@ -313,9 +332,8 @@ class ImportNetflixMatching(TestCase):
         self.assertFalse(Movie.objects.exists())
         self.assertEqual(Episode.objects.get().item.media_id, "3")
 
-    def test_new_mode_adds_missing_episodes(self, *mocks):
+    def test_new_mode_adds_missing_episodes(self):
         """Test a later export only adds the new watches and completes the show."""
-        self.mock_tmdb(*mocks)
         self.shows = {1: "The Show"}
         pilot = '"The Show: Season 1: Pilot","1/1/24"'
         self.import_rows(pilot)
@@ -334,14 +352,13 @@ class ImportNetflixMatching(TestCase):
         self.assertEqual(Season.objects.get().status, Status.COMPLETED.value)
         self.assertEqual(TV.objects.get().status, Status.COMPLETED.value)
 
-    def test_new_mode_reopens_completed_show(self, *mocks):
+    def test_new_mode_reopens_completed_show(self):
         """Test the first watch of an episode reopens a completed show."""
-        self.mock_tmdb(*mocks)
         self.shows = {1: "The Show"}
         self.import_rows('"The Show: Season 1: Pilot","1/1/24"')
         for model in (TV, Season):
             model.objects.update(status=Status.COMPLETED.value)
-        mocks[1].side_effect = lambda _media_id: {
+        self.mock_tv.side_effect = lambda _media_id: {
             "title": "The Show",
             "image": "image.jpg",
             "details": {"seasons": 2},
@@ -359,9 +376,8 @@ class ImportNetflixMatching(TestCase):
             Season.objects.get(item__season_number=1).status, Status.COMPLETED.value
         )
 
-    def test_new_mode_keeps_dropped_show(self, *mocks):
+    def test_new_mode_keeps_dropped_show(self):
         """Test new watches don't change a status set by the user."""
-        self.mock_tmdb(*mocks)
         self.shows = {1: "The Show"}
         self.import_rows('"The Show: Season 1: Pilot","1/1/24"')
         for model in (TV, Season):
@@ -373,9 +389,8 @@ class ImportNetflixMatching(TestCase):
         self.assertEqual(Season.objects.get().status, Status.DROPPED.value)
         self.assertEqual(TV.objects.get().status, Status.DROPPED.value)
 
-    def test_new_mode_movies(self, *mocks):
+    def test_new_mode_movies(self):
         """Test planned movies are completed and rewatches are added."""
-        self.mock_tmdb(*mocks)
         self.movies = {1: "The Movie"}
         self.import_rows('"The Movie","1/1/24"')
         Movie.objects.update(
