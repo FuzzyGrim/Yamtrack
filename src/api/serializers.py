@@ -519,6 +519,7 @@ PREFERENCE_MEDIA_TYPES = [
 # Preferences that also change what the API returns
 GENERAL_PREFERENCE_FIELDS = (
     *(f"{media_type}_enabled" for media_type in PREFERENCE_MEDIA_TYPES),
+    "include_specials",
     "language",
     "show_adult_titles",
     "week_start_day",
