@@ -299,9 +299,11 @@
           <p class="text-sm text-gray-400 mb-3"
              x-text="importFrequency === 'once' ? '{{ import_from_yamtrack_backup_label|escapejs }}' : '{{ periodic_upload_unavailable_label|escapejs }}'">
           </p>
+          <p class="text-sm font-medium text-gray-300 mb-2">{% trans "Tracked media" %}</p>
           <form method="post"
                 action="{% url 'import_yamtrack' %}"
-                enctype="multipart/form-data">
+                enctype="multipart/form-data"
+                class="mb-3">
             {% csrf_token %}
             <input type="hidden" name="frequency" x-model="importFrequency">
             <input type="hidden" name="time" x-model="importTime">
@@ -318,10 +320,10 @@
               {% trans "Select CSV File" %}
             </label>
           </form>
+          <p class="text-sm font-medium text-gray-300 mb-2">{% trans "Custom lists" %}</p>
           <form method="post"
                 action="{% url 'import_yamtrack_lists' %}"
-                enctype="multipart/form-data"
-                class="mt-2">
+                enctype="multipart/form-data">
             {% csrf_token %}
             <input type="hidden" name="frequency" x-model="importFrequency">
             <input type="hidden" name="time" x-model="importTime">
@@ -335,7 +337,7 @@
                      type="file"
                      :disabled="importFrequency !== 'once'"
                      @change="importFrequency === 'once' && $el.form.submit()">
-              {% trans "Select Lists CSV File" %}
+              {% trans "Select CSV File" %}
             </label>
           </form>
         </div>
