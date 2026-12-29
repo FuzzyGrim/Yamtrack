@@ -16,6 +16,7 @@
   {% trans "Import games" as import_games_label %}
   {% trans "Import movies and TV shows from your ratings" as import_imdb_ratings_label %}
   {% trans "Import from GoodReads backup" as import_from_goodreads_backup_label %}
+  {% trans "Import Netflix watch history" as import_netflix_watch_history_label %}
   {% trans "Import TV shows and movies" as import_trakt_label %}
   {% trans "File uploads are not available for periodic imports" as periodic_upload_unavailable_label %}
   <div class="space-y-6"
@@ -270,7 +271,7 @@
                      type="text">
               <div class="group absolute right-2 top-1/2 -translate-y-1/2">
                 {% include "app/icons/info.svg" with classes="w-4 h-4 text-gray-400" %}
-                <div class="absolute bottom-full mb-2 w-60 p-2 bg-[#2a2f35] rounded-md text-xs text-gray-300 shadow-lg border border-gray-600  invisible group-hover:visible">
+                <div class="absolute bottom-full mb-2 w-60 p-2 bg-[#2a2f35] rounded-md text-xs text-gray-300 shadow-lg border border-gray-600 invisible group-hover:visible">
                   {% trans "Find it on your Kitsu profile URL:" %}
                   <br>
                   kitsu.app/users/<span class="text-indigo-400">1234567</span>
@@ -364,7 +365,7 @@
                      type="text">
               <div class="group absolute right-2 top-1/2 -translate-y-1/2">
                 {% include "app/icons/info.svg" with classes="w-4 h-4 text-gray-400" %}
-                <div class="absolute bottom-full mb-2 w-60 p-2 bg-[#2a2f35] rounded-md text-xs text-gray-300 shadow-lg border border-gray-600  invisible group-hover:visible">
+                <div class="absolute bottom-full mb-2 w-60 p-2 bg-[#2a2f35] rounded-md text-xs text-gray-300 shadow-lg border border-gray-600 invisible group-hover:visible">
                   <p>{% trans "Find it on your Steam account details page under your username." %}</p>
                   <p class="mt-4">
                     {% trans "Your profile must be public if the API key you are using is not linked to the steamid you are requesting." %}
@@ -425,6 +426,33 @@
                    :class="importFrequency === 'once' ? 'bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer' : 'bg-gray-600 text-gray-400 cursor-not-allowed'"
                    :disabled="importFrequency !== 'once'">
               <input name="goodreads_csv"
+                     accept=".csv"
+                     class="hidden"
+                     type="file"
+                     :disabled="importFrequency !== 'once'"
+                     @change="importFrequency === 'once' && $el.form.submit()">
+              {% trans "Select CSV File" %}
+            </label>
+          </form>
+        </div>
+
+        {# Netflix #}
+        <div class="bg-[#39404b] p-4 rounded-lg">
+          <div class="flex items-center mb-3">{% source_display "netflix" %}</div>
+          <p class="text-sm text-gray-400 mb-3"
+             x-text="importFrequency === 'once' ? '{{ import_netflix_watch_history_label|escapejs }}' : '{{ periodic_upload_unavailable_label|escapejs }}'">
+          </p>
+          <form method="post"
+                action="{% url 'import_netflix' %}"
+                enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="frequency" x-model="importFrequency">
+            <input type="hidden" name="time" x-model="importTime">
+            <input type="hidden" name="mode" x-model="importMode">
+            <label class="flex items-center justify-center w-full px-4 py-2 text-sm rounded-md transition-colors"
+                   :class="importFrequency === 'once' ? 'bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer' : 'bg-gray-600 text-gray-400 cursor-not-allowed'"
+                   :disabled="importFrequency !== 'once'">
+              <input name="netflix_csv"
                      accept=".csv"
                      class="hidden"
                      type="file"
