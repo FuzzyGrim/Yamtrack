@@ -147,6 +147,21 @@ class TVWebhookMixin:
         if not media_id:
             return False
 
+        if (
+            user.anime_enabled
+            and season_number is not None
+            and episode_number is not None
+        ):
+            mal_id, mal_episode = anime_mappings.get_mal_id_from_tmdb_show(
+                anime_mappings.fetch_mapping_data(),
+                media_id,
+                season_number,
+                episode_number,
+            )
+            if mal_id:
+                self._handle_anime(mal_id, mal_episode, payload, user)
+                return True
+
         logger.info(
             "Detected TV episode via IMDB ID: %s, TMDB ID: %s, Season: %d, Episode: %d",
             imdb_id,
