@@ -1,0 +1,39 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/search/tv?language=en&page=1&query=Doctor+Who",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "page": 1,
+  "results": [
+   {
+    "id": 57243,
+    "name": "Doctor Who",
+    "poster_path": "/lHfmc6d8pOVFrD0eOKPiDbjeucG.jpg",
+    "first_air_date": "2005-03-26"
+   },
+   {
+    "id": 121,
+    "name": "Doctor Who",
+    "poster_path": "/xinqAmYrZ1TEwowcQhgTkZVtVE0.jpg",
+    "first_air_date": "1963-11-23"
+   },
+   {
+    "id": 239770,
+    "name": "Doctor Who",
+    "poster_path": "/2JP6NSmBwxg75uTcIHiv5R8PpPi.jpg",
+    "first_air_date": "2024-05-11"
+   },
+   {
+    "id": 336982,
+    "name": "Doctor Who",
+    "poster_path": null,
+    "first_air_date": ""
+   }
+  ],
+  "total_pages": 2,
+  "total_results": 35
+ }
+}

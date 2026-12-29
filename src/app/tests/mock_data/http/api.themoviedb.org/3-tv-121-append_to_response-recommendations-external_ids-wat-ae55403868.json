@@ -1,0 +1,732 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/tv/121?append_to_response=recommendations%2Cexternal_ids%2Cwatch%2Fproviders%2Cseason%2F10%2Cseason%2F10%2Fwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/8VWgyQjExeMgeg6Qzv6agduMU1A.jpg",
+  "created_by": [
+   {
+    "id": 57293,
+    "credit_id": "658de0971b1f3c596dfcfc16",
+    "name": "Sydney Newman",
+    "original_name": "Sydney Newman",
+    "gender": 2,
+    "profile_path": "/QKW3Widw7yaemYlB3NKEmJrhrF.jpg"
+   }
+  ],
+  "episode_run_time": [
+   25
+  ],
+  "first_air_date": "1963-11-23",
+  "genres": [
+   {
+    "id": 18,
+    "name": "Drama"
+   },
+   {
+    "id": 10759,
+    "name": "Action & Adventure"
+   },
+   {
+    "id": 10765,
+    "name": "Sci-Fi & Fantasy"
+   }
+  ],
+  "homepage": "https://www.bbc.co.uk/programmes/p0ggwr8l",
+  "id": 121,
+  "in_production": false,
+  "languages": [
+   "en"
+  ],
+  "last_air_date": "1989-12-06",
+  "last_episode_to_air": {
+   "id": 168806,
+   "name": "Survival (3)",
+   "overview": "Ace manages to transport the Doctor and the others back to Perivale but the Master is also there, preparing for a final showdown with the Doctor.",
+   "vote_average": 7.2,
+   "vote_count": 8,
+   "air_date": "1989-12-06",
+   "episode_number": 14,
+   "episode_type": "finale",
+   "production_code": "7P",
+   "runtime": 25,
+   "season_number": 26,
+   "show_id": 121,
+   "still_path": "/hrog2XVbc5JhS1f9BRBGwIassXc.jpg"
+  },
+  "name": "Doctor Who",
+  "next_episode_to_air": null,
+  "networks": [
+   {
+    "id": 4,
+    "logo_path": "/uJjcCg3O4DMEjM0xtno9OWFciRP.png",
+    "name": "BBC One",
+    "origin_country": "GB"
+   }
+  ],
+  "number_of_episodes": 694,
+  "number_of_seasons": 26,
+  "origin_country": [
+   "GB"
+  ],
+  "original_language": "en",
+  "original_name": "Doctor Who",
+  "overview": "The adventures of The Doctor, a time-traveling humanoid alien known as a Time Lord. He explores the universe in his TARDIS, a sentient time-traveling spaceship. Its exterior appears as a blue British police box, which was a common sight in Britain in 1963 when the series first aired. Along with a succession of companions, The Doctor faces a variety of foes while working to save civilizations, help ordinary people, and right many wrongs.",
+  "popularity": 74.8579,
+  "poster_path": "/xinqAmYrZ1TEwowcQhgTkZVtVE0.jpg",
+  "production_companies": [
+   {
+    "id": 3324,
+    "logo_path": "/dqT3yOTlfJRmtvk52Ccd1O6dZ0A.png",
+    "name": "BBC",
+    "origin_country": "GB"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "GB",
+    "name": "United Kingdom"
+   }
+  ],
+  "seasons": [
+   {
+    "air_date": "1991-08-26",
+    "episode_count": 1579,
+    "id": 6968,
+    "name": "Specials",
+    "overview": "Special installments of the series.",
+    "poster_path": "/6b4ZxsefmnYJbtToLSmtzcH8xtG.jpg",
+    "season_number": 0,
+    "vote_average": 0.0
+   },
+   {
+    "air_date": "1963-11-23",
+    "episode_count": 42,
+    "id": 6969,
+    "name": "Season 1",
+    "overview": "The season introduces William Hartnell as the First Doctor, an alien who travels through time and space in his TARDIS, which appears to be a British police box on the outside. Carole Ann Ford is also introduced as the Doctor's granddaughter Susan Foreman, who acts as his companion alongside her schoolteachers Ian Chesterton and Barbara Wright, portrayed by William Russell and Jacqueline Hill, respectively. Throughout the season, the Doctor and his companions travel throughout history and into the future. Historical stories were intended to educate viewers about significant events in history, such as the Aztec civilisation and the French Revolution; futuristic episodes took a more subtle approach to educating viewers, such as the theme of pacifism with the Daleks.",
+    "poster_path": "/kMsl0FngCuWPUzfpLvCnIMpciv2.jpg",
+    "season_number": 1,
+    "vote_average": 6.4
+   },
+   {
+    "air_date": "1964-10-31",
+    "episode_count": 39,
+    "id": 6970,
+    "name": "Season 2",
+    "overview": "Milestones this season included not one but two encore appearances by the Daleks; the departure of the original three companions, Susan Foreman, Barbara Wright and Ian Chesterton; and the first appearance of someone else from the Doctor and Susan's home planet, and the first Time Lord enemy to appear.",
+    "poster_path": "/qmFTV4IS9nJvGrGyEOSm1AwgVwR.jpg",
+    "season_number": 2,
+    "vote_average": 6.3
+   },
+   {
+    "air_date": "1965-09-11",
+    "episode_count": 45,
+    "id": 6971,
+    "name": "Season 3",
+    "overview": "At twelve episodes, The Daleks' Master Plan was the longest story in the show's history until superseded by the fourteen-episode The Trial of a Time Lord in 1986. The season also had the greatest number of different companions (seven) and producers (three). This was the longest season in the history of the franchise to date, at 45 episodes. It also featured the first appearance of actor Nicholas Courtney, although not in his most famous role as the Brigadier. The Daleks' Master Plan also saw the return of Peter Butterworth as the Monk, who became the second Doctor Who enemy to make a return (after the Daleks themselves) to the show. This was also the season of The War Machines, to date the only televised story in which the taboo of never referring to the Doctor directly by the name \"Doctor Who\" is broken, with the exception of Missy's teasing in World Enough and Time.",
+    "poster_path": "/wxcz4Cmi08ldjlnzyxuvwfP8OWf.jpg",
+    "season_number": 3,
+    "vote_average": 6.3
+   },
+   {
+    "air_date": "1966-09-10",
+    "episode_count": 43,
+    "id": 6972,
+    "name": "Season 4",
+    "overview": "This season was a season of major changes for Doctor Who, including some that have influenced the series and franchise ever since. Most notably, season 4 saw William Hartnell's First Doctor hand off the baton to Patrick Troughton's Second Doctor in the very first regeneration. When Hartnell announced his plans to leave the series, the show's writers came up with the idea of having the Doctor change his appearance and personality. In 1966, while it was not uncommon for actors to change in ongoing TV and film roles, this was possibly the first time a change in appearance was written into the very nature of the character.",
+    "poster_path": "/4nuXzilSKXDEev1rM1NWJ9O5HWw.jpg",
+    "season_number": 4,
+    "vote_average": 6.7
+   },
+   {
+    "air_date": "1967-09-02",
+    "episode_count": 40,
+    "id": 6973,
+    "name": "Season 5",
+    "overview": "No complete stories from the season were known to have survived until the early-1990s when archivists recovered a complete version of The Tomb of the Cybermen. A second complete story, The Enemy of the World was recovered in 2013, along with a nearly complete recovery of the story that followed it, The Web of Fear. The season is also notable for having Patrick Troughton play a double-role as both the Doctor and Salamander in The Enemy of the World.",
+    "poster_path": "/iiVKKWgDSjcfLWjUlANFWcrkoHd.jpg",
+    "season_number": 5,
+    "vote_average": 6.8
+   },
+   {
+    "air_date": "1968-08-10",
+    "episode_count": 44,
+    "id": 6974,
+    "name": "Season 6",
+    "overview": "This season featured the first ever UNIT story, The Invasion, which showcased the return of Brigadier Lethbridge-Stewart. It also featured the first official appearance of Time Lords and the as yet unnamed Doctor's home planet (another member of Susan and the Doctor's race, the Monk, had appeared previously, but without much elaboration and without using the term \"Time Lord\"). It also marked the tenure of Patrick Troughton as the Second Doctor. It consisted of seven serials and forty-four episodes, including two epic-length storylines: the eight episodes of The Invasion and the ten-episode The War Games.",
+    "poster_path": "/nO47cTkvyFBlIsHTArx1hVYT6uB.jpg",
+    "season_number": 6,
+    "vote_average": 7.0
+   },
+   {
+    "air_date": "1970-01-03",
+    "episode_count": 25,
+    "id": 6975,
+    "name": "Season 7",
+    "overview": "It was the first series produced and broadcast in colour and the first set entirely in one time period and almost entirely on Earth (the latter of these factors would later be repeated for Season 26 and Series 1, although in those two cases there was no attempt at an in-universe explanation for confining the Doctor to the planet). Although the series did not have an overall story arc, it did feature a recurring subplot of the Doctor trying to adjust to life as an exile while trying to circumvent the restrictions placed upon him by the Time Lords, and began the process where the Doctor would try to gain more control over his TARDIS. Beginning with this series and continuing for the next few years, most storylines involve the Doctor working with UNIT.",
+    "poster_path": "/zCucGEayzCNI8nq1FkBDGsJhm51.jpg",
+    "season_number": 7,
+    "vote_average": 7.5
+   },
+   {
+    "air_date": "1971-01-02",
+    "episode_count": 25,
+    "id": 6976,
+    "name": "Season 8",
+    "overview": "As of 2017, season 8 remains notable for being the season with the most number of regular characters. Not only did it see a new companion in the form of Jo Grant, but it featured a regular enemy — The Master — who was the first regular Time Lord enemy of the Doctor to appear more than twice, and an expanded regular UNIT cast that now included Sergeant Benton and Mike Yates in most episodes. Adding in returning regulars Jon Pertwee and Nicholas Courtney, the regular cast swelled to six.",
+    "poster_path": "/ytNZ3Ijh29K3hX5pzmT3nDHzFNe.jpg",
+    "season_number": 8,
+    "vote_average": 7.0
+   },
+   {
+    "air_date": "1972-01-01",
+    "episode_count": 26,
+    "id": 6977,
+    "name": "Season 9",
+    "overview": "It was noted for being the beginning of the end of the Doctor's exile on Earth, with the Doctor's TARDIS still under the control of the Time Lords (The Mutants) and restricted freedom (The Curse of Peladon and The Time Monster), as well as UNIT and the Master appearing less frequently in compared to the previous two series. As well as the return of the Daleks and the Ice Warriors, this series also introduced Alpha Centauri, Aggedor and the Silurians' aquatic cousins the Sea Devils.",
+    "poster_path": "/oPchakHiVUF6AsxkeKhjVXynCiK.jpg",
+    "season_number": 9,
+    "vote_average": 6.5
+   },
+   {
+    "air_date": "1972-12-30",
+    "episode_count": 26,
+    "id": 6978,
+    "name": "Season 10",
+    "overview": "William Hartnell returned in a cameo as the First Doctor and Patrick Troughton in a more substantial role as the Second Doctor in The Three Doctors. This story marked the end of the Doctor's exile on Earth, opening up the series to more off-world adventures and beginning a gradual reduction of UNIT-related stories.",
+    "poster_path": "/oSns2NL99UyJGhbjtlgMmQCzmXR.jpg",
+    "season_number": 10,
+    "vote_average": 7.0
+   },
+   {
+    "air_date": "1973-12-15",
+    "episode_count": 26,
+    "id": 6979,
+    "name": "Season 11",
+    "overview": "It was Jon Pertwee's final season as the Doctor and included, very briefly, the first appearance of Tom Baker as the Fourth Doctor. The Time Warrior, the season opener, introduced Sarah Jane Smith, who was a frequently featured character in the Doctor Who universe decades after her departure in Season 14. The same story also, for the first time, named the Doctor's homeworld as Gallifrey. UNIT also began to be phased out of the series during this season.",
+    "poster_path": "/uj9fdKn8E6gI2UmNRZpAmvahepN.jpg",
+    "season_number": 11,
+    "vote_average": 7.0
+   },
+   {
+    "air_date": "1974-12-28",
+    "episode_count": 20,
+    "id": 6980,
+    "name": "Season 12",
+    "overview": "All the stories in this season were interconnected, several forming a loose story arc relating to Space Station Nerva. The Cybermen returned to the series for the first time since The Invasion. Genesis of the Daleks, a story which introduced Davros and showed the creation of the Daleks, is one of the most famous of all Doctor Who serials.",
+    "poster_path": "/1pdjUhaf6PJGZNoI0FvIsOMRGLs.jpg",
+    "season_number": 12,
+    "vote_average": 7.9
+   },
+   {
+    "air_date": "1975-08-30",
+    "episode_count": 26,
+    "id": 6981,
+    "name": "Season 13",
+    "overview": "It was during this season that the Doctor cut ties to UNIT (after Terror of the Zygons, the Brigadier would not appear again until Mawdryn Undead in 1983, and The Seeds of Doom marked the last occasion to date that the Doctor was explicitly said to be working for UNIT - as opposed to working with them as occasions warranted). Several of the serials in this season, particularly Pyramids of Mars and The Brain of Morbius, are among the best-known of the 1970s-era storylines. Though it was aired as a part of Season 13, Terror of the Zygons was actually filmed as part of the previous season; this holdover allowed the series to switch back to an autumn season start.",
+    "poster_path": "/wnrGA6JMgfsgDpUHIfFIxdFNPbv.jpg",
+    "season_number": 13,
+    "vote_average": 7.8
+   },
+   {
+    "air_date": "1976-09-04",
+    "episode_count": 26,
+    "id": 6982,
+    "name": "Season 14",
+    "overview": "The season is notable for the departure of Sarah Jane Smith in The Hand of Fear and for The Deadly Assassin, a story set entirely on Gallifrey which expounded greatly upon the culture and history of the Time Lords, and the Eye of Harmony and Rassilon are mentioned for the first time. The Deadly Assassin also featured the return of the Decayed Master in a degenerated form and had the Doctor without a companion for an entire story for the first time in the history of Doctor Who. This story is also the first time the limit of regenerations is set.",
+    "poster_path": "/7hWID3xdrgTJQoSEI92SKiN0aBV.jpg",
+    "season_number": 14,
+    "vote_average": 7.6
+   },
+   {
+    "air_date": "1977-09-03",
+    "episode_count": 26,
+    "id": 6983,
+    "name": "Season 15",
+    "overview": "This season introduced K9 to the series and saw the departure of Leela. It was originally intended to include Terrance Dicks' story The Vampire Mutations but, due to a major BBC production of Dracula, it was postponed. It later became Season 18's State of Decay. To replace it, Dicks quickly scripted the season opener, Horror of Fang Rock. The season took a two week transmission break over the 1977 Christmas period, between the broadcast of part four of The Sun Makers and part one of Underworld.",
+    "poster_path": "/sZYlbVDcsqpag2OIPC7bYi7HU4u.jpg",
+    "season_number": 15,
+    "vote_average": 6.9
+   },
+   {
+    "air_date": "1978-09-02",
+    "episode_count": 26,
+    "id": 6984,
+    "name": "The Key to Time",
+    "overview": "This season saw the introduction of the Black and White Guardians as well as the companion Romana, who became only the second female Time Lord companion since Susan. This season is sometimes colloquially known as The Key to Time season after the story arc involving the Key to Time. Although not the first season to consist of linked stories (Season 8 in 1971 was the first, as all the stories that year featured the Master), it was the first to be recognised as having a series long arc. Although multi serial arcs would occur again, such a full- season experiment wouldn't be attempted again until Season 23. The arc has a number of similarities to the Season 1 story The Keys of Marinus. The storyline was originally proposed for Season 15, but it required more planning.",
+    "poster_path": "/aFeJDmikhKdrm53aWjxe2bL0Q5J.jpg",
+    "season_number": 16,
+    "vote_average": 6.8
+   },
+   {
+    "air_date": "1979-09-01",
+    "episode_count": 20,
+    "id": 6985,
+    "name": "Season 17",
+    "overview": "It consisted of five stories, plus the incomplete Shada, unfinished as a result of an industrial strike. Lalla Ward joined as Romana II, and the season is notable for the involvement of Douglas Adams in the writing department. This was the last season to use the traditional Delia Derbyshire \"Doctor Who theme\" arrangement.",
+    "poster_path": "/95DdKmEL6K2p5WfUTRLOGdh83oZ.jpg",
+    "season_number": 17,
+    "vote_average": 6.9
+   },
+   {
+    "air_date": "1980-08-30",
+    "episode_count": 28,
+    "id": 6986,
+    "name": "Season 18",
+    "overview": "The season featured a story arc involving E-Space and the return of the Master who had stolen a new body rather than regenerate. The stories were darker and more adult in tone than those during the Graham Williams era. They also attempted to emphasise science, much to the satisfaction of both script editor Christopher H. Bidmead and executive producer Barry Letts. Notably, this season revolves around the theme of entropy, linking together all of its stories in a rare phenomenon for the show (while other story arcs would be linked together via people, objects, etc, the use of an overarching theme for a season was unprecedented). This theme would eventually foreshadow and culminate in the Doctor's regeneration at the end of the season.",
+    "poster_path": "/khkNBTNVpzZeK7XUII2ZYKctP3z.jpg",
+    "season_number": 18,
+    "vote_average": 6.8
+   },
+   {
+    "air_date": "1982-01-04",
+    "episode_count": 26,
+    "id": 6987,
+    "name": "Season 19",
+    "overview": "Two milestones occurred in Earthshock. Firstly, the Cybermen returned, unannounced, for the first time since Revenge of the Cybermen in 1975 with a completely different design, with David Banks' first appearance as Cyber-Leader, a role he would return to in subsequent stories involving the Cybermen until Silver Nemesis. Secondly, for the first time since The Daleks' Master Plan which had aired in 1965 and 1966, a companion died. Other milestones included Black Orchid, the first non-science fictional historical serial since 1966's The Highlanders, and the destruction of the Doctor's sonic screwdriver in The Visitation. A cliffhanger ending to the series appeared to have left Tegan stranded at Heathrow Airport with the Doctor abandoning her by mistake (the Doctor had spent most of the series trying to get Tegan back to Heathrow, which almost became a running theme).",
+    "poster_path": "/uUzTw1NbwSysH4cz2sH8Uo86Rg2.jpg",
+    "season_number": 19,
+    "vote_average": 6.7
+   },
+   {
+    "air_date": "1983-01-03",
+    "episode_count": 22,
+    "id": 6988,
+    "name": "Season 20",
+    "overview": "Structurally, the season retread season 18's formula of including a trilogy of stories bound together by an overarching theme. In this instance, the tripartite tale involved Turlough's attempts to kill the Doctor at the behest of the Black Guardian.",
+    "poster_path": "/74Cy0VlTL9a5Pixrle8z5fMkn4K.jpg",
+    "season_number": 20,
+    "vote_average": 6.1
+   },
+   {
+    "air_date": "1984-01-05",
+    "episode_count": 24,
+    "id": 6989,
+    "name": "Season 21",
+    "overview": "The Twin Dilemma, the first story with Colin Baker as the Sixth Doctor, aired last in the season. This season saw the departure of companions Tegan, Turlough and Kamelion and introduced Peri. Most episodes were the traditional twenty-five minute length. However, due to coverage of the 1984 Winter Olympics, Resurrection of the Daleks was re-edited before airing and shown as two forty-five minute episodes.",
+    "poster_path": "/tioefNelkIvPHQXoAVMZftMBSNp.jpg",
+    "season_number": 21,
+    "vote_average": 6.7
+   },
+   {
+    "air_date": "1985-01-05",
+    "episode_count": 13,
+    "id": 6990,
+    "name": "Season 22",
+    "overview": "With this season the BBC experimented with the format of the series, reducing the number of episodes to thirteen, but making each episode forty-five minutes long. The experiment did not result in improved ratings and at the end of the season the BBC announced it was cancelling the series; uproar from fans resulted in the BBC changing its mind and putting the series on an eighteen-month hiatus instead. This season is notable for featuring the final appearance of Patrick Troughton as the beloved Second Doctor, in a storyline that gave rise to a popular fan theory known as Season 6B.",
+    "poster_path": "/eCFeg4cIxZMB5hTg3t8likRw20Y.jpg",
+    "season_number": 22,
+    "vote_average": 6.5
+   },
+   {
+    "air_date": "1986-09-06",
+    "episode_count": 14,
+    "id": 6994,
+    "name": "The Trial of a Time Lord",
+    "overview": "This season had a unique format, never again repeated in the show. Doctor Who had returned to production after a near-cancellation and an eighteen-month production hiatus. For the first time, a season consisted of a single story, The Trial of a Time Lord, although this was made up of four serials from a production perspective: each serial was written by a different person (save for The Mysterious Planet and the first part of The Ultimate Foe, both of which were written by Robert Holmes) and featured a different story presented as evidence, excluding the final two episodes which concluded the ongoing story of the trial; the trial storyline itself acted as a framing device to bracket the first three serials. As a result, whether The Trial of a Time Lord should be considered one story or four has been intensely debated. This single-story format, sometimes referred to as a \"miniseries\", would later be utilised for the third and fourth series of Torchwood.",
+    "poster_path": "/8DPQnMhyLASiSbtsVW2nJ3LadZG.jpg",
+    "season_number": 23,
+    "vote_average": 6.2
+   },
+   {
+    "air_date": "1987-09-07",
+    "episode_count": 14,
+    "id": 6991,
+    "name": "Season 24",
+    "overview": "Unlike season 23, there was no overall story arc, and the episode allotment - two four-episode stories, two three-episode stories - would be retained for the remainder of the original series. Notably, the season featured the introduction of new companion Ace, who would be a prominent figure in the spinoff fiction that kept the Doctor Who name alive following its cancellation in 1989 and was the final official onscreen companion until Rose Tyler in the revived series.",
+    "poster_path": "/hsHjPpgVIkBtg2qeD1DFDiA0Dgf.jpg",
+    "season_number": 24,
+    "vote_average": 5.7
+   },
+   {
+    "air_date": "1988-10-05",
+    "episode_count": 14,
+    "id": 6992,
+    "name": "Season 25",
+    "overview": "As the silver anniversary season, it included several stories noting the milestone: Remembrance of the Daleks, which featured the final \"classic series\" appearance of the Daleks and Davros and which would feature scenes set at Coal Hill School and 76 Totter’s Lane, both significant locations in the first episode, An Unearthly Child; and Silver Nemesis, the final classic series appearance of the Cybermen, which had its first episode broadcast on the actual 25th anniversary of the series. It also showed the lighter side of the Seventh Doctor's personality fade and be replaced by darker qualities. The Greatest Show in the Galaxy was also the last episode to have the Doctor dressed in bright colours. This would also be the first season that would be recorded with the intention of, and be broadcast in, a stereo mix.",
+    "poster_path": "/AtDX9jviH9TM9JtqYU1Ugxajeuk.jpg",
+    "season_number": 25,
+    "vote_average": 7.0
+   },
+   {
+    "air_date": "1989-09-06",
+    "episode_count": 14,
+    "id": 6993,
+    "name": "Season 26",
+    "overview": "It was the final season of the \"classic\" series. Unusually for a Doctor Who season, aside from some scenes in Survival, all the stories took place on Earth. Apart from Battlefield, the stories followed a loose character arc, as Ace came to terms with her past. As for the Doctor, he had become darker in personality, treating others as pawns in the battle between good and evil while dressing in dark clothes to match his personality change. This was the first and so far only season to be produced entirely out of broadcast order.",
+    "poster_path": "/x1n9VfQBQ6ZP3LPzwBxPeOrf0xV.jpg",
+    "season_number": 26,
+    "vote_average": 7.0
+   }
+  ],
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   }
+  ],
+  "status": "Ended",
+  "tagline": "",
+  "type": "Scripted",
+  "vote_average": 7.902,
+  "vote_count": 743,
+  "recommendations": {
+   "results": []
+  },
+  "external_ids": {
+   "imdb_id": "tt0056751",
+   "freebase_mid": "/m/02906",
+   "freebase_id": "/en/doctor_who",
+   "tvdb_id": 76107,
+   "tvrage_id": null,
+   "wikidata_id": "Q39243428",
+   "facebook_id": "DoctorWho",
+   "instagram_id": null,
+   "twitter_id": null
+  },
+  "watch/providers": {
+   "results": {}
+  },
+  "season/10": {
+   "_id": "52572d5519c295731c06193e",
+   "air_date": "1972-12-30",
+   "episodes": [
+    {
+     "air_date": "1972-12-30",
+     "episode_number": 1,
+     "id": 166810,
+     "name": "The Three Doctors (1)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/mEx54rdVfTp8zDtpRPHs63mGQFe.jpg",
+     "vote_average": 8.2,
+     "vote_count": 12
+    },
+    {
+     "air_date": "1973-01-06",
+     "episode_number": 2,
+     "id": 166811,
+     "name": "The Three Doctors (2)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/wNSINsRzxMsE70uhvHrmC52Raz1.jpg",
+     "vote_average": 8.0,
+     "vote_count": 10
+    },
+    {
+     "air_date": "1973-01-13",
+     "episode_number": 3,
+     "id": 166812,
+     "name": "The Three Doctors (3)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/l0776fzIguWocu6CiSdQrejRO7P.jpg",
+     "vote_average": 7.9,
+     "vote_count": 10
+    },
+    {
+     "air_date": "1973-01-20",
+     "episode_number": 4,
+     "id": 166813,
+     "name": "The Three Doctors (4)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/hRQGPH8pC7eFnekIjMCvBrl4cOw.jpg",
+     "vote_average": 7.8,
+     "vote_count": 10
+    },
+    {
+     "air_date": "1973-01-27",
+     "episode_number": 5,
+     "id": 166814,
+     "name": "Carnival of Monsters (1)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/5ZlbIzlymjfmouGPikhHWxSTszi.jpg",
+     "vote_average": 6.6,
+     "vote_count": 7
+    },
+    {
+     "air_date": "1973-02-03",
+     "episode_number": 6,
+     "id": 166815,
+     "name": "Carnival of Monsters (2)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/34l89baaeB3OKrxHVyB3oeDUJ07.jpg",
+     "vote_average": 6.5,
+     "vote_count": 6
+    },
+    {
+     "air_date": "1973-02-10",
+     "episode_number": 7,
+     "id": 166816,
+     "name": "Carnival of Monsters (3)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/jLhscm3v0i8ccTqDutXRmZupikp.jpg",
+     "vote_average": 6.2,
+     "vote_count": 6
+    },
+    {
+     "air_date": "1973-02-17",
+     "episode_number": 8,
+     "id": 166817,
+     "name": "Carnival of Monsters (4)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/9jwIxlcqAWs62JgpJg31lDK5aFe.jpg",
+     "vote_average": 6.3,
+     "vote_count": 6
+    },
+    {
+     "air_date": "1973-02-24",
+     "episode_number": 9,
+     "id": 166880,
+     "name": "Frontier in Space (1)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/lBW2JkmvSEqs28VCoHD4PFKR1RX.jpg",
+     "vote_average": 7.0,
+     "vote_count": 7
+    },
+    {
+     "air_date": "1973-03-03",
+     "episode_number": 10,
+     "id": 166819,
+     "name": "Frontier in Space (2)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/i4zMXjFh7DYp1o6Eo8nIHVs3U7E.jpg",
+     "vote_average": 6.3,
+     "vote_count": 6
+    },
+    {
+     "air_date": "1973-03-10",
+     "episode_number": 11,
+     "id": 166828,
+     "name": "Frontier in Space (3)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/5foxUzNTqcHeA10ctcz0rdUfxLU.jpg",
+     "vote_average": 6.2,
+     "vote_count": 6
+    },
+    {
+     "air_date": "1973-03-17",
+     "episode_number": 12,
+     "id": 166829,
+     "name": "Frontier in Space (4)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/3knkW9EMjEoQBjCighbifjeIeMC.jpg",
+     "vote_average": 6.2,
+     "vote_count": 6
+    },
+    {
+     "air_date": "1973-03-24",
+     "episode_number": 13,
+     "id": 166831,
+     "name": "Frontier in Space (5)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/ejRAH5KpKDkuEM1CK815h1Tk3lN.jpg",
+     "vote_average": 6.2,
+     "vote_count": 6
+    },
+    {
+     "air_date": "1973-03-31",
+     "episode_number": 14,
+     "id": 166834,
+     "name": "Frontier in Space (6)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/r6mAcWY7KFNYX0WpQZblq6YgoMF.jpg",
+     "vote_average": 6.3,
+     "vote_count": 6
+    },
+    {
+     "air_date": "1973-04-07",
+     "episode_number": 15,
+     "id": 166837,
+     "name": "Planet of the Daleks (1)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/gX4SiUxJsWfWPe7MuhkRRCGytRF.jpg",
+     "vote_average": 7.3,
+     "vote_count": 9
+    },
+    {
+     "air_date": "1973-04-14",
+     "episode_number": 16,
+     "id": 166839,
+     "name": "Planet of the Daleks (2)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/YmWEfmN1Q5gAKFkiDes2PnLzve.jpg",
+     "vote_average": 7.4,
+     "vote_count": 8
+    },
+    {
+     "air_date": "1973-04-21",
+     "episode_number": 17,
+     "id": 166840,
+     "name": "Planet of the Daleks (3)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/8lonDDwXipYmL9QgqdTU54K2LJS.jpg",
+     "vote_average": 7.2,
+     "vote_count": 8
+    },
+    {
+     "air_date": "1973-04-28",
+     "episode_number": 18,
+     "id": 166842,
+     "name": "Planet of the Daleks (4)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/jJ2wGqK7VAaNeHRWEYFR16DpyoA.jpg",
+     "vote_average": 7.2,
+     "vote_count": 8
+    },
+    {
+     "air_date": "1973-05-05",
+     "episode_number": 19,
+     "id": 166844,
+     "name": "Planet of the Daleks (5)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/2IE4xxHq9Kl5tvTeG7qupJu1xPv.jpg",
+     "vote_average": 7.4,
+     "vote_count": 8
+    },
+    {
+     "air_date": "1973-05-12",
+     "episode_number": 20,
+     "id": 166845,
+     "name": "Planet of the Daleks (6)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/gpPdZSA4bV9SfmMYccTmPUEBnUI.jpg",
+     "vote_average": 7.5,
+     "vote_count": 8
+    },
+    {
+     "air_date": "1973-05-19",
+     "episode_number": 21,
+     "id": 166857,
+     "name": "The Green Death (1)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/3NhusM6jfi4fp6GEA1aOkk31xbn.jpg",
+     "vote_average": 7.3,
+     "vote_count": 7
+    },
+    {
+     "air_date": "1973-05-26",
+     "episode_number": 22,
+     "id": 166846,
+     "name": "The Green Death (2)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/wYwcvUgeaaUOFmBXUJ4ItrjlmAg.jpg",
+     "vote_average": 6.8,
+     "vote_count": 6
+    },
+    {
+     "air_date": "1973-06-02",
+     "episode_number": 23,
+     "id": 166849,
+     "name": "The Green Death (3)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/5Nmx6U4JySV6VIREcUYNfO3Sq8I.jpg",
+     "vote_average": 6.8,
+     "vote_count": 6
+    },
+    {
+     "air_date": "1973-06-09",
+     "episode_number": 24,
+     "id": 166850,
+     "name": "The Green Death (4)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/axcxv44akt5sAotutYBn7iKdZIG.jpg",
+     "vote_average": 6.8,
+     "vote_count": 6
+    },
+    {
+     "air_date": "1973-06-16",
+     "episode_number": 25,
+     "id": 166853,
+     "name": "The Green Death (5)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/gXzmtA4Phmu1KoQxAAKW0bxRKmA.jpg",
+     "vote_average": 7.0,
+     "vote_count": 6
+    },
+    {
+     "air_date": "1973-06-23",
+     "episode_number": 26,
+     "id": 166855,
+     "name": "The Green Death (6)",
+     "overview": "",
+     "runtime": 25,
+     "season_number": 10,
+     "still_path": "/lwXVIJYvbtqJCGFCqfcxR8YL58U.jpg",
+     "vote_average": 7.3,
+     "vote_count": 6
+    }
+   ],
+   "name": "Season 10",
+   "networks": [
+    {
+     "id": 4,
+     "logo_path": "/uJjcCg3O4DMEjM0xtno9OWFciRP.png",
+     "name": "BBC One",
+     "origin_country": "GB"
+    }
+   ],
+   "overview": "William Hartnell returned in a cameo as the First Doctor and Patrick Troughton in a more substantial role as the Second Doctor in The Three Doctors. This story marked the end of the Doctor's exile on Earth, opening up the series to more off-world adventures and beginning a gradual reduction of UNIT-related stories.",
+   "poster_path": "/oSns2NL99UyJGhbjtlgMmQCzmXR.jpg",
+   "season_number": 10,
+   "vote_average": 7.0
+  },
+  "season/10/watch/providers": {
+   "results": {}
+  }
+ }
+}

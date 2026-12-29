@@ -1,0 +1,147 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/tv/239770?append_to_response=recommendations%2Cexternal_ids%2Cwatch%2Fproviders%2Cseason%2F10%2Cseason%2F10%2Fwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/gDtZQmfzvErZpeXOVeCBQE9WkSF.jpg",
+  "created_by": [],
+  "episode_run_time": [],
+  "first_air_date": "2024-05-11",
+  "genres": [
+   {
+    "id": 10759,
+    "name": "Action & Adventure"
+   },
+   {
+    "id": 18,
+    "name": "Drama"
+   },
+   {
+    "id": 10765,
+    "name": "Sci-Fi & Fantasy"
+   }
+  ],
+  "homepage": "https://www.bbc.co.uk/programmes/p0gglvqn",
+  "id": 239770,
+  "in_production": false,
+  "languages": [
+   "en"
+  ],
+  "last_air_date": "2025-05-31",
+  "last_episode_to_air": {
+   "id": 6009081,
+   "name": "The Reality War (2)",
+   "overview": "Battle rages across the skies as the Unholy Trinity unleash their deadly ambition. The Doctor, Belinda and Ruby have to risk everything in the quest to save one innocent life.",
+   "vote_average": 4.605,
+   "vote_count": 43,
+   "air_date": "2025-05-31",
+   "episode_number": 8,
+   "episode_type": "finale",
+   "production_code": "",
+   "runtime": 66,
+   "season_number": 2,
+   "show_id": 239770,
+   "still_path": "/luCZpKNZaWnQ0p9oJzt745Wk9Ip.jpg"
+  },
+  "name": "Doctor Who",
+  "next_episode_to_air": null,
+  "networks": [
+   {
+    "id": 4,
+    "logo_path": "/uJjcCg3O4DMEjM0xtno9OWFciRP.png",
+    "name": "BBC One",
+    "origin_country": "GB"
+   }
+  ],
+  "number_of_episodes": 16,
+  "number_of_seasons": 2,
+  "origin_country": [
+   "GB"
+  ],
+  "original_language": "en",
+  "original_name": "Doctor Who",
+  "overview": "The Doctor and his companion travel across time and space encountering incredible friends and foes.",
+  "popularity": 25.3391,
+  "poster_path": "/2JP6NSmBwxg75uTcIHiv5R8PpPi.jpg",
+  "production_companies": [
+   {
+    "id": 82996,
+    "logo_path": "/sxxPhM3Qt3OCQaFUyeegZ8eqcs9.png",
+    "name": "Bad Wolf",
+    "origin_country": "GB"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "GB",
+    "name": "United Kingdom"
+   }
+  ],
+  "seasons": [
+   {
+    "air_date": "2023-11-25",
+    "episode_count": 5,
+    "id": 366208,
+    "name": "Specials",
+    "overview": "Special installments of the series.",
+    "poster_path": "/bqksgyHNBXZYXvNYFncuM4nz0A7.jpg",
+    "season_number": 0,
+    "vote_average": 0.0
+   },
+   {
+    "air_date": "2024-05-11",
+    "episode_count": 8,
+    "id": 366207,
+    "name": "Season 1",
+    "overview": "The Doctor and Ruby Sunday travel through time and space on adventures to unknown lands, to the Regency era in England, to outer space worlds and the sixties.",
+    "poster_path": "/dbZvRUjV4OTKFIvNuivhmeTJ3bx.jpg",
+    "season_number": 1,
+    "vote_average": 6.4
+   },
+   {
+    "air_date": "2025-04-12",
+    "episode_count": 8,
+    "id": 435118,
+    "name": "Season 2",
+    "overview": "The Doctor meets Belinda Chandra and begins an epic quest to get her back to Earth. But a mysterious force is stopping their return and the time-traveling TARDIS team must face great dangers, ferocious enemies and wilder terrors than ever before.",
+    "poster_path": "/jnEP6eJcIO40M6GfmdmOqel0HX6.jpg",
+    "season_number": 2,
+    "vote_average": 5.4
+   }
+  ],
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   }
+  ],
+  "status": "Canceled",
+  "tagline": "One hell of a journey home.",
+  "type": "Scripted",
+  "vote_average": 6.4,
+  "vote_count": 364,
+  "recommendations": {
+   "results": []
+  },
+  "external_ids": {
+   "imdb_id": "tt31433814",
+   "freebase_mid": null,
+   "freebase_id": null,
+   "tvdb_id": 449991,
+   "tvrage_id": null,
+   "wikidata_id": "",
+   "facebook_id": "DoctorWho",
+   "instagram_id": "bbcdoctorwho",
+   "twitter_id": "bbcdoctorwho"
+  },
+  "watch/providers": {
+   "results": {}
+  }
+ }
+}

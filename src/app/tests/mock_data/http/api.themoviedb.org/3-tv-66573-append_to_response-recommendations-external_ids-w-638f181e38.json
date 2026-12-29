@@ -1,0 +1,352 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/tv/66573?append_to_response=recommendations%2Cexternal_ids%2Cwatch%2Fproviders%2Cseason%2F1%2Cseason%2F1%2Fwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/tZmlWeFEMvxrjJhBJJcLNXpSRiG.jpg",
+  "created_by": [
+   {
+    "id": 1226308,
+    "credit_id": "57431566c3a3686ffd001fc4",
+    "name": "Michael Schur",
+    "original_name": "Michael Schur",
+    "gender": 2,
+    "profile_path": "/vL9VSJEor1AEVwcAeKYnvnZdXMF.jpg"
+   }
+  ],
+  "episode_run_time": [
+   22
+  ],
+  "first_air_date": "2016-09-19",
+  "genres": [
+   {
+    "id": 10765,
+    "name": "Sci-Fi & Fantasy"
+   },
+   {
+    "id": 35,
+    "name": "Comedy"
+   }
+  ],
+  "homepage": "http://www.nbc.com/the-good-place",
+  "id": 66573,
+  "in_production": false,
+  "languages": [
+   "en"
+  ],
+  "last_air_date": "2020-01-30",
+  "last_episode_to_air": {
+   "id": 2043899,
+   "name": "Whenever You're Ready",
+   "overview": "Michael works with the Joint Council of Afterlife Affairs to smooth out kinks in the system. Jason and Tahani move on. Eleanor tries to influence Chidi.",
+   "vote_average": 9.24,
+   "vote_count": 48,
+   "air_date": "2020-01-30",
+   "episode_number": 13,
+   "episode_type": "finale",
+   "production_code": "",
+   "runtime": 54,
+   "season_number": 4,
+   "show_id": 66573,
+   "still_path": "/iiga2hBupbXeebw57DsX7I4LgUR.jpg"
+  },
+  "name": "The Good Place",
+  "next_episode_to_air": null,
+  "networks": [
+   {
+    "id": 6,
+    "logo_path": "/tosPgLoyVqTNtf4xCbSeVTnOLbV.png",
+    "name": "NBC",
+    "origin_country": "US"
+   }
+  ],
+  "number_of_episodes": 50,
+  "number_of_seasons": 4,
+  "origin_country": [
+   "US"
+  ],
+  "original_language": "en",
+  "original_name": "The Good Place",
+  "overview": "Eleanor Shellstrop, an ordinary woman who, through an extraordinary string of events, enters the afterlife where she comes to realize that she hasn't been a very good person. With the help of her wise afterlife mentor, she's determined to shed her old way of living and discover the awesome (or at least the pretty good) person within.",
+  "popularity": 29.0832,
+  "poster_path": "/qIhsuhoIYR5yTnDta0IL4senbeN.jpg",
+  "production_companies": [
+   {
+    "id": 81404,
+    "logo_path": "/w9oFiEoQE96FGKzuWUUN7443Zil.png",
+    "name": "Fremulon",
+    "origin_country": "US"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "US",
+    "name": "United States"
+   }
+  ],
+  "seasons": [
+   {
+    "air_date": "2019-09-13",
+    "episode_count": 8,
+    "id": 132282,
+    "name": "Specials",
+    "overview": "",
+    "poster_path": "/jyPS0VLfYQ0QUCDfazzWJhtDmMK.jpg",
+    "season_number": 0,
+    "vote_average": 0.0
+   },
+   {
+    "air_date": "2016-09-19",
+    "episode_count": 13,
+    "id": 77323,
+    "name": "Season 1",
+    "overview": "Due to an error, self-absorbed Eleanor Shellstrop arrives at the Good Place after her death. Determined to stay, she tries to become a better person.",
+    "poster_path": "/bwHarFBDMvJXnlpj1hGLNU6hKs8.jpg",
+    "season_number": 1,
+    "vote_average": 7.8
+   },
+   {
+    "air_date": "2017-09-20",
+    "episode_count": 12,
+    "id": 90945,
+    "name": "Season 2",
+    "overview": "After learning a shocking truth about the Good Place last season, Eleanor must begin a new afterlife with no memory of what happened the first time.",
+    "poster_path": "/ivCQQ4torYydV1YiR9FfynnVgkt.jpg",
+    "season_number": 2,
+    "vote_average": 7.9
+   },
+   {
+    "air_date": "2018-09-27",
+    "episode_count": 12,
+    "id": 105508,
+    "name": "Season 3",
+    "overview": "Now reincarnated back on Earth, Eleanor and her friends have another chance to make choices that will lead them to the Good Place.",
+    "poster_path": "/3dJDT1dVSuHBYqWD0OLT1ZXeLq7.jpg",
+    "season_number": 3,
+    "vote_average": 7.6
+   },
+   {
+    "air_date": "2019-09-26",
+    "episode_count": 13,
+    "id": 125516,
+    "name": "Season 4",
+    "overview": "With the new experiment underway, Eleanor and the gang try to help four humans become better people while the Bad Place demons attempt to sabotage them.",
+    "poster_path": "/ArKBYk4qDNTUXRlCgDiXnHps5cU.jpg",
+    "season_number": 4,
+    "vote_average": 7.7
+   }
+  ],
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   }
+  ],
+  "status": "Ended",
+  "tagline": "What the fork?!",
+  "type": "Scripted",
+  "vote_average": 7.96,
+  "vote_count": 2196,
+  "recommendations": {
+   "results": []
+  },
+  "external_ids": {
+   "imdb_id": "tt4955642",
+   "freebase_mid": null,
+   "freebase_id": null,
+   "tvdb_id": 311711,
+   "tvrage_id": null,
+   "wikidata_id": "Q22908690",
+   "facebook_id": "NBCTheGoodPlace",
+   "instagram_id": "nbcthegoodplace",
+   "twitter_id": "nbcthegoodplace"
+  },
+  "watch/providers": {
+   "results": {}
+  },
+  "season/1": {
+   "_id": "57431532925141111a0022fb",
+   "air_date": "2016-09-19",
+   "episodes": [
+    {
+     "air_date": "2016-09-19",
+     "episode_number": 1,
+     "id": 1195668,
+     "name": "Everything Is Fine",
+     "overview": "",
+     "runtime": 23,
+     "season_number": 1,
+     "still_path": "/n6yqPpZk4geXG2j5kWF6ycC0ROo.jpg",
+     "vote_average": 7.625,
+     "vote_count": 88
+    },
+    {
+     "air_date": "2016-09-19",
+     "episode_number": 2,
+     "id": 1223504,
+     "name": "Flying",
+     "overview": "",
+     "runtime": 22,
+     "season_number": 1,
+     "still_path": "/qK7k9lIc7MtMwxayzoYcc2Bmfjy.jpg",
+     "vote_average": 7.547,
+     "vote_count": 75
+    },
+    {
+     "air_date": "2016-09-22",
+     "episode_number": 3,
+     "id": 1223505,
+     "name": "Tahani Al-Jamil",
+     "overview": "",
+     "runtime": 22,
+     "season_number": 1,
+     "still_path": "/pHwByErkg1yUNLDvtx8Ej2ejpFW.jpg",
+     "vote_average": 7.594,
+     "vote_count": 69
+    },
+    {
+     "air_date": "2016-09-29",
+     "episode_number": 4,
+     "id": 1223506,
+     "name": "Jason Mendoza",
+     "overview": "",
+     "runtime": 22,
+     "season_number": 1,
+     "still_path": "/xkbjIBd02An9YEb5WXAO3RGhXkA.jpg",
+     "vote_average": 7.348,
+     "vote_count": 69
+    },
+    {
+     "air_date": "2016-10-06",
+     "episode_number": 5,
+     "id": 1223507,
+     "name": "Category 55 Emergency Doomsday Crisis",
+     "overview": "",
+     "runtime": 22,
+     "season_number": 1,
+     "still_path": "/gqnVOzlsIaRVafTH3jXHwFr4kHU.jpg",
+     "vote_average": 7.6,
+     "vote_count": 65
+    },
+    {
+     "air_date": "2016-10-13",
+     "episode_number": 6,
+     "id": 1223508,
+     "name": "What We Owe to Each Other",
+     "overview": "",
+     "runtime": 22,
+     "season_number": 1,
+     "still_path": "/3M0lJvlEafJY3SaN4TSQMiQoOsQ.jpg",
+     "vote_average": 7.431,
+     "vote_count": 65
+    },
+    {
+     "air_date": "2016-10-20",
+     "episode_number": 7,
+     "id": 1223509,
+     "name": "The Eternal Shriek",
+     "overview": "",
+     "runtime": 22,
+     "season_number": 1,
+     "still_path": "/ju7cO2UbsMsPyQkary7Hkh1LPa1.jpg",
+     "vote_average": 8.0,
+     "vote_count": 65
+    },
+    {
+     "air_date": "2016-10-27",
+     "episode_number": 8,
+     "id": 1223510,
+     "name": "Most Improved Player",
+     "overview": "",
+     "runtime": 22,
+     "season_number": 1,
+     "still_path": "/tQsZEsJBBwea3qBxAYXbRlj30gW.jpg",
+     "vote_average": 7.938,
+     "vote_count": 65
+    },
+    {
+     "air_date": "2016-11-03",
+     "episode_number": 9,
+     "id": 1223511,
+     "name": "...Someone Like Me as a Member",
+     "overview": "",
+     "runtime": 22,
+     "season_number": 1,
+     "still_path": "/2nCZLCgvz5c7sfbUbhaGnn0eQnj.jpg",
+     "vote_average": 7.762,
+     "vote_count": 63
+    },
+    {
+     "air_date": "2017-01-05",
+     "episode_number": 10,
+     "id": 1238862,
+     "name": "Chidi's Choice",
+     "overview": "",
+     "runtime": 22,
+     "season_number": 1,
+     "still_path": "/zIv88OEN9TkYMMbK1J2bPYwblZA.jpg",
+     "vote_average": 7.985,
+     "vote_count": 67
+    },
+    {
+     "air_date": "2017-01-12",
+     "episode_number": 11,
+     "id": 1252234,
+     "name": "What's My Motivation",
+     "overview": "",
+     "runtime": 22,
+     "season_number": 1,
+     "still_path": "/cQIhVUZS8c2wYpIykJfsSwVz8sY.jpg",
+     "vote_average": 7.688,
+     "vote_count": 64
+    },
+    {
+     "air_date": "2017-01-19",
+     "episode_number": 12,
+     "id": 1255845,
+     "name": "Mindy St. Claire",
+     "overview": "",
+     "runtime": 22,
+     "season_number": 1,
+     "still_path": "/Ad8TpYVXu2mOlSfw9dG1ttNSDhM.jpg",
+     "vote_average": 7.706,
+     "vote_count": 68
+    },
+    {
+     "air_date": "2017-01-19",
+     "episode_number": 13,
+     "id": 1255846,
+     "name": "Michael's Gambit",
+     "overview": "",
+     "runtime": 22,
+     "season_number": 1,
+     "still_path": "/3oFLBx4ERF9cBSYTo4wcVYmJwIz.jpg",
+     "vote_average": 8.965,
+     "vote_count": 72
+    }
+   ],
+   "name": "Season 1",
+   "networks": [
+    {
+     "id": 6,
+     "logo_path": "/tosPgLoyVqTNtf4xCbSeVTnOLbV.png",
+     "name": "NBC",
+     "origin_country": "US"
+    }
+   ],
+   "overview": "Due to an error, self-absorbed Eleanor Shellstrop arrives at the Good Place after her death. Determined to stay, she tries to become a better person.",
+   "poster_path": "/bwHarFBDMvJXnlpj1hGLNU6hKs8.jpg",
+   "season_number": 1,
+   "vote_average": 7.8
+  },
+  "season/1/watch/providers": {
+   "results": {}
+  }
+ }
+}

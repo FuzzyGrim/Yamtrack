@@ -1,0 +1,27 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/search/tv?language=en&page=1&query=Travelers",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "page": 1,
+  "results": [
+   {
+    "id": 67683,
+    "name": "Travelers",
+    "poster_path": "/fRfPSv5xGZmnKGnzQfJ70SKCrUU.jpg",
+    "first_air_date": "2016-10-17"
+   },
+   {
+    "id": 250602,
+    "name": "Travelers",
+    "poster_path": "/pQbzGL6EXLsJ52BT2IyP60IZAJM.jpg",
+    "first_air_date": "1996-01-01"
+   }
+  ],
+  "total_pages": 1,
+  "total_results": 17
+ }
+}

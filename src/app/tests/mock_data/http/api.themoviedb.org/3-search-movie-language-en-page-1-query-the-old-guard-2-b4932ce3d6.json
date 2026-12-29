@@ -1,0 +1,21 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/search/movie?language=en&page=1&query=The+Old+Guard+2",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "page": 1,
+  "results": [
+   {
+    "id": 846422,
+    "title": "The Old Guard 2",
+    "poster_path": "/wqfu3bPLJaEWJVk3QOm0rKhxf1A.jpg",
+    "release_date": "2025-07-01"
+   }
+  ],
+  "total_pages": 1,
+  "total_results": 1
+ }
+}

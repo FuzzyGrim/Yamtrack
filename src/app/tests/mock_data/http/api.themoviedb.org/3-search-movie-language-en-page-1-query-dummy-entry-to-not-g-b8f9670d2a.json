@@ -1,0 +1,14 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/search/movie?language=en&page=1&query=dummy+entry+to+not+get+a+result",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "page": 1,
+  "results": [],
+  "total_pages": 1,
+  "total_results": 0
+ }
+}

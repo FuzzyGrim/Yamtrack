@@ -1,0 +1,326 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/tv/67683?append_to_response=recommendations%2Cexternal_ids%2Cwatch%2Fproviders%2Cseason%2F1%2Cseason%2F1%2Fwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/yUDJ1r0UQdhb904povev5apjTVh.jpg",
+  "created_by": [
+   {
+    "id": 72082,
+    "credit_id": "57cb7969925141359c00728b",
+    "name": "Brad Wright",
+    "original_name": "Brad Wright",
+    "gender": 2,
+    "profile_path": "/v1dUe51V5xRKwpQyxvw8tQShj46.jpg"
+   }
+  ],
+  "episode_run_time": [
+   45
+  ],
+  "first_air_date": "2016-10-17",
+  "genres": [
+   {
+    "id": 18,
+    "name": "Drama"
+   },
+   {
+    "id": 10765,
+    "name": "Sci-Fi & Fantasy"
+   }
+  ],
+  "homepage": "https://www.netflix.com/title/80105699",
+  "id": 67683,
+  "in_production": false,
+  "languages": [
+   "en",
+   "fr"
+  ],
+  "last_air_date": "2018-12-14",
+  "last_episode_to_air": {
+   "id": 1631720,
+   "name": "Protocol Omega",
+   "overview": "Shattered by recent losses and a sweeping new protocol, the Travelers face a bleak future with only one long-shot chance to succeed in their mission.",
+   "vote_average": 8.9,
+   "vote_count": 29,
+   "air_date": "2018-12-14",
+   "episode_number": 10,
+   "episode_type": "finale",
+   "production_code": "",
+   "runtime": 50,
+   "season_number": 3,
+   "show_id": 67683,
+   "still_path": "/7LTFtTq3EVFimRDJQTSSDiE6dP4.jpg"
+  },
+  "name": "Travelers",
+  "next_episode_to_air": null,
+  "networks": [
+   {
+    "id": 105,
+    "logo_path": "/upKEJsOBq13zQGL9kGKi7btn5rc.png",
+    "name": "Showcase",
+    "origin_country": "CA"
+   }
+  ],
+  "number_of_episodes": 34,
+  "number_of_seasons": 3,
+  "origin_country": [
+   "CA"
+  ],
+  "original_language": "en",
+  "original_name": "Travelers",
+  "overview": "Hundreds of years from now, the last surviving humans discover the means of sending consciousness back through time, directly into people in the 21st century. These \"travelers\" assume the lives of seemingly random people, while secretly working as teams to perform missions in order to save humanity from a terrible future.",
+  "popularity": 23.7932,
+  "poster_path": "/fRfPSv5xGZmnKGnzQfJ70SKCrUU.jpg",
+  "production_companies": [
+   {
+    "id": 81019,
+    "logo_path": "/zjKKFrEJWAL8xrhE1FnbbO8RO0i.png",
+    "name": "Peacock Alley Entertainment",
+    "origin_country": "CA"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "CA",
+    "name": "Canada"
+   }
+  ],
+  "seasons": [
+   {
+    "air_date": "2016-10-17",
+    "episode_count": 12,
+    "id": 79823,
+    "name": "Season 1",
+    "overview": "A federal agent tracks four people who suddenly seem to possess entirely new personalities, leading to a startling discovery about humanity's future.",
+    "poster_path": "/ej8ClmmxGllWIPoX5iqxi3dVRIt.jpg",
+    "season_number": 1,
+    "vote_average": 7.5
+   },
+   {
+    "air_date": "2017-10-16",
+    "episode_count": 12,
+    "id": 90782,
+    "name": "Season 2",
+    "overview": "In season two, FBI agent Grant MacLaren and his team investigate a mysterious fellow Traveler while resisting the Faction, a renegade splinter group from the future.",
+    "poster_path": "/xZSQzGuE4NBzegTwIQXSIL0eEbw.jpg",
+    "season_number": 2,
+    "vote_average": 7.7
+   },
+   {
+    "air_date": "2018-12-14",
+    "episode_count": 10,
+    "id": 112561,
+    "name": "Season 3",
+    "overview": "In season three, special agent Grant MacLaren and the Travelers are pushed to the limit as they deal with loyalty, trust, death — and the ever-growing power of the Director. With their existence now leaked to the world, the team must continue to work under the watchful eye of the FBI. Each team member will face their own personal breaking point, all while trying to stop the Faction and hunt down the elusive rogue agent Traveler 001.",
+    "poster_path": "/wUjzQMWXwX0dS4kLxg5L6bbJTa5.jpg",
+    "season_number": 3,
+    "vote_average": 8.0
+   }
+  ],
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   },
+   {
+    "english_name": "French",
+    "iso_639_1": "fr",
+    "name": "français"
+   }
+  ],
+  "status": "Canceled",
+  "tagline": "Welcome to the 21st.",
+  "type": "Scripted",
+  "vote_average": 7.6,
+  "vote_count": 943,
+  "recommendations": {
+   "results": []
+  },
+  "external_ids": {
+   "imdb_id": "tt5651844",
+   "freebase_mid": null,
+   "freebase_id": null,
+   "tvdb_id": 314544,
+   "tvrage_id": null,
+   "wikidata_id": "Q24705137",
+   "facebook_id": "TravelersNetflix",
+   "instagram_id": "trvlrsseries",
+   "twitter_id": "trvlrsseries"
+  },
+  "watch/providers": {
+   "results": {}
+  },
+  "season/1": {
+   "_id": "57cb78a9925141357d007814",
+   "air_date": "2016-10-17",
+   "episodes": [
+    {
+     "air_date": "2016-10-17",
+     "episode_number": 1,
+     "id": 1219869,
+     "name": "Travelers",
+     "overview": "",
+     "runtime": 50,
+     "season_number": 1,
+     "still_path": "/qwhqfcTK1xVUfARxjm27O2hLAXn.jpg",
+     "vote_average": 7.343,
+     "vote_count": 51
+    },
+    {
+     "air_date": "2016-10-24",
+     "episode_number": 2,
+     "id": 1230809,
+     "name": "Protocol 6",
+     "overview": "",
+     "runtime": 47,
+     "season_number": 1,
+     "still_path": "/vojwjZwDcsDAraDPpd4azrgQmHO.jpg",
+     "vote_average": 7.174,
+     "vote_count": 46
+    },
+    {
+     "air_date": "2016-10-31",
+     "episode_number": 3,
+     "id": 1230810,
+     "name": "Aleksander",
+     "overview": "",
+     "runtime": 47,
+     "season_number": 1,
+     "still_path": "/uIKOps1RK3IIMwLGBBkDfw4tVbl.jpg",
+     "vote_average": 7.354,
+     "vote_count": 41
+    },
+    {
+     "air_date": "2016-11-07",
+     "episode_number": 4,
+     "id": 1233272,
+     "name": "Hall",
+     "overview": "",
+     "runtime": 46,
+     "season_number": 1,
+     "still_path": "/ufpugQslTMJYvNdibIN1swCGDmz.jpg",
+     "vote_average": 7.25,
+     "vote_count": 40
+    },
+    {
+     "air_date": "2016-11-14",
+     "episode_number": 5,
+     "id": 1233200,
+     "name": "Room 101",
+     "overview": "",
+     "runtime": 45,
+     "season_number": 1,
+     "still_path": "/52MugAgO4DfdbJD3WJWgUCvW7ZB.jpg",
+     "vote_average": 7.449,
+     "vote_count": 39
+    },
+    {
+     "air_date": "2016-11-21",
+     "episode_number": 6,
+     "id": 1233274,
+     "name": "Helios-685",
+     "overview": "",
+     "runtime": 46,
+     "season_number": 1,
+     "still_path": "/8ebxKoiK8pMo3KOmpjlhSNrfd0D.jpg",
+     "vote_average": 8.056,
+     "vote_count": 36
+    },
+    {
+     "air_date": "2016-11-28",
+     "episode_number": 7,
+     "id": 1233275,
+     "name": "Protocol 5",
+     "overview": "",
+     "runtime": 45,
+     "season_number": 1,
+     "still_path": "/kt8pc7W3WUYtj7exRrvXMC4eROr.jpg",
+     "vote_average": 7.1,
+     "vote_count": 33
+    },
+    {
+     "air_date": "2016-12-05",
+     "episode_number": 8,
+     "id": 1233276,
+     "name": "Donner",
+     "overview": "",
+     "runtime": 46,
+     "season_number": 1,
+     "still_path": "/jABXaD4vyNXhp0WMtD96tnscfqY.jpg",
+     "vote_average": 7.5,
+     "vote_count": 35
+    },
+    {
+     "air_date": "2016-12-12",
+     "episode_number": 9,
+     "id": 1233277,
+     "name": "Bishop",
+     "overview": "",
+     "runtime": 46,
+     "season_number": 1,
+     "still_path": "/Aco55RTOIlw1jbp1G9pBLXYLKyX.jpg",
+     "vote_average": 7.9,
+     "vote_count": 31
+    },
+    {
+     "air_date": "2016-12-19",
+     "episode_number": 10,
+     "id": 1233278,
+     "name": "Kathryn",
+     "overview": "",
+     "runtime": 46,
+     "season_number": 1,
+     "still_path": "/vnErVp32bgGOuk0mSBX1MdluZUI.jpg",
+     "vote_average": 7.5,
+     "vote_count": 32
+    },
+    {
+     "air_date": "2016-12-26",
+     "episode_number": 11,
+     "id": 1233279,
+     "name": "Marcy",
+     "overview": "",
+     "runtime": 46,
+     "season_number": 1,
+     "still_path": "/47IOEeGreIWW7e6rugmc4ZLzBVh.jpg",
+     "vote_average": 7.9,
+     "vote_count": 32
+    },
+    {
+     "air_date": "2017-01-02",
+     "episode_number": 12,
+     "id": 1233280,
+     "name": "Grace",
+     "overview": "",
+     "runtime": 46,
+     "season_number": 1,
+     "still_path": "/4zNC8xm1hLb8ofhMbN31eB4E3da.jpg",
+     "vote_average": 8.0,
+     "vote_count": 31
+    }
+   ],
+   "name": "Season 1",
+   "networks": [
+    {
+     "id": 105,
+     "logo_path": "/upKEJsOBq13zQGL9kGKi7btn5rc.png",
+     "name": "Showcase",
+     "origin_country": "CA"
+    }
+   ],
+   "overview": "A federal agent tracks four people who suddenly seem to possess entirely new personalities, leading to a startling discovery about humanity's future.",
+   "poster_path": "/ej8ClmmxGllWIPoX5iqxi3dVRIt.jpg",
+   "season_number": 1,
+   "vote_average": 7.5
+  },
+  "season/1/watch/providers": {
+   "results": {}
+  }
+ }
+}

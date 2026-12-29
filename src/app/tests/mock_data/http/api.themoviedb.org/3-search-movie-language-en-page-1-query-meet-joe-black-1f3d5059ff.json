@@ -1,0 +1,21 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/search/movie?language=en&page=1&query=Meet+Joe+Black",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "page": 1,
+  "results": [
+   {
+    "id": 297,
+    "title": "Meet Joe Black",
+    "poster_path": "/baH1LWTmKooo35s9YXkGabDJJaG.jpg",
+    "release_date": "1998-11-12"
+   }
+  ],
+  "total_pages": 1,
+  "total_results": 1
+ }
+}

@@ -521,7 +521,7 @@ def import_netflix(request):
     file = request.FILES.get("netflix_csv")
 
     if not file:
-        messages.error(request, "Netflix watch history CSV file is required.")
+        messages.error(request, _("Netflix watch history CSV file is required."))
         return redirect("import_data")
 
     mode = request.POST["mode"]
@@ -532,7 +532,10 @@ def import_netflix(request):
     )
     messages.info(
         request,
-        "The task to import media from the Netflix watch history CSV has been queued.",
+        _(
+            "The task to import media from the Netflix watch history CSV"
+            " has been queued."
+        ),
     )
     return redirect("import_data")
 

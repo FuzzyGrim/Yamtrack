@@ -8,10 +8,10 @@ from datetime import datetime
 
 from django.apps import apps
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 import app.forms
 from app.models import MediaTypes, Sources, Status
-from app.providers import services
 from app.providers.services import ProviderAPIError
 from app.providers.tmdb import get_image_url
 from integrations.imports import helpers
@@ -54,12 +54,21 @@ def _parse_date(date_str):
     )
 
 
+def _season_completion_status(season):
+    # Rewatched episodes have one entry per watch, but only count once
+    watched = {episode["episode_number"] for episode in season["watched_episodes"]}
+    if len(watched) < season["number_of_episodes"]:
+        return Status.IN_PROGRESS.value
+
+    return Status.COMPLETED.value
+
+
 def _series_completion_status(num_seasons, seasons):
     if len(seasons) < num_seasons:
         return Status.IN_PROGRESS.value
 
     for season in seasons:
-        if len(season["watched_episodes"]) < season["number_of_episodes"]:
+        if _season_completion_status(season) != Status.COMPLETED.value:
             return Status.IN_PROGRESS.value
 
     return Status.COMPLETED.value
@@ -93,8 +102,8 @@ class NetflixImporter:
         # map for TMDb show IDs to avoid repeated lookups
         self.series_title_id_map = defaultdict(list)
 
-        # data structure to manage identified media
-        self.identified_media = defaultdict(dict)
+        # identified media by type and ID, as TMDB reuses IDs between movies and shows
+        self.identified_media = {}
 
         logger.info(
             "Initialized Netflix watch history CSV importer for user %s with mode %s",
@@ -107,7 +116,7 @@ class NetflixImporter:
         try:
             text_stream = io.TextIOWrapper(self.file, encoding="utf-8", newline="")
         except UnicodeDecodeError as e:
-            msg = "Invalid file format. Please upload a CSV file."
+            msg = _("Invalid file format. Please upload a CSV file.")
             raise MediaImportError(msg) from e
 
         reader = DictReader(text_stream)
@@ -116,22 +125,32 @@ class NetflixImporter:
         for row in reader:
             try:
                 self._map_title_to_tmdb_id(row)
-            except services.ProviderAPIError as error:
-                error_msg = f"Error processing entry with ID {row['Title']} \n {error}"
+            except ProviderAPIError as error:
+                logger.warning(
+                    "Error processing Netflix entry: %s - %s",
+                    row["Title"],
+                    error,
+                )
+                error_msg = _("Error processing entry: %(description)s - %(error)s") % {
+                    "description": row["Title"],
+                    "error": error,
+                }
                 self.warnings.append(error_msg)
                 continue
             except Exception as error:
-                error_msg = f"Error processing entry: {row}"
+                error_msg = _("Error processing entry: %(row)s") % {"row": row}
                 raise MediaImportUnexpectedError(error_msg) from error
 
         # process identified media
-        for media_id, media in self.identified_media.items():
+        for (_media_type, media_id), media in self.identified_media.items():
             try:
                 self._process_identified_media(media_id, media)
             except Exception as error:
-                error_msg = f"Error processing entry: {media}"
-                logger.exception(error_msg)
-                self.warnings.append(f"{error_msg}. Error: {error}")
+                logger.exception("Error processing Netflix entry: %s", media)
+                self.warnings.append(
+                    _("Error processing entry: %(description)s - %(error)s")
+                    % {"description": media["title"], "error": error}
+                )
 
         helpers.cleanup_existing_media(self.to_delete, self.user)
         helpers.bulk_create_media(self.bulk_media, self.user)
@@ -153,7 +172,8 @@ class NetflixImporter:
             # handles the case ": episode title"
             # no information available because it was deleted from Netflix
             self.warnings.append(
-                f"'{title_string}, {date}' information removed by Netflix"
+                _("'%(title)s, %(date)s' information removed by Netflix")
+                % {"title": title_string, "date": date}
             )
             return
 
@@ -169,20 +189,17 @@ class NetflixImporter:
             return
 
         # handles the case "movie title" or "show: episode title"
-        try:
-            tmdb_response = app.providers.tmdb.search(
-                MediaTypes.MOVIE.value, title_string, 1
-            )
-        except ProviderAPIError as e:
-            logger.warning("Error looking up %s in TMDB: %s", title_string, e)
-            return
+        tmdb_response = app.providers.tmdb.search(
+            MediaTypes.MOVIE.value, title_string, 1
+        )
 
         if len(tmdb_response["results"]) == 0:
             # case no movie found, potentially the "show: episode title" format
             if ":" not in title_string:
                 # does not match the "show: episode title" format
                 self.warnings.append(
-                    f"'{title_string}' could not identify movie. Watched on {date}"
+                    _("'%(title)s' could not identify movie. Watched on %(date)s")
+                    % {"title": title_string, "date": date}
                 )
                 return
 
@@ -191,19 +208,22 @@ class NetflixImporter:
 
         elif len(tmdb_response["results"]) == 1:
             # case one movie identified
-            media_id = tmdb_response["results"][0]["media_id"]
-            if media_id not in self.identified_media:
-                self.identified_media[media_id] = {
-                    "title": title_string,
+            movie = tmdb_response["results"][0]
+            media_id = str(movie["media_id"])
+            media_key = (MediaTypes.MOVIE.value, media_id)
+            if media_key not in self.identified_media:
+                self.identified_media[media_key] = {
+                    "title": movie["title"],
                     "date": date,
                     "media_type": MediaTypes.MOVIE,
-                    "image": tmdb_response["results"][0]["image"],
+                    "image": movie["image"],
                 }
 
         else:
             # case multiple movies found
             self.warnings.append(
-                f"'{title_string}' is ambiguous, multiple movies found. Watched {date}"
+                _("'%(title)s' is ambiguous, multiple movies found. Watched %(date)s")
+                % {"title": title_string, "date": date}
             )
 
     def _create_tv_series_entry(self, title, season_number, episode_name, date):
@@ -212,28 +232,21 @@ class NetflixImporter:
         if not info:
             return
 
-        if info.media_id not in self.identified_media:
-            try:
-                series = app.providers.tmdb.tv(info.media_id)
-            except ProviderAPIError as e:
-                logger.warning("Error looking up %s, in TMDB: %s", title, e)
-                return
+        media_key = (MediaTypes.TV.value, info.media_id)
+        if media_key not in self.identified_media:
+            series = app.providers.tmdb.tv(info.media_id)
 
-            self.identified_media[info.media_id] = {
-                "title": title,
+            self.identified_media[media_key] = {
+                "title": series["title"],
                 "media_type": MediaTypes.TV,
                 "image": series["image"],
                 "number_of_seasons": series["details"]["seasons"],
                 "seasons": [],
             }
 
-        seasons_list = self.identified_media[info.media_id]["seasons"]
+        seasons_list = self.identified_media[media_key]["seasons"]
         season_entry = next(
-            (
-                s
-                for s in self.identified_media[info.media_id]["seasons"]
-                if s["season_number"] == season_number
-            ),
+            (s for s in seasons_list if s["season_number"] == season_number),
             None,
         )
 
@@ -248,7 +261,6 @@ class NetflixImporter:
 
         season_entry["watched_episodes"].append(
             {
-                "episode_name": episode_name,
                 "episode_number": info.episode_number,
                 "image": info.episode_cover,
                 "date": date,
@@ -259,23 +271,21 @@ class NetflixImporter:
         self, series_title, season_number, episode_name
     ) -> TMDBInfo | None:
         if not self.series_title_id_map[series_title]:
-            try:
-                tmdb_response = app.providers.tmdb.search(
-                    MediaTypes.TV.value, series_title, 1
-                )
-            except ProviderAPIError as e:
-                logger.warning("Error looking up %s, in TMDB: %s", series_title, e)
-                return None
+            tmdb_response = app.providers.tmdb.search(
+                MediaTypes.TV.value, series_title, 1
+            )
 
             if len(tmdb_response["results"]) == 1:
                 # Assume single match is correct, even if imperfect.
                 self.series_title_id_map[series_title].append(
-                    tmdb_response["results"][0]["media_id"]
+                    str(tmdb_response["results"][0]["media_id"])
                 )
             else:
                 for show in tmdb_response["results"]:
                     if show["title"] == series_title:
-                        self.series_title_id_map[series_title].append(show["media_id"])
+                        self.series_title_id_map[series_title].append(
+                            str(show["media_id"])
+                        )
 
         for media_id in self.series_title_id_map[series_title]:
             try:
@@ -287,7 +297,7 @@ class NetflixImporter:
                     media_id,
                     e,
                 )
-                break
+                continue
 
             season = response["season/" + str(season_number)]
 
@@ -302,7 +312,12 @@ class NetflixImporter:
                     )
 
         self.warnings.append(
-            f"No exact match found: '{episode_name}' ({series_title} S{season_number})"
+            _("No exact match found: '%(episode)s' (%(show)s S%(season_number)s)")
+            % {
+                "episode": episode_name,
+                "show": series_title,
+                "season_number": season_number,
+            }
         )
         return None
 
@@ -337,18 +352,13 @@ class NetflixImporter:
                     media_id=media_id,
                     media_type=MediaTypes.SEASON,
                     image=season["image"],
-                    status=(
-                        Status.IN_PROGRESS.value
-                        if len(season["watched_episodes"])
-                        < season["number_of_episodes"]
-                        else Status.COMPLETED.value
-                    ),
+                    status=_season_completion_status(season),
                     season_number=season["season_number"],
                 )
 
                 for episode in season["watched_episodes"]:
                     self._create_db_entry(
-                        title=episode["episode_name"],
+                        title=title,
                         media_id=media_id,
                         media_type=MediaTypes.EPISODE,
                         image=episode["image"],
@@ -357,8 +367,9 @@ class NetflixImporter:
                         date=_parse_date(episode["date"]),
                     )
 
-    def _create_db_entry(
+    def _create_db_entry(  # noqa: PLR0913
         self,
+        *,
         title,
         media_id,
         media_type,
@@ -385,7 +396,7 @@ class NetflixImporter:
         ):
             return
 
-        item, _ = app.models.Item.objects.update_or_create(
+        item, _created = app.models.Item.objects.update_or_create(
             media_id=str(media_id),
             source=Sources.TMDB.value,
             media_type=media_type,
@@ -415,6 +426,8 @@ class NetflixImporter:
         if media_type is MediaTypes.MOVIE:
             row["end_date"] = date
             row["start_date"] = date
+            # The movie form has no progress field
+            instance.progress = 1
 
         form = app.forms.get_form_class(media_type)(
             row,
