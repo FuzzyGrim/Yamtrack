@@ -6,7 +6,24 @@ from app.models import Item
 from users.models import ListSortChoices
 
 
-class CustomListManager(models.Manager):
+class CustomListQuerySet(models.QuerySet):
+    """Query set for custom lists."""
+
+    def with_stats(self):
+        """Annotate each list with items_count and latest_update."""
+        return self.annotate(
+            items_count=Count("items", distinct=True),
+            latest_update=Subquery(
+                CustomListItem.objects.filter(
+                    custom_list=OuterRef("pk"),
+                )
+                .order_by("-date_added")
+                .values("date_added")[:1],
+            ),
+        )
+
+
+class CustomListManager(models.Manager.from_queryset(CustomListQuerySet)):
     """Manager for custom lists."""
 
     def get_user_lists(self, user, search=""):
@@ -36,16 +53,7 @@ class CustomListManager(models.Manager):
 
     def get_user_lists_with_stats(self, user, search=""):
         """Return user lists annotated with items_count and latest_update."""
-        return self.get_user_lists(user, search=search).annotate(
-            items_count=Count("items", distinct=True),
-            latest_update=Subquery(
-                CustomListItem.objects.filter(
-                    custom_list=OuterRef("pk"),
-                )
-                .order_by("-date_added")
-                .values("date_added")[:1],
-            ),
-        )
+        return self.get_user_lists(user, search=search).with_stats()
 
     def get_sorted_user_lists(self, user, sort, *, descending=None, search=""):
         """Return the user lists with their stats, sorted by a ListSortChoices value.

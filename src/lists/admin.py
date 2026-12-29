@@ -14,16 +14,19 @@ class CustomListAdmin(admin.ModelAdmin):
     autocomplete_fields = ["collaborators"]
     filter_horizontal = ["collaborators"]
 
-    @admin.display(description="Number of items")
+    def get_queryset(self, request):
+        """Annotate the item count and last update used by the list columns."""
+        return super().get_queryset(request).with_stats()
+
+    @admin.display(description="Number of items", ordering="items_count")
     def item_count(self, obj):
         """Return the number of items in the list."""
-        return obj.items.count()
+        return obj.items_count
 
-    @admin.display(description="Last updated")
+    @admin.display(description="Last updated", ordering="latest_update")
     def get_last_update(self, obj):
         """Return the date of the last item added."""
-        last_update = CustomListItem.objects.get_last_added_date(obj)
-        return last_update or "-"
+        return obj.latest_update or "-"
 
 
 @admin.register(CustomListItem)
