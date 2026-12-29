@@ -572,6 +572,7 @@ PREFERENCES_EXAMPLE = _example(
         "book_enabled": True,
         "comic_enabled": False,
         "boardgame_enabled": False,
+        "include_specials": True,
         "language": "en",
         "show_adult_titles": False,
         "week_start_day": "monday",

@@ -1732,6 +1732,7 @@ paths:
                     book_enabled: true
                     comic_enabled: false
                     boardgame_enabled: false
+                    include_specials: true
                     language: en
                     show_adult_titles: false
                     week_start_day: monday
@@ -1801,6 +1802,7 @@ paths:
                     book_enabled: true
                     comic_enabled: false
                     boardgame_enabled: false
+                    include_specials: true
                     language: en
                     show_adult_titles: false
                     week_start_day: monday
@@ -10525,6 +10527,9 @@ components:
           type: boolean
         boardgame_enabled:
           type: boolean
+        include_specials:
+          type: boolean
+          description: Count specials towards TV show status and list them as seasons
         language:
           allOf:
           - $ref: '#/components/schemas/LanguageEnum'
@@ -11035,6 +11040,9 @@ components:
           type: boolean
         boardgame_enabled:
           type: boolean
+        include_specials:
+          type: boolean
+          description: Count specials towards TV show status and list them as seasons
         language:
           allOf:
           - $ref: '#/components/schemas/LanguageEnum'

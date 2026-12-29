@@ -26,6 +26,7 @@ class PreferencesTests(YamtrackApiTestCase):
         payload = response.json()
         self.assertTrue(payload["anime_enabled"])
         self.assertNotIn("episode_enabled", payload)
+        self.assertTrue(payload["include_specials"])
         self.assertEqual(payload["language"], "en")
         self.assertTrue(payload["show_adult_titles"])
         self.assertEqual(payload["week_start_day"], "monday")

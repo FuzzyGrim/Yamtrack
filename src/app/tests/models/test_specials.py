@@ -161,22 +161,106 @@ class SpecialsStatusTests(TestCase):
             Season.objects.filter(item__season_number=1).exists(),
         )
 
-    def test_excluded_special_status_change_keeps_show_status(self):
-        """Changing the status of a special leaves the show untouched."""
+    def _restart_special(self):
+        """Set a planned special season to in progress."""
+        Season.objects.filter(pk=self.special.pk).update(status=Status.PLANNING.value)
+        special = Season.objects.get(pk=self.special.pk)
+        special.status = Status.IN_PROGRESS.value
+        special.save()
+
+    def test_excluded_special_in_progress_keeps_show_completed(self):
+        """Starting a special does not reopen a completed show."""
         self.user.include_specials = False
         self.user.save(update_fields=["include_specials"])
 
-        self.special.status = Status.DROPPED.value
-        self.special.save()
+        self._restart_special()
 
         self.assertEqual(self._tv_status(), Status.COMPLETED.value)
 
-    def test_included_special_status_change_updates_show(self):
-        """Changing the status of a special updates a show including specials."""
-        self.special.status = Status.DROPPED.value
+    def test_included_special_in_progress_reopens_show(self):
+        """Starting a special reopens the show when specials are included."""
+        self._restart_special()
+
+        self.assertEqual(self._tv_status(), Status.IN_PROGRESS.value)
+
+    def test_dropping_special_never_drops_show(self):
+        """Dropping a special keeps the show status, whatever the preference."""
+        for include_specials in (True, False):
+            with self.subTest(include_specials=include_specials):
+                self.user.include_specials = include_specials
+                self.user.save(update_fields=["include_specials"])
+                Season.objects.filter(pk=self.special.pk).update(
+                    status=Status.IN_PROGRESS.value,
+                )
+
+                special = Season.objects.get(pk=self.special.pk)
+                special.status = Status.DROPPED.value
+                special.save()
+
+                self.assertEqual(self._tv_status(), Status.COMPLETED.value)
+
+    def test_excluded_special_completed_does_not_advance_show(self):
+        """Marking a special season as completed does not start the next season."""
+        self.user.include_specials = False
+        self.user.save(update_fields=["include_specials"])
+
+        self.special.status = Status.COMPLETED.value
         self.special.save()
 
-        self.assertEqual(self._tv_status(), Status.DROPPED.value)
+        self.special.refresh_from_db()
+        self.assertEqual(self.special.status, Status.COMPLETED.value)
+        self.assertEqual(self._tv_status(), Status.COMPLETED.value)
+        self.assertFalse(
+            Season.objects.filter(item__season_number=1).exists(),
+        )
+
+    def test_included_special_completed_advances_show(self):
+        """Marking a special season as completed starts the next season."""
+        self.special.status = Status.COMPLETED.value
+        self.special.save()
+
+        self.assertEqual(self._tv_status(), Status.IN_PROGRESS.value)
+        self.assertEqual(
+            Season.objects.get(item__season_number=1).status,
+            Status.IN_PROGRESS.value,
+        )
+
+    def _start_show(self):
+        """Set the show to in progress."""
+        tv = TV.objects.get(pk=self.tv.pk)
+        tv.status = Status.IN_PROGRESS.value
+        tv.save()
+
+    def test_starting_show_ignores_excluded_special_in_progress(self):
+        """An excluded special in progress does not stop a season from starting."""
+        self.user.include_specials = False
+        self.user.save(update_fields=["include_specials"])
+
+        self._start_show()
+
+        self.assertEqual(
+            Season.objects.get(item__season_number=1).status,
+            Status.IN_PROGRESS.value,
+        )
+
+    def test_starting_show_keeps_included_special_in_progress(self):
+        """An included special in progress is enough for a show in progress."""
+        self._start_show()
+
+        self.assertFalse(
+            Season.objects.filter(item__season_number=1).exists(),
+        )
+
+    def test_dropping_show_drops_excluded_special(self):
+        """Dropping a show also drops its excluded special in progress."""
+        self.user.include_specials = False
+        self.user.save(update_fields=["include_specials"])
+
+        self.tv.status = Status.DROPPED.value
+        self.tv.save()
+
+        self.special.refresh_from_db()
+        self.assertEqual(self.special.status, Status.DROPPED.value)
 
     def test_excluded_special_unwatch_keeps_show_completed(self):
         """Unwatching a special does not reopen a completed show."""
