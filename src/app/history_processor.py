@@ -577,6 +577,13 @@ def format_description(field_name, old_value, new_value, media_type=None, user=N
 
     activity = config.get_activity(media_type) if media_type else None
 
+    if field_name == "volume_progress":
+        if new_value is None:
+            return pgettext("history", "Removed volume progress")
+        return pgettext("history", "Volume progress set to %(number)s") % {
+            "number": new_value,
+        }
+
     # If old_value is None, treat it as an initial setting
     if old_value is None:
         if field_name == "status":

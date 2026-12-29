@@ -11,6 +11,7 @@ from app.models import (
     Anime,
     Episode,
     Item,
+    Manga,
     MediaTypes,
     Season,
     Sources,
@@ -243,6 +244,28 @@ class SyncExistingMediaTest(TestCase):
         self.assertEqual(self.anime.progress, 5)
         # Unfinished media doesn't get an end date
         self.assertIsNone(self.anime.end_date)
+
+    def test_volume_progress_is_raised_not_lowered(self):
+        """The volume progress of a manga is filled and raised, never lowered."""
+        item = Item.objects.create(
+            media_id="1234",
+            source=Sources.MAL.value,
+            media_type=MediaTypes.MANGA.value,
+            title="One Piece",
+            image="https://example.com/image.jpg",
+        )
+
+        manga = Manga(item=item, user=self.user, status=Status.IN_PROGRESS.value)
+
+        self.assertTrue(helpers.sync_existing_media(manga, {"volume_progress": 5}))
+        self.assertEqual(manga.volume_progress, 5)
+
+        self.assertTrue(helpers.sync_existing_media(manga, {"volume_progress": 12}))
+        self.assertEqual(manga.volume_progress, 12)
+
+        self.assertFalse(helpers.sync_existing_media(manga, {"volume_progress": 3}))
+        self.assertFalse(helpers.sync_existing_media(manga, {"volume_progress": None}))
+        self.assertEqual(manga.volume_progress, 12)
 
     def test_show_sync_does_not_query_dates(self):
         """Syncing a show doesn't query its episodes for dates it isn't given."""

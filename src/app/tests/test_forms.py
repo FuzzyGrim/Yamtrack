@@ -83,6 +83,34 @@ class BasicMediaForm(TestCase):
         form = AnimeForm(data=form_data)
         self.assertTrue(form.is_valid())
 
+    def test_manga_form_volume_progress(self):
+        """Manga track volumes next to chapters, the volumes are optional."""
+        form_data = {
+            "media_id": "1",
+            "source": Sources.MAL.value,
+            "media_type": MediaTypes.MANGA.value,
+            "progress": 10,
+            "status": Status.IN_PROGRESS.value,
+        }
+        form = MangaForm(data={**form_data, "volume_progress": 12})
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.cleaned_data["volume_progress"], 12)
+
+        form = MangaForm(data=form_data)
+        self.assertTrue(form.is_valid())
+        self.assertIsNone(form.cleaned_data["volume_progress"])
+
+        form = MangaForm(data={**form_data, "volume_progress": -12})
+        self.assertFalse(form.is_valid())
+        self.assertIn("volume_progress", form.errors)
+
+    def test_only_manga_form_tracks_volumes(self):
+        """Other media types don't get the volume field."""
+        self.assertIn("volume_progress", MangaForm().fields)
+        for form_class in (AnimeForm, BookForm, ComicForm, BoardgameForm):
+            with self.subTest(form=form_class.__name__):
+                self.assertNotIn("volume_progress", form_class().fields)
+
     def test_valid_tv_form(self):
         """Test the TV form with valid data."""
         form_data = {

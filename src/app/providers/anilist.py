@@ -84,6 +84,7 @@ query ($id: Int, $type: MediaType) {
         episodes
         duration
         chapters
+        volumes
         source
         genres
         averageScore
@@ -239,12 +240,14 @@ def manga(media_id):
         data = {
             **get_base_metadata(response, media_id, MediaTypes.MANGA.value),
             "max_progress": response["chapters"],
+            "max_volumes": response["volumes"],
             "details": {
                 "format": get_format(response),
                 "start_date": get_date(response["startDate"]),
                 "end_date": get_date(response["endDate"]),
                 "status": get_readable_status(response, MediaTypes.MANGA.value),
                 "number_of_chapters": response["chapters"],
+                "number_of_volumes": response["volumes"],
             },
             "related": {
                 "related_manga": get_related(response, MediaTypes.MANGA.value),

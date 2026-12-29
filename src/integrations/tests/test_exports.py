@@ -108,6 +108,7 @@ class ExportCSVTest(TestCase):
             user=self.user,
             status=Status.IN_PROGRESS.value,
             progress=2,
+            volume_progress=1,
             start_date=datetime(2021, 6, 1, 0, 0, tzinfo=UTC),
         )
 
@@ -177,3 +178,6 @@ class ExportCSVTest(TestCase):
             self.assertIn(media_id, db_media_ids)
             if row["media_type"] == MediaTypes.EPISODE.value:
                 self.assertEqual(row["notes"], "Favorite episode")
+            # Only manga track volumes
+            is_manga = row["media_type"] == MediaTypes.MANGA.value
+            self.assertEqual(row["volume_progress"], "1" if is_manga else "")

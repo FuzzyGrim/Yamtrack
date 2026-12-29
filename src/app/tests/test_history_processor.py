@@ -124,6 +124,24 @@ class HistoryProcessorTests(TestCase):
             "Changed status from Custom1 to Custom2",
         )
 
+    def test_format_description_volume_progress(self):
+        """Test format_description for volume progress of manga."""
+        manga = MediaTypes.MANGA.value
+        self.assertEqual(
+            format_description("volume_progress", None, 5, manga),
+            "Volume progress set to 5",
+        )
+
+        self.assertEqual(
+            format_description("volume_progress", 5, 8, manga),
+            "Volume progress set to 8",
+        )
+
+        self.assertEqual(
+            format_description("volume_progress", 8, None, manga),
+            "Removed volume progress",
+        )
+
     def test_format_description_score(self):
         """Test format_description for score changes."""
         # Initial score
