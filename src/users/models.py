@@ -689,6 +689,7 @@ class User(AbstractUser):
             "yamtrack": "Import from Yamtrack",
             "hltb": "Import from HowLongToBeat",
             "steam": "Import from Steam",
+            "vestigo": "Import from Vestigo",
             "imdb": "Import from IMDB",
             "goodreads": "Import from GoodReads",
             "netflix": "Import from Netflix",

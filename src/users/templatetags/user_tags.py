@@ -48,6 +48,10 @@ SOURCES_CONFIG = {
         "name": "Steam",
         "logo": static("img/steam-logo.ico"),
     },
+    "vestigo": {
+        "name": "Vestigo",
+        "logo": static("img/vestigo-logo.svg"),
+    },
     "goodreads": {
         "name": "GoodReads",
         "logo": static("img/logo-goodreads.svg"),

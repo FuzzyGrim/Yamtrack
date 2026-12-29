@@ -21,6 +21,7 @@ from integrations.imports import (
     simkl,
     steam,
     trakt,
+    vestigo,
     yamtrack,
 )
 
@@ -153,6 +154,15 @@ def import_hltb(file, user_id, mode):
 def import_steam(username, user_id, mode):
     """Celery task for importing game data from Steam."""
     return import_media(steam.importer, username, user_id, mode)
+
+
+@shared_task(name="Import from Vestigo")
+def import_vestigo(username, user_id, mode, token=None):
+    """Celery task for importing game data from Vestigo.
+
+    The username is the address of the Vestigo server.
+    """
+    return import_media(vestigo.importer, username, user_id, mode, token=token)
 
 
 @shared_task(name="Import from IMDB")
