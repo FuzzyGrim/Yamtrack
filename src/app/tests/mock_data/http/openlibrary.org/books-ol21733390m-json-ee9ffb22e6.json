@@ -1,0 +1,71 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://openlibrary.org/books/OL21733390M.json",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "identifiers": {
+   "goodreads": [
+    "51139825"
+   ]
+  },
+  "title": "Nineteen Eighty-Four",
+  "authors": [
+   {
+    "key": "/authors/OL118077A"
+   }
+  ],
+  "publish_date": "1949",
+  "publishers": [
+   "Harcourt, Brace and Company"
+  ],
+  "covers": [
+   15257280
+  ],
+  "physical_format": "Hardcover",
+  "publish_places": [
+   "New York, USA"
+  ],
+  "pagination": "[4],314p. ;",
+  "languages": [
+   {
+    "key": "/languages/eng"
+   }
+  ],
+  "publish_country": "xxu",
+  "copyright_date": "1949",
+  "by_statement": "by George Orwell.",
+  "type": {
+   "key": "/type/edition"
+  },
+  "contributors": [
+   {
+    "role": "Printer",
+    "name": "H. Wolff"
+   }
+  ],
+  "ocaid": "nineteeneightyf00orwe",
+  "source_records": [
+   "marc:talis_openlibrary_contribution/talis-openlibrary-contribution.mrc:2519230653:450"
+  ],
+  "key": "/books/OL21733390M",
+  "number_of_pages": 314,
+  "works": [
+   {
+    "key": "/works/OL1168083W"
+   }
+  ],
+  "latest_revision": 13,
+  "revision": 13,
+  "created": {
+   "type": "/type/datetime",
+   "value": "2008-11-03T18:44:27.273396"
+  },
+  "last_modified": {
+   "type": "/type/datetime",
+   "value": "2026-09-22T10:22:35.438096"
+  }
+ }
+}

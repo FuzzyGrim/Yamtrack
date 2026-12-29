@@ -4,15 +4,18 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Add the language preference."""
 
     dependencies = [
-        ('users', '0056_user_home_hide_unreleased'),
+        ("users", "0056_user_home_hide_unreleased"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='user',
-            name='language',
-            field=models.CharField(default='en', help_text='Preferred interface language', max_length=15),
+            model_name="user",
+            name="language",
+            field=models.CharField(
+                default="en", help_text="Preferred interface language", max_length=15
+            ),
         ),
     ]

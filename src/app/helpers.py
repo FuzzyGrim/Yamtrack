@@ -12,8 +12,32 @@ from django.urls import reverse
 from django.utils.encoding import iri_to_uri
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from app.models import BasicMedia, Item, MediaTypes, Status
+from app.models import (
+    TV,
+    Anime,
+    BasicMedia,
+    BoardGame,
+    Book,
+    Comic,
+    Game,
+    Item,
+    Manga,
+    MediaTypes,
+    Movie,
+    Status,
+)
 from app.release import is_released
+
+MODEL_MAP = {
+    MediaTypes.TV.value: TV,
+    MediaTypes.MOVIE.value: Movie,
+    MediaTypes.ANIME.value: Anime,
+    MediaTypes.MANGA.value: Manga,
+    MediaTypes.GAME.value: Game,
+    MediaTypes.BOOK.value: Book,
+    MediaTypes.COMIC.value: Comic,
+    MediaTypes.BOARDGAME.value: BoardGame,
+}
 
 
 def get_owned_media_or_404(request, media_type, instance_id, *, prefetch=False):
@@ -72,6 +96,17 @@ def minutes_to_hhmm(total_minutes):
     if hours == 0:
         return f"{minutes}min"
     return f"{hours}h {minutes:02d}min"
+
+
+def safe_next_url(next_url, default="/"):
+    """Return next_url if it stays on this site, otherwise default.
+
+    Used for redirect targets that come from the request, so a crafted
+    value cannot send the browser to another site.
+    """
+    if next_url and url_has_allowed_host_and_scheme(next_url, None):
+        return next_url
+    return default
 
 
 def redirect_back(request):

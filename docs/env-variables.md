@@ -41,6 +41,7 @@ See [media-imports](media-imports.md).
 | `REGISTRATION`     | Default to `True`. Set to `False` to disable user registration.                                                                                                                                      |
 | `DEBUG`            | Default to `False`. Set to `True` for debugging.                                                                                                                                                     |
 | `ADMIN_ENABLED`    | Default to `False`. Set to `True` to enable the Django admin interface.                                                                                                                              |
+| `API_ENABLED`      | Default to `False`. Set to `True` to enable the [API](api/api.md), which is still in development.                                                                                                    |
 | `TRACK_TIME`       | Default to `True`. Set to `False` to disable time tracking in Yamtrack.                                                                                                                              |
 
 ## User and System Configuration
@@ -82,6 +83,16 @@ services:
     ports:
       - "9117:9117"
 ```
+
+## Notifications
+
+| Name                         | Notes                                                                                                                                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NOTIFICATION_ALLOWED_HOSTS` | Comma-separated list of hostnames, IP addresses or networks of your private network that notifications can be sent to (e.g., `ntfy,192.168.1.10,10.0.0.0/24`). By default, notifications can only be sent to public addresses. |
+
+!!! warning "Private networks"
+
+    Any user can send requests to the hosts allowed here with their notification URLs. Only add the hosts of notification services, such as a self-hosted ntfy or Gotify, and never the one of Redis or a network that includes it.
 
 ## Celery Health Check
 

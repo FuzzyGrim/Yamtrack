@@ -44,6 +44,13 @@ class YamtrackImporter:
         # Track existing media for "new" mode
         self.existing_media = helpers.get_existing_media(user)
 
+        # Track the IDs of manual media by title, for the rows without one
+        self.manual_ids = {
+            (media_type, media.item.title): media_id
+            for media_type, sources in self.existing_media.items()
+            for media_id, media in sources.get(Sources.MANUAL.value, {}).items()
+        }
+
         # Track existing seasons, watches and entries to only add what is missing
         # in "new" mode
         self.existing_seasons = {}
@@ -112,6 +119,9 @@ class YamtrackImporter:
                 }
                 self.warnings.append(error_msg)
                 continue
+            except MediaImportError as error:
+                self.warnings.append(str(error))
+                continue
             except Exception as error:
                 error_msg = _("Error processing entry: %(row)s") % {"row": row}
                 raise MediaImportUnexpectedError(error_msg) from error
@@ -119,6 +129,7 @@ class YamtrackImporter:
         self._reopen_existing_shows()
 
         helpers.cleanup_existing_media(self.to_delete, self.user)
+        self._add_missing_parents()
         helpers.bulk_create_media(self.bulk_media, self.user)
         helpers.bulk_update_media(
             self.to_update,
@@ -148,8 +159,9 @@ class YamtrackImporter:
         if row["progress"] == "":
             row["progress"] = 0
 
-        # Rows without an ID only get one from the metadata
-        if row["title"] == "" or row["image"] == "":
+        # Rows without an ID get one from the metadata, even if they have a title and
+        # an image, as they would all share the same item otherwise
+        if row.get("media_id", "") == "" or row["title"] == "" or row["image"] == "":
             self._handle_missing_metadata(
                 row,
                 media_type,
@@ -175,13 +187,9 @@ class YamtrackImporter:
         ):
             return
 
-        # "new" mode doesn't replace the metadata of existing items with the file's
-        get_item = (
-            app.models.Item.objects.get_or_create
-            if self.mode == "new"
-            else app.models.Item.objects.update_or_create
-        )
-        item, _created = get_item(
+        # Items are shared between users, so never replace the metadata of existing
+        # ones with the file's
+        item, _created = app.models.Item.objects.get_or_create(
             media_id=row["media_id"],
             source=row["source"],
             media_type=media_type,
@@ -349,13 +357,106 @@ class YamtrackImporter:
                 ):
                     self.to_update[key[0]][media.pk] = media
 
+    def _add_missing_parents(self):
+        """Add the shows and seasons missing for the file's seasons and episodes.
+
+        Called after the overwrite cleanup, so deleted media counts as missing.
+        Rows whose show or season can't be added are skipped with a warning.
+        """
+        shows = {
+            (tv.item.source, str(tv.item.media_id))
+            for tv in [
+                *app.models.TV.objects.filter(user=self.user).select_related("item"),
+                *self.bulk_media.get(MediaTypes.TV.value, []),
+            ]
+        }
+        seasons = set(helpers.get_existing_seasons(self.user))
+        seasons.update(
+            (
+                season.item.source,
+                str(season.item.media_id),
+                season.item.season_number,
+            )
+            for season in self.bulk_media.get(MediaTypes.SEASON.value, [])
+        )
+
+        for media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
+            children = []
+            for child in self.bulk_media.pop(media_type, []):
+                item = child.item
+                show_key = (item.source, str(item.media_id))
+                season_key = (*show_key, item.season_number)
+
+                if show_key not in shows:
+                    if not self._add_parent(MediaTypes.TV.value, child):
+                        continue
+                    shows.add(show_key)
+
+                if media_type == MediaTypes.EPISODE.value and season_key not in seasons:
+                    if not self._add_parent(MediaTypes.SEASON.value, child):
+                        continue
+                    seasons.add(season_key)
+
+                children.append(child)
+
+            if children:
+                self.bulk_media[media_type] = children
+
+        # Media is created in this order, so shows go before seasons and episodes
+        for media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
+            if media_type in self.bulk_media:
+                self.bulk_media[media_type] = self.bulk_media.pop(media_type)
+
+    def _add_parent(self, media_type, child):
+        """Add the show or season of a row, return whether it could be added."""
+        item = child.item
+        row = {
+            "media_id": str(item.media_id),
+            "source": item.source,
+            "media_type": media_type,
+            "title": item.title,
+            "image": "",  # fetched from the provider, along with its title
+            "season_number": (
+                str(item.season_number) if media_type == MediaTypes.SEASON.value else ""
+            ),
+            "episode_number": "",
+            "score": "",
+            "progress": "",
+            "status": Status.IN_PROGRESS.value,
+            "notes": "",
+            "progressed_at": str(getattr(child, "_history_date", "") or ""),
+        }
+
+        try:
+            self._process_row(row)
+        except services.ProviderAPIError as error:
+            error_msg = _(
+                "Error processing entry with ID %(media_id)s "
+                "(%(media_type)s): %(error)s"
+            ) % {
+                "media_id": row["media_id"],
+                "media_type": app_tags.media_type_readable(media_type),
+                "error": error,
+            }
+            self.warnings.append(error_msg)
+            return False
+        return True
+
     def _handle_missing_metadata(self, row, media_type, season_number, episode_number):
         """Handle missing metadata by fetching from provider."""
-        if row["source"] == Sources.MANUAL.value and row["image"] == "":
-            row["image"] = settings.IMG_NONE
-            return
+        has_media_id = row.get("media_id", "") != ""
 
-        if row.get("media_id", "") != "":
+        if row["source"] == Sources.MANUAL.value:
+            if not has_media_id and row["title"] != "":
+                row["media_id"] = self._get_manual_id(media_type, row["title"])
+                row["image"] = row["image"] or settings.IMG_NONE
+                return
+
+            if has_media_id and row["image"] == "":
+                row["image"] = settings.IMG_NONE
+                return
+
+        if has_media_id:
             metadata = services.get_media_metadata(
                 media_type,
                 row["media_id"],
@@ -380,6 +481,13 @@ class YamtrackImporter:
                 show_adult_titles=self.user.show_adult_titles,
             )
 
+            if not metadata["results"]:
+                msg = _("No results found for %(title)s (%(media_type)s)") % {
+                    "title": row["title"],
+                    "media_type": app_tags.media_type_readable(media_type),
+                }
+                raise MediaImportError(msg)
+
             first_result = metadata["results"][0]
             row["title"] = first_result["title"]
             row["source"] = first_result["source"]
@@ -393,3 +501,16 @@ class YamtrackImporter:
 
         msg = _("Missing metadata for: %(row)s") % {"row": row}
         raise MediaImportError(msg)
+
+    def _get_manual_id(self, media_type, title):
+        """Return the ID of the manual media with the title, or a new one.
+
+        Seasons and episodes use the ID of their show.
+        """
+        if media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
+            media_type = MediaTypes.TV.value
+
+        return self.manual_ids.setdefault(
+            (media_type, title),
+            app.models.Item.generate_manual_id(),
+        )

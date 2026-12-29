@@ -4,6 +4,7 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Add the Jellyfin mark played and unplayed preferences."""
 
     dependencies = [
         ("users", "0054_user_week_start_day"),

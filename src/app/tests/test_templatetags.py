@@ -4,6 +4,7 @@ from django.conf import settings
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
+from django.utils.safestring import SafeString
 from django.utils.translation import pgettext
 
 from app import config
@@ -115,6 +116,7 @@ class AppTagsTests(TestCase):
         self.assertEqual(app_tags.slug("★★★"), "%E2%98%85%E2%98%85%E2%98%85")
         self.assertEqual(app_tags.slug("[Oshi no Ko]"), "oshi-no-ko")
         self.assertEqual(app_tags.slug("_____"), "_____")
+        self.assertEqual(app_tags.slug(""), "untitled")
 
     def test_media_type_readable(self):
         """Test the media_type_readable filter."""
@@ -386,6 +388,27 @@ class AppTagsTests(TestCase):
                 "2025-04-10 15:00",
             )
 
+    def test_media_url_empty_title(self):
+        """A result with an empty title still gets a details URL."""
+        book = {
+            "source": Sources.HARDCOVER.value,
+            "media_type": MediaTypes.BOOK.value,
+            "media_id": "2896523",
+            "title": "",
+        }
+        self.assertEqual(
+            app_tags.media_url(book),
+            reverse(
+                "media_details",
+                kwargs={
+                    "source": Sources.HARDCOVER.value,
+                    "media_type": MediaTypes.BOOK.value,
+                    "media_id": "2896523",
+                    "title": "untitled",
+                },
+            ),
+        )
+
     def test_media_url(self):
         """Test the media_url filter."""
         # Test with object for TV
@@ -512,6 +535,19 @@ class AppTagsTests(TestCase):
                 self.assertTrue(len(inactive_result) > 0)
             except KeyError:
                 self.fail(f"icon raised KeyError for {media_type}")
+
+    def test_icon_only_trusts_its_own_markup(self):
+        """Test the icon markup is kept while the classes are escaped."""
+        result = app_tags.icon(
+            MediaTypes.MOVIE.value,
+            is_active=False,
+            extra_classes='w-4"><script>',
+        )
+
+        self.assertIsInstance(result, SafeString)
+        self.assertIn(config.get_svg_icon(MediaTypes.MOVIE.value), result)
+        self.assertIn("w-4&quot;&gt;&lt;script&gt;", result)
+        self.assertNotIn("<script>", result)
 
     def test_show_media_score(self):
         """Test if we should show media rating or not."""

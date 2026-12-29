@@ -1,0 +1,416 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/movie/123?append_to_response=recommendations%2Cexternal_ids%2Ccredits%2Cwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/x1iOj7itb8vu0eAmVw05zaiPY1H.jpg",
+  "belongs_to_collection": null,
+  "budget": 4000000,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Adventure"
+   },
+   {
+    "id": 16,
+    "name": "Animation"
+   },
+   {
+    "id": 14,
+    "name": "Fantasy"
+   }
+  ],
+  "homepage": "",
+  "id": 123,
+  "imdb_id": "tt0077869",
+  "origin_country": [
+   "US"
+  ],
+  "original_language": "en",
+  "original_title": "The Lord of the Rings",
+  "overview": "Young Hobbit Frodo Baggins is thrown into an amazing adventure when he's tasked with destroying the One Ring, created by the dark lord Sauron. Frodo must travel in a small fellowship of nine warriors and accomplices. But it won't be an easy journey for the Fellowship of the Ring, on the ultimate quest to rid Middle-earth of evil.",
+  "popularity": 5.5387,
+  "poster_path": "/9DWamUNW6OV5U4iGvbXmAD1SHCS.jpg",
+  "production_companies": [
+   {
+    "id": 286,
+    "logo_path": null,
+    "name": "Fantasy Films",
+    "origin_country": "US"
+   },
+   {
+    "id": 5237,
+    "logo_path": "/mlnr7vsBHvLye8oEb5A76C0t8x9.png",
+    "name": "The Saul Zaentz Company",
+    "origin_country": "US"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "US",
+    "name": "United States"
+   }
+  ],
+  "release_date": "1978-11-15",
+  "revenue": 30477175,
+  "runtime": 132,
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   }
+  ],
+  "status": "Released",
+  "tagline": "Fantasy...beyond your imagination.",
+  "title": "The Lord of the Rings",
+  "video": false,
+  "vote_average": 6.585,
+  "vote_count": 1117,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/6G73mNyooWAEQTpckPSnFxFoNmc.jpg",
+     "genre_ids": [
+      12,
+      14,
+      28
+     ],
+     "id": 121,
+     "title": "The Lord of the Rings: The Two Towers",
+     "original_language": "en",
+     "original_title": "The Lord of the Rings: The Two Towers",
+     "overview": "Frodo Baggins and the other members of the Fellowship continue on their sacred quest to destroy the One Ring--but on separate paths. Their destinies lie at two towers - Orthanc Tower in Isengard, where the corrupt wizard Saruman awaits, and Sauron's fortress at Barad-dur, deep within the dark lands of Mordor.",
+     "popularity": 35.761,
+     "poster_path": "/5VTN0pR8gcqV3EPUHHfMGnJYN9L.jpg",
+     "release_date": "2002-12-18",
+     "softcore": false,
+     "video": false,
+     "vote_average": 8.435,
+     "vote_count": 25309,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/z51Wzj94hvAIsWfknifKTqKJRwp.jpg",
+     "genre_ids": [
+      12,
+      14,
+      28
+     ],
+     "id": 120,
+     "title": "The Lord of the Rings: The Fellowship of the Ring",
+     "original_language": "en",
+     "original_title": "The Lord of the Rings: The Fellowship of the Ring",
+     "overview": "Young hobbit Frodo Baggins, after inheriting a mysterious ring from his uncle Bilbo, must leave his home in order to keep it from falling into the hands of its evil creator. Along the way, a fellowship is formed to protect the ringbearer and make sure that the ring arrives at its final destination: Mt. Doom, the only place where it can be destroyed.",
+     "popularity": 54.6513,
+     "poster_path": "/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg",
+     "release_date": "2001-12-18",
+     "softcore": false,
+     "video": false,
+     "vote_average": 8.454,
+     "vote_count": 29239,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/5ZYxL6k4ZHrEmrFvmY4HZVzerxG.jpg",
+     "genre_ids": [
+      14,
+      12,
+      28
+     ],
+     "id": 57158,
+     "title": "The Hobbit: The Desolation of Smaug",
+     "original_language": "en",
+     "original_title": "The Hobbit: The Desolation of Smaug",
+     "overview": "The Dwarves, Bilbo and Gandalf have successfully escaped the Misty Mountains, and Bilbo has gained the One Ring. They all continue their journey to get their gold back from the Dragon, Smaug.",
+     "popularity": 17.247,
+     "poster_path": "/xQYiXsheRCDBA39DOrmaw1aSpbk.jpg",
+     "release_date": "2013-12-11",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.58,
+     "vote_count": 14997,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/3UbaCMmqOd7mca4Y5DOzY2ZVTyX.jpg",
+     "genre_ids": [
+      28,
+      12,
+      14
+     ],
+     "id": 122917,
+     "title": "The Hobbit: The Battle of the Five Armies",
+     "original_language": "en",
+     "original_title": "The Hobbit: The Battle of the Five Armies",
+     "overview": "Following Smaug's attack on Laketown, Bilbo and the dwarves try to defend Erebor's mountain of treasure from others who claim it: the men of the ruined Laketown and the elves of Mirkwood. Meanwhile an army of Orcs led by Azog the Defiler is marching on Erebor, fueled by the rise of the dark lord Sauron. Dwarves, elves and men must unite, and the hope for Middle-Earth falls into Bilbo's hands.",
+     "popularity": 30.8502,
+     "poster_path": "/xT98tLqatZPQApyRmlPL12LtiWp.jpg",
+     "release_date": "2014-12-10",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.342,
+     "vote_count": 16170,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/ctiw6FZK4N36LmkjSklWEbuvlq9.jpg",
+     "genre_ids": [
+      12,
+      14,
+      28
+     ],
+     "id": 122,
+     "title": "The Lord of the Rings: The Return of the King",
+     "original_language": "en",
+     "original_title": "The Lord of the Rings: The Return of the King",
+     "overview": "As armies mass for a final battle that will decide the fate of the world--and powerful, ancient forces of Light and Dark compete to determine the outcome--one member of the Fellowship of the Ring is revealed as the noble heir to the throne of the Kings of Men. Yet, the sole hope for triumph over evil lies with a brave hobbit, Frodo, who, accompanied by his loyal friend Sam and the hideous, wretched Gollum, ventures deep into the very dark heart of Mordor on his seemingly impossible quest to destroy the Ring of Power.​",
+     "popularity": 40.7738,
+     "poster_path": "/rCzpDGLbOoPwLjy3OAm5NUPOTrC.jpg",
+     "release_date": "2003-12-17",
+     "softcore": false,
+     "video": false,
+     "vote_average": 8.511,
+     "vote_count": 28181,
+     "media_type": "movie"
+    }
+   ],
+   "total_pages": 8,
+   "total_results": 157
+  },
+  "external_ids": {
+   "imdb_id": "tt0077869",
+   "wikidata_id": "Q378913",
+   "facebook_id": null,
+   "instagram_id": null,
+   "twitter_id": null
+  },
+  "credits": {
+   "cast": [
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 16270,
+     "known_for_department": "Acting",
+     "name": "Christopher Guard",
+     "original_name": "Christopher Guard",
+     "popularity": 0.5132,
+     "profile_path": "/9fiBRqKot5xXngtjQGJq0CdZvYp.jpg",
+     "cast_id": 1,
+     "character": "Frodo (voice)",
+     "credit_id": "52fe421bc3a36847f80047df",
+     "order": 0
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 16271,
+     "known_for_department": "Acting",
+     "name": "William Squire",
+     "original_name": "William Squire",
+     "popularity": 0.9386,
+     "profile_path": "/k3HPWslxIahGKovuQLgvk3CuB8i.jpg",
+     "cast_id": 2,
+     "character": "Gandalf (voice)",
+     "credit_id": "52fe421bc3a36847f80047e3",
+     "order": 1
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 16272,
+     "known_for_department": "Acting",
+     "name": "Michael Scholes",
+     "original_name": "Michael Scholes",
+     "popularity": 0.1917,
+     "profile_path": null,
+     "cast_id": 3,
+     "character": "Sam (voice)",
+     "credit_id": "52fe421bc3a36847f80047e7",
+     "order": 2
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 5049,
+     "known_for_department": "Acting",
+     "name": "John Hurt",
+     "original_name": "John Hurt",
+     "popularity": 4.0661,
+     "profile_path": "/bjNSzt1d7uK3q5PbtFXUJrRt4qg.jpg",
+     "cast_id": 4,
+     "character": "Aragorn (voice)",
+     "credit_id": "52fe421bc3a36847f80047eb",
+     "order": 3
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 16273,
+     "known_for_department": "Acting",
+     "name": "Simon Chandler",
+     "original_name": "Simon Chandler",
+     "popularity": 1.2007,
+     "profile_path": "/uqiDrIp84VEJY3vPCr95Cxp4mKY.jpg",
+     "cast_id": 5,
+     "character": "Merry (voice)",
+     "credit_id": "52fe421bc3a36847f80047ef",
+     "order": 4
+    }
+   ],
+   "crew": []
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/movie/123-the-lord-of-the-rings/watch?locale=ES",
+     "flatrate": [
+      {
+       "logo_path": "/e1L7WKKO6QQQbNvwmeNtjrkhlxu.png",
+       "provider_id": 2623,
+       "provider_name": "Artiflix",
+       "display_priority": 86
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/movie/123-the-lord-of-the-rings/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 27
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/hZcSuXWwGHuXFqlxbDa4Vg4ry3S.png",
+       "provider_id": 9,
+       "provider_name": "Amazon Prime Video",
+       "display_priority": 4
+      },
+      {
+       "logo_path": "/qJ89rOiDeDFVbEwjTZv1QlCh0Ov.png",
+       "provider_id": 2100,
+       "provider_name": "Amazon Prime Video with Ads",
+       "display_priority": 99
+      },
+      {
+       "logo_path": "/e1L7WKKO6QQQbNvwmeNtjrkhlxu.png",
+       "provider_id": 2623,
+       "provider_name": "Artiflix",
+       "display_priority": 168
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/movie/123-the-lord-of-the-rings/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/e1L7WKKO6QQQbNvwmeNtjrkhlxu.png",
+       "provider_id": 2623,
+       "provider_name": "Artiflix",
+       "display_priority": 358
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ]
+    }
+   }
+  }
+ }
+}

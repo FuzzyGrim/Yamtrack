@@ -4,20 +4,21 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Add notes to the episodes."""
 
     dependencies = [
-        ('app', '0064_restore_tz_shifted_media_dates'),
+        ("app", "0064_restore_tz_shifted_media_dates"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='episode',
-            name='notes',
-            field=models.TextField(blank=True, default=''),
+            model_name="episode",
+            name="notes",
+            field=models.TextField(blank=True, default=""),
         ),
         migrations.AddField(
-            model_name='historicalepisode',
-            name='notes',
-            field=models.TextField(blank=True, default=''),
+            model_name="historicalepisode",
+            name="notes",
+            field=models.TextField(blank=True, default=""),
         ),
     ]

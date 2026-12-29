@@ -1,6 +1,9 @@
+import base64
+import hashlib
 import json
 import logging
 import re
+import secrets
 import zipfile
 from collections import defaultdict
 
@@ -49,7 +52,39 @@ ENDPOINTS_TO_FILES = {
 }
 
 
-def handle_oauth_callback(request, redirect_uri=None):
+def check_client_id():
+    """Raise an error if no Trakt client ID is configured."""
+    if not settings.TRAKT_API:
+        msg = _(
+            "Trakt client ID is not configured. "
+            "Create your own Trakt app and set its client ID in TRAKT_API."
+        )
+        raise MediaImportError(msg)
+
+
+def generate_pkce_pair():
+    """Return a PKCE ``(code_verifier, code_challenge)`` pair for one sign-in.
+
+    Trakt only supports the S256 method: the challenge is the base64url-encoded
+    SHA-256 hash of the verifier, without padding.
+    """
+    code_verifier = secrets.token_urlsafe(64)
+    digest = hashlib.sha256(code_verifier.encode("ascii")).digest()
+    code_challenge = base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
+    return code_verifier, code_challenge
+
+
+def add_client_secret(params):
+    """Add the client secret to token request params when one is configured.
+
+    Trakt apps created for PKCE are not issued a secret, and Trakt asks not to
+    send one with them.
+    """
+    if settings.TRAKT_API_SECRET:
+        params["client_secret"] = settings.TRAKT_API_SECRET
+
+
+def handle_oauth_callback(request, redirect_uri=None, code_verifier=None):
     """View for getting the Trakt OAuth2 token."""
     code = request.GET["code"]
 
@@ -61,11 +96,13 @@ def handle_oauth_callback(request, redirect_uri=None):
 
     params = {
         "client_id": settings.TRAKT_API,
-        "client_secret": settings.TRAKT_API_SECRET,
         "code": code,
         "grant_type": "authorization_code",
         "redirect_uri": redirect_uri,
     }
+    add_client_secret(params)
+    if code_verifier:
+        params["code_verifier"] = code_verifier
 
     try:
         token_response = app.providers.services.api_request(
@@ -125,10 +162,10 @@ def get_access_token(encrypted_refresh_token, redirect_uri=None):
 
     params = {
         "client_id": settings.TRAKT_API,
-        "client_secret": settings.TRAKT_API_SECRET,
         "refresh_token": decrypted_token,
         "grant_type": "refresh_token",
     }
+    add_client_secret(params)
     if redirect_uri:
         params["redirect_uri"] = redirect_uri
 
@@ -181,6 +218,7 @@ def importer(token, user, mode, username=None, redirect_uri=None, file=None):
     if file:
         trakt_importer = TraktExportImporter(file, user, mode)
     else:
+        check_client_id()
         trakt_importer = TraktImporter(
             username,
             user,
@@ -309,6 +347,13 @@ class TraktImporter:
                 if error.response.status_code == requests.codes.unauthorized:
                     msg = _("This account is set to private, use OAuth import instead.")
                     raise MediaImportError(msg) from error
+
+                if error.response.status_code == requests.codes.forbidden:
+                    msg = _(
+                        "Trakt rejected the client ID. "
+                        "Create your own Trakt app and set its client ID in TRAKT_API."
+                    )
+                    raise MediaImportError(msg) from error
                 raise
 
             if not page_data:
@@ -364,8 +409,19 @@ class TraktImporter:
                 raise MediaImportUnexpectedError(msg) from e
 
     def _get_date(self, date_str):
-        """Parse a Trakt watched_at timestamp and strip seconds/microseconds."""
+        """Parse a Trakt watched_at timestamp and strip seconds/microseconds.
+
+        Plays added on Trakt with an unknown date have a null watched_at.
+        """
+        if not date_str:
+            return None
         return parse_datetime(date_str).replace(second=0, microsecond=0)
+
+    def _get_history_date(self, date_str):
+        """Get the history date of a watch, falling back to now if it is unknown."""
+        if date_str:
+            return parse_datetime(date_str)
+        return timezone.now()
 
     def _get_tmdb_id(self, entry_data):
         """Extract TMDB ID from entry data."""
@@ -551,7 +607,7 @@ class TraktImporter:
             status=Status.COMPLETED.value,
             progress=1,
         )
-        movie_obj._history_date = parse_datetime(watched_at)
+        movie_obj._history_date = self._get_history_date(watched_at)
 
         self.media_instances[MediaTypes.MOVIE.value][key].append(movie_obj)
         self.bulk_media[MediaTypes.MOVIE.value].append(movie_obj)
@@ -670,7 +726,7 @@ class TraktImporter:
             related_season=season_obj,
             end_date=end_date,
         )
-        episode_obj._history_date = parse_datetime(watched_at)
+        episode_obj._history_date = self._get_history_date(watched_at)
         self.media_instances[MediaTypes.EPISODE.value][ep_key].append(episode_obj)
         self.bulk_media[MediaTypes.EPISODE.value].append(episode_obj)
 
@@ -706,7 +762,7 @@ class TraktImporter:
                 user=self.user,
                 status=Status.IN_PROGRESS.value,
             )
-            tv_obj._history_date = parse_datetime(watched_at)
+            tv_obj._history_date = self._get_history_date(watched_at)
             self.bulk_media[MediaTypes.TV.value].append(tv_obj)
             self.media_instances[MediaTypes.TV.value][tv_key] = [tv_obj]
         else:
@@ -754,7 +810,7 @@ class TraktImporter:
                 related_tv=tv_obj,
                 status=Status.IN_PROGRESS.value,
             )
-            season_obj._history_date = parse_datetime(watched_at)
+            season_obj._history_date = self._get_history_date(watched_at)
             self.bulk_media[MediaTypes.SEASON.value].append(season_obj)
             self.media_instances[MediaTypes.SEASON.value][season_key] = [season_obj]
         else:

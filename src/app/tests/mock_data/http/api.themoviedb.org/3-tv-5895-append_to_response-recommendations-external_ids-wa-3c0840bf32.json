@@ -1,0 +1,446 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/tv/5895?append_to_response=recommendations%2Cexternal_ids%2Cwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/uiBb01nmHwyVTSILSMKJ4WIvijc.jpg",
+  "created_by": [],
+  "episode_run_time": [
+   25
+  ],
+  "first_air_date": "2000-04-26",
+  "genres": [
+   {
+    "id": 16,
+    "name": "Animation"
+   },
+   {
+    "id": 35,
+    "name": "Comedy"
+   },
+   {
+    "id": 10759,
+    "name": "Action & Adventure"
+   },
+   {
+    "id": 10765,
+    "name": "Sci-Fi & Fantasy"
+   }
+  ],
+  "homepage": "https://www.adultswim.com/videos/flcl",
+  "id": 5895,
+  "in_production": false,
+  "languages": [
+   "en",
+   "ja"
+  ],
+  "last_air_date": "2023-10-15",
+  "last_episode_to_air": {
+   "id": 4738942,
+   "name": "Far-Fre (Far Friend)",
+   "overview": "In order to stop Harumi's nonsensical actions, a sniper shoots Harumi down. Masaki is livid! Kana desperately tries to treat her, but she doesn't regain consciousness. With Masaki's emotions reaching their peak, his NO finally activates.",
+   "vote_average": 7.0,
+   "vote_count": 1,
+   "air_date": "2023-10-15",
+   "episode_number": 3,
+   "episode_type": "finale",
+   "production_code": "",
+   "runtime": 24,
+   "season_number": 5,
+   "show_id": 5895,
+   "still_path": "/cZcm18p1soO9C38qGidfGvAqsJF.jpg"
+  },
+  "name": "FLCL",
+  "next_episode_to_air": null,
+  "networks": [
+   {
+    "id": 80,
+    "logo_path": "/tHZPHOLc6iF27G34cAZGPsMtMSy.png",
+    "name": "Adult Swim",
+    "origin_country": "US"
+   }
+  ],
+  "number_of_episodes": 24,
+  "number_of_seasons": 5,
+  "origin_country": [
+   "JP",
+   "US"
+  ],
+  "original_language": "ja",
+  "original_name": "フリクリ",
+  "overview": "Naota is a normal boy who kills some time with a normal girl by a stream that flows underneath a bridge. Nothing unusual happens in this town. The fact that Haruhara Haruko crashes into the main character with her Vespa a short while later and subsequently hits him over the head with her Rickenbacker 4003 bass guitar doesn’t really make any difference to any other day here. The at first glance unconnected, bizarre events that don’t seem to follow any pattern whatsoever don’t change anything about Naota’s boring life, either – because nothing incredible ever happens in this town.",
+  "popularity": 26.9922,
+  "poster_path": "/FkgA8CcmiLJGVCRYRQ2g2UfVtF.jpg",
+  "production_companies": [
+   {
+    "id": 529,
+    "logo_path": "/rwB6w2aPENQbx756pBWSw44Ouk.png",
+    "name": "Production I.G",
+    "origin_country": "JP"
+   },
+   {
+    "id": 3041,
+    "logo_path": "/j9VqEdiNqIkMJKku1UTGMAvmuRr.png",
+    "name": "GAINAX",
+    "origin_country": "JP"
+   },
+   {
+    "id": 171767,
+    "logo_path": "/S8D4OI65BdsIbwzPCz1OVrfYzL.png",
+    "name": "MontBlanc Pictures",
+    "origin_country": "JP"
+   },
+   {
+    "id": 122161,
+    "logo_path": "/hxSwLVCw3ffA4Ju23fyeDBkKBTb.png",
+    "name": "NUT",
+    "origin_country": "JP"
+   },
+   {
+    "id": 166624,
+    "logo_path": "/Kig8mkbWVSvHfC8MWc1fc4zJfZ.png",
+    "name": "Production I.G",
+    "origin_country": "US"
+   },
+   {
+    "id": 6760,
+    "logo_path": "/h3syDHowNmk61FzlW2GPY0vJCFh.png",
+    "name": "Williams Street",
+    "origin_country": "US"
+   },
+   {
+    "id": 6759,
+    "logo_path": "/i8gXIVGO3yXogOIsyioSVwRKGuz.png",
+    "name": "Adult Swim",
+    "origin_country": "US"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "JP",
+    "name": "Japan"
+   },
+   {
+    "iso_3166_1": "US",
+    "name": "United States"
+   }
+  ],
+  "seasons": [
+   {
+    "air_date": "2000-04-26",
+    "episode_count": 6,
+    "id": 15941,
+    "name": "Season 1",
+    "overview": "When Haruko runs over Naota with her scooter and brains him with a bass guitar, his world doesn’t just get turned upside down—it gets incredibly weird.",
+    "poster_path": "/lh3KJQTflPHkJHxwmz85kralU6x.jpg",
+    "season_number": 1,
+    "vote_average": 7.2
+   },
+   {
+    "air_date": "2018-06-02",
+    "episode_count": 6,
+    "id": 101154,
+    "name": "Progressive",
+    "overview": "Many years have passed since Naota and Haruhara Haruko shared their adventure together. Meanwhile, the war between the two entities known as Medical Mechanica and Fraternity rages across the galaxy. Enter Hidomi, a young teenaged girl who believes there is nothing amazing to expect from her average life, until one day when a new teacher named Haruko arrives at her school. Soon enough, Medical Mechanica is attacking her town and Hidomi discovers a secret within her that could save everyone, a secret that only Haruko can unlock.",
+    "poster_path": "/oxTf7rYi5kcbBh5FacsWMzCk8Wz.jpg",
+    "season_number": 2,
+    "vote_average": 6.9
+   },
+   {
+    "air_date": "2018-09-08",
+    "episode_count": 6,
+    "id": 101155,
+    "name": "Alternative",
+    "overview": "The series centers on the misadventures of 17-year-old Kana, a high school junior who spends her days hanging out with her besties, Mossan, Hijiri, and Pets. They live unremarkable lives, until the day a Mecha falls out of the sky, along with a strange woman named “Haruko.” Her plans for Kana and her friends involve the force known as “ATOMSK.” Kana will have to risk everything to decide whether or not to help… like she really has a choice!",
+    "poster_path": "/ig0s5UUGjTfbMqiu90jLDbMzORI.jpg",
+    "season_number": 3,
+    "vote_average": 7.0
+   },
+   {
+    "air_date": "2023-09-10",
+    "episode_count": 3,
+    "id": 283737,
+    "name": "Grunge",
+    "overview": "In this prequel to the original FLCL, the youngsters accept the decline of the city as part of their reality until Haruko throws the city into chaos.",
+    "poster_path": "/3kP5RPigLdHtk0viF1EUICDEagd.jpg",
+    "season_number": 4,
+    "vote_average": 5.0
+   },
+   {
+    "air_date": "2023-10-01",
+    "episode_count": 3,
+    "id": 357231,
+    "name": "Shoegaze",
+    "overview": "Since the events of FLCL: Alternative, people are once again living their ordinary lives. Meanwhile, two frustrated teenagers hope for a major change.",
+    "poster_path": "/y7N4I3lkQxKKYKOg8FmFAEgryIB.jpg",
+    "season_number": 5,
+    "vote_average": 6.7
+   }
+  ],
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   },
+   {
+    "english_name": "Japanese",
+    "iso_639_1": "ja",
+    "name": "日本語"
+   }
+  ],
+  "status": "Ended",
+  "tagline": "Nothing can happen till you swing the bat.",
+  "type": "Scripted",
+  "vote_average": 7.907,
+  "vote_count": 455,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/ok5E21DIrRXfbWpzDQ4AyYugNjQ.jpg",
+     "genre_ids": [
+      16,
+      35,
+      10759,
+      10765
+     ],
+     "id": 31701,
+     "origin_country": [
+      "JP"
+     ],
+     "original_language": "ja",
+     "original_name": "爆裂天使",
+     "overview": "The future’s looking bleak. It’s a good thing there’s a new sheriff in town. Her name is Jo and she’s an enigma even to herself. Alongside her partners Sei, Amy, and Meg, Jo fights for the citizens who can’t defend themselves. Confronting corruption and twisted science, these gals are on fire—and they’re the best chance the wounded city’s got.",
+     "popularity": 21.5955,
+     "poster_path": "/ePCzPNEfafaWA9NpvdzsHuaNBkq.jpg",
+     "first_air_date": "2004-04-06",
+     "softcore": false,
+     "name": "Burst Angel",
+     "vote_average": 6.1,
+     "vote_count": 35,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/o5P2aI2MKuMYZIP5YO3ahVMBaOh.jpg",
+     "genre_ids": [
+      16,
+      35,
+      10765,
+      10759
+     ],
+     "id": 60874,
+     "origin_country": [
+      "JP"
+     ],
+     "original_language": "ja",
+     "original_name": "スペース☆ダンディ",
+     "overview": "Space Dandy is a dandy in space! This dreamy adventurer with a to-die-for pompadour travels across the galaxy in search of aliens no one has ever laid eyes on. Each new species he discovers earns him a hefty reward, but this dandy has to be quick on his feet because it’s first come – first served! Accompanied by his sidekicks, a rundown robot named QT and Meow the cat-looking space alien, Dandy bravely explores unknown worlds inhabited by a variety aliens. Join the best dressed alien hunter in all of space and time as he embarks on an adventure that ends at the edge of the universe!",
+     "popularity": 26.3037,
+     "poster_path": "/yNjRKE4W2ZJIoCDA2o6brNqpjg7.jpg",
+     "first_air_date": "2014-01-04",
+     "softcore": false,
+     "name": "Space Dandy",
+     "vote_average": 7.5,
+     "vote_count": 145,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/pIteJ509NU00icNxGbi75zpqSVt.jpg",
+     "genre_ids": [
+      16,
+      35,
+      10759,
+      10765
+     ],
+     "id": 9161,
+     "origin_country": [
+      "JP"
+     ],
+     "original_language": "ja",
+     "original_name": "ダーティペア",
+     "overview": "The semi-coherent adventures of two teenage intergalactic private eyes, Kei and Yuri. Members of Trouble Consultant team 234, their code name is 'Lovely Angels'. However, they're better known – universe-wide, in fact – as the 'Dirty Pair', a moniker they're not fond of. Their arrival at the scene is always a source of hope and dread, since they always solve the case, but wherever they go, something gets destroyed, up to and including entire planets. Luckily for them – but not so much for the universe – there's typically some extenuating circumstances that support their oft-uttered phrase, \"It's not our fault\".",
+     "popularity": 21.5591,
+     "poster_path": "/4BFtwNhOio6LTP5WT1nRYRex3QA.jpg",
+     "first_air_date": "1985-07-15",
+     "softcore": false,
+     "name": "Dirty Pair",
+     "vote_average": 7.6,
+     "vote_count": 37,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/nLRvifyfmexpC7XeOZwn5Kta8EX.jpg",
+     "genre_ids": [
+      16,
+      10759,
+      10765
+     ],
+     "id": 98748,
+     "origin_country": [
+      "JP"
+     ],
+     "original_language": "ja",
+     "original_name": "LISTENERS",
+     "overview": "Set in a world where the concept of music ceases to exist. the story begins when a boy encounters Myuu, a mysterious girl who possesses an audio input jack in her body. The two intermingle with the history of rock music and embark on an unforgettable journey.",
+     "popularity": 9.3026,
+     "poster_path": "/eUYgm7JQIDojyOSWc14yc1RTWzn.jpg",
+     "first_air_date": "2020-04-04",
+     "softcore": false,
+     "name": "Listeners",
+     "vote_average": 7.0,
+     "vote_count": 42,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/6q1eredSOpFhzjoStR8V29BxAZC.jpg",
+     "genre_ids": [
+      10759,
+      16,
+      10765,
+      10768
+     ],
+     "id": 21730,
+     "origin_country": [
+      "JP"
+     ],
+     "original_language": "ja",
+     "original_name": "新機動戦記ガンダムW",
+     "overview": "After Colony (A.C.) 195. Mankind has moved into space. Thousands of people live on giant orbiting space colonies called \"Sides.\" However, the Earth Government, which rules the colonies, is unjust and cruel. A group of revolutionaries builds five robotic weapons called Gundams and plans to send them to Earth to begin their fight for independence. Piloted by five young men, these Gundams carry the hopes and dreams of freedom of the colonists with them as they descend to Earth to begin Operation Meteor!",
+     "popularity": 23.7804,
+     "poster_path": "/ggHmrZpipHfdEqaGQbv4JrWv0f6.jpg",
+     "first_air_date": "1995-04-07",
+     "softcore": false,
+     "name": "Mobile Suit Gundam Wing",
+     "vote_average": 7.9,
+     "vote_count": 123,
+     "media_type": "tv"
+    }
+   ],
+   "total_pages": 26,
+   "total_results": 510
+  },
+  "external_ids": {
+   "imdb_id": "tt0279077",
+   "freebase_mid": "/m/017chd",
+   "freebase_id": "/en/flcl",
+   "tvdb_id": 78878,
+   "tvrage_id": null,
+   "wikidata_id": "Q92572",
+   "facebook_id": null,
+   "instagram_id": null,
+   "twitter_id": "FLCL_USA"
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/tv/5895-furikuri/watch?locale=ES",
+     "flatrate": [
+      {
+       "logo_path": "/726xnvmkuvv7jkz1byAdffROEX4.png",
+       "provider_id": 1899,
+       "provider_name": "HBO Max",
+       "display_priority": 19
+      },
+      {
+       "logo_path": "/9TI3yfZq3DrTtLFKD7nNULgOLCf.png",
+       "provider_id": 283,
+       "provider_name": "Crunchyroll",
+       "display_priority": 55
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/tv/5895-furikuri/watch?locale=GB",
+     "flatrate": [
+      {
+       "logo_path": "/9TI3yfZq3DrTtLFKD7nNULgOLCf.png",
+       "provider_id": 283,
+       "provider_name": "Crunchyroll",
+       "display_priority": 10
+      },
+      {
+       "logo_path": "/726xnvmkuvv7jkz1byAdffROEX4.png",
+       "provider_id": 1899,
+       "provider_name": "HBO Max",
+       "display_priority": 176
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/tv/5895-furikuri/watch?locale=US",
+     "ads": [
+      {
+       "logo_path": "/ayl159JbbPi1VccsaNeLxkKTCgv.png",
+       "provider_id": 2383,
+       "provider_name": "Philo",
+       "display_priority": 24
+      },
+      {
+       "logo_path": "/yGrf3oXSB05yERHyHj6dYiO9QBC.png",
+       "provider_id": 299,
+       "provider_name": "Sling TV",
+       "display_priority": 78
+      },
+      {
+       "logo_path": "/8kxQ2sWiGQJGdRgP7yeKiWp93Sg.png",
+       "provider_id": 318,
+       "provider_name": "Adult Swim",
+       "display_priority": 99
+      }
+     ],
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/8IZzPSbNeBX72X5Jb3iRUVbSnK7.png",
+       "provider_id": 2528,
+       "provider_name": "YouTube TV",
+       "display_priority": 45
+      },
+      {
+       "logo_path": "/8kxQ2sWiGQJGdRgP7yeKiWp93Sg.png",
+       "provider_id": 318,
+       "provider_name": "Adult Swim",
+       "display_priority": 99
+      },
+      {
+       "logo_path": "/726xnvmkuvv7jkz1byAdffROEX4.png",
+       "provider_id": 1899,
+       "provider_name": "HBO Max",
+       "display_priority": 157
+      }
+     ]
+    }
+   }
+  }
+ }
+}

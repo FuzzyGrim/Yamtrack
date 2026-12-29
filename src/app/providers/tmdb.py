@@ -349,9 +349,8 @@ def fetch_and_cache_seasons(media_id, season_numbers, tv_data):
                     details=msg,
                 )
 
-            season_data = process_season(
-                response[season_key], response[f"{season_key}/watch/providers"]
-            )
+            providers = response.get(f"{season_key}/watch/providers") or {}
+            season_data = process_season(response[season_key], providers)
             season_data = enrich_season_with_tv_data(
                 season_data,
                 fetched_tv_data,
@@ -718,18 +717,12 @@ def filter_providers(all_providers, region):
     return providers
 
 
-def process_episodes(season_metadata, episodes_in_db):
-    """Process the episodes for the selected season."""
+def process_episodes(season_metadata, tracked_episodes):
+    """Process the episodes for the selected season.
+
+    `tracked_episodes` maps the episode numbers to the user's watches of them.
+    """
     episodes_metadata = []
-
-    # Convert the queryset to a dictionary for efficient lookups
-    tracked_episodes = {}
-    for ep in episodes_in_db:
-        episode_number = ep.item.episode_number
-        if episode_number not in tracked_episodes:
-            tracked_episodes[episode_number] = []
-        tracked_episodes[episode_number].append(ep)
-
     for episode in season_metadata["episodes"]:
         episode_number = episode["episode_number"]
 
@@ -747,6 +740,8 @@ def process_episodes(season_metadata, episodes_in_db):
                 "history": tracked_episodes.get(episode_number, []),
                 "runtime": get_readable_duration(episode["runtime"]),
                 "runtime_minutes": episode["runtime"],
+                "score": get_score(episode["vote_average"]),
+                "score_count": episode["vote_count"],
             },
         )
     return episodes_metadata

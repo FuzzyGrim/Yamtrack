@@ -443,6 +443,12 @@ class User(AbstractUser):
         default=generate_token,
         help_text=_("Token for external integrations"),
     )
+    calendar_token = models.CharField(
+        max_length=32,
+        unique=True,
+        default=generate_token,
+        help_text=_("Read-only token for the calendar link"),
+    )
     plex_usernames = models.TextField(
         blank=True,
         help_text=_("Comma-separated list of Plex usernames for webhook matching"),
@@ -759,6 +765,7 @@ class User(AbstractUser):
         }
 
     def regenerate_token(self):
-        """Regenerate the user's token."""
+        """Regenerate the user's integrations and calendar tokens."""
         self.token = generate_token()
-        self.save(update_fields=["token"])
+        self.calendar_token = generate_token()
+        self.save(update_fields=["token", "calendar_token"])

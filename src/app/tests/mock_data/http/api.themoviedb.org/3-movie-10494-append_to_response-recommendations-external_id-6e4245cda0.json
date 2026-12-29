@@ -1,0 +1,488 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/movie/10494?append_to_response=recommendations%2Cexternal_ids%2Ccredits%2Cwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/wqNks7mG1SR8FXQyFnoCW9WksP8.jpg",
+  "belongs_to_collection": null,
+  "budget": 830442,
+  "genres": [
+   {
+    "id": 16,
+    "name": "Animation"
+   },
+   {
+    "id": 53,
+    "name": "Thriller"
+   }
+  ],
+  "homepage": "https://gkids.com/films/perfect-blue",
+  "id": 10494,
+  "imdb_id": "tt0156887",
+  "origin_country": [
+   "JP"
+  ],
+  "original_language": "ja",
+  "original_title": "PERFECT BLUE",
+  "overview": "Rising pop star Mima Kirigoe quits singing to pursue a career as an actress. After she takes up a role on a popular detective show, her handlers and collaborators begin turning up murdered. Harboring feelings of guilt and haunted by visions of her former self, Mima's reality and fantasy meld into a frenzied paranoia.",
+  "popularity": 14.5182,
+  "poster_path": "/6WTiOCfDPP8XV4jqfloiVWf7KHq.jpg",
+  "production_companies": [
+   {
+    "id": 3464,
+    "logo_path": "/9k0nr75nwnNeT2MHerf1OXJN0hj.png",
+    "name": "Madhouse",
+    "origin_country": "JP"
+   },
+   {
+    "id": 185544,
+    "logo_path": null,
+    "name": "Rex Entertainment",
+    "origin_country": "JP"
+   },
+   {
+    "id": 201821,
+    "logo_path": null,
+    "name": "Kotobuki Seihan Printing",
+    "origin_country": "JP"
+   },
+   {
+    "id": 4868,
+    "logo_path": "/3ExeT4zGXBFU7ei1crOvuzKnc1z.png",
+    "name": "Asahi Broadcasting Corporation",
+    "origin_country": "JP"
+   },
+   {
+    "id": 201822,
+    "logo_path": null,
+    "name": "Fangs",
+    "origin_country": "JP"
+   },
+   {
+    "id": 30652,
+    "logo_path": null,
+    "name": "ONIRO",
+    "origin_country": "JP"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "JP",
+    "name": "Japan"
+   }
+  ],
+  "release_date": "1998-02-28",
+  "revenue": 2743097,
+  "runtime": 82,
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "Japanese",
+    "iso_639_1": "ja",
+    "name": "日本語"
+   }
+  ],
+  "status": "Released",
+  "tagline": "\"excuse me... who are you?\"",
+  "title": "Perfect Blue",
+  "video": false,
+  "vote_average": 8.294,
+  "vote_count": 3518,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/1C3Y8XqOxR9LLhKl4BxS5nTTr3C.jpg",
+     "genre_ids": [
+      16,
+      28,
+      27,
+      14
+     ],
+     "id": 48624,
+     "title": "Urotsukidōji: Legend of the Overfiend",
+     "original_language": "ja",
+     "original_title": "超神伝説 うろつき童子",
+     "overview": "Legend has it that the human race is not the only dominant civilization living on Earth. Two other races exist in this world: the Makai (a demon race) and the Jujinkai (a half-man, half-beast race). Once every 3,000 years, a supreme being known as the Choujin (Overfiend) will emerge and bring balance to all three realms on Earth. In present-day Japan, after 300 years of endless searching, a Jujinkai named Amano Jyaku has discovered the presence of the Choujin inside high school slacker Tatsuo Nagumo. But now, Amano, along with his sister Megumi and their sidekick Kuroko, must protect Nagumo and his new girlfriend Akemi Ito from the Makai, who believe that Nagumo is not the Choujin, but an evil entity bent on destroying all living beings on Earth.",
+     "popularity": 4.8574,
+     "poster_path": "/5JzDyR3gEkOf1USGIeC8lSOlo3m.jpg",
+     "release_date": "1989-03-18",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.031,
+     "vote_count": 128,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/p9UJnaKy2GDjZpQFG4fwTILuxEp.jpg",
+     "genre_ids": [
+      16,
+      14,
+      27
+     ],
+     "id": 62182,
+     "title": "Devilman - Volume 3: Devilman Apocalypse",
+     "original_language": "ja",
+     "original_title": "AMON デビルマン黙示録",
+     "overview": "Fear runs rampant throughout Tokyo with the revelation that demons in fact exist amongst us. Paranoia and the darker side of humanity boils onto the streets as people turn on one another, suspecting that anyone could in fact be a demon hiding in human clothing. Amidst the growing tensions, tragedy strikes Akira causing his mind to snap, retreating into his subconscious, allowing his Devilish alter-ego Amon to break free from Akira's cage of flesh and wreak havoc on both human and demons alike.",
+     "popularity": 3.4547,
+     "poster_path": "/jFqY8LaZLrn0uCiOuqZ2ebiSRkn.jpg",
+     "release_date": "2000-05-24",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.979,
+     "vote_count": 73,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/tNONGSmezGnmlatjCN8Ddiu2rfe.jpg",
+     "genre_ids": [
+      16,
+      35,
+      18,
+      9648,
+      14
+     ],
+     "id": 38567,
+     "title": "xxxHOLiC The Movie: A Midsummer Night's Dream",
+     "original_language": "ja",
+     "original_title": "劇場版 ×××HOLiC 真夏ノ夜ノ夢",
+     "overview": "Invited to a wealthy client's mansion, time-traveling witch Yuko and her companions arrive to find a group of collectors assembled to participate in a mysterious auction. And the mystery only deepens when the collectors go missing one by one. As more guests disappear and strange occurrences abound, Yuko and her friends realize they must solve the mystery before they vanish as well.",
+     "popularity": 2.2868,
+     "poster_path": "/pzIc4K5QS9F7PAjujmDjSokCS4y.jpg",
+     "release_date": "2005-08-19",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.624,
+     "vote_count": 42,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/zddramNr7DYJknnLk7be56Y18Yw.jpg",
+     "genre_ids": [
+      9648,
+      16,
+      14
+     ],
+     "id": 47747,
+     "title": "The Garden of Sinners: Epilogue",
+     "original_language": "ja",
+     "original_title": "劇場版「空の境界」終章",
+     "overview": "March 1999: Mikiya Kokutou meets Shiki Ryougi again at the same place where he met her for the first time four years ago...",
+     "popularity": 3.1329,
+     "poster_path": "/30nQDfkjf3afbYehVIQuKDS1LT5.jpg",
+     "release_date": "2010-12-28",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.5,
+     "vote_count": 61,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/dQmxPgx2ymhGNnF9YjGBeilYEw2.jpg",
+     "genre_ids": [
+      28,
+      16,
+      18,
+      9648,
+      53,
+      14
+     ],
+     "id": 23155,
+     "title": "The Garden of Sinners: Paradox Spiral",
+     "original_language": "ja",
+     "original_title": "劇場版「空の境界」第五章 矛盾螺旋",
+     "overview": "Tomoe Enjou is attacked by bullies from his old school and saved by Shiki Ryougi. He asks her to hide him at her place and admits that he killed someone. Several days later, there are still no broadcasts about the murder as if it didn't happen... and when the victims are found, they're alive and unharmed.",
+     "popularity": 3.2485,
+     "poster_path": "/vScnbrMbDpuwbiRafOcuxHjDKsI.jpg",
+     "release_date": "2008-08-16",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.6,
+     "vote_count": 114,
+     "media_type": "movie"
+    }
+   ],
+   "total_pages": 33,
+   "total_results": 641
+  },
+  "external_ids": {
+   "imdb_id": "tt0156887",
+   "wikidata_id": "Q1205051",
+   "facebook_id": null,
+   "instagram_id": null,
+   "twitter_id": null
+  },
+  "credits": {
+   "cast": [
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 65437,
+     "known_for_department": "Acting",
+     "name": "Junko Iwao",
+     "original_name": "岩男潤子",
+     "popularity": 2.5129,
+     "profile_path": "/bKyMLT1MgDTnXafsq2ur32VMwY5.jpg",
+     "cast_id": 3,
+     "character": "Mima Kirigoe (voice)",
+     "credit_id": "52fe437a9251416c75011fd3",
+     "order": 0
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 65424,
+     "known_for_department": "Acting",
+     "name": "Rica Matsumoto",
+     "original_name": "松本梨香",
+     "popularity": 3.1089,
+     "profile_path": "/8kGjV2Ke6MVaR2UGtO9YpFkvuTu.jpg",
+     "cast_id": 2,
+     "character": "Rumi (voice)",
+     "credit_id": "52fe437a9251416c75011fcf",
+     "order": 1
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 65438,
+     "known_for_department": "Acting",
+     "name": "Shinpachi Tsuji",
+     "original_name": "辻親八",
+     "popularity": 2.1434,
+     "profile_path": "/af5ILJbixauO84bsuLOr8XSU9yd.jpg",
+     "cast_id": 4,
+     "character": "Tadokoro (voice)",
+     "credit_id": "52fe437a9251416c75011fd7",
+     "order": 2
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 1685,
+     "known_for_department": "Acting",
+     "name": "Masaaki Okura",
+     "original_name": "大倉正章",
+     "popularity": 0.7577,
+     "profile_path": "/lQmV0Nzww7i3cmbr2ToqGJ5q6qr.jpg",
+     "cast_id": 5,
+     "character": "Uchida (voice)",
+     "credit_id": "52fe437a9251416c75011fdb",
+     "order": 3
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 84509,
+     "known_for_department": "Acting",
+     "name": "Yosuke Akimoto",
+     "original_name": "秋元羊介",
+     "popularity": 2.7675,
+     "profile_path": "/uzBTKym7osTko49r5odq86nPKT5.jpg",
+     "cast_id": 13,
+     "character": "Tejima (voice)",
+     "credit_id": "52fe437b9251416c75012009",
+     "order": 4
+    }
+   ],
+   "crew": []
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/movie/10494-perfect-blue/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/3jgnuvggqh7duYh5bvKaNoFEP3e.png",
+       "provider_id": 1717,
+       "provider_name": "Acontra Plus",
+       "display_priority": 44
+      },
+      {
+       "logo_path": "/oXlztrJdAdAVaSZDOkhVTZEJAz9.png",
+       "provider_id": 2735,
+       "provider_name": "Animebox Channel Amazon Channel",
+       "display_priority": 92
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      },
+      {
+       "logo_path": "/3jgnuvggqh7duYh5bvKaNoFEP3e.png",
+       "provider_id": 1717,
+       "provider_name": "Acontra Plus",
+       "display_priority": 44
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/movie/10494-perfect-blue/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/iLCmLLMD70OxdD9URgc9pHUpwV.png",
+       "provider_id": 337,
+       "provider_name": "Disney Plus",
+       "display_priority": 6
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 87
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/movie/10494-perfect-blue/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/m7cewZTFp8XPc8srBKeEwdnOQCv.png",
+       "provider_id": 1825,
+       "provider_name": "HBO Max Amazon Channel",
+       "display_priority": 17
+      },
+      {
+       "logo_path": "/726xnvmkuvv7jkz1byAdffROEX4.png",
+       "provider_id": 1899,
+       "provider_name": "HBO Max",
+       "display_priority": 157
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ]
+    }
+   }
+  }
+ }
+}

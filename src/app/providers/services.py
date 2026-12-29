@@ -26,6 +26,9 @@ from app.providers import (
 
 logger = logging.getLogger(__name__)
 
+# Longest Retry-After the request is retried for; longer waits fail fast.
+MAX_RATE_LIMIT_WAIT = 60
+
 
 def get_redis_client():
     """Return a Redis client."""
@@ -72,9 +75,11 @@ session.mount(
     "https://openlibrary.org",
     LimiterAdapter(per_minute=20),
 )
+# Hardcover allows 60 requests per minute but only bursts of 10, so pace the
+# requests evenly instead of allowing a burst of the whole minute's quota
 session.mount(
     "https://api.hardcover.app/v1/graphql",
-    LimiterAdapter(per_minute=50),
+    LimiterAdapter(per_second=1),
 )
 session.mount(
     "https://boardgamegeek.com/xmlapi2",
@@ -177,6 +182,10 @@ def api_request(
 
     Returns:
         Parsed JSON dict or ElementTree for XML
+
+    Raises:
+        requests.exceptions.HTTPError: The provider responded with an error
+        ProviderAPIError: The provider couldn't be reached or didn't respond
     """
     try:
         request_kwargs = {
@@ -206,7 +215,17 @@ def api_request(
 
         # handle rate limiting
         if status_code == requests.codes.too_many_requests:
-            seconds_to_wait = int(error_resp.headers.get("Retry-After", 5))
+            seconds_to_wait = _retry_after_seconds(error_resp)
+            if seconds_to_wait > MAX_RATE_LIMIT_WAIT:
+                # Sleeping here blocks the web worker, so a long quota reset
+                # (e.g. a daily limit) would hang the page until the proxy
+                # times out. Fail now and let the caller report the error.
+                logger.warning(
+                    "Rate limited for %s seconds, longer than %s; not retrying",
+                    seconds_to_wait,
+                    MAX_RATE_LIMIT_WAIT,
+                )
+                raise error from None
             logger.warning("Rate limited, waiting %s seconds", seconds_to_wait)
             time.sleep(seconds_to_wait + 3)
             logger.info("Retrying request")
@@ -221,6 +240,23 @@ def api_request(
             )
 
         raise error from None
+
+    except (
+        requests.exceptions.ConnectionError,
+        requests.exceptions.Timeout,
+    ) as error:
+        # without a response there is nothing for the provider to handle, so
+        # raise the error callers already expect from a failing provider
+        raise ProviderAPIError(provider, error) from error
+
+
+def _retry_after_seconds(response):
+    """Return the Retry-After delay of a 429 response, defaulting to 5 seconds."""
+    try:
+        return max(0, int(response.headers.get("Retry-After", 5)))
+    except (TypeError, ValueError):
+        # Retry-After can also be an HTTP date; fall back to the default.
+        return 5
 
 
 def get_media_metadata(
@@ -273,8 +309,28 @@ def get_media_metadata(
     return metadata_retrievers[media_type]()
 
 
-def search(media_type, query, page, source=None, *, show_adult_titles=True):
+def search(  # noqa: PLR0913
+    media_type,
+    query,
+    page,
+    source=None,
+    *,
+    limit=None,
+    offset=None,
+    user=None,
+    show_adult_titles=True,
+):
     """Search for media based on the query and return the results."""
+    if source == Sources.MANUAL.value:
+        return manual.search(
+            media_type,
+            query,
+            page=page,
+            limit=limit,
+            offset=offset,
+            user=user,
+        )
+
     search_handlers = {
         MediaTypes.MANGA.value: lambda: (
             mangaupdates.search(query, page, show_adult_titles=show_adult_titles)

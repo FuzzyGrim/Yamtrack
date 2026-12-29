@@ -7,21 +7,30 @@ Most media import sources can be used directly by entering your username or impo
 
 ## Trakt
 
+Importing by public username or with OAuth uses the Trakt API, which requires your own Trakt application. Yamtrack no longer includes a default Client ID, as Trakt rejects the one it used to share between all installations.
+
+If you don't want to create an application, you can import the zip file exported from the Trakt website instead, which needs no configuration.
+
 ### Public Profile Import
 
-If you have a public Trakt profile, you can import your media by simply entering your public username.
+If you have a public Trakt profile, you can import your media by entering your public username, after setting up a Client ID:
 
-**Optional Configuration:**
+1. Create a Trakt application at [Trakt API Apps](https://app.trakt.tv/settings/apps) and copy its **Client ID**
+2. Configure the following environment variable:
 
-| Environment Variable | Description                                                                                                             |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `TRAKT_API`          | Your Trakt Client ID. A default value is provided, but you may want to use your own if you encounter rate limit issues. |
+| Environment Variable | Description          |
+| -------------------- | -------------------- |
+| `TRAKT_API`          | Your Trakt Client ID |
+
+If you use Docker, recreate the Yamtrack container to apply the change, then run the import.
+
+Public profile imports do not require OAuth or a client secret.
 
 ### Private Profile Import (OAuth)
 
 For private Trakt profiles, you'll need to set up OAuth authentication:
 
-1. Create a Trakt application at [Trakt API Apps](https://trakt.tv/oauth/applications)
+1. Create a Trakt application at [Trakt API Apps](https://app.trakt.tv/settings/apps)
 2. Set the **Redirect URI** to: `https://your_domain.com/import/trakt/private`
 3. Configure the following environment variables:
 
@@ -92,7 +101,7 @@ The order of rows matters for TV data: import `tv` rows first, then `season` row
 
 | Column Title   | Required? | Example Value                                  | Notes                                                                                                                                                                           |
 | -------------- | --------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| media_id       | No        | 12345                                          | ID of the item on the chosen provider. Must be unique per `(source, media_type)`. Leave blank to let YamTrack fetch the title from the provider automatically with the `title`. |
+| media_id       | No        | 12345                                          | ID of the item on the chosen provider. Must be unique per `(source, media_type)`. Leave blank to let YamTrack find it with the `title`, one of them is required.                |
 | source         | **Yes**   | tmdb                                           | One of: `tmdb`, `mal`, `anilist`, `mangaupdates`, `igdb`, `openlibrary`, `hardcover`, `comicvine`, `manual`.                                                                    |
 | media_type     | **Yes**   | movie                                          | One of: `tv`, `season`, `episode`, `movie`, `anime`, `manga`, `game`, `book`, `comic`. For TV data, rows must be ordered as `tv`, then `season`, then `episode`.                |
 | title          | No        | Inception                                      | Leave blank to let YamTrack fetch the title from the provider automatically with the `media_id`.                                                                                |

@@ -4,15 +4,18 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Add the hide zero rating preference."""
 
     dependencies = [
-        ('users', '0048_add_hide_completed_recommendations'),
+        ("users", "0048_add_hide_completed_recommendations"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='user',
-            name='hide_zero_rating',
-            field=models.BooleanField(default=False, help_text='Hide zero ratings from media cards'),
+            model_name="user",
+            name="hide_zero_rating",
+            field=models.BooleanField(
+                default=False, help_text="Hide zero ratings from media cards"
+            ),
         ),
     ]

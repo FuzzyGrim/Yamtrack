@@ -292,6 +292,16 @@ class StatisticsViewTests(TestCase):
         self.assertContains(response, "In Progress")
         self.assertContains(response, "% Rated")
 
+    def test_statistics_view_impossible_date(self):
+        """A well formed date that doesn't exist should show all the activity."""
+        response = self.client.get(
+            reverse("statistics") + "?start-date=2024-02-30&end-date=2024-03-31",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.context["start_date"])
+        self.assertIsNone(response.context["end_date"])
+
     def test_statistics_view_invalid_date_format(self):
         """Test the statistics view with invalid date format."""
         start_date = "01/01/2023"  # MM/DD/YYYY instead of YYYY-MM-DD

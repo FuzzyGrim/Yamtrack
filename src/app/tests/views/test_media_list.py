@@ -138,6 +138,22 @@ class MediaListViewTests(TestCase):
         self.assertEqual(self.user.movie_sort, "score")
         self.assertEqual(self.user.movie_layout, "table")
 
+    def test_media_list_search_is_escaped_in_alpine_state(self):
+        """Test the search param can't break out of the x-data JS string."""
+        payload = "x', y: alert(document.domain), z: '"
+        response = self.client.get(
+            reverse("medialist", args=[self.user.username, MediaTypes.MOVIE.value]),
+            {"search": payload},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertNotIn(escape(payload), content)
+        self.assertIn(
+            "search: 'x\\u0027, y: alert(document.domain), z: \\u0027'",
+            content,
+        )
+
     def test_media_list_htmx_request(self):
         """Test the media list view with HTMX request."""
         response = self.client.get(
@@ -381,3 +397,23 @@ class MediaListViewTests(TestCase):
         self.assertFalse(self.user.tv_hide_unreleased)
         self.assertFalse(self.user.home_hide_unreleased)
         self.assertFalse(self.user.season_details_hide_unreleased)
+
+    def test_only_the_owner_can_search_notes(self):
+        """Visitors must not find out what the private notes contain."""
+        Movie.objects.filter(item__media_id="278").update(notes="secret diary")
+        self.user.profile_private = False
+        self.user.save()
+        url = reverse("medialist", args=[self.user.username, MediaTypes.MOVIE.value])
+
+        response = self.client.get(url, {"search": "secret"})
+        self.assertEqual(response.context["media_list"].paginator.count, 1)
+
+        self.client.logout()
+        response = self.client.get(url, {"search": "secret"})
+        self.assertEqual(response.context["media_list"].paginator.count, 0)
+
+        self.client.login(**self.external_credentials)
+        response = self.client.get(url, {"search": "secret"})
+        self.assertEqual(response.context["media_list"].paginator.count, 0)
+        response = self.client.get(url, {"search": "Test Movie 1"})
+        self.assertEqual(response.context["media_list"].paginator.count, 1)

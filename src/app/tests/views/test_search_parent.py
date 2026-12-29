@@ -94,6 +94,16 @@ class SearchParentViewTests(TestCase):
         self.assertEqual(response.context["results"][0], self.tv1)
         self.assertEqual(response.context["query"], "Test")
 
+    def test_search_parent_tv_title_is_escaped(self):
+        """Test the title can't break out of the JS string of the onclick."""
+        Item.objects.filter(media_type=MediaTypes.TV.value).update(
+            title="Test';alert(1);//",
+        )
+        response = self.client.get(reverse("search_parent_tv") + "?q=Test")
+
+        self.assertContains(response, r"value = 'Test\u0027\u003Balert(1)\u003B//';")
+        self.assertNotContains(response, "value = 'Test&#x27;")
+
     def test_search_parent_tv_no_results(self):
         """Test search_parent_tv with a query that returns no results."""
         response = self.client.get(reverse("search_parent_tv") + "?q=NonExistent")

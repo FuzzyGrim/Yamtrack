@@ -1,0 +1,46 @@
+name: Provider Tests
+
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.repository == 'FuzzyGrim/Yamtrack'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Dependencies
+        run: uv sync --locked --no-default-groups --group test
+
+      # an empty variable would replace the default key, so only set existing secrets
+      - name: Set environment variables from secrets
+        env:
+          SECRETS_TMDB_API: ${{ secrets.TMDB_API }}
+          SECRETS_MAL_API: ${{ secrets.MAL_API }}
+          SECRETS_IGDB_ID: ${{ secrets.IGDB_ID }}
+          SECRETS_IGDB_SECRET: ${{ secrets.IGDB_SECRET }}
+          SECRETS_HARDCOVER_API: ${{ secrets.HARDCOVER_API }}
+          SECRETS_COMICVINE_API: ${{ secrets.COMICVINE_API }}
+        run: |
+          for name in TMDB_API MAL_API IGDB_ID IGDB_SECRET HARDCOVER_API COMICVINE_API; do
+            secret="SECRETS_$name"
+            if [ -n "${!secret}" ]; then echo "$name=${!secret}" >> "$GITHUB_ENV"; fi
+          done
+
+      - name: Run Tests
+        env:
+          LIVE_PROVIDER_TESTS: "True"
+        run: uv run src/manage.py test app.tests.live

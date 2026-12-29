@@ -1,0 +1,251 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://api.igdb.com/v4/multiquery",
+  "body": "query games \"GameData\" {fields name,cover.image_id,artworks.image_id,url,summary,game_type,first_release_date,total_rating,total_rating_count,genres.name,themes.name,platforms.name,involved_companies.company.name,parent_game.name,parent_game.cover.image_id,remasters.name,remasters.cover.image_id,remakes.name,remakes.cover.image_id,expansions.name,expansions.cover.image_id,standalone_expansions.name,standalone_expansions.cover.image_id,expanded_games.name,expanded_games.cover.image_id,similar_games.name,similar_games.cover.image_id,dlcs.name,dlcs.cover.image_id;where id = 1;};query game_time_to_beats \"TTBData\" {fields hastily,normally,completely;where game_id = 1;};"
+ },
+ "status": 200,
+ "body": [
+  {
+   "name": "GameData",
+   "result": [
+    {
+     "id": 1,
+     "artworks": [
+      {
+       "id": 289369,
+       "image_id": "ar67a1"
+      },
+      {
+       "id": 289370,
+       "image_id": "ar67a2"
+      },
+      {
+       "id": 289371,
+       "image_id": "ar67a3"
+      },
+      {
+       "id": 289372,
+       "image_id": "ar67a4"
+      },
+      {
+       "id": 289373,
+       "image_id": "ar67a5"
+      },
+      {
+       "id": 289374,
+       "image_id": "ar67a6"
+      },
+      {
+       "id": 289375,
+       "image_id": "ar67a7"
+      }
+     ],
+     "cover": {
+      "id": 291911,
+      "image_id": "co698n"
+     },
+     "first_release_date": 953596800,
+     "genres": [
+      {
+       "id": 5,
+       "name": "Shooter"
+      },
+      {
+       "id": 13,
+       "name": "Simulator"
+      },
+      {
+       "id": 31,
+       "name": "Adventure"
+      }
+     ],
+     "involved_companies": [
+      {
+       "id": 2740,
+       "company": {
+        "id": 3,
+        "name": "Looking Glass Studios"
+       }
+      },
+      {
+       "id": 2739,
+       "company": {
+        "id": 4,
+        "name": "Eidos Interactive"
+       }
+      },
+      {
+       "id": 21014,
+       "company": {
+        "id": 26,
+        "name": "Square Enix"
+       }
+      },
+      {
+       "id": 265437,
+       "company": {
+        "id": 27,
+        "name": "Eidos Montréal"
+       }
+      },
+      {
+       "id": 399975,
+       "company": {
+        "id": 37694,
+        "name": "Acer TWP"
+       }
+      },
+      {
+       "id": 399976,
+       "company": {
+        "id": 51895,
+        "name": "SAT.1 New Business Development"
+       }
+      },
+      {
+       "id": 399977,
+       "company": {
+        "id": 5176,
+        "name": "Sold Out Sales & Marketing"
+       }
+      },
+      {
+       "id": 399978,
+       "company": {
+        "id": 489,
+        "name": "Mindscape"
+       }
+      },
+      {
+       "id": 399979,
+       "company": {
+        "id": 2129,
+        "name": "Noviy Disk"
+       }
+      }
+     ],
+     "name": "Thief II: The Metal Age",
+     "platforms": [
+      {
+       "id": 6,
+       "name": "PC (Microsoft Windows)"
+      }
+     ],
+     "similar_games": [
+      {
+       "id": 2,
+       "cover": {
+        "id": 96746,
+        "image_id": "co22ne"
+       },
+       "name": "Thief: The Dark Project"
+      },
+      {
+       "id": 3,
+       "cover": {
+        "id": 129190,
+        "image_id": "co2rom"
+       },
+       "name": "Thief: Deadly Shadows"
+      },
+      {
+       "id": 4,
+       "cover": {
+        "id": 96744,
+        "image_id": "co22nc"
+       },
+       "name": "Thief"
+      },
+      {
+       "id": 9376,
+       "cover": {
+        "id": 171435,
+        "image_id": "co3oa3"
+       },
+       "name": "Death to Spies"
+      },
+      {
+       "id": 12908,
+       "cover": {
+        "id": 276757,
+        "image_id": "co5xjp"
+       },
+       "name": "Ultima Underworld: The Stygian Abyss"
+      },
+      {
+       "id": 1321,
+       "cover": {
+        "id": 418589,
+        "image_id": "co8yzh"
+       },
+       "name": "Turok: Dinosaur Hunter"
+      },
+      {
+       "id": 471,
+       "cover": {
+        "id": 125246,
+        "image_id": "co2on2"
+       },
+       "name": "Crysis 2"
+      },
+      {
+       "id": 2207,
+       "cover": {
+        "id": 79055,
+        "image_id": "co1ozz"
+       },
+       "name": "Shadow of the Colossus"
+      },
+      {
+       "id": 9377,
+       "cover": {
+        "id": 125641,
+        "image_id": "co2oy1"
+       },
+       "name": "Death to Spies: Moment of Truth"
+      },
+      {
+       "id": 15863,
+       "cover": {
+        "id": 96560,
+        "image_id": "co22i8"
+       },
+       "name": "Crimson Skies"
+      }
+     ],
+     "summary": "The ultimate thief is back! Tread softly as you make your way through 15 new complex, non-linear levels full of loot to steal and guards to outsmart. Improved enemy AI, new gadgets and a riveting story will draw you into the world of Thief II: The Metal Age, a place of powerful new technologies, fanatical religions and corruption.",
+     "themes": [
+      {
+       "id": 1,
+       "name": "Action"
+      },
+      {
+       "id": 17,
+       "name": "Fantasy"
+      },
+      {
+       "id": 23,
+       "name": "Stealth"
+      }
+     ],
+     "total_rating": 87.96857807306979,
+     "total_rating_count": 161,
+     "url": "https://www.igdb.com/games/thief-ii-the-metal-age",
+     "game_type": 0
+    }
+   ]
+  },
+  {
+   "name": "TTBData",
+   "result": [
+    {
+     "id": 311,
+     "hastily": 100800,
+     "normally": 115485,
+     "completely": 180000
+    }
+   ]
+  }
+ ]
+}
