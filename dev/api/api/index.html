@@ -1078,7 +1078,7 @@
 <h3 id="getting-your-token">Getting your token<a class="headerlink" href="#getting-your-token" title="Permanent link">&para;</a></h3>
 <p>You can get your token using the web interface. Go to the <code>Integrations</code> section of the <code>Settings</code> page.</p>
 <h3 id="authentication-errors">Authentication errors<a class="headerlink" href="#authentication-errors" title="Permanent link">&para;</a></h3>
-<p>Requests with a missing or invalid token return a <code>401 Unauthorized</code> response, while <code>403 Forbidden</code> is returned when the authenticated user can't access a resource (e.g. another user's list).</p>
+<p>Requests with a missing or invalid token return a <code>401 Unauthorized</code> response, while <code>403 Forbidden</code> is returned when the authenticated user can't access a resource (e.g. another user's list). Private profiles return <code>404 Not Found</code> on the <code>/users/{username}/</code> endpoints, as if the user didn't exist, except to their owner.</p>
 <h2 id="endpoints">Endpoints<a class="headerlink" href="#endpoints" title="Permanent link">&para;</a></h2>
 <p>You can check the available endpoints with examples using the integrated Swagger documentation at <code>/api/v1/docs/</code>, or at <a href="../endpoints/">Endpoints</a>.</p>
 <h2 id="data-formats">Data formats<a class="headerlink" href="#data-formats" title="Permanent link">&para;</a></h2>
