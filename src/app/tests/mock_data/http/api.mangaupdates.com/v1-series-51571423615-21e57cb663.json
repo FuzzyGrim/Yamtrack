@@ -1,0 +1,1163 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/51571423615",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 51571423615,
+  "title": "Basara",
+  "url": "https://www.mangaupdates.com/series/nowal4v/basara",
+  "associated": [
+   {
+    "title": "Legend of Basara"
+   },
+   {
+    "title": "Басара"
+   },
+   {
+    "title": "बसारा"
+   },
+   {
+    "title": "บาซาร่า ศัตรูที่รัก"
+   },
+   {
+    "title": "バサラ"
+   },
+   {
+    "title": "바사라"
+   }
+  ],
+  "description": "From Viz:  \nA post-apocalyptic fantasy adventure series. The story of how a young girl becomes \"the child of destiny\" and finds the strength to free her people and seek revenge for the death of her brother.\n\n**Original Manga:** [E-comi](https://e-comi.shogakukan.co.jp/books/091336210000d0000000), [Flower Comics](https://flowercomics.jp/title/2012), [Manga One](https://manga-one.com/manga/1119/chapter/329598), [Shogakukan Comic](https://shogakukan-comic.jp/book?isbn=9784091914316) | [Mechacomic](https://mechacomic.jp/books/45676), [Piccoma](https://piccoma.com/web/product/8485?etype=episode) \n \n**Official English Translation:** [VIZ](https://www.viz.com/manga-books/manga/basara-volume-1-0/product/41/), [Read for FREE on VIZ Manga Chapters](https://www.viz.com/vizmanga/chapters/basara)\n\n##### Notes: Was also published in [French](https://www.kana.fr/series/basara-star-edition/) and in Korean ([Kakao Page](https://page.kakao.com/content/46355613/), [Naver Series](https://series.naver.com/comic/detail.series?productNo=2664223)),\n",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i473086.png",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i473086.png"
+   },
+   "height": 400,
+   "width": 254
+  },
+  "type": "Manga",
+  "year": "1990",
+  "bayesian_rating": 8.75,
+  "rating_votes": 1458,
+  "genres": [
+   {
+    "genre": "Action"
+   },
+   {
+    "genre": "Adventure"
+   },
+   {
+    "genre": "Comedy"
+   },
+   {
+    "genre": "Drama"
+   },
+   {
+    "genre": "Fantasy"
+   },
+   {
+    "genre": "Gender Bender"
+   },
+   {
+    "genre": "Mature"
+   },
+   {
+    "genre": "Romance"
+   },
+   {
+    "genre": "Shoujo"
+   }
+  ],
+  "categories": [
+   {
+    "series_id": 51571423615,
+    "category": "Abandoned Child/ren",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Abuse of Power",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Abusive Authority Figure/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Abusive Family Member/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Abusive Father",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Adapted to Anime",
+    "votes": 27,
+    "votes_plus": 27,
+    "votes_minus": 0,
+    "added_by": 58728736370
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Amputee/s",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Animal Companion/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 56742262438
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Attempted Murder",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Award-Winning Work",
+    "votes": 67,
+    "votes_plus": 67,
+    "votes_minus": 0,
+    "added_by": 49675064980
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Badass Female Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Badass Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Brother/s",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 23107610630
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Capable Female Lead",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 5726170822
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Changed by Love",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 23107610630
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Character Death/s",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 23902116520
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Character Growth",
+    "votes": 18,
+    "votes_plus": 18,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Child/ren Born From Incest",
+    "votes": 11,
+    "votes_plus": 13,
+    "votes_minus": 2,
+    "added_by": 22943269419
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Child/ren Born From Rape",
+    "votes": 11,
+    "votes_plus": 13,
+    "votes_minus": 2,
+    "added_by": 22943269419
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Classic Manga",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Commoner Female Lead",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Commoner Protagonist",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Commoner/s",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Condescending Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Conspiracy/ies",
+    "votes": 14,
+    "votes_plus": 14,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Corruption",
+    "votes": 14,
+    "votes_plus": 14,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Crippled Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Cross-dressing",
+    "votes": 17,
+    "votes_plus": 17,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Cross-dressing Female Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Cross-dressing Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Cruelty",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 56742262438
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Dead Family Member/s",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 48464500129
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Dead Sibling/s",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Death",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 56742262438
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Death of Loved One/s",
+    "votes": 19,
+    "votes_plus": 19,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Desert",
+    "votes": 35,
+    "votes_plus": 35,
+    "votes_minus": 0,
+    "added_by": 49417427873
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Destiny",
+    "votes": 16,
+    "votes_plus": 16,
+    "votes_minus": 0,
+    "added_by": 23107610630
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Disabled Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Dysfunctional Family/ies",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Dystopia",
+    "votes": 59,
+    "votes_plus": 64,
+    "votes_minus": 5,
+    "added_by": 0
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Emperor/s",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Enemies Become Lovers",
+    "votes": 71,
+    "votes_plus": 71,
+    "votes_minus": 0,
+    "added_by": 48365546166
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Epic",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Eyepatch",
+    "votes": 35,
+    "votes_plus": 40,
+    "votes_minus": 5,
+    "added_by": 62831995376
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Fated Lovers",
+    "votes": 32,
+    "votes_plus": 32,
+    "votes_minus": 0,
+    "added_by": 49417427873
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Female Author",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 1770072780
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Female Disguised as Male",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 53630852854
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Female Fighter/s",
+    "votes": 92,
+    "votes_plus": 93,
+    "votes_minus": 1,
+    "added_by": 1605455719
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Feminism",
+    "votes": 2,
+    "votes_plus": 1,
+    "votes_minus": 1,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Hiding Real Identity",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Hiding True Gender",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Huge Cast of Characters",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Impersonating Someone",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Independent Female Lead",
+    "votes": 16,
+    "votes_plus": 18,
+    "votes_minus": 2,
+    "added_by": 3063782589
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Influential Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Injury/ies",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 56742262438
+   },
+   {
+    "series_id": 51571423615,
+    "category": "LGBT Scenes",
+    "votes": 11,
+    "votes_plus": 10,
+    "votes_minus": 1,
+    "added_by": 23107610630
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Loyalty",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Murderer/s",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 56742262438
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Old-Style Drawings",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Overcoming Adversity",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Owl",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 48464500129
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Parental Abandonment",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Past Plays a Big Role",
+    "votes": 10,
+    "votes_plus": 10,
+    "votes_minus": 0,
+    "added_by": 23107610630
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Personality Change/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Plot Twist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Political Intrigue",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Politician/s",
+    "votes": 32,
+    "votes_plus": 32,
+    "votes_minus": 0,
+    "added_by": 49417427873
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Politics Involving Royalty",
+    "votes": 33,
+    "votes_plus": 33,
+    "votes_minus": 0,
+    "added_by": 49417427873
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Post-Apocalyptic",
+    "votes": 77,
+    "votes_plus": 79,
+    "votes_minus": 2,
+    "added_by": 0
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Power Dynamics",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Power Struggle",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Prince/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Prophecy/ies",
+    "votes": 40,
+    "votes_plus": 40,
+    "votes_minus": 0,
+    "added_by": 49417427873
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Rape",
+    "votes": 14,
+    "votes_plus": 15,
+    "votes_minus": 1,
+    "added_by": 22943269419
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Revenge",
+    "votes": 91,
+    "votes_plus": 92,
+    "votes_minus": 1,
+    "added_by": 73574673506
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Revolution",
+    "votes": 36,
+    "votes_plus": 36,
+    "votes_minus": 0,
+    "added_by": 40106278895
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Royalty",
+    "votes": 52,
+    "votes_plus": 54,
+    "votes_minus": 2,
+    "added_by": 48365546166
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Ruthless Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Ruthless Male Lead",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Sacrifice/s",
+    "votes": 8,
+    "votes_plus": 10,
+    "votes_minus": 2,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Secret Identity",
+    "votes": 116,
+    "votes_plus": 116,
+    "votes_minus": 0,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Sexual Harassment Played for Comedy",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 56742262438
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Sickly Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Slavery",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Smart Couple",
+    "votes": 40,
+    "votes_plus": 41,
+    "votes_minus": 1,
+    "added_by": 50478727920
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Smart Female Lead",
+    "votes": 65,
+    "votes_plus": 67,
+    "votes_minus": 2,
+    "added_by": 50478727920
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Star-Crossed Lovers",
+    "votes": 25,
+    "votes_plus": 25,
+    "votes_minus": 0,
+    "added_by": 3640761774
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Stolen First Kiss",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 56742262438
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Stolen Kiss",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 56742262438
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Strong Female Lead",
+    "votes": 104,
+    "votes_plus": 105,
+    "votes_minus": 1,
+    "added_by": 0
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Strong Male Lead",
+    "votes": 33,
+    "votes_plus": 33,
+    "votes_minus": 0,
+    "added_by": 49417427873
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Suicide/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 47838317743
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Swordsman/men",
+    "votes": 28,
+    "votes_plus": 28,
+    "votes_minus": 0,
+    "added_by": 49417427873
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Swordswoman/women",
+    "votes": 26,
+    "votes_plus": 26,
+    "votes_minus": 0,
+    "added_by": 57727895487
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Taking the Place of a Sibling",
+    "votes": 8,
+    "votes_plus": 8,
+    "votes_minus": 0,
+    "added_by": 16387257639
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Time Skip",
+    "votes": 7,
+    "votes_plus": 8,
+    "votes_minus": 1,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Torture",
+    "votes": 12,
+    "votes_plus": 12,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Tragic Past",
+    "votes": 32,
+    "votes_plus": 32,
+    "votes_minus": 0,
+    "added_by": 49417427873
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Tragic Protagonist",
+    "votes": 22,
+    "votes_plus": 23,
+    "votes_minus": 1,
+    "added_by": 49417427873
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Trust",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 68575879671
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Twin/s",
+    "votes": 69,
+    "votes_plus": 77,
+    "votes_minus": 8,
+    "added_by": 0
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Tyrant/s",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Village/s",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Villager/s",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "War/s",
+    "votes": 100,
+    "votes_plus": 101,
+    "votes_minus": 1,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Warlord/s",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 51571423615,
+    "category": "Weapon/s",
+    "votes": 30,
+    "votes_plus": 34,
+    "votes_minus": 4,
+    "added_by": 12623664443
+   }
+  ],
+  "latest_chapter": 78,
+  "forum_id": 51604245081,
+  "status": "27 Volumes (Complete)  \n16 Bunkoban Volumes (Complete)",
+  "licensed": true,
+  "completed": true,
+  "anime": {
+   "start": "Vol 1, Chap 1",
+   "end": "Vol 5, Chap 19"
+  },
+  "related_series": [],
+  "authors": [
+   {
+    "name": "TAMURA Yumi",
+    "author_id": 36240740476,
+    "url": "https://www.mangaupdates.com/author/gncsubg/tamura-yumi",
+    "type": "Author"
+   },
+   {
+    "name": "TAMURA Yumi",
+    "author_id": 36240740476,
+    "url": "https://www.mangaupdates.com/author/gncsubg/tamura-yumi",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388,
+    "url": "https://www.mangaupdates.com/publisher/rmcy4fo/shogakukan",
+    "type": "Original",
+    "notes": ""
+   },
+   {
+    "publisher_name": "Viz",
+    "publisher_id": 19696828225,
+    "url": "https://www.mangaupdates.com/publisher/91qzdxd/viz",
+    "type": "English",
+    "notes": "27 Vols - Complete"
+   }
+  ],
+  "publications": [
+   {
+    "publication_name": "Betsucomi",
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388
+   }
+  ],
+  "recommendations": [
+   {
+    "series_name": "Sora wa Akai Kawa no Hotori",
+    "series_url": "https://www.mangaupdates.com/series/x83vuqw/sora-wa-akai-kawa-no-hotori",
+    "series_id": 72324071528,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i453052.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i453052.jpg"
+     },
+     "height": 250,
+     "width": 158
+    },
+    "weight": 220
+   },
+   {
+    "series_name": "Kanata Kara",
+    "series_url": "https://www.mangaupdates.com/series/az5r0us/kanata-kara",
+    "series_id": 23893798420,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i206902.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i206902.jpg"
+     },
+     "height": 250,
+     "width": 159
+    },
+    "weight": 180
+   },
+   {
+    "series_name": "Tokyo Crazy Paradise",
+    "series_url": "https://www.mangaupdates.com/series/8mok9uc/tokyo-crazy-paradise",
+    "series_id": 18785771220,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i455150.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i455150.jpg"
+     },
+     "height": 250,
+     "width": 154
+    },
+    "weight": 176
+   },
+   {
+    "series_name": "Superior",
+    "series_url": "https://www.mangaupdates.com/series/3osnbgt/superior",
+    "series_id": 8029652429,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i248396.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i248396.jpg"
+     },
+     "height": 250,
+     "width": 159
+    },
+    "weight": 160
+   },
+   {
+    "series_name": "Saver",
+    "series_url": "https://www.mangaupdates.com/series/pxu08q9/saver",
+    "series_id": 56465342001,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i231382.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i231382.jpg"
+     },
+     "height": 231,
+     "width": 160
+    },
+    "weight": 155
+   }
+  ],
+  "category_recommendations": [
+   {
+    "series_name": "Inma Tsuihou: Hentai Gift o Sazukatta Sei de Outo o Owareru mo, Onnanoko to \"Nakayoku\" Suru dake de Chouzetsu Level Up (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/zt1oyci/inma-tsuihou-hentai-gift-o-sazukatta-sei-de-outo-o-owareru-mo-onnanoko-to-nakayoku-suru-dake-de-chouzetsu-level-up-novel",
+    "series_id": 77943744738,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i541612.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i541612.jpg"
+     },
+     "height": 400,
+     "width": 280
+    },
+    "weight": 24515
+   },
+   {
+    "series_name": "Chang Ge Xing",
+    "series_url": "https://www.mangaupdates.com/series/tkrf8sc/chang-ge-xing",
+    "series_id": 64382072124,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i348208.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i348208.png"
+     },
+     "height": 235,
+     "width": 160
+    },
+    "weight": 23695
+   },
+   {
+    "series_name": "Monstress",
+    "series_url": "https://www.mangaupdates.com/series/v166ohf/monstress",
+    "series_id": 67551107955,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i422526.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i422526.jpg"
+     },
+     "height": 246,
+     "width": 160
+    },
+    "weight": 22688
+   },
+   {
+    "series_name": "Gu Fang Bu Zi Shang (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/plcaeq2/gu-fang-bu-zi-shang-novel",
+    "series_id": 55709989130,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i138988.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i138988.jpg"
+     },
+     "height": 250,
+     "width": 156
+    },
+    "weight": 21379
+   },
+   {
+    "series_name": "Saver",
+    "series_url": "https://www.mangaupdates.com/series/pxu08q9/saver",
+    "series_id": 56465342001,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i231382.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i231382.jpg"
+     },
+     "height": 231,
+     "width": 160
+    },
+    "weight": 20609
+   }
+  ],
+  "rank": {
+   "position": {
+    "week": 333,
+    "month": 498,
+    "three_months": 424,
+    "six_months": 320,
+    "year": 373
+   },
+   "old_position": {
+    "week": 445,
+    "month": 411,
+    "three_months": 349,
+    "six_months": 394,
+    "year": 215
+   },
+   "lists": {
+    "reading": 1367,
+    "wish": 2134,
+    "complete": 2751,
+    "unfinished": 200,
+    "custom": 859
+   }
+  },
+  "last_updated": {
+   "timestamp": 1794475447,
+   "as_rfc3339": "2026-11-12T01:24:07-08:00",
+   "as_string": "November 12th, 2026 1:24am PST"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}

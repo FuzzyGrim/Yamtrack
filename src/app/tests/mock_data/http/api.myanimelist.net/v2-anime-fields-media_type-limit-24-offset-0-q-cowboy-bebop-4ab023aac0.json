@@ -1,0 +1,57 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.myanimelist.net/v2/anime?fields=media_type&limit=24&offset=0&q=Cowboy+Bebop",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "data": [
+   {
+    "node": {
+     "id": 5,
+     "title": "Cowboy Bebop: Tengoku no Tobira",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1439/93480.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1439/93480l.jpg"
+     },
+     "media_type": "movie"
+    }
+   },
+   {
+    "node": {
+     "id": 1,
+     "title": "Cowboy Bebop",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/4/19644.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/4/19644l.jpg"
+     },
+     "media_type": "tv"
+    }
+   },
+   {
+    "node": {
+     "id": 17205,
+     "title": "Cowboy Bebop: Ein no Natsuyasumi",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1565/127387.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1565/127387l.jpg"
+     },
+     "media_type": "special"
+    }
+   },
+   {
+    "node": {
+     "id": 4037,
+     "title": "Cowboy Bebop: Yose Atsume Blues",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/10/54341.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/10/54341l.jpg"
+     },
+     "media_type": "tv_special"
+    }
+   }
+  ],
+  "paging": {}
+ }
+}

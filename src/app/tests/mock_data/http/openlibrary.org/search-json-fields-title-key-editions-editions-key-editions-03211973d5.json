@@ -1,0 +1,397 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://openlibrary.org/search.json?fields=title%2Ckey%2Ceditions%2Ceditions.key%2Ceditions.cover_i%2Ceditions.title&limit=24&page=1&q=The+Name+of+the+Wind",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "numFound": 360,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 360,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "The Name of the Wind",
+  "offset": null,
+  "docs": [
+   {
+    "key": "/works/OL8479867W",
+    "title": "The Name of the Wind",
+    "editions": {
+     "numFound": 78,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL35447857M",
+       "title": "The Name of the Wind",
+       "cover_i": 12391248
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL24343635W",
+    "title": "Kingkiller Chronicle Patrick Rothfuss Collection 3 Books Set",
+    "editions": {
+     "numFound": 3,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL57775972M",
+       "title": "3 Book Set of the Kingkiller Chronicle Series (the Name of the Wind, Wise Man's Fear and the Slow Regard of Silent Things)"
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL59861W",
+    "title": "The Wind's Twelve Quarters",
+    "editions": {
+     "numFound": 33,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL18708805M",
+       "title": "The Wind's Twelve Quarters",
+       "cover_i": 6599490
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL47257032W",
+    "title": "Tuulen nimi",
+    "editions": {
+     "numFound": 2,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL64259983M",
+       "title": "Tuulen nimi"
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL21868175W",
+    "title": "Study Guide -- The Other Wes Moore by Wes Moore",
+    "editions": {
+     "numFound": 455,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL38169515M",
+       "title": "Study Guide"
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL12210420W",
+    "title": "Bill",
+    "editions": {
+     "numFound": 720,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL19490316M",
+       "title": "Bill",
+       "cover_i": 13411219
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL17067388W",
+    "title": "A Slow Regard of Silent Things",
+    "editions": {
+     "numFound": 24,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL27054237M",
+       "title": "The Slow Regard of Silent Things",
+       "cover_i": 12065930
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL7302647W",
+    "title": "The Complete Book of Magic and Witchcraft",
+    "editions": {
+     "numFound": 13,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL24951124M",
+       "title": "The complete book of magic and witchcraft",
+       "cover_i": 6978788
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL5730419W",
+    "title": "The Winds of the World",
+    "editions": {
+     "numFound": 18,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL24138150M",
+       "title": "The winds of the world",
+       "cover_i": 8307303
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL40680174W",
+    "title": "Collection of Critical Essays : (the Name of the Wind, True Detective, the Silmarillion, the New York Trilogy)",
+    "editions": {
+     "numFound": 1,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL55299455M",
+       "title": "Collection of Critical Essays : (the Name of the Wind, True Detective, the Silmarillion, the New York Trilogy)"
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL766052W",
+    "title": "The complete poetical works",
+    "editions": {
+     "numFound": 293,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL6922199M",
+       "title": "The poetical works of Robert Burns.",
+       "cover_i": 9725645
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL8090838W",
+    "title": "The Conspirators Hierarchy",
+    "editions": {
+     "numFound": 6,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL24300734M",
+       "title": "CONSPIRATORS' HIERARCHY",
+       "cover_i": 6426475
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL14931589W",
+    "title": "The Collected Stories of Arthur C. Clarke",
+    "editions": {
+     "numFound": 17,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL24611915M",
+       "title": "The Nine Billion Names of God and Other Stories: The Collected Stories of Arthur C. Clarke, 1951-1956",
+       "cover_i": 6707303
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL9258016W",
+    "title": "On the Edge of the Dark Sea of Darkness",
+    "editions": {
+     "numFound": 10,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL28033065M",
+       "title": "On the Edge of the Dark Sea of Darkness",
+       "cover_i": 12715926
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL8193387W",
+    "title": "Hard Times",
+    "editions": {
+     "numFound": 1028,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL37044810M",
+       "title": "Hard Times",
+       "cover_i": 12622147
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL21129770W",
+    "title": "My Name on the Wind",
+    "editions": {
+     "numFound": 4,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL28602085M",
+       "title": "My Name on the Wind",
+       "cover_i": 13974891
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL3360211W",
+    "title": "The Worst Journey in the World",
+    "editions": {
+     "numFound": 67,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL37044483M",
+       "title": "The Worst Journey in the World",
+       "cover_i": 12621722
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL121233W",
+    "title": "Mother West Wind \"how\" stories",
+    "editions": {
+     "numFound": 21,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL7034592M",
+       "title": "Mother West Wind \"How\" Stories",
+       "cover_i": 14548866
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL1454033W",
+    "title": "My name on the wind",
+    "editions": {
+     "numFound": 1,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL2050002M",
+       "title": "My name on the wind",
+       "cover_i": 8782377
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL2502333W",
+    "title": "Connemara",
+    "editions": {
+     "numFound": 13,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL16278195M",
+       "title": "Connemara"
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL15687665W",
+    "title": "An Irish wind",
+    "editions": {
+     "numFound": 2,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL24615551M",
+       "title": "An Irish wind",
+       "cover_i": 7059444
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL16538128W",
+    "title": "Antología de la literatura fantástica",
+    "editions": {
+     "numFound": 16,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL2060683M",
+       "title": "The Book of Fantasy",
+       "cover_i": 10832258
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL44112704W",
+    "title": "Study Guide The Personal Librarian by Marie Benedict and Victoria Christopher Murray",
+    "editions": {
+     "numFound": 283,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL60931716M",
+       "title": "Study Guide"
+      }
+     ]
+    }
+   },
+   {
+    "key": "/works/OL17094884W",
+    "title": "Console Wars",
+    "editions": {
+     "numFound": 5,
+     "start": 0,
+     "numFoundExact": true,
+     "docs": [
+      {
+       "key": "/books/OL25665197M",
+       "title": "Console Wars",
+       "cover_i": 7336883
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

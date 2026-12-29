@@ -4,21 +4,40 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Update the home sort choices and restrict them to the valid ones."""
 
     dependencies = [
-        ('app', '0052_alter_item_title'),
-        ('auth', '0012_alter_user_first_name_max_length'),
-        ('users', '0037_remove_user_home_sort_valid_alter_user_home_sort'),
+        ("app", "0052_alter_item_title"),
+        ("auth", "0012_alter_user_first_name_max_length"),
+        ("users", "0037_remove_user_home_sort_valid_alter_user_home_sort"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='user',
-            name='home_sort',
-            field=models.CharField(choices=[('upcoming', 'Upcoming'), ('recent', 'Recent'), ('completion', 'Completion'), ('episodes_left', 'Episodes Left'), ('title', 'Title')], default='upcoming', max_length=20),
+            model_name="user",
+            name="home_sort",
+            field=models.CharField(
+                choices=[
+                    ("upcoming", "Upcoming"),
+                    ("recent", "Recent"),
+                    ("completion", "Completion"),
+                    ("episodes_left", "Episodes Left"),
+                    ("title", "Title"),
+                ],
+                default="upcoming",
+                max_length=20,
+            ),
         ),
         migrations.AddConstraint(
-            model_name='user',
-            constraint=models.CheckConstraint(condition=models.Q(('home_sort__in', ['upcoming', 'recent', 'completion', 'episodes_left', 'title'])), name='home_sort_valid'),
+            model_name="user",
+            constraint=models.CheckConstraint(
+                condition=models.Q(
+                    (
+                        "home_sort__in",
+                        ["upcoming", "recent", "completion", "episodes_left", "title"],
+                    )
+                ),
+                name="home_sort_valid",
+            ),
         ),
     ]

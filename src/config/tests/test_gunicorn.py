@@ -1,10 +1,14 @@
 import sys
-from unittest import mock
+from unittest import mock, skipIf
 
 from django.test import SimpleTestCase
-from gunicorn.app.wsgiapp import run
+
+# gunicorn is not available on Windows
+if sys.platform != "win32":
+    from gunicorn.app.wsgiapp import WSGIApplication, run
 
 
+@skipIf(sys.platform == "win32", "gunicorn is not fully supported on Windows")
 class GunicornConfigTests(SimpleTestCase):
     """Test Gunicorn configuration."""
 
@@ -24,3 +28,12 @@ class GunicornConfigTests(SimpleTestCase):
 
         exit_code = cm.exception.args[0]
         self.assertEqual(exit_code, 0)
+
+    def test_no_access_log(self):
+        """Test that gunicorn leaves the access log to nginx."""
+        argv = ["gunicorn", "--config", "python:config.gunicorn", "config.wsgi"]
+
+        with mock.patch.object(sys, "argv", argv):
+            app = WSGIApplication()
+
+        self.assertIsNone(app.cfg.accesslog)

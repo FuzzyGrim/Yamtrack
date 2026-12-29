@@ -1,0 +1,28 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://api.hardcover.app/v1/graphql",
+  "body": "{\"query\": \"\\n        query SearchBooks($query: String!, $per_page: Int!, $page: Int!) {\\n          search(\\n            query: $query,\\n            query_type: \\\"Book\\\",\\n            per_page: $per_page,\\n            page: $page,\\n          ) {\\n            results\\n          }\\n        }\\n        \", \"variables\": {\"page\": 1, \"per_page\": 24, \"query\": \"1984 George Orwell\"}}"
+ },
+ "status": 200,
+ "body": {
+  "data": {
+   "search": {
+    "results": {
+     "found": 1,
+     "hits": [
+      {
+       "document": {
+        "id": "1",
+        "title": "1984",
+        "image": {
+         "url": "https://assets.hardcover.app/edition/1/cover.jpg"
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

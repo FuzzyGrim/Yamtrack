@@ -1,0 +1,365 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://api.igdb.com/v4/multiquery",
+  "body": "query games \"GameData\" {fields name,cover.image_id,artworks.image_id,url,summary,game_type,first_release_date,total_rating,total_rating_count,genres.name,themes.name,platforms.name,involved_companies.company.name,parent_game.name,parent_game.cover.image_id,remasters.name,remasters.cover.image_id,remakes.name,remakes.cover.image_id,expansions.name,expansions.cover.image_id,standalone_expansions.name,standalone_expansions.cover.image_id,expanded_games.name,expanded_games.cover.image_id,similar_games.name,similar_games.cover.image_id,dlcs.name,dlcs.cover.image_id;where id = 1942;};query game_time_to_beats \"TTBData\" {fields hastily,normally,completely;where game_id = 1942;};"
+ },
+ "status": 200,
+ "body": [
+  {
+   "name": "GameData",
+   "result": [
+    {
+     "id": 1942,
+     "artworks": [
+      {
+       "id": 303975,
+       "image_id": "ar6ijr"
+      },
+      {
+       "id": 168458,
+       "image_id": "ar3lze"
+      },
+      {
+       "id": 168459,
+       "image_id": "ar3lzf"
+      },
+      {
+       "id": 168463,
+       "image_id": "ar3lzj"
+      },
+      {
+       "id": 168460,
+       "image_id": "ar3lzg"
+      },
+      {
+       "id": 168465,
+       "image_id": "ar3lzl"
+      },
+      {
+       "id": 168461,
+       "image_id": "ar3lzh"
+      },
+      {
+       "id": 168464,
+       "image_id": "ar3lzk"
+      },
+      {
+       "id": 168457,
+       "image_id": "ar3lzd"
+      },
+      {
+       "id": 168455,
+       "image_id": "ar3lzb"
+      },
+      {
+       "id": 168466,
+       "image_id": "ar3lzm"
+      },
+      {
+       "id": 168456,
+       "image_id": "ar3lzc"
+      },
+      {
+       "id": 335374,
+       "image_id": "ar76ry"
+      },
+      {
+       "id": 168467,
+       "image_id": "ar3lzn"
+      },
+      {
+       "id": 168462,
+       "image_id": "ar3lzi"
+      },
+      {
+       "id": 168533,
+       "image_id": "ar3m1h"
+      },
+      {
+       "id": 168532,
+       "image_id": "ar3m1g"
+      }
+     ],
+     "cover": {
+      "id": 480513,
+      "image_id": "coaarl"
+     },
+     "dlcs": [
+      {
+       "id": 226413,
+       "cover": {
+        "id": 653264,
+        "image_id": "coe028"
+       },
+       "name": "The Witcher 3: Wild Hunt - New Quest: Scavenger Hunt: Wolf School Gear"
+      },
+      {
+       "id": 157580,
+       "cover": {
+        "id": 262953,
+        "image_id": "co5mw9"
+       },
+       "name": "The Witcher 3: Wild Hunt - New Quest 'Contract: Skellige's Most Wanted'"
+      },
+      {
+       "id": 170449,
+       "cover": {
+        "id": 265414,
+        "image_id": "co5osm"
+       },
+       "name": "The Witcher 3: Wild Hunt - New Quest 'Where the Cat and Wolf Play...'"
+      },
+      {
+       "id": 170450,
+       "cover": {
+        "id": 262954,
+        "image_id": "co5mwa"
+       },
+       "name": "The Witcher 3: Wild Hunt - New Quest 'Fool's Gold'"
+      },
+      {
+       "id": 170451,
+       "cover": {
+        "id": 262955,
+        "image_id": "co5mwb"
+       },
+       "name": "The Witcher 3: Wild Hunt - New Quest 'Contract: Missing Miners'"
+      }
+     ],
+     "expansions": [
+      {
+       "id": 13166,
+       "cover": {
+        "id": 121128,
+        "image_id": "co2lgo"
+       },
+       "name": "The Witcher 3: Wild Hunt - Blood and Wine"
+      },
+      {
+       "id": 12503,
+       "cover": {
+        "id": 84518,
+        "image_id": "co1t7q"
+       },
+       "name": "The Witcher 3: Wild Hunt - Hearts of Stone"
+      },
+      {
+       "id": 403150,
+       "cover": {
+        "id": 565688,
+        "image_id": "coc4hk"
+       },
+       "name": "The Witcher 3: Wild Hunt - Songs of the Past"
+      }
+     ],
+     "first_release_date": 1431993600,
+     "genres": [
+      {
+       "id": 12,
+       "name": "Role-playing (RPG)"
+      },
+      {
+       "id": 31,
+       "name": "Adventure"
+      }
+     ],
+     "involved_companies": [
+      {
+       "id": 17436,
+       "company": {
+        "id": 50,
+        "name": "WB Games"
+       }
+      },
+      {
+       "id": 17769,
+       "company": {
+        "id": 3119,
+        "name": "cdp.pl"
+       }
+      },
+      {
+       "id": 17771,
+       "company": {
+        "id": 1217,
+        "name": "Spike Chunsoft"
+       }
+      },
+      {
+       "id": 17768,
+       "company": {
+        "id": 248,
+        "name": "Bandai Namco Entertainment"
+       }
+      },
+      {
+       "id": 64293,
+       "company": {
+        "id": 5696,
+        "name": "D3T Limited"
+       }
+      },
+      {
+       "id": 196544,
+       "company": {
+        "id": 946,
+        "name": "Saber Interactive"
+       }
+      },
+      {
+       "id": 418547,
+       "company": {
+        "id": 908,
+        "name": "CD Projekt RED"
+       }
+      }
+     ],
+     "name": "The Witcher 3: Wild Hunt",
+     "platforms": [
+      {
+       "id": 169,
+       "name": "Xbox Series X|S"
+      },
+      {
+       "id": 48,
+       "name": "PlayStation 4"
+      },
+      {
+       "id": 508,
+       "name": "Nintendo Switch 2"
+      },
+      {
+       "id": 6,
+       "name": "PC (Microsoft Windows)"
+      },
+      {
+       "id": 167,
+       "name": "PlayStation 5"
+      },
+      {
+       "id": 49,
+       "name": "Xbox One"
+      },
+      {
+       "id": 130,
+       "name": "Nintendo Switch"
+      }
+     ],
+     "similar_games": [
+      {
+       "id": 119133,
+       "cover": {
+        "id": 212094,
+        "image_id": "co4jni"
+       },
+       "name": "Elden Ring"
+      },
+      {
+       "id": 27421,
+       "cover": {
+        "id": 94238,
+        "image_id": "co20pq"
+       },
+       "name": "Middle-earth: Shadow of War"
+      },
+      {
+       "id": 1887,
+       "cover": {
+        "id": 122974,
+        "image_id": "co2mvy"
+       },
+       "name": "Dragon Age: Inquisition"
+      },
+      {
+       "id": 3025,
+       "cover": {
+        "id": 94225,
+        "image_id": "co20pd"
+       },
+       "name": "Middle-earth: Shadow of Mordor"
+      },
+      {
+       "id": 9112,
+       "cover": {
+        "id": 130012,
+        "image_id": "co2sbg"
+       },
+       "name": "The Book of Unwritten Tales 2"
+      },
+      {
+       "id": 6142,
+       "cover": {
+        "id": 96038,
+        "image_id": "co223q"
+       },
+       "name": "Risen 3: Titan Lords"
+      },
+      {
+       "id": 5503,
+       "cover": {
+        "id": 487955,
+        "image_id": "coagib"
+       },
+       "name": "Batman: Arkham Knight"
+      },
+      {
+       "id": 25076,
+       "cover": {
+        "id": 80403,
+        "image_id": "co1q1f"
+       },
+       "name": "Red Dead Redemption 2"
+      },
+      {
+       "id": 27384,
+       "cover": {
+        "id": 88311,
+        "image_id": "co1w53"
+       },
+       "name": "Graveyard Keeper"
+      },
+      {
+       "id": 7346,
+       "cover": {
+        "id": 172453,
+        "image_id": "co3p2d"
+       },
+       "name": "The Legend of Zelda: Breath of the Wild"
+      }
+     ],
+     "summary": "The Witcher 3: Wild Hunt is an open-world action role-playing game developed by CD Projekt Red.\n\nSet in a dark fantasy world, the game follows Geralt of Rivia, a monster hunter searching for his adopted daughter, Ciri, while navigating political conflicts and supernatural threats. Gameplay features exploration, combat, character progression, and branching narratives shaped by player choices. Widely acclaimed for its writing, world-building, and depth, it is considered one of the most influential RPGs of its generation.",
+     "themes": [
+      {
+       "id": 1,
+       "name": "Action"
+      },
+      {
+       "id": 17,
+       "name": "Fantasy"
+      },
+      {
+       "id": 38,
+       "name": "Open world"
+      }
+     ],
+     "total_rating": 92.74894904791437,
+     "total_rating_count": 5616,
+     "url": "https://www.igdb.com/games/the-witcher-3-wild-hunt",
+     "game_type": 0
+    }
+   ]
+  },
+  {
+   "name": "TTBData",
+   "result": [
+    {
+     "id": 432,
+     "hastily": 135227,
+     "normally": 258675,
+     "completely": 582484
+    }
+   ]
+  }
+ ]
+}

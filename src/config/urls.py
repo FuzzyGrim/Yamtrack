@@ -8,29 +8,63 @@ The `urlpatterns` list routes URLs to views. For more information please see:
 from allauth.account import views as allauth_account_views
 from allauth.socialaccount import views as allauth_social_account_views
 from allauth.urls import build_provider_urlpatterns
-from decorator_include import decorator_include
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth.decorators import login_not_required
 from django.urls import include, path
+from django.utils import timezone
+from django.views.decorators.http import last_modified
+from django.views.i18n import JavaScriptCatalog
+from health_check.views import HealthCheckView
+from redis.asyncio import Redis as RedisClient
+
+last_modified_date = timezone.now()
 
 urlpatterns = [
+    path(
+        "jsi18n/",
+        login_not_required(
+            last_modified(lambda req, **kw: last_modified_date)(  # noqa: ARG005
+                JavaScriptCatalog.as_view()
+            )
+        ),
+        name="javascript-catalog",
+    ),
     path("", include("app.urls")),
     path("", include("integrations.urls")),
     path("", include("users.urls")),
     path("", include("lists.urls")),
     path("", include("events.urls")),
     path("select2/", include("django_select2.urls")),
-    path("health/", decorator_include(login_not_required, "health_check.urls")),
+    path(
+        "health/",
+        login_not_required(
+            HealthCheckView.as_view(
+                checks=[
+                    "health_check.Cache",
+                    "health_check.Database",
+                    "health_check.contrib.celery.Ping",
+                    (
+                        "health_check.contrib.redis.Redis",
+                        {
+                            "client_factory": lambda: RedisClient.from_url(
+                                settings.REDIS_URL
+                            )
+                        },
+                    ),
+                ]
+            )
+        ),
+    ),
+    path("api/v1/", include("api.urls")),
 ]
 
 # Build the accounts URLs
 account_patterns = [
     # see allauth/account/urls.py
-    # login, logout, signup, account_inactive
+    # login, logout, account_inactive
     path("login/", allauth_account_views.login, name="account_login"),
     path("logout/", allauth_account_views.logout, name="account_logout"),
-    path("signup/", allauth_account_views.signup, name="account_signup"),
     path(
         "account_inactive/",
         allauth_account_views.account_inactive,
@@ -66,6 +100,12 @@ account_patterns = [
     ),
     *build_provider_urlpatterns(),
 ]
+
+# Local sign-up, which allauth also leaves out when only social accounts are allowed
+if not settings.SOCIALACCOUNT_ONLY:
+    account_patterns.append(
+        path("signup/", allauth_account_views.signup, name="account_signup")
+    )
 
 # Add the accounts URLs to the main urlpatterns
 urlpatterns.append(path("accounts/", include(account_patterns)))

@@ -1,9 +1,13 @@
 from unittest.mock import MagicMock, patch
 
-from django.test import TestCase
+from django.conf import settings
+from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.safestring import SafeString
+from django.utils.translation import pgettext
 
+from app import config
 from app.models import Item, MediaTypes, Sources
 from app.templatetags import app_tags
 
@@ -80,6 +84,16 @@ class AppTagsTests(TestCase):
         result = app_tags.get_static_file_mtime("nonexistent.css")
         self.assertEqual(result, "")
 
+    @override_settings(URLS=["https://yamtrack.example.com:8924"])
+    def test_absolute_app_url(self):
+        """Test the absolute_app_url tag."""
+        result = app_tags.absolute_app_url({}, "/webhook/jellyfin/token")
+
+        self.assertEqual(
+            result,
+            "https://yamtrack.example.com:8924/webhook/jellyfin/token",
+        )
+
     def test_no_underscore(self):
         """Test the no_underscore filter."""
         self.assertEqual(app_tags.no_underscore("hello_world"), "hello world")
@@ -102,6 +116,7 @@ class AppTagsTests(TestCase):
         self.assertEqual(app_tags.slug("★★★"), "%E2%98%85%E2%98%85%E2%98%85")
         self.assertEqual(app_tags.slug("[Oshi no Ko]"), "oshi-no-ko")
         self.assertEqual(app_tags.slug("_____"), "_____")
+        self.assertEqual(app_tags.slug(""), "untitled")
 
     def test_media_type_readable(self):
         """Test the media_type_readable filter."""
@@ -111,17 +126,29 @@ class AppTagsTests(TestCase):
 
     def test_media_type_readable_plural(self):
         """Test the media_type_readable_plural filter."""
-        # Test all media types from the MediaTypes class
-        for media_type, label in MediaTypes.choices:
-            singular = label
+        expected_plurals = {
+            MediaTypes.TV.value: "TV Shows",
+            MediaTypes.SEASON.value: "TV Seasons",
+            MediaTypes.EPISODE.value: "Episodes",
+            MediaTypes.MOVIE.value: "Movies",
+            MediaTypes.ANIME.value: "Anime",
+            MediaTypes.MANGA.value: "Manga",
+            MediaTypes.GAME.value: "Games",
+            MediaTypes.BOOK.value: "Books",
+            MediaTypes.COMIC.value: "Comics",
+            MediaTypes.BOARDGAME.value: "Boardgames",
+        }
 
-            # Special cases that don't change in plural form
-            if singular.lower() in [MediaTypes.ANIME.value, MediaTypes.MANGA.value]:
-                expected = singular
-            else:
-                expected = f"{singular}s"
+        for media_type, _label in MediaTypes.choices:
+            with self.subTest(media_type=media_type):
+                self.assertIn(media_type, expected_plurals)
+                self.assertEqual(
+                    app_tags.media_type_readable_plural(media_type),
+                    expected_plurals[media_type],
+                )
 
-            self.assertEqual(app_tags.media_type_readable_plural(media_type), expected)
+        with self.assertRaises(KeyError):
+            app_tags.media_type_readable_plural("unknown")
 
     def test_default_source(self):
         """Test the default_source filter."""
@@ -145,8 +172,135 @@ class AppTagsTests(TestCase):
         for media_type in MediaTypes.values:
             result = app_tags.media_past_verb(media_type)
 
-            # Check that it returns a non-empty string
-            self.assertTrue(isinstance(result, str))
+            # Lazy translations resolve to strings when rendered.
+            self.assertTrue(str(result))
+
+    def test_media_verbs_are_translated(self):
+        """Each media type uses its own present and past verb in every language."""
+        verb_contexts = {
+            MediaTypes.TV.value: ("tv", "watch", "watched"),
+            MediaTypes.SEASON.value: ("season", "watch", "watched"),
+            MediaTypes.EPISODE.value: ("episode", "watch", "watched"),
+            MediaTypes.MOVIE.value: ("movie", "watch", "watched"),
+            MediaTypes.ANIME.value: ("anime", "watch", "watched"),
+            MediaTypes.MANGA.value: ("manga", "read", "read"),
+            MediaTypes.GAME.value: ("game", "play", "played"),
+            MediaTypes.BOOK.value: ("book", "read", "read"),
+            MediaTypes.COMIC.value: ("comic", "read", "read"),
+            MediaTypes.BOARDGAME.value: ("board game", "play", "played"),
+        }
+        self.assertEqual(set(verb_contexts), set(MediaTypes.values))
+
+        for language, _name in settings.LANGUAGES:
+            with translation.override(language):
+                for media_type, (context, present, past) in verb_contexts.items():
+                    with self.subTest(language=language, media_type=media_type):
+                        self.assertEqual(
+                            config.get_translated_verb(media_type, past_tense=False),
+                            pgettext(f"{context} tracking verb present", present),
+                        )
+                        self.assertEqual(
+                            config.get_translated_verb(media_type, past_tense=True),
+                            pgettext(f"{context} tracking verb past", past),
+                        )
+                        self.assertEqual(
+                            app_tags.media_past_verb(media_type),
+                            pgettext(f"{context} tracking verb past", past),
+                        )
+
+    def test_media_units_are_translated(self):
+        """Each media type uses its own units in every language."""
+        unit_contexts = {
+            MediaTypes.SEASON.value: ("season", "Episode", "Episodes", "E"),
+            MediaTypes.ANIME.value: ("anime", "Episode", "Episodes", "E"),
+            MediaTypes.MANGA.value: ("manga", "Chapter", "Chapters", "#"),
+            MediaTypes.BOOK.value: ("book", "Page", "Pages", "P"),
+            MediaTypes.COMIC.value: ("comic", "Issue", "Issues", "#"),
+            MediaTypes.BOARDGAME.value: ("board game", "Play", "Plays", "#"),
+        }
+        self.assertEqual(
+            set(unit_contexts),
+            {
+                media_type
+                for media_type in MediaTypes.values
+                if "unit" in config.get_config(media_type)
+            },
+        )
+
+        for language, _name in settings.LANGUAGES:
+            with translation.override(language):
+                for media_type, units in unit_contexts.items():
+                    context, singular, plural, short = units
+                    with self.subTest(language=language, media_type=media_type):
+                        expected_singular = pgettext(
+                            f"{context} progress unit singular", singular
+                        )
+                        expected_plural = pgettext(
+                            f"{context} progress unit plural", plural
+                        )
+                        expected_short = pgettext(
+                            f"{context} progress unit short", short
+                        )
+
+                        self.assertEqual(
+                            config.get_translated_unit(media_type),
+                            expected_singular,
+                        )
+                        self.assertEqual(
+                            config.get_translated_unit(media_type, plural=True),
+                            expected_plural,
+                        )
+                        self.assertEqual(
+                            app_tags.unit_for_count(media_type, 1),
+                            expected_singular,
+                        )
+                        self.assertEqual(
+                            app_tags.unit_for_count(media_type, 2),
+                            expected_plural,
+                        )
+                        self.assertEqual(
+                            config.get_translated_short_unit(media_type),
+                            expected_short,
+                        )
+                        self.assertEqual(
+                            app_tags.short_unit(media_type),
+                            expected_short,
+                        )
+
+    def test_related_section_label(self):
+        """Known related sections get a translated heading in every language."""
+        for language, _name in settings.LANGUAGES:
+            with self.subTest(language=language), translation.override(language):
+                self.assertEqual(
+                    app_tags.related_section_label("related_anime"),
+                    pgettext("related section", "Related Anime"),
+                )
+                self.assertEqual(
+                    app_tags.related_section_label("dlcs"),
+                    pgettext("related section", "DLCs"),
+                )
+
+    def test_related_section_label_unknown_key(self):
+        """Unknown sections fall back to a title-cased version of the key."""
+        self.assertEqual(
+            app_tags.related_section_label("new_section"),
+            "New Section",
+        )
+
+    def test_media_detail_label(self):
+        """Known media detail keys get a translated label."""
+        with translation.override("it-it"):
+            label = app_tags.media_detail_label("start_date")
+            expected = pgettext("media detail", "Start date")
+        self.assertEqual(label, expected)
+        self.assertNotEqual(expected, "Start date")
+
+    def test_media_detail_label_unknown_key(self):
+        """Unknown detail keys fall back to the key without underscores."""
+        self.assertEqual(
+            app_tags.media_detail_label("new_detail"),
+            "new detail",
+        )
 
     def test_sample_search(self):
         """Test the sample_search filter."""
@@ -171,6 +325,7 @@ class AppTagsTests(TestCase):
             # Check that it returns a non-empty string
             self.assertTrue(isinstance(result, str))
 
+    @override_settings(TRACK_TIME=False)
     def test_natural_day(self):
         """Test the natural_day filter."""
         # Create mock user with date_format preference
@@ -201,7 +356,7 @@ class AppTagsTests(TestCase):
                 0,
                 tzinfo=timezone.get_current_timezone(),
             )
-            self.assertEqual(app_tags.natural_day(today, mock_user), "Today")
+            self.assertEqual(app_tags.natural_day(today, mock_user), "Today 15:00")
 
             # Test tomorrow
             tomorrow = timezone.datetime(
@@ -213,7 +368,10 @@ class AppTagsTests(TestCase):
                 0,
                 tzinfo=timezone.get_current_timezone(),
             )
-            self.assertEqual(app_tags.natural_day(tomorrow, mock_user), "Tomorrow")
+            self.assertEqual(
+                app_tags.natural_day(tomorrow, mock_user),
+                "Tomorrow 15:00",
+            )
 
             # Test further away
             further = timezone.datetime(
@@ -229,6 +387,27 @@ class AppTagsTests(TestCase):
                 app_tags.natural_day(further, mock_user),
                 "2025-04-10 15:00",
             )
+
+    def test_media_url_empty_title(self):
+        """A result with an empty title still gets a details URL."""
+        book = {
+            "source": Sources.HARDCOVER.value,
+            "media_type": MediaTypes.BOOK.value,
+            "media_id": "2896523",
+            "title": "",
+        }
+        self.assertEqual(
+            app_tags.media_url(book),
+            reverse(
+                "media_details",
+                kwargs={
+                    "source": Sources.HARDCOVER.value,
+                    "media_type": MediaTypes.BOOK.value,
+                    "media_id": "2896523",
+                    "title": "untitled",
+                },
+            ),
+        )
 
     def test_media_url(self):
         """Test the media_url filter."""
@@ -357,6 +536,19 @@ class AppTagsTests(TestCase):
             except KeyError:
                 self.fail(f"icon raised KeyError for {media_type}")
 
+    def test_icon_only_trusts_its_own_markup(self):
+        """Test the icon markup is kept while the classes are escaped."""
+        result = app_tags.icon(
+            MediaTypes.MOVIE.value,
+            is_active=False,
+            extra_classes='w-4"><script>',
+        )
+
+        self.assertIsInstance(result, SafeString)
+        self.assertIn(config.get_svg_icon(MediaTypes.MOVIE.value), result)
+        self.assertIn("w-4&quot;&gt;&lt;script&gt;", result)
+        self.assertNotIn("<script>", result)
+
     def test_show_media_score(self):
         """Test if we should show media rating or not."""
         # Create mock users
@@ -375,3 +567,64 @@ class AppTagsTests(TestCase):
         self.assertTrue(app_tags.show_media_score(1, mock_user_hide))
         self.assertFalse(app_tags.show_media_score(0, mock_user_hide))
         self.assertFalse(app_tags.show_media_score(None, mock_user_hide))
+
+    def test_seconds_to_duration(self):
+        """Test conversion of seconds to human-readable duration."""
+        self.assertIsNone(app_tags.seconds_to_duration(None))
+        self.assertIsNone(app_tags.seconds_to_duration(0))
+
+        cases = [
+            (5 * 60, "5m"),  # exactly 5m
+            (10 * 60, "10m"),  # exactly 10m
+            (12 * 60, "10m"),  # 12m -> 10m (< 13m)
+            (13 * 60, "15m"),  # 13m -> 15m
+            (15 * 60, "15m"),  # exactly 15m
+            (20 * 60, "20m"),  # exactly 20m
+            (25 * 60, "25m"),  # exactly 25m
+            (27 * 60, "25m"),  # 27m -> 25m (< 28m)
+            (28 * 60, "30m"),  # 28m -> 30m
+            (30 * 60, "30m"),  # exactly 30m
+            (40 * 60, "30m"),  # 40m -> 30m (< 45m)
+            (45 * 60, "1h"),  # 45m -> 1h
+            (60 * 60, "1h"),  # exactly 1h
+            (65 * 60, "1h"),  # 1h 5m -> 1h
+            (75 * 60, "1h 30m"),  # 1h 15m -> 1h 30m
+            (90 * 60, "1h 30m"),  # exactly 1h 30m
+            (105 * 60, "2h"),  # 1h 45m -> 2h
+        ]
+        for seconds, expected in cases:
+            with self.subTest(seconds=seconds):
+                self.assertEqual(app_tags.seconds_to_duration(seconds), expected)
+
+    def test_inline_link(self):
+        """Test inline_link builds an escaped link."""
+        result = app_tags.inline_link("/path?a=1&b=2", "text-indigo-400", "<label>")
+
+        self.assertEqual(
+            result,
+            '<a href="/path?a=1&amp;b=2" class="text-indigo-400">&lt;label&gt;</a>',
+        )
+
+    def test_inline_link_new_tab(self):
+        """Test inline_link with new_tab opens the link in a new tab."""
+        result = app_tags.inline_link(
+            "https://example.com",
+            "text-indigo-400",
+            "label",
+            new_tab=True,
+        )
+
+        self.assertEqual(
+            result,
+            '<a href="https://example.com" class="text-indigo-400" '
+            'target="_blank" rel="noopener noreferrer">label</a>',
+        )
+
+    def test_inline_code(self):
+        """Test inline_code builds an escaped code fragment."""
+        result = app_tags.inline_code("<URLS>", "text-indigo-400")
+
+        self.assertEqual(
+            result,
+            '<code class="text-indigo-400">&lt;URLS&gt;</code>',
+        )

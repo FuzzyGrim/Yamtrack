@@ -1,0 +1,12 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.myanimelist.net/v2/anime?fields=media_type&limit=24&offset=0&q=q",
+  "body": null
+ },
+ "status": 400,
+ "body": {
+  "message": "invalid q",
+  "error": "bad_request"
+ }
+}

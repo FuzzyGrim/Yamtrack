@@ -1,0 +1,140 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api4.thetvdb.com/v4/episodes/303821",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "status": "success",
+  "data": {
+   "id": 303821,
+   "seriesId": 79168,
+   "name": "The One Where Monica Gets a Roommate",
+   "aired": "1994-09-22",
+   "runtime": 22,
+   "nameTranslations": [
+    "ces",
+    "dan",
+    "deu",
+    "eng",
+    "fin",
+    "fra",
+    "heb",
+    "hun",
+    "ita",
+    "pol",
+    "por",
+    "rus",
+    "spa",
+    "zho",
+    "pt",
+    "tur",
+    "ara",
+    "sqi",
+    "jpn"
+   ],
+   "overview": "Monica and the gang introduce Rachel to the \"real world\" after she leaves her fiancé at the altar.",
+   "overviewTranslations": [
+    "ces",
+    "dan",
+    "deu",
+    "eng",
+    "fin",
+    "fra",
+    "heb",
+    "hun",
+    "ita",
+    "nld",
+    "pol",
+    "por",
+    "rus",
+    "spa",
+    "zho",
+    "pt",
+    "tur",
+    "ara",
+    "sqi",
+    "jpn"
+   ],
+   "image": "https://artworks.thetvdb.com/banners/episodes/79168/303821.jpg",
+   "imageType": 12,
+   "isMovie": 0,
+   "seasons": [
+    {
+     "id": 16102,
+     "seriesId": 79168,
+     "type": {
+      "id": 1,
+      "name": "Aired Order",
+      "type": "official",
+      "alternateName": null
+     },
+     "number": 1,
+     "nameTranslations": null,
+     "overviewTranslations": null,
+     "image": "https://artworks.thetvdb.com/banners/v4/season/16102/posters/64fa317c6141f.jpg",
+     "imageType": 7,
+     "companies": {
+      "studio": null,
+      "network": null,
+      "production": null,
+      "distributor": null,
+      "special_effects": null
+     },
+     "lastUpdated": "2025-08-20 00:28:59"
+    },
+    {
+     "id": 1713025,
+     "seriesId": 79168,
+     "type": {
+      "id": 2,
+      "name": "DVD Order",
+      "type": "dvd",
+      "alternateName": null
+     },
+     "number": 1,
+     "nameTranslations": null,
+     "overviewTranslations": null,
+     "image": "https://artworks.thetvdb.com/banners/seasonswide/79168-1.jpg",
+     "imageType": 6,
+     "companies": {
+      "studio": null,
+      "network": null,
+      "production": null,
+      "distributor": null,
+      "special_effects": null
+     },
+     "lastUpdated": "2026-11-22 10:29:48"
+    },
+    {
+     "id": 1713013,
+     "seriesId": 79168,
+     "type": {
+      "id": 3,
+      "name": "Absolute Order",
+      "type": "absolute",
+      "alternateName": null
+     },
+     "number": 1,
+     "nameTranslations": null,
+     "overviewTranslations": null,
+     "companies": {
+      "studio": null,
+      "network": null,
+      "production": null,
+      "distributor": null,
+      "special_effects": null
+     },
+     "lastUpdated": "2026-12-16 20:58:46"
+    }
+   ],
+   "number": 1,
+   "absoluteNumber": 1,
+   "seasonNumber": 1,
+   "lastUpdated": "2024-10-07 19:49:38",
+   "finaleType": null,
+   "year": "1994"
+  }
+ }
+}

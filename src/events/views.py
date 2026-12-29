@@ -9,12 +9,14 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.dates import MONTHS_ALT, WEEKDAYS_ABBR
+from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from events import tasks
 from events.models import Event
-from users.models import User
+from users.models import User, WeekStartDayChoices
 
 logger = logging.getLogger(__name__)
 
@@ -60,8 +62,19 @@ def calendar(request):
     ) - timedelta(days=1)
 
     # Get calendar data
-    calendar_format = cal.monthcalendar(year, month)
-    month_name = cal.month_name[month]
+    first_weekday = (
+        6 if request.user.week_start_day == WeekStartDayChoices.SUNDAY else 0
+    )
+    c = cal.Calendar(firstweekday=first_weekday)
+    calendar_format = c.monthdayscalendar(year, month)
+    month_name = MONTHS_ALT[month]
+
+    # Build weekday headers based on user preference
+    days = [WEEKDAYS_ABBR[weekday] for weekday in range(7)]
+    sunday = 6
+    weekday_headers = (
+        [days[sunday], *days[0:sunday]] if first_weekday == sunday else days
+    )
 
     # Get events and organize by day
     releases = Event.objects.get_user_events(request.user, first_day, last_day)
@@ -77,9 +90,19 @@ def calendar(request):
 
     # Get today's date for highlighting
     today = timezone.localdate()
+    today_day = today.day if (year, month) == (today.year, today.month) else None
+    # list view only renders days with releases, so the Today button scrolls to
+    # the first one from today on
+    list_anchor_day = None
+    if today_day:
+        list_anchor_day = min(
+            (day for day in release_dict if day >= today_day),
+            default=None,
+        )
 
     context = {
         "calendar": calendar_format,
+        "weekday_headers": weekday_headers,
         "month": month,
         "month_name": month_name,
         "year": year,
@@ -89,6 +112,8 @@ def calendar(request):
         "next_year": next_year,
         "release_dict": release_dict,
         "today": today,
+        "today_day": today_day,
+        "list_anchor_day": list_anchor_day,
         "view_type": view_type,
     }
     return render(request, "events/calendar.html", context)
@@ -98,7 +123,7 @@ def calendar(request):
 def reload_calendar(request):
     """Refresh the calendar with the latest dates."""
     tasks.reload_calendar.delay(request.user)
-    messages.info(request, "The task to refresh upcoming releases has been queued.")
+    messages.info(request, _("The task to refresh upcoming releases has been queued."))
     return redirect("calendar")
 
 
@@ -108,7 +133,7 @@ def reload_calendar(request):
 def download_calendar(_, token: str):
     """Download the calendar as a iCalendar file."""
     try:
-        user = User.objects.get(token=token)
+        user = User.objects.get(calendar_token=token)
     except ObjectDoesNotExist:
         logger.warning(
             "Could not process Calendar request: Invalid token: %s",

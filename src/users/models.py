@@ -1,7 +1,9 @@
 import secrets
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 from django_celery_beat.models import PeriodicTask
 from django_celery_results.models import TaskResult
 
@@ -14,6 +16,9 @@ VALID_SEARCH_TYPES = [
     value for value in MediaTypes.values if value not in EXCLUDED_SEARCH_TYPES
 ]
 
+# Sentinel for an unconfigured watch provider region.
+WATCH_PROVIDER_REGION_UNSET = "UNSET"
+
 
 def generate_token():
     """Generate a user token."""
@@ -23,27 +28,27 @@ def generate_token():
 class HomeSortChoices(models.TextChoices):
     """Choices for home page sort options."""
 
-    UPCOMING = "upcoming", "Upcoming"
-    RECENT = "recent", "Recent"
-    COMPLETION = "completion", "Completion"
-    EPISODES_LEFT = "episodes_left", "Episodes Left"
-    TITLE = "title", "Title"
+    UPCOMING = "upcoming", _("Upcoming")
+    RECENT = "recent", _("Recent")
+    COMPLETION = "completion", _("Completion")
+    EPISODES_LEFT = "episodes_left", _("Episodes Left")
+    TITLE = "title", _("Title")
 
 
 class MediaSortChoices(models.TextChoices):
     """Choices for media list sort options."""
 
-    SCORE = "score", "Rating"
-    TITLE = "title", "Title"
-    PROGRESS = "progress", "Progress"
-    START_DATE = "start_date", "Start Date"
-    END_DATE = "end_date", "End Date"
+    SCORE = "score", _("Rating")
+    TITLE = "title", _("Title")
+    PROGRESS = "progress", _("Progress")
+    START_DATE = "start_date", _("Start Date")
+    END_DATE = "end_date", _("End Date")
 
 
 class MediaStatusChoices(models.TextChoices):
     """Choices for media list status options."""
 
-    ALL = "All", "All"
+    ALL = "All", _("All")
     COMPLETED = Status.COMPLETED.value, Status.COMPLETED.label
     IN_PROGRESS = Status.IN_PROGRESS.value, Status.IN_PROGRESS.label
     PLANNING = Status.PLANNING.value, Status.PLANNING.label
@@ -54,62 +59,74 @@ class MediaStatusChoices(models.TextChoices):
 class LayoutChoices(models.TextChoices):
     """Choices for media list layout options."""
 
-    GRID = "grid", "Grid"
-    TABLE = "table", "Table"
+    GRID = "grid", _("Grid")
+    TABLE = "table", _("Table")
 
 
 class CalendarLayoutChoices(models.TextChoices):
     """Choices for calendar layout options."""
 
-    GRID = "grid", "Grid"
-    LIST = "list", "List"
+    GRID = "grid", _("Grid")
+    LIST = "list", _("List")
 
 
 class ListSortChoices(models.TextChoices):
     """Choices for list sort options."""
 
-    LAST_ITEM_ADDED = "last_item_added", "Last Item Added"
-    NAME = "name", "Name"
-    ITEMS_COUNT = "items_count", "Items Count"
-    NEWEST_FIRST = "newest_first", "Newest First"
+    LAST_ITEM_ADDED = "last_item_added", _("Last Item Added")
+    NAME = "name", _("Name")
+    ITEMS_COUNT = "items_count", _("Items Count")
+    NEWEST_FIRST = "newest_first", _("Newest First")
 
 
 class ListDetailSortChoices(models.TextChoices):
     """Choices for list detail sort options."""
 
-    DATE_ADDED = "date_added", "Date Added"
-    TITLE = "title", "Title"
-    MEDIA_TYPE = "media_type", "Media Type"
+    DATE_ADDED = "date_added", _("Date Added")
+    TITLE = "title", _("Title")
+    MEDIA_TYPE = "media_type", _("Media Type")
 
 
 class QuickWatchDateChoices(models.TextChoices):
     """Choices for quick watch date behavior when bulk-marking media as completed."""
 
-    CURRENT_DATE = "current_date", "Current Date"
-    RELEASE_DATE = "release_date", "Release Date"
-    NO_DATE = "no_date", "No Date"
+    CURRENT_DATE = "current_date", _("Current Date")
+    RELEASE_DATE = "release_date", _("Release Date")
+    NO_DATE = "no_date", _("No Date")
 
 
 class DateFormatChoices(models.TextChoices):
     """Choices for date format display."""
 
-    ISO = "Y-m-d", "2026-01-18 (ISO)"
-    EUROPEAN = "d/m/Y", "18/01/2026 (EU)"
-    US = "m/d/Y", "01/18/2026 (US)"
-    LONG = "M j, Y", "Jan 18, 2026"
+    ISO = "Y-m-d", _("2026-01-18 (ISO)")
+    EUROPEAN = "d/m/Y", _("18/01/2026 (EU)")
+    US = "m/d/Y", _("01/18/2026 (US)")
+    LONG = "M j, Y", _("Jan 18, 2026")
+    LONG_EU = "j M, Y", _("18 Jan, 2026")
 
 
 class TimeFormatChoices(models.TextChoices):
     """Choices for time format display."""
 
-    HOUR_24 = "H:i", "14:30 (24-hour)"
-    HOUR_12 = "g:i A", "2:30 PM (12-hour)"
+    HOUR_24 = "H:i", _("14:30 (24-hour)")
+    HOUR_12 = "g:i A", _("2:30 PM (12-hour)")
+
+
+class WeekStartDayChoices(models.TextChoices):
+    """Choices for week start day."""
+
+    MONDAY = "monday", _("Monday")
+    SUNDAY = "sunday", _("Sunday")
 
 
 class User(AbstractUser):
     """Custom user model."""
 
     is_demo = models.BooleanField(default=False)
+
+    profile_private = models.BooleanField(
+        default=True, help_text=_("Toggle profile visibility to anonymous users")
+    )
 
     last_search_type = models.CharField(
         max_length=10,
@@ -120,7 +137,11 @@ class User(AbstractUser):
     home_sort = models.CharField(
         max_length=20,
         default=HomeSortChoices.UPCOMING,
-        choices=HomeSortChoices.choices,
+        choices=HomeSortChoices,
+    )
+    home_hide_unreleased = models.BooleanField(
+        default=False,
+        help_text=_("Hide unreleased media from the home page"),
     )
 
     # Media type preferences: TV Shows
@@ -128,17 +149,17 @@ class User(AbstractUser):
     tv_layout = models.CharField(
         max_length=20,
         default=LayoutChoices.GRID,
-        choices=LayoutChoices.choices,
+        choices=LayoutChoices,
     )
     tv_sort = models.CharField(
         max_length=20,
         default=MediaSortChoices.SCORE,
-        choices=MediaSortChoices.choices,
+        choices=MediaSortChoices,
     )
     tv_status = models.CharField(
         max_length=20,
         default=MediaStatusChoices.ALL,
-        choices=MediaStatusChoices.choices,
+        choices=MediaStatusChoices,
     )
 
     # Media type preferences: TV Seasons
@@ -146,17 +167,17 @@ class User(AbstractUser):
     season_layout = models.CharField(
         max_length=20,
         default=LayoutChoices.GRID,
-        choices=LayoutChoices.choices,
+        choices=LayoutChoices,
     )
     season_sort = models.CharField(
         max_length=20,
         default=MediaSortChoices.SCORE,
-        choices=MediaSortChoices.choices,
+        choices=MediaSortChoices,
     )
     season_status = models.CharField(
         max_length=20,
         default=MediaStatusChoices.ALL,
-        choices=MediaStatusChoices.choices,
+        choices=MediaStatusChoices,
     )
 
     # Media type preferences: Movies
@@ -164,17 +185,17 @@ class User(AbstractUser):
     movie_layout = models.CharField(
         max_length=20,
         default=LayoutChoices.GRID,
-        choices=LayoutChoices.choices,
+        choices=LayoutChoices,
     )
     movie_sort = models.CharField(
         max_length=20,
         default=MediaSortChoices.SCORE,
-        choices=MediaSortChoices.choices,
+        choices=MediaSortChoices,
     )
     movie_status = models.CharField(
         max_length=20,
         default=MediaStatusChoices.ALL,
-        choices=MediaStatusChoices.choices,
+        choices=MediaStatusChoices,
     )
 
     # Media type preferences: Anime
@@ -182,17 +203,17 @@ class User(AbstractUser):
     anime_layout = models.CharField(
         max_length=20,
         default=LayoutChoices.TABLE,
-        choices=LayoutChoices.choices,
+        choices=LayoutChoices,
     )
     anime_sort = models.CharField(
         max_length=20,
         default=MediaSortChoices.SCORE,
-        choices=MediaSortChoices.choices,
+        choices=MediaSortChoices,
     )
     anime_status = models.CharField(
         max_length=20,
         default=MediaStatusChoices.ALL,
-        choices=MediaStatusChoices.choices,
+        choices=MediaStatusChoices,
     )
 
     # Media type preferences: Manga
@@ -200,17 +221,17 @@ class User(AbstractUser):
     manga_layout = models.CharField(
         max_length=20,
         default=LayoutChoices.TABLE,
-        choices=LayoutChoices.choices,
+        choices=LayoutChoices,
     )
     manga_sort = models.CharField(
         max_length=20,
         default=MediaSortChoices.SCORE,
-        choices=MediaSortChoices.choices,
+        choices=MediaSortChoices,
     )
     manga_status = models.CharField(
         max_length=20,
         default=MediaStatusChoices.ALL,
-        choices=MediaStatusChoices.choices,
+        choices=MediaStatusChoices,
     )
 
     # Media type preferences: Games
@@ -218,17 +239,17 @@ class User(AbstractUser):
     game_layout = models.CharField(
         max_length=20,
         default=LayoutChoices.GRID,
-        choices=LayoutChoices.choices,
+        choices=LayoutChoices,
     )
     game_sort = models.CharField(
         max_length=20,
         default=MediaSortChoices.SCORE,
-        choices=MediaSortChoices.choices,
+        choices=MediaSortChoices,
     )
     game_status = models.CharField(
         max_length=20,
         default=MediaStatusChoices.ALL,
-        choices=MediaStatusChoices.choices,
+        choices=MediaStatusChoices,
     )
 
     # Media type preferences: Books
@@ -236,17 +257,17 @@ class User(AbstractUser):
     book_layout = models.CharField(
         max_length=20,
         default=LayoutChoices.GRID,
-        choices=LayoutChoices.choices,
+        choices=LayoutChoices,
     )
     book_sort = models.CharField(
         max_length=20,
         default=MediaSortChoices.SCORE,
-        choices=MediaSortChoices.choices,
+        choices=MediaSortChoices,
     )
     book_status = models.CharField(
         max_length=20,
         default=MediaStatusChoices.ALL,
-        choices=MediaStatusChoices.choices,
+        choices=MediaStatusChoices,
     )
 
     # Media type preferences: Comics
@@ -254,17 +275,17 @@ class User(AbstractUser):
     comic_layout = models.CharField(
         max_length=20,
         default=LayoutChoices.GRID,
-        choices=LayoutChoices.choices,
+        choices=LayoutChoices,
     )
     comic_sort = models.CharField(
         max_length=20,
         default=MediaSortChoices.SCORE,
-        choices=MediaSortChoices.choices,
+        choices=MediaSortChoices,
     )
     comic_status = models.CharField(
         max_length=20,
         default=MediaStatusChoices.ALL,
-        choices=MediaStatusChoices.choices,
+        choices=MediaStatusChoices,
     )
 
     # Media type preferences: Board Games
@@ -272,106 +293,137 @@ class User(AbstractUser):
     boardgame_layout = models.CharField(
         max_length=20,
         default=LayoutChoices.GRID,
-        choices=LayoutChoices.choices,
+        choices=LayoutChoices,
     )
     boardgame_sort = models.CharField(
         max_length=20,
         default=MediaSortChoices.SCORE,
-        choices=MediaSortChoices.choices,
+        choices=MediaSortChoices,
     )
     boardgame_status = models.CharField(
         max_length=20,
         default=MediaStatusChoices.ALL,
-        choices=MediaStatusChoices.choices,
+        choices=MediaStatusChoices,
     )
 
     # UI preferences
     clickable_media_cards = models.BooleanField(
         default=False,
-        help_text="Hide hover overlay on touch devices",
+        help_text=_("Hide hover overlay on touch devices"),
+    )
+
+    obfuscate_unseen_episodes = models.BooleanField(
+        default=False,
+        help_text=_("Blur unseen episode images and descriptions"),
     )
 
     # Tracking settings
     quick_watch_date = models.CharField(
         max_length=20,
         default=QuickWatchDateChoices.CURRENT_DATE,
-        choices=QuickWatchDateChoices.choices,
-        help_text="Date to use when bulk-marking media as completed",
+        choices=QuickWatchDateChoices,
+        help_text=_("Date to use when bulk-marking media as completed"),
     )
 
     date_format = models.CharField(
         max_length=20,
         default=DateFormatChoices.ISO,
-        choices=DateFormatChoices.choices,
-        help_text="Preferred date display format",
+        choices=DateFormatChoices,
+        help_text=_("Preferred date display format"),
     )
     time_format = models.CharField(
         max_length=20,
         default=TimeFormatChoices.HOUR_24,
-        choices=TimeFormatChoices.choices,
-        help_text="Preferred time display format",
+        choices=TimeFormatChoices,
+        help_text=_("Preferred time display format"),
+    )
+
+    week_start_day = models.CharField(
+        max_length=10,
+        default=WeekStartDayChoices.MONDAY,
+        choices=WeekStartDayChoices,
+        help_text=_("First day of the week"),
+    )
+
+    language = models.CharField(
+        max_length=15,
+        default=settings.LANGUAGE_CODE,
+        help_text=_("Preferred interface language"),
     )
 
     # Progress bar
     progress_bar = models.BooleanField(
         default=True,
-        help_text="Show progress bar",
+        help_text=_("Show progress bar"),
     )
 
     # Hide completed recommendations
     hide_completed_recommendations = models.BooleanField(
         default=False,
-        help_text="Hide completed media in recommendations",
+        help_text=_("Hide completed media in recommendations"),
     )
 
     # Hide zero ratings
     hide_zero_rating = models.BooleanField(
         default=False,
-        help_text="Hide zero ratings from media cards",
+        help_text=_("Hide zero ratings from media cards"),
+    )
+
+    # Show adult titles
+    show_adult_titles = models.BooleanField(
+        default=True,
+        help_text=_("Show adult titles in search results"),
+    )
+
+    # Watch provider region
+    watch_provider_region = models.CharField(
+        max_length=5,
+        default=WATCH_PROVIDER_REGION_UNSET,
+        help_text=_("Region to show watch providers for"),
     )
 
     # Calendar preferences
     calendar_layout = models.CharField(
         max_length=20,
         default=CalendarLayoutChoices.GRID,
-        choices=CalendarLayoutChoices.choices,
+        choices=CalendarLayoutChoices,
     )
 
     # Lists preferences
     lists_sort = models.CharField(
         max_length=20,
         default=ListSortChoices.LAST_ITEM_ADDED,
-        choices=ListSortChoices.choices,
+        choices=ListSortChoices,
     )
     list_detail_sort = models.CharField(
         max_length=20,
         default=ListDetailSortChoices.DATE_ADDED,
-        choices=ListDetailSortChoices.choices,
+        choices=ListDetailSortChoices,
     )
     list_detail_status = models.CharField(
         max_length=20,
         default=MediaStatusChoices.ALL,
-        choices=MediaStatusChoices.choices,
+        choices=MediaStatusChoices,
     )
 
     # Notification settings
     notification_urls = models.TextField(
         blank=True,
-        help_text="Apprise URLs for notifications",
+        help_text=_("Apprise URLs for notifications"),
     )
     notification_excluded_items = models.ManyToManyField(
         Item,
         related_name="excluded_by_users",
         blank=True,
-        help_text="Items excluded from notifications",
+        help_text=_("Items excluded from notifications"),
     )
     release_notifications_enabled = models.BooleanField(
         default=True,
-        help_text="Receive notifications for recently released media",
+        help_text=_("Receive notifications for recently released media"),
     )
     daily_digest_enabled = models.BooleanField(
         default=True,
-        help_text="Receive a daily digest of upcoming releases",
+        help_text=_("Receive a daily digest of upcoming releases"),
     )
 
     # Integration settings
@@ -379,11 +431,25 @@ class User(AbstractUser):
         max_length=32,
         unique=True,
         default=generate_token,
-        help_text="Token for external integrations",
+        help_text=_("Token for external integrations"),
+    )
+    calendar_token = models.CharField(
+        max_length=32,
+        unique=True,
+        default=generate_token,
+        help_text=_("Read-only token for the calendar link"),
     )
     plex_usernames = models.TextField(
         blank=True,
-        help_text="Comma-separated list of Plex usernames for webhook matching",
+        help_text=_("Comma-separated list of Plex usernames for webhook matching"),
+    )
+    jellyfin_mark_played_enabled = models.BooleanField(
+        default=False,
+        help_text=_("Process Jellyfin MarkPlayed webhook events"),
+    )
+    jellyfin_mark_unplayed_enabled = models.BooleanField(
+        default=False,
+        help_text=_("Process Jellyfin MarkUnplayed webhook events"),
     )
 
     class Meta:
@@ -503,6 +569,10 @@ class User(AbstractUser):
                 name="quick_watch_date_valid",
                 condition=models.Q(quick_watch_date__in=QuickWatchDateChoices.values),
             ),
+            models.CheckConstraint(
+                name="week_start_day_valid",
+                condition=models.Q(week_start_day__in=WeekStartDayChoices.values),
+            ),
         ]
 
     def update_preference(self, field_name, new_value):
@@ -515,6 +585,26 @@ class User(AbstractUser):
 
         Returns:
             The value that was set (or the original value if invalid)
+        """
+        current_value = getattr(self, field_name)
+        preference_value = self.get_valid_preference(field_name, new_value)
+
+        if preference_value != current_value:
+            setattr(self, field_name, preference_value)
+            self.save(update_fields=[field_name])
+
+        return preference_value
+
+    def get_valid_preference(self, field_name, new_value):
+        """
+        Return a valid preference value without saving it.
+
+        Args:
+            field_name: The name of the field to validate against
+            new_value: The new value to check
+
+        Returns:
+            The new value if valid, otherwise the current field value.
         """
         # If no new value provided, return current value
         if new_value is None:
@@ -533,14 +623,6 @@ class User(AbstractUser):
             # If the new value is not valid, return current value
             if new_value not in valid_values:
                 return getattr(self, field_name)
-
-        # Get current value
-        current_value = getattr(self, field_name)
-
-        # Update if different
-        if new_value != current_value:
-            setattr(self, field_name, new_value)
-            self.save(update_fields=[field_name])
 
         return new_value
 
@@ -674,6 +756,7 @@ class User(AbstractUser):
         }
 
     def regenerate_token(self):
-        """Regenerate the user's token."""
+        """Regenerate the user's integrations and calendar tokens."""
         self.token = generate_token()
-        self.save(update_fields=["token"])
+        self.calendar_token = generate_token()
+        self.save(update_fields=["token", "calendar_token"])

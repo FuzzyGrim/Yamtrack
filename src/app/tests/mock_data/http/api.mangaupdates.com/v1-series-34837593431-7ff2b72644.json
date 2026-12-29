@@ -1,0 +1,636 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/34837593431",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 34837593431,
+  "title": "Shin Angyo Onshi",
+  "url": "https://www.mangaupdates.com/series/g05ej4n/shin-angyo-onshi",
+  "associated": [
+   {
+    "title": "Angyo Onshi"
+   },
+   {
+    "title": "Blade of the Phantom Master"
+   },
+   {
+    "title": "Le Nouvel Angyo Onshi"
+   },
+   {
+    "title": "Phantom Master: Dark Hero from Ruined Empire"
+   },
+   {
+    "title": "The New Secret Royal Inspector"
+   },
+   {
+    "title": "Tân Ám Hành Ngự Sử"
+   },
+   {
+    "title": "Árnybíró"
+   },
+   {
+    "title": "Новый Амхэн Оса"
+   },
+   {
+    "title": "シンアメンオサ"
+   },
+   {
+    "title": "新暗行御史 (しんあんぎょうおんし)"
+   },
+   {
+    "title": "신암행어사"
+   }
+  ],
+  "description": "From Etc:  \nBased on the historical setting of Korea during the Joseon Age. Long ago, in Jushin, secret royal inspectors named \"Angyo Onshi\" wandered the country and restored order. But now that Jushin is destroyed, only one is still wandering.\n\n**Original Manga:** [Sunday GX Comics](https://www.shogakukan.co.jp/books/09157001) | [Mechacomic](https://mechacomic.jp/books/110969), [Piccoma](https://piccoma.com/web/product/3916?etype=episode)\n\n**[Official English Translation](https://www.webtoons.com/en/action/blade-of-the-phantom-master/list?title_no=3481)**\n\n##### Notes: Was also translated in [Chinese](https://www.webtoons.com/zh-hant/fantasy/xinanxingyushi/list?title_no=1298), in [French](https://www.pika.fr/livres-series-le-nouvel-angyo-onshi/), in [Italian](https://j-pop.it/products/blade-of-the-phantom-master-001?_pos=1&_sid=980701451&_ss=r).\n",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i231290.jpg",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i231290.jpg"
+   },
+   "height": 223,
+   "width": 160
+  },
+  "type": "Manga",
+  "year": "2001",
+  "bayesian_rating": 8.46,
+  "rating_votes": 1686,
+  "genres": [
+   {
+    "genre": "Action"
+   },
+   {
+    "genre": "Adventure"
+   },
+   {
+    "genre": "Drama"
+   },
+   {
+    "genre": "Fantasy"
+   },
+   {
+    "genre": "Historical"
+   },
+   {
+    "genre": "Mature"
+   },
+   {
+    "genre": "Seinen"
+   },
+   {
+    "genre": "Tragedy"
+   }
+  ],
+  "categories": [
+   {
+    "series_id": 34837593431,
+    "category": "Adapted to Anime",
+    "votes": 13,
+    "votes_plus": 14,
+    "votes_minus": 1,
+    "added_by": 38740722579
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Adapted to Manhwa",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 35679746746
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Adapted to Webtoon",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 39505547571
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Antihero / Antiheroine",
+    "votes": 40,
+    "votes_plus": 47,
+    "votes_minus": 7,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Betrayal",
+    "votes": 48,
+    "votes_plus": 50,
+    "votes_minus": 2,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Bodyguard/s",
+    "votes": 46,
+    "votes_plus": 48,
+    "votes_minus": 2,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Brutality",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Classic Work",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Dark Fantasy",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 28741622159
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Dead Friend/s",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 39617612202
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Dead Lover/s",
+    "votes": 42,
+    "votes_plus": 47,
+    "votes_minus": 5,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Dragon Girl/s",
+    "votes": -1,
+    "votes_plus": 1,
+    "votes_minus": 2,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Epic",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Extended Flashbacks",
+    "votes": 49,
+    "votes_plus": 51,
+    "votes_minus": 2,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Female Fighter/s",
+    "votes": 54,
+    "votes_plus": 56,
+    "votes_minus": 2,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Friends Become Enemies",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Gaijin Mangaka",
+    "votes": -1,
+    "votes_plus": 0,
+    "votes_minus": 1,
+    "added_by": 64220918514
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Honor",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Important Non-Romantic Relationship/s",
+    "votes": 13,
+    "votes_plus": 15,
+    "votes_minus": 2,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Influential Character/s",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Joseon Era",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 28741622159
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Korea",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 28741622159
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Korean Ambience",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 28741622159
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Large Scale Battle/s",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 36896887404
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Magic",
+    "votes": 46,
+    "votes_plus": 50,
+    "votes_minus": 4,
+    "added_by": 0
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Manipulative Protagonist",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 4395
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Military",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Monster/s",
+    "votes": 52,
+    "votes_plus": 55,
+    "votes_minus": 3,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Rape",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Regret",
+    "votes": 29,
+    "votes_plus": 35,
+    "votes_minus": 6,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Secret Identity",
+    "votes": 26,
+    "votes_plus": 33,
+    "votes_minus": 7,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Sister/s",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Travelling Female and Male Pair",
+    "votes": 5,
+    "votes_plus": 5,
+    "votes_minus": 0,
+    "added_by": 16366373596
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Twin/s",
+    "votes": -1,
+    "votes_plus": 1,
+    "votes_minus": 2,
+    "added_by": 44469342448
+   },
+   {
+    "series_id": 34837593431,
+    "category": "Violence",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 34837593431,
+    "category": "War/s",
+    "votes": 50,
+    "votes_plus": 53,
+    "votes_minus": 3,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 34837593431,
+    "category": "World Travel",
+    "votes": 4,
+    "votes_plus": 4,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   }
+  ],
+  "latest_chapter": 21,
+  "forum_id": 20481205315,
+  "status": "17 Volumes (Complete)",
+  "licensed": true,
+  "completed": true,
+  "anime": {
+   "start": "Vol 1, Chap 1",
+   "end": "Vol 2, Chap 5 (includes differences)"
+  },
+  "related_series": [
+   {
+    "relation_id": 6216,
+    "relation_type": "Side Story",
+    "related_series_id": 61663111020,
+    "related_series_name": "Shin Angyo Onshi Gaiden",
+    "related_series_url": "https://www.mangaupdates.com/series/sbsmgz0/shin-angyo-onshi-gaiden",
+    "triggered_by_relation_id": 0
+   },
+   {
+    "relation_id": 70103,
+    "relation_type": "Alternate Version",
+    "related_series_id": 40571030529,
+    "related_series_name": "Blade of the Phantom Master (2017)",
+    "related_series_url": "https://www.mangaupdates.com/series/imyxzi9/blade-of-the-phantom-master-2017",
+    "triggered_by_relation_id": 70102
+   }
+  ],
+  "authors": [
+   {
+    "name": "Youn In-Wan",
+    "author_id": 4537674031,
+    "url": "https://www.mangaupdates.com/author/231m3ov/youn-in-wan",
+    "type": "Author"
+   },
+   {
+    "name": "Yang Kyung-Il",
+    "author_id": 44426927127,
+    "url": "https://www.mangaupdates.com/author/keqn8d3/yang-kyung-il",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "Daiwon",
+    "publisher_id": 14263278361,
+    "url": "https://www.mangaupdates.com/publisher/6jvzk0p/daiwon",
+    "type": "Original",
+    "notes": ""
+   },
+   {
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388,
+    "url": "https://www.mangaupdates.com/publisher/rmcy4fo/shogakukan",
+    "type": "Original",
+    "notes": ""
+   },
+   {
+    "publisher_name": "Webtoon",
+    "publisher_id": 67261817793,
+    "url": "https://www.mangaupdates.com/publisher/uwdy6rl/webtoon",
+    "type": "English",
+    "notes": null
+   }
+  ],
+  "publications": [
+   {
+    "publication_name": "Sunday GX",
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388
+   },
+   {
+    "publication_name": "Young Champ",
+    "publisher_name": "Daiwon",
+    "publisher_id": 14263278361
+   }
+  ],
+  "recommendations": [
+   {
+    "series_name": "Berserk",
+    "series_url": "https://www.mangaupdates.com/series/njeqwry/berserk",
+    "series_id": 51239621230,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i501230.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i501230.png"
+     },
+     "height": 400,
+     "width": 284
+    },
+    "weight": 163
+   },
+   {
+    "series_name": "Vampire Juujikai",
+    "series_url": "https://www.mangaupdates.com/series/3sukxlr/vampire-juujikai",
+    "series_id": 8274765087,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i540233.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i540233.jpg"
+     },
+     "height": 400,
+     "width": 254
+    },
+    "weight": 153
+   },
+   {
+    "series_name": "VINLAND SAGA",
+    "series_url": "https://www.mangaupdates.com/series/cql4c43/vinland-saga",
+    "series_id": 27728982867,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i502447.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i502447.jpg"
+     },
+     "height": 400,
+     "width": 281
+    },
+    "weight": 136
+   },
+   {
+    "series_name": "Ares",
+    "series_url": "https://www.mangaupdates.com/series/svna798/ares",
+    "series_id": 62863463996,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i113116.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i113116.jpg"
+     },
+     "height": 244,
+     "width": 160
+    },
+    "weight": 130
+   },
+   {
+    "series_name": "Übel Blatt",
+    "series_url": "https://www.mangaupdates.com/series/4991q0k/uebel-blatt",
+    "series_id": 9266521844,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i293154.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i293154.png"
+     },
+     "height": 227,
+     "width": 160
+    },
+    "weight": 111
+   }
+  ],
+  "category_recommendations": [
+   {
+    "series_name": "Blade of the Phantom Master (2017)",
+    "series_url": "https://www.mangaupdates.com/series/imyxzi9/blade-of-the-phantom-master-2017",
+    "series_id": 40571030529,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i369721.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i369721.jpg"
+     },
+     "height": 231,
+     "width": 160
+    },
+    "weight": 32249
+   },
+   {
+    "series_name": "Berserk",
+    "series_url": "https://www.mangaupdates.com/series/njeqwry/berserk",
+    "series_id": 51239621230,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i501230.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i501230.png"
+     },
+     "height": 400,
+     "width": 284
+    },
+    "weight": 22976
+   },
+   {
+    "series_name": "Inma Tsuihou: Hentai Gift o Sazukatta Sei de Outo o Owareru mo, Onnanoko to \"Nakayoku\" Suru dake de Chouzetsu Level Up (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/zt1oyci/inma-tsuihou-hentai-gift-o-sazukatta-sei-de-outo-o-owareru-mo-onnanoko-to-nakayoku-suru-dake-de-chouzetsu-level-up-novel",
+    "series_id": 77943744738,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i541612.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i541612.jpg"
+     },
+     "height": 400,
+     "width": 280
+    },
+    "weight": 21954
+   },
+   {
+    "series_name": "Liu Yao: The Revitalization of Fuyao Sect (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/n35jtaz/liu-yao-the-revitalization-of-fuyao-sect-novel",
+    "series_id": 50256714779,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i266240.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i266240.jpg"
+     },
+     "height": 224,
+     "width": 160
+    },
+    "weight": 21679
+   },
+   {
+    "series_name": "Children of the Rune (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/oxmf9h8/children-of-the-rune-novel",
+    "series_id": 54275823548,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i462296.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i462296.jpg"
+     },
+     "height": 240,
+     "width": 160
+    },
+    "weight": 20445
+   }
+  ],
+  "rank": {
+   "position": {
+    "week": 318,
+    "month": 282,
+    "three_months": 250,
+    "six_months": 269,
+    "year": 300
+   },
+   "old_position": {
+    "week": 354,
+    "month": 226,
+    "three_months": 218,
+    "six_months": 369,
+    "year": 475
+   },
+   "lists": {
+    "reading": 1824,
+    "wish": 2311,
+    "complete": 3272,
+    "unfinished": 177,
+    "custom": 634
+   }
+  },
+  "last_updated": {
+   "timestamp": 1795541240,
+   "as_rfc3339": "2026-11-24T09:27:20-08:00",
+   "as_string": "November 24th, 2026 9:27am PST"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}

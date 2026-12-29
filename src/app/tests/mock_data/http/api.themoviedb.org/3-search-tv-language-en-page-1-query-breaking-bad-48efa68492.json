@@ -1,0 +1,125 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/search/tv?language=en&page=1&query=breaking+bad",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "page": 1,
+  "results": [
+   {
+    "adult": false,
+    "backdrop_path": "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+    "genre_ids": [
+     18,
+     80
+    ],
+    "id": 1396,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Breaking Bad",
+    "overview": "Walter White, a New Mexico chemistry teacher, is diagnosed with Stage III cancer and given a prognosis of only two years left to live. He becomes filled with a sense of fearlessness and an unrelenting desire to secure his family's financial future at any cost as he enters the dangerous world of drugs and crime.",
+    "popularity": 144.7367,
+    "poster_path": "/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
+    "first_air_date": "2008-01-20",
+    "softcore": false,
+    "name": "Breaking Bad",
+    "vote_average": 8.963,
+    "vote_count": 19420
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     18,
+     9648
+    ],
+    "id": 232533,
+    "origin_country": [
+     "CN"
+    ],
+    "original_language": "zh",
+    "original_name": "绝命卦师",
+    "overview": "During the Ming Dynasty, the emperor sets out for Xinjiang to advocate peace. Shortly after his absence, mysterious occurrences plague the palace and Daoist Tian Mu Tong is called to cast out demons. Together with eunuch Xiao Mo Gu and Jin Yi Wei leader Yun Xiang Rong, Mu Tong uncovers deep dark secrets and conspiracies hidden within conspiracies.",
+    "popularity": 3.0136,
+    "poster_path": "/n8dKkbPkdEPFCFmjNvrUl1gUAYr.jpg",
+    "first_air_date": "2016-04-11",
+    "softcore": false,
+    "name": "Breaking Bad Fortune Teller",
+    "vote_average": 7.5,
+    "vote_count": 1
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     35,
+     80,
+     18
+    ],
+    "id": 337563,
+    "origin_country": [
+     "IT"
+    ],
+    "original_language": "it",
+    "original_name": "Breaking Bad: Original Minisodes",
+    "overview": "",
+    "popularity": 1.8524,
+    "poster_path": "/dMXwKX2u98yuAXrslSRmteztMoE.jpg",
+    "first_air_date": "2009-02-17",
+    "softcore": false,
+    "name": "Breaking Bad: Original Minisodes",
+    "vote_average": 6.0,
+    "vote_count": 1
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [],
+    "id": 326283,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Breaking the Deal with My Hockey Bad Boy",
+    "overview": "Jane has a crush on stepbrother Nate. Her enemy Zach Gates discovers this secret. When Nate's girlfriend Melissa threatens to expose Jane's story, Zach suggests they fake date to protect her. Their pretense leads to unexpected feelings.",
+    "popularity": 0.5249,
+    "poster_path": "/cjvq9nh9oVMC2ike0s6L9f72pZF.jpg",
+    "first_air_date": "2025-06-08",
+    "softcore": false,
+    "name": "Breaking the Deal with My Hockey Bad Boy",
+    "vote_average": 0.0,
+    "vote_count": 0
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/pXdkJvhBcPf8oEj831ASMkLPXKT.jpg",
+    "genre_ids": [
+     16,
+     80,
+     35,
+     10751
+    ],
+    "id": 302540,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "The Bad Guys: The Series",
+    "overview": "How did the Bad Guys break into the bad guy business in the first place? Find out in this hilarious prequel series set before the hit films.",
+    "popularity": 9.3455,
+    "poster_path": "/1F19BFivPc2N3sXJ4461cWsrK33.jpg",
+    "first_air_date": "2025-11-06",
+    "softcore": false,
+    "name": "The Bad Guys: The Series",
+    "vote_average": 6.952,
+    "vote_count": 42
+   }
+  ],
+  "total_pages": 1,
+  "total_results": 5
+ }
+}

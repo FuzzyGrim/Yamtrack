@@ -1,0 +1,139 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://graphql.anilist.co/",
+  "body": "{\"query\": \"\\nquery (\\n    $search: String\\n    $type: MediaType\\n    $page: Int\\n    $perPage: Int\\n    $isAdult: Boolean\\n) {\\n    Page(page: $page, perPage: $perPage) {\\n        pageInfo {\\n            hasNextPage\\n        }\\n        media(search: $search, type: $type, isAdult: $isAdult, sort: SEARCH_MATCH) {\\n            ...MediaCard\\n        }\\n    }\\n}\\n\\nfragment MediaCard on Media {\\n    id\\n    type\\n    title {\\n        userPreferred\\n    }\\n    coverImage {\\n        large\\n    }\\n}\\n\", \"variables\": {\"isAdult\": false, \"page\": 1, \"perPage\": 24, \"search\": \"Berserk\", \"type\": \"MANGA\"}}"
+ },
+ "status": 200,
+ "body": {
+  "data": {
+   "Page": {
+    "pageInfo": {
+     "hasNextPage": false
+    },
+    "media": [
+     {
+      "id": 30002,
+      "type": "MANGA",
+      "title": {
+       "userPreferred": "Berserk"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30002-Cul4OeN7bYtn.jpg"
+      }
+     },
+     {
+      "id": 101625,
+      "type": "MANGA",
+      "title": {
+       "userPreferred": "Boushoku no Berserk: Ore Dake Level to Iu Gainen wo Toppa Suru THE COMIC"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx101625-kmxzdK6xnkUU.jpg"
+      }
+     },
+     {
+      "id": 100687,
+      "type": "MANGA",
+      "title": {
+       "userPreferred": "Boushoku no Berserk: Ore dake Level to Iu Gainen wo Toppa Suru"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx100687-P42ISaAwGVw7.jpg"
+      }
+     },
+     {
+      "id": 36408,
+      "type": "MANGA",
+      "title": {
+       "userPreferred": "BERSERK THE PROTOTYPE"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx36408-RXe0JkIEUDv8.jpg"
+      }
+     },
+     {
+      "id": 120937,
+      "type": "MANGA",
+      "title": {
+       "userPreferred": "Isekai Guild no Berserk"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx120937-N1tmtLy49o0d.png"
+      }
+     },
+     {
+      "id": 111408,
+      "type": "MANGA",
+      "title": {
+       "userPreferred": "Jueshi Zhan Hun"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/b111408-NeZhpoVNb0Jd.jpg"
+      }
+     },
+     {
+      "id": 75709,
+      "type": "MANGA",
+      "title": {
+       "userPreferred": "Bousou Honnou Melancholia"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/b75709-gANiF3rRRiJ5.jpg"
+      }
+     },
+     {
+      "id": 95821,
+      "type": "MANGA",
+      "title": {
+       "userPreferred": "Berserk: Shinen no Kami 2"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx95821-jqolk3XdH4xf.jpg"
+      }
+     },
+     {
+      "id": 100299,
+      "type": "MANGA",
+      "title": {
+       "userPreferred": "Berserk: Honoo Ryuu no Kishi"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx100299-r7TmMUWYMZIB.jpg"
+      }
+     },
+     {
+      "id": 146987,
+      "type": "MANGA",
+      "title": {
+       "userPreferred": "Ripple: Berserker"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx146987-MJs628Z2FhG7.png"
+      }
+     },
+     {
+      "id": 181352,
+      "type": "MANGA",
+      "title": {
+       "userPreferred": "Alchemic Girl x Berserker Boy"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx181352-Xz4VB4u1Zwfg.jpg"
+      }
+     },
+     {
+      "id": 124881,
+      "type": "MANGA",
+      "title": {
+       "userPreferred": "Majutsu Gakuen Ryouiki no Berserker"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx124881-AftxfE879ZPI.jpg"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

@@ -24,6 +24,23 @@ class EmbyWebhookTests(TestCase):
         response = self.client.post(url, data={}, content_type="application/json")
         self.assertEqual(response.status_code, 401)
 
+    def test_payload_with_raw_control_characters(self):
+        """Test webhook accepts payloads with control characters."""
+        raw_json = (
+            '{"Event": "playback.stop", "Item": {"Type": "Episode", "Name": "Friends", '
+            '"Overview": "line\nwith\tchars", "SeriesName": "Friends", '
+            '"ParentIndexNumber": 1, "IndexNumber": 1, "ProviderIds": {}}, '
+            '"PlaybackInfo": {"PlayedToCompletion": true}}'
+        )
+        response = self.client.post(self.url, data={"data": raw_json})
+        self.assertEqual(response.status_code, 200)
+
+    def test_invalid_json_payload(self):
+        """Test webhook returns 400 when invalid JSON is sent."""
+        response = self.client.post(self.url, data={"data": "not-valid-json{"})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.content.decode(), "Invalid JSON payload")
+
     def test_tv_episode_mark_played(self):
         """Test webhook handles TV episode mark played event."""
         payload = {
@@ -416,3 +433,15 @@ class EmbyWebhookTests(TestCase):
         if result != expected:
             msg = f"Expected {expected}, got {result}"
             raise AssertionError(msg)
+
+    def test_get_episode_number(self):
+        """Test extracting episode number from Emby payload."""
+        payload = {
+            "Item": {
+                "IndexNumber": 7,
+            },
+        }
+
+        result = EmbyWebhookProcessor()._get_episode_number(payload)
+
+        self.assertEqual(result, 7)

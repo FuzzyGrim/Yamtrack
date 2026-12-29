@@ -1,0 +1,1385 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/27728982867",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 27728982867,
+  "title": "VINLAND SAGA",
+  "url": "https://www.mangaupdates.com/series/cql4c43/vinland-saga",
+  "associated": [
+   {
+    "title": "Saga Winlandzka"
+   },
+   {
+    "title": "Vinland Destanı"
+   },
+   {
+    "title": "Vinrando Saga"
+   },
+   {
+    "title": "Сага про Вінланд"
+   },
+   {
+    "title": "ヴィンランド サガ"
+   },
+   {
+    "title": "ヴィンランド・サガ"
+   },
+   {
+    "title": "海盜戰記"
+   }
+  ],
+  "description": "From Kodansha:   \nAs a child, Thorfinn sat at the feet of the great Leif Ericson and thrilled to wild tales of a land far to the west. But his youthful fantasies were shattered by a mercenary raid. Raised by the Vikings who murdered his family, Thorfinn became a terrifying warrior, forever seeking to kill the band’s leader, Askeladd, and avenge his father. Sustaining Thorfinn through his ordeal are his pride in his family and his dreams of a fertile westward land, a land without war or slavery. The land Leif called Vinland.\n\n**Original Manga:** [Afternoon](https://afternoon.kodansha.co.jp/c/vinlandsaga.html), [Comic Days](https://comic-days.com/episode/13932016480029466292), [Pocket Shonen Magazine](https://pocket.shonenmagazine.com/title/00876/episode/276558)\n\n**Official English Translation:** [Coolmic](https://coolmic.me/titles/5591), [K Manga](https://kmanga.kodansha.com/title/10215/episode/323180), [Kodansha](https://kodansha.us/series/vinland-saga/), [MangaPlaza](https://mangaplaza.com/title/0303008189/), [Manta](https://manta.net/en/series/vinland-saga?seriesId=5228), [Omoi](https://www.omoi.com/series/vinland-saga)\n\n\n##### Notes: Nominated for the Manga Taisho award in 2008. Won the Grand Prize in the manga division of the Japan Media Arts awards in 2009 and the 36th Kodansha Manga Award for Best General Manga in 2012. Was translated in Chinese ([Bilibili](https://manga.bilibili.com/detail/mc25983), [Tongli](https://ebook.tongli.com.tw/book?id=c5d9a730-4498-4c12-40a8-08def2c2c072&isGroup=false&isSerials=false)), in [French](https://www.lisez.com/livres/vinland-saga-tome-1/9782351423554), in [German](https://www.carlsen.de/reihe/vinland-saga), in [Italian](https://www.starcomics.com/titoli-fumetti/vinland-saga), in Korean ([MrBlue](https://www.mrblue.com/comic/C000046724), [Naver Series](https://series.naver.com/comic/detail.series?productNo=5849261), [RIDI](https://ridibooks.com/books/505069310)), in [Portuguse](https://panini.com.br/vinland-saga-deluxe-vol-1-avisa001r3), in [Spanish](https://www.planetadelibros.com/serie-vinland-saga/8116), etc.\n\n",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i502447.jpg",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i502447.jpg"
+   },
+   "height": 400,
+   "width": 281
+  },
+  "type": "Manga",
+  "year": "2005",
+  "bayesian_rating": 8.77,
+  "rating_votes": 2123,
+  "genres": [
+   {
+    "genre": "Action"
+   },
+   {
+    "genre": "Adventure"
+   },
+   {
+    "genre": "Drama"
+   },
+   {
+    "genre": "Historical"
+   },
+   {
+    "genre": "Mature"
+   },
+   {
+    "genre": "Psychological"
+   },
+   {
+    "genre": "Seinen"
+   },
+   {
+    "genre": "Tragedy"
+   }
+  ],
+  "categories": [
+   {
+    "series_id": 27728982867,
+    "category": "11th Century",
+    "votes": 23,
+    "votes_plus": 23,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Abuse",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Abuse of Power",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Abusive Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Adapted to Anime",
+    "votes": 11,
+    "votes_plus": 11,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Age Progression",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Appearance Changes",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Armed Combat",
+    "votes": 90,
+    "votes_plus": 92,
+    "votes_minus": 2,
+    "added_by": 16657405474
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Arthurian Legend",
+    "votes": 17,
+    "votes_plus": 20,
+    "votes_minus": 5,
+    "added_by": 74028121077
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Award-Nominated Work",
+    "votes": 39,
+    "votes_plus": 40,
+    "votes_minus": 1,
+    "added_by": 49675064980
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Award-Winning Work",
+    "votes": 66,
+    "votes_plus": 67,
+    "votes_minus": 1,
+    "added_by": 33770682266
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Based on a True Story",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Based on Real Life",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Battle/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Biography / Autobiography",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Blood and Gore",
+    "votes": 23,
+    "votes_plus": 23,
+    "votes_minus": 0,
+    "added_by": 19370929917
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Brother and Sister",
+    "votes": 12,
+    "votes_plus": 13,
+    "votes_minus": 1,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Brutality",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Character Death/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Character Growth",
+    "votes": 94,
+    "votes_plus": 97,
+    "votes_minus": 3,
+    "added_by": 35610791902
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Child Abuse",
+    "votes": 7,
+    "votes_plus": 8,
+    "votes_minus": 1,
+    "added_by": 10313515933
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Child of a Concubine",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Child Soldier/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Christianity",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Classic Manga",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Commoner Male Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Commoner Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Commoner/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Dark Ambience",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Dead Family Member/s",
+    "votes": 74,
+    "votes_plus": 75,
+    "votes_minus": 1,
+    "added_by": 53365016519
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Dead Father",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Dead Parent/s",
+    "votes": 32,
+    "votes_plus": 32,
+    "votes_minus": 0,
+    "added_by": 74028121077
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Death of Loved One/s",
+    "votes": 20,
+    "votes_plus": 20,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Dream/s",
+    "votes": 7,
+    "votes_plus": 7,
+    "votes_minus": 0,
+    "added_by": 10313515933
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Emancipation",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "England",
+    "votes": 27,
+    "votes_plus": 27,
+    "votes_minus": 0,
+    "added_by": 74028121077
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Enslaved Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Enslaved Male Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 66778626127
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Enslaved Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Epic",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Extended Flashbacks",
+    "votes": 55,
+    "votes_plus": 57,
+    "votes_minus": 2,
+    "added_by": 53365016519
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Farmer/s",
+    "votes": 59,
+    "votes_plus": 63,
+    "votes_minus": 4,
+    "added_by": 53365016519
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Fight for the Throne",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Grudge/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Hair Style Change",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Hated Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Hatred",
+    "votes": 38,
+    "votes_plus": 39,
+    "votes_minus": 1,
+    "added_by": 62831995376
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Historical Fiction",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Historical Persons",
+    "votes": 33,
+    "votes_plus": 33,
+    "votes_minus": 0,
+    "added_by": 2509172172
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Historical References",
+    "votes": 21,
+    "votes_plus": 21,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Honor",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Human Trafficking",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Hunted Protagonist",
+    "votes": 14,
+    "votes_plus": 14,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Iceland",
+    "votes": 20,
+    "votes_plus": 20,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Illegitimate Child/ren",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Influential Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "International Conflict/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Introspection",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "King/s",
+    "votes": 26,
+    "votes_plus": 26,
+    "votes_minus": 0,
+    "added_by": 74028121077
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Kingdom Building",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Kingdom/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Language Barrier",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Large Scale Battle/s",
+    "votes": 17,
+    "votes_plus": 18,
+    "votes_minus": 1,
+    "added_by": 2509172172
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Leaving Home",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Long-Running Story",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Male Author",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 1770072780
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Male Lead with Child/ren",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Male Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 1770072780
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Mass Murder/s",
+    "votes": 17,
+    "votes_plus": 17,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Massacre",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Medieval Europe",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Monk/s",
+    "votes": 19,
+    "votes_plus": 20,
+    "votes_minus": 1,
+    "added_by": 74028121077
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Murder/s",
+    "votes": 14,
+    "votes_plus": 14,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Murderer/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Muscular Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Native American",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Norse Mythology",
+    "votes": 27,
+    "votes_plus": 29,
+    "votes_minus": 2,
+    "added_by": 2509172172
+   },
+   {
+    "series_id": 27728982867,
+    "category": "North America",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Nudity",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Ocean",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Path to King",
+    "votes": 31,
+    "votes_plus": 33,
+    "votes_minus": 2,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Personality Change/s",
+    "votes": 12,
+    "votes_plus": 14,
+    "votes_minus": 2,
+    "added_by": 32731332914
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Philosophical",
+    "votes": 26,
+    "votes_plus": 26,
+    "votes_minus": 0,
+    "added_by": 4146036920
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Pirate/s",
+    "votes": 21,
+    "votes_plus": 21,
+    "votes_minus": 0,
+    "added_by": 74028121077
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Politician/s",
+    "votes": 32,
+    "votes_plus": 32,
+    "votes_minus": 0,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Politics Involving Royalty",
+    "votes": 25,
+    "votes_plus": 25,
+    "votes_minus": 0,
+    "added_by": 74028121077
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Polyglot/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Power Dynamics",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Power Struggle",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Prince/s",
+    "votes": 22,
+    "votes_plus": 22,
+    "votes_minus": 0,
+    "added_by": 74028121077
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Promiscuous Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Protagonist Strong from the Start",
+    "votes": 5,
+    "votes_plus": 14,
+    "votes_minus": 9,
+    "added_by": 27409011628
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Pursuing One's Dream",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Rape",
+    "votes": 11,
+    "votes_plus": 14,
+    "votes_minus": 3,
+    "added_by": 3063782589
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Real Life Facts",
+    "votes": 13,
+    "votes_plus": 13,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Realistic Art Style",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Redemption",
+    "votes": 33,
+    "votes_plus": 35,
+    "votes_minus": 0,
+    "added_by": 60441276272
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Reflections on Human Existence",
+    "votes": 16,
+    "votes_plus": 16,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Religion",
+    "votes": 22,
+    "votes_plus": 22,
+    "votes_minus": 0,
+    "added_by": 74028121077
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Revenge",
+    "votes": 114,
+    "votes_plus": 116,
+    "votes_minus": 2,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Royalty",
+    "votes": 52,
+    "votes_plus": 53,
+    "votes_minus": 1,
+    "added_by": 34716102167
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Rude Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Sailing",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Scandinavia",
+    "votes": 28,
+    "votes_plus": 28,
+    "votes_minus": 0,
+    "added_by": 2509172172
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Scar/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Scarred Character/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Scarred Male Lead",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Scarred Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Sea",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Search for Oneself",
+    "votes": 18,
+    "votes_plus": 18,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Ship/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Short Male Lead",
+    "votes": 7,
+    "votes_plus": 8,
+    "votes_minus": 1,
+    "added_by": 62696006443
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Slavery",
+    "votes": 75,
+    "votes_plus": 77,
+    "votes_minus": 2,
+    "added_by": 10313515933
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Social Class Discrimination",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Social Gap",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Social Hierarchy",
+    "votes": 48,
+    "votes_plus": 48,
+    "votes_minus": 0,
+    "added_by": 34716102167
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Strong Female Lead",
+    "votes": 8,
+    "votes_plus": 9,
+    "votes_minus": 1,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Strong Male Lead",
+    "votes": 67,
+    "votes_plus": 69,
+    "votes_minus": 2,
+    "added_by": 53365016519
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Strong Protagonist",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Sword/s",
+    "votes": 90,
+    "votes_plus": 93,
+    "votes_minus": 3,
+    "added_by": 16326937558
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Swordsman/men",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Time Progression",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 14356439938
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Time Skip",
+    "votes": 58,
+    "votes_plus": 59,
+    "votes_minus": 1,
+    "added_by": 53365016519
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Translator",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Travel/Journey",
+    "votes": 19,
+    "votes_plus": 19,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Tribal",
+    "votes": 12,
+    "votes_plus": 13,
+    "votes_minus": 1,
+    "added_by": 2509172172
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Uncertainty",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Viking/s",
+    "votes": 126,
+    "votes_plus": 129,
+    "votes_minus": 3,
+    "added_by": 0
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Violence",
+    "votes": 24,
+    "votes_plus": 24,
+    "votes_minus": 0,
+    "added_by": 19370929917
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Violent Character/s",
+    "votes": 20,
+    "votes_plus": 20,
+    "votes_minus": 0,
+    "added_by": 19370929917
+   },
+   {
+    "series_id": 27728982867,
+    "category": "War/s",
+    "votes": 113,
+    "votes_plus": 115,
+    "votes_minus": 2,
+    "added_by": 12623664443
+   },
+   {
+    "series_id": 27728982867,
+    "category": "Warrior/s",
+    "votes": 104,
+    "votes_plus": 106,
+    "votes_minus": 2,
+    "added_by": 5934094130
+   },
+   {
+    "series_id": 27728982867,
+    "category": "World Travel",
+    "votes": 16,
+    "votes_plus": 16,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   }
+  ],
+  "latest_chapter": 220,
+  "forum_id": 14101660423,
+  "status": "29 Volumes (Complete)",
+  "licensed": true,
+  "completed": true,
+  "anime": {
+   "start": "Vol 1, Chap 1 (S1) Chap 1-2 adapted in EP 7-8 / Vol 8, Chap 55 (S2)",
+   "end": "Vol 8, Chap 54 (S1) / Vol 14, Chap 100 (S2)"
+  },
+  "related_series": [
+   {
+    "relation_id": 101963,
+    "relation_type": "Spin-Off",
+    "related_series_id": 36813031019,
+    "related_series_name": "Ganso Ylva-chan",
+    "related_series_url": "https://www.mangaupdates.com/series/gwtj0iz/ganso-ylva-chan",
+    "triggered_by_relation_id": 0
+   },
+   {
+    "relation_id": 101964,
+    "relation_type": "Spin-Off",
+    "related_series_id": 16520492571,
+    "related_series_name": "Animal Land Saga",
+    "related_series_url": "https://www.mangaupdates.com/series/7l7vhnf/animal-land-saga",
+    "triggered_by_relation_id": 0
+   }
+  ],
+  "authors": [
+   {
+    "name": "YUKIMURA Makoto",
+    "author_id": 4236097190,
+    "url": "https://www.mangaupdates.com/author/1y229ie/yukimura-makoto",
+    "type": "Author"
+   },
+   {
+    "name": "YUKIMURA Makoto",
+    "author_id": 4236097190,
+    "url": "https://www.mangaupdates.com/author/1y229ie/yukimura-makoto",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "Kodansha",
+    "publisher_id": 52396899975,
+    "url": "https://www.mangaupdates.com/publisher/o2jrerr/kodansha",
+    "type": "Original",
+    "notes": ""
+   },
+   {
+    "publisher_name": "Kodansha Comics",
+    "publisher_id": 68330060825,
+    "url": "https://www.mangaupdates.com/publisher/ve1ycd5/kodansha-comics",
+    "type": "English",
+    "notes": "15 2-in-1 Omnibuses; Complete | Premium Collector Hardcover 2 3-in-1 Omnibuses; Ongoing"
+   }
+  ],
+  "publications": [
+   {
+    "publication_name": "Afternoon",
+    "publisher_name": "Kodansha",
+    "publisher_id": 52396899975
+   },
+   {
+    "publication_name": "Shuukan Shounen Magazine",
+    "publisher_name": "Kodansha",
+    "publisher_id": 52396899975
+   }
+  ],
+  "recommendations": [
+   {
+    "series_name": "Historie",
+    "series_url": "https://www.mangaupdates.com/series/ms9keg9/historie",
+    "series_id": 49598332713,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i454654.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i454654.png"
+     },
+     "height": 228,
+     "width": 160
+    },
+    "weight": 156
+   },
+   {
+    "series_name": "Berserk",
+    "series_url": "https://www.mangaupdates.com/series/njeqwry/berserk",
+    "series_id": 51239621230,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i501230.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i501230.png"
+     },
+     "height": 400,
+     "width": 284
+    },
+    "weight": 141
+   },
+   {
+    "series_name": "Shin Angyo Onshi",
+    "series_url": "https://www.mangaupdates.com/series/g05ej4n/shin-angyo-onshi",
+    "series_id": 34837593431,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i231290.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i231290.jpg"
+     },
+     "height": 223,
+     "width": 160
+    },
+    "weight": 136
+   },
+   {
+    "series_name": "Vagabond",
+    "series_url": "https://www.mangaupdates.com/series/su6blie/vagabond",
+    "series_id": 62774509478,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i426098.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i426098.png"
+     },
+     "height": 228,
+     "width": 160
+    },
+    "weight": 127
+   },
+   {
+    "series_name": "Monster",
+    "series_url": "https://www.mangaupdates.com/series/x7a8kfp/monster",
+    "series_id": 72274276213,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i216517.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i216517.png"
+     },
+     "height": 229,
+     "width": 160
+    },
+    "weight": 109
+   }
+  ],
+  "category_recommendations": [
+   {
+    "series_name": "Ballad of Sword and Wine (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/fp8fobf/ballad-of-sword-and-wine-novel",
+    "series_id": 34177557723,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i452779.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i452779.jpg"
+     },
+     "height": 224,
+     "width": 160
+    },
+    "weight": 26000
+   },
+   {
+    "series_name": "Itihasa",
+    "series_url": "https://www.mangaupdates.com/series/o1dyxaz/itihasa",
+    "series_id": 52326706715,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i453292.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i453292.jpg"
+     },
+     "height": 250,
+     "width": 156
+    },
+    "weight": 24104
+   },
+   {
+    "series_name": "Monstress",
+    "series_url": "https://www.mangaupdates.com/series/v166ohf/monstress",
+    "series_id": 67551107955,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i422526.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i422526.jpg"
+     },
+     "height": 246,
+     "width": 160
+    },
+    "weight": 22710
+   },
+   {
+    "series_name": "Berserk",
+    "series_url": "https://www.mangaupdates.com/series/njeqwry/berserk",
+    "series_id": 51239621230,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i501230.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i501230.png"
+     },
+     "height": 400,
+     "width": 284
+    },
+    "weight": 22702
+   },
+   {
+    "series_name": "Liu Yao: The Revitalization of Fuyao Sect (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/n35jtaz/liu-yao-the-revitalization-of-fuyao-sect-novel",
+    "series_id": 50256714779,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i266240.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i266240.jpg"
+     },
+     "height": 224,
+     "width": 160
+    },
+    "weight": 22605
+   }
+  ],
+  "rank": {
+   "position": {
+    "week": 83,
+    "month": 62,
+    "three_months": 59,
+    "six_months": 56,
+    "year": 65
+   },
+   "old_position": {
+    "week": 80,
+    "month": 59,
+    "three_months": 53,
+    "six_months": 90,
+    "year": 106
+   },
+   "lists": {
+    "reading": 7544,
+    "wish": 2573,
+    "complete": 698,
+    "unfinished": 196,
+    "custom": 885
+   }
+  },
+  "last_updated": {
+   "timestamp": 1795825846,
+   "as_rfc3339": "2026-11-27T16:30:46-08:00",
+   "as_string": "November 27th, 2026 4:30pm PST"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}

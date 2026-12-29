@@ -1,0 +1,183 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.myanimelist.net/v2/anime/437?fields=title%2Cmain_picture%2Cmedia_type%2Cstart_date%2Cend_date%2Csynopsis%2Cstatus%2Cgenres%2Cmean%2Cnum_scoring_users%2Crecommendations%2Cnum_episodes%2Caverage_episode_duration%2Cstudios%2Cstart_season%2Cbroadcast%2Csource%2Crelated_anime",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "id": 437,
+  "title": "Perfect Blue",
+  "main_picture": {
+   "medium": "https://cdn.myanimelist.net/images/anime/1254/134212.jpg",
+   "large": "https://cdn.myanimelist.net/images/anime/1254/134212l.jpg"
+  },
+  "media_type": "movie",
+  "start_date": "1998-02-28",
+  "end_date": "1998-02-28",
+  "synopsis": "J-pop idol group CHAM! has spent the last two years entertaining its fans. Sadly, all good things must come to an end, and CHAM! must see one of its members, Mima Kirigoe, leave the group to pursue her acting career. While Mima's choice is met with a mixed response, she hopes her fans will continue to support her.\n\nHowever, Mima's life begins to change drastically after her departure from the group. Wanting to shed her pop-idol image, she takes on a role in a crime drama series, and her career as an actress gradually becomes more demanding and taxing for both Mima and her manager, Rumi Hidaka. To add to Mima's growing unease, an obsessed fan who is incapable of accepting that Mima has quit being an innocent idol, begins stalking her; a new anonymous website begins to impersonate her life with intricate detail; and CHAM! also appears to be doing better without her. One by one, each disturbing development drives Mima to become increasingly unhinged and unable to distinguish reality from fantasy.\n\n[Written by MAL Rewrite]",
+  "status": "finished_airing",
+  "genres": [
+   {
+    "id": 50,
+    "name": "Adult Cast"
+   },
+   {
+    "id": 5,
+    "name": "Avant Garde"
+   },
+   {
+    "id": 46,
+    "name": "Award Winning"
+   },
+   {
+    "id": 8,
+    "name": "Drama"
+   },
+   {
+    "id": 14,
+    "name": "Horror"
+   },
+   {
+    "id": 40,
+    "name": "Psychological"
+   },
+   {
+    "id": 75,
+    "name": "Showbiz"
+   },
+   {
+    "id": 41,
+    "name": "Suspense"
+   }
+  ],
+  "mean": 8.56,
+  "num_scoring_users": 460038,
+  "recommendations": [
+   {
+    "node": {
+     "id": 339,
+     "title": "Serial Experiments Lain",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1718/91550.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/1718/91550l.webp"
+     }
+    },
+    "num_recommendations": 27
+   },
+   {
+    "node": {
+     "id": 1943,
+     "title": "Paprika",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1929/93629.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1929/93629l.jpg"
+     }
+    },
+    "num_recommendations": 21
+   },
+   {
+    "node": {
+     "id": 52034,
+     "title": "[Oshi no Ko]",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1812/134736.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1812/134736l.jpg"
+     }
+    },
+    "num_recommendations": 15
+   },
+   {
+    "node": {
+     "id": 323,
+     "title": "Mousou Dairinin",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/7/10240.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/7/10240l.webp"
+     }
+    },
+    "num_recommendations": 12
+   },
+   {
+    "node": {
+     "id": 934,
+     "title": "Higurashi no Naku Koro ni",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/12/19634.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/12/19634l.jpg"
+     }
+    },
+    "num_recommendations": 8
+   },
+   {
+    "node": {
+     "id": 30,
+     "title": "Shinseiki Evangelion",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1314/108941.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1314/108941l.jpg"
+     }
+    },
+    "num_recommendations": 8
+   },
+   {
+    "node": {
+     "id": 1033,
+     "title": "Sennen Joyuu",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1648/93626.jpg",
+      "large": "https://cdn.myanimelist.net/images/anime/1648/93626l.jpg"
+     }
+    },
+    "num_recommendations": 6
+   },
+   {
+    "node": {
+     "id": 4282,
+     "title": "Kara no Kyoukai Movie 5: Mujun Rasen",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1574/112838.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/1574/112838l.webp"
+     }
+    },
+    "num_recommendations": 5
+   },
+   {
+    "node": {
+     "id": 32,
+     "title": "Shinseiki Evangelion Movie: Air/Magokoro wo, Kimi ni",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1404/98182.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/1404/98182l.webp"
+     }
+    },
+    "num_recommendations": 4
+   },
+   {
+    "node": {
+     "id": 570,
+     "title": "Jin-Rou",
+     "main_picture": {
+      "medium": "https://cdn.myanimelist.net/images/anime/1323/103343.webp",
+      "large": "https://cdn.myanimelist.net/images/anime/1323/103343l.webp"
+     }
+    },
+    "num_recommendations": 3
+   }
+  ],
+  "num_episodes": 1,
+  "average_episode_duration": 4903,
+  "studios": [
+   {
+    "id": 11,
+    "name": "Madhouse"
+   }
+  ],
+  "start_season": {
+   "year": 1998,
+   "season": "winter"
+  },
+  "source": "novel",
+  "related_anime": []
+ }
+}
