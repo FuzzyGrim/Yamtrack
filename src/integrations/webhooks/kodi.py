@@ -55,13 +55,13 @@ class KodiWebhookProcessor(BaseWebhookProcessor):
             return True
 
         if payload.get("event") == KodiEvent.PLAYBACK_STOP:
-            percent = payload.get("progress", 0).get("percent", 0)
-            if percent and percent > PERCENT_COMPLETE_THRESHOLD:
+            percent = payload.get("progress", {}).get("percent")
+            if percent and percent >= PERCENT_COMPLETE_THRESHOLD:
                 return True
         return False
 
     def _get_media_type(self, payload):
-        return self.MEDIA_TYPE_MAPPING.get(payload.get("mediaType").capitalize())
+        return self.MEDIA_TYPE_MAPPING.get(payload.get("mediaType", "").capitalize())
 
     def _get_media_title(self, payload):
         """Get media title from payload."""
@@ -81,13 +81,18 @@ class KodiWebhookProcessor(BaseWebhookProcessor):
 
         return title
 
+    def _get_season_number(self, payload):
+        return payload.get("season")
+
     def _get_episode_number(self, payload):
         return payload.get("episode")
 
     def _extract_external_ids(self, payload):
         provider_ids = payload.get("uniqueIds", {})
+        show_provider_ids = payload.get("tvShowUniqueIds", {})
         return {
             "tmdb_id": provider_ids.get("tmdb"),
             "imdb_id": provider_ids.get("imdb"),
             "tvdb_id": provider_ids.get("tvdb"),
+            "tmdb_show_id": show_provider_ids.get("tmdb"),
         }

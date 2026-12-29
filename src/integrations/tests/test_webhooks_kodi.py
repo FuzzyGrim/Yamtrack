@@ -24,22 +24,84 @@ class KodiWebhookTests(TestCase):
         response = self.client.post(url, data={}, content_type="application/json")
         self.assertEqual(response.status_code, 401)
 
+    def test_missing_payload(self):
+        """Test webhook returns 400 when the body is empty."""
+        response = self.client.post(
+            self.url,
+            data="",
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_invalid_json_payload(self):
+        """Test webhook returns 400 when invalid JSON is sent."""
+        response = self.client.post(
+            self.url,
+            data="not-valid-json{",
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.content.decode(), "Invalid JSON payload")
+
+    def test_tv_episode_uses_show_tmdb_id_fallback(self):
+        """Test episodes with only TMDB IDs resolve through the show."""
+        payload = {
+            "event": "end",
+            "title": "Pilot",
+            "mediaType": "episode",
+            "uniqueIds": {"tmdb": "62085"},
+            "progress": {"time": 3480, "percent": 100},
+            "tvShowTitle": "Breaking Bad",
+            "season": 1,
+            "episode": 1,
+            "tvShowUniqueIds": {"tmdb": "1396"},
+        }
+
+        response = self.client.post(
+            self.url,
+            data=json.dumps(payload),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        episode = Episode.objects.get(
+            item__media_id="1396",
+            item__season_number=1,
+            item__episode_number=1,
+            related_season__user=self.user,
+        )
+        self.assertIsNotNone(episode.end_date)
+
+    def test_is_played(self):
+        """Test the watched threshold for each event and progress value."""
+        cases = [
+            ({"event": "end"}, True),
+            ({"event": "stop", "progress": {"percent": 80}}, True),
+            ({"event": "stop", "progress": {"percent": 79.9}}, False),
+            ({"event": "stop", "progress": {"percent": None}}, False),
+            ({"event": "stop"}, False),
+            ({"event": "start", "progress": {"percent": 95}}, False),
+        ]
+        for payload, expected in cases:
+            with self.subTest(payload=payload):
+                self.assertIs(KodiWebhookProcessor()._is_played(payload), expected)
+
     def test_tv_episode_start_event(self):
         """Test webhook handles TV episode start playback event."""
         payload = {
             "event": "start",
             "dbId": 11328,
-            "title": "YABA",
+            "title": "The Pilot",
             "mediaType": "episode",
-            "year": 2026,
-            "uniqueIds": {"imdb": "tt35947243", "tvdb": "10991548"},
+            "year": 1994,
+            "uniqueIds": {"imdb": "tt0583459", "tvdb": "303821"},
             "duration": 2172,
             "progress": {"time": 0, "percent": 0.0},
-            "tvShowTitle": "Maximum Pleasure Guaranteed",
+            "tvShowTitle": "Friends",
             "season": 1,
-            "episode": 2,
-            "firstAired": "2026-05-20",
-            "tvShowUniqueIds": {"imdb": "tt35946742", "tvdb": "460793"},
+            "episode": 1,
+            "firstAired": "1994-09-22",
+            "tvShowUniqueIds": {"imdb": "tt0108778", "tvdb": "79168"},
         }
 
         response = self.client.post(
@@ -51,22 +113,22 @@ class KodiWebhookTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # Verify objects were created
-        tv_item = Item.objects.get(media_type=MediaTypes.TV.value, media_id="285404")
-        self.assertEqual(tv_item.title, "Maximum Pleasure Guaranteed")
+        tv_item = Item.objects.get(media_type=MediaTypes.TV.value, media_id="1668")
+        self.assertEqual(tv_item.title, "Friends")
 
         tv = TV.objects.get(item=tv_item, user=self.user)
         self.assertEqual(tv.status, Status.IN_PROGRESS.value)
 
         season = Season.objects.get(
-            item__media_id="285404",
+            item__media_id="1668",
             item__season_number=1,
         )
         self.assertEqual(season.status, Status.IN_PROGRESS.value)
 
         episodes = Episode.objects.filter(
-            item__media_id="285404",
+            item__media_id="1668",
             item__season_number=1,
-            item__episode_number=2,
+            item__episode_number=1,
         )
         self.assertFalse(episodes)
 
@@ -75,17 +137,17 @@ class KodiWebhookTests(TestCase):
         payload = {
             "event": "stop",
             "dbId": 11328,
-            "title": "YABA",
+            "title": "The Pilot",
             "mediaType": "episode",
-            "year": 2026,
-            "uniqueIds": {"imdb": "tt35947243", "tvdb": "10991548"},
+            "year": 1994,
+            "uniqueIds": {"imdb": "tt0583459", "tvdb": "303821"},
             "duration": 2172,
             "progress": {"time": 1123, "percent": 51.703499079},
-            "tvShowTitle": "Maximum Pleasure Guaranteed",
+            "tvShowTitle": "Friends",
             "season": 1,
-            "episode": 2,
-            "firstAired": "2026-05-20",
-            "tvShowUniqueIds": {"imdb": "tt35946742", "tvdb": "460793"},
+            "episode": 1,
+            "firstAired": "1994-09-22",
+            "tvShowUniqueIds": {"imdb": "tt0108778", "tvdb": "79168"},
         }
 
         response = self.client.post(
@@ -97,22 +159,22 @@ class KodiWebhookTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # Verify objects were created
-        tv_item = Item.objects.get(media_type=MediaTypes.TV.value, media_id="285404")
-        self.assertEqual(tv_item.title, "Maximum Pleasure Guaranteed")
+        tv_item = Item.objects.get(media_type=MediaTypes.TV.value, media_id="1668")
+        self.assertEqual(tv_item.title, "Friends")
 
         tv = TV.objects.get(item=tv_item, user=self.user)
         self.assertEqual(tv.status, Status.IN_PROGRESS.value)
 
         season = Season.objects.get(
-            item__media_id="285404",
+            item__media_id="1668",
             item__season_number=1,
         )
         self.assertEqual(season.status, Status.IN_PROGRESS.value)
 
         episodes = Episode.objects.filter(
-            item__media_id="285404",
+            item__media_id="1668",
             item__season_number=1,
-            item__episode_number=2,
+            item__episode_number=1,
         )
         self.assertFalse(episodes)
 
@@ -121,17 +183,17 @@ class KodiWebhookTests(TestCase):
         payload = {
             "event": "stop",
             "dbId": 11328,
-            "title": "YABA",
+            "title": "The Pilot",
             "mediaType": "episode",
-            "year": 2026,
-            "uniqueIds": {"imdb": "tt35947243", "tvdb": "10991548"},
+            "year": 1994,
+            "uniqueIds": {"imdb": "tt0583459", "tvdb": "303821"},
             "duration": 2172,
             "progress": {"time": 1801, "percent": 82.91896869244935},
-            "tvShowTitle": "Maximum Pleasure Guaranteed",
+            "tvShowTitle": "Friends",
             "season": 1,
-            "episode": 2,
-            "firstAired": "2026-05-20",
-            "tvShowUniqueIds": {"imdb": "tt35946742", "tvdb": "460793"},
+            "episode": 1,
+            "firstAired": "1994-09-22",
+            "tvShowUniqueIds": {"imdb": "tt0108778", "tvdb": "79168"},
         }
 
         response = self.client.post(
@@ -143,22 +205,22 @@ class KodiWebhookTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # Verify objects were created
-        tv_item = Item.objects.get(media_type=MediaTypes.TV.value, media_id="285404")
-        self.assertEqual(tv_item.title, "Maximum Pleasure Guaranteed")
+        tv_item = Item.objects.get(media_type=MediaTypes.TV.value, media_id="1668")
+        self.assertEqual(tv_item.title, "Friends")
 
         tv = TV.objects.get(item=tv_item, user=self.user)
         self.assertEqual(tv.status, Status.IN_PROGRESS.value)
 
         season = Season.objects.get(
-            item__media_id="285404",
+            item__media_id="1668",
             item__season_number=1,
         )
         self.assertEqual(season.status, Status.IN_PROGRESS.value)
 
         episodes = Episode.objects.filter(
-            item__media_id="285404",
+            item__media_id="1668",
             item__season_number=1,
-            item__episode_number=2,
+            item__episode_number=1,
         )
         self.assertTrue(episodes)
         self.assertEqual(episodes.count(), 1)
@@ -166,21 +228,21 @@ class KodiWebhookTests(TestCase):
         self.assertIsNotNone(episode.end_date)
 
     def test_tv_episode_repeat_stop_events_post_threshold(self):
-        """Test webhook handles TV episode stop playback event after the threshold."""
+        """Test repeated stop events only record the episode once."""
         payload = {
             "event": "stop",
             "dbId": 11328,
-            "title": "YABA",
+            "title": "The Pilot",
             "mediaType": "episode",
-            "year": 2026,
-            "uniqueIds": {"imdb": "tt35947243", "tvdb": "10991548"},
+            "year": 1994,
+            "uniqueIds": {"imdb": "tt0583459", "tvdb": "303821"},
             "duration": 2172,
             "progress": {"time": 1801, "percent": 82.91896869244935},
-            "tvShowTitle": "Maximum Pleasure Guaranteed",
+            "tvShowTitle": "Friends",
             "season": 1,
-            "episode": 2,
-            "firstAired": "2026-05-20",
-            "tvShowUniqueIds": {"imdb": "tt35946742", "tvdb": "460793"},
+            "episode": 1,
+            "firstAired": "1994-09-22",
+            "tvShowUniqueIds": {"imdb": "tt0108778", "tvdb": "79168"},
         }
 
         # First watch
@@ -202,22 +264,22 @@ class KodiWebhookTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # Verify objects were created
-        tv_item = Item.objects.get(media_type=MediaTypes.TV.value, media_id="285404")
-        self.assertEqual(tv_item.title, "Maximum Pleasure Guaranteed")
+        tv_item = Item.objects.get(media_type=MediaTypes.TV.value, media_id="1668")
+        self.assertEqual(tv_item.title, "Friends")
 
         tv = TV.objects.get(item=tv_item, user=self.user)
         self.assertEqual(tv.status, Status.IN_PROGRESS.value)
 
         season = Season.objects.get(
-            item__media_id="285404",
+            item__media_id="1668",
             item__season_number=1,
         )
         self.assertEqual(season.status, Status.IN_PROGRESS.value)
 
         episodes = Episode.objects.filter(
-            item__media_id="285404",
+            item__media_id="1668",
             item__season_number=1,
-            item__episode_number=2,
+            item__episode_number=1,
         )
         self.assertTrue(episodes)
         self.assertEqual(episodes.count(), 1)
@@ -231,21 +293,21 @@ class KodiWebhookTests(TestCase):
         self.assertIsNotNone(history[0].end_date)
 
     def test_tv_episode_end_event(self):
-        """Test webhook handles TV episode stop playback event after the threshold."""
+        """Test webhook handles TV episode end playback event."""
         payload = {
             "event": "end",
             "dbId": 11328,
-            "title": "YABA",
+            "title": "The Pilot",
             "mediaType": "episode",
-            "year": 2026,
-            "uniqueIds": {"imdb": "tt35947243", "tvdb": "10991548"},
+            "year": 1994,
+            "uniqueIds": {"imdb": "tt0583459", "tvdb": "303821"},
             "duration": 2172,
             "progress": {"time": 2172, "percent": 100},
-            "tvShowTitle": "Maximum Pleasure Guaranteed",
+            "tvShowTitle": "Friends",
             "season": 1,
-            "episode": 2,
-            "firstAired": "2026-05-20",
-            "tvShowUniqueIds": {"imdb": "tt35946742", "tvdb": "460793"},
+            "episode": 1,
+            "firstAired": "1994-09-22",
+            "tvShowUniqueIds": {"imdb": "tt0108778", "tvdb": "79168"},
         }
 
         response = self.client.post(
@@ -257,22 +319,22 @@ class KodiWebhookTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # Verify objects were created
-        tv_item = Item.objects.get(media_type=MediaTypes.TV.value, media_id="285404")
-        self.assertEqual(tv_item.title, "Maximum Pleasure Guaranteed")
+        tv_item = Item.objects.get(media_type=MediaTypes.TV.value, media_id="1668")
+        self.assertEqual(tv_item.title, "Friends")
 
         tv = TV.objects.get(item=tv_item, user=self.user)
         self.assertEqual(tv.status, Status.IN_PROGRESS.value)
 
         season = Season.objects.get(
-            item__media_id="285404",
+            item__media_id="1668",
             item__season_number=1,
         )
         self.assertEqual(season.status, Status.IN_PROGRESS.value)
 
         episodes = Episode.objects.filter(
-            item__media_id="285404",
+            item__media_id="1668",
             item__season_number=1,
-            item__episode_number=2,
+            item__episode_number=1,
         )
         self.assertTrue(episodes)
         self.assertEqual(episodes.count(), 1)
@@ -280,21 +342,21 @@ class KodiWebhookTests(TestCase):
         self.assertIsNotNone(episode.end_date)
 
     def test_tv_episode_repeat_end_events(self):
-        """Test webhook handles TV episode stop playback event after the threshold."""
+        """Test repeated end events only record the episode once."""
         payload = {
             "event": "end",
             "dbId": 11328,
-            "title": "YABA",
+            "title": "The Pilot",
             "mediaType": "episode",
-            "year": 2026,
-            "uniqueIds": {"imdb": "tt35947243", "tvdb": "10991548"},
+            "year": 1994,
+            "uniqueIds": {"imdb": "tt0583459", "tvdb": "303821"},
             "duration": 2172,
             "progress": {"time": 2172, "percent": 100},
-            "tvShowTitle": "Maximum Pleasure Guaranteed",
+            "tvShowTitle": "Friends",
             "season": 1,
-            "episode": 2,
-            "firstAired": "2026-05-20",
-            "tvShowUniqueIds": {"imdb": "tt35946742", "tvdb": "460793"},
+            "episode": 1,
+            "firstAired": "1994-09-22",
+            "tvShowUniqueIds": {"imdb": "tt0108778", "tvdb": "79168"},
         }
 
         # First watch
@@ -316,22 +378,22 @@ class KodiWebhookTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # Verify objects were created
-        tv_item = Item.objects.get(media_type=MediaTypes.TV.value, media_id="285404")
-        self.assertEqual(tv_item.title, "Maximum Pleasure Guaranteed")
+        tv_item = Item.objects.get(media_type=MediaTypes.TV.value, media_id="1668")
+        self.assertEqual(tv_item.title, "Friends")
 
         tv = TV.objects.get(item=tv_item, user=self.user)
         self.assertEqual(tv.status, Status.IN_PROGRESS.value)
 
         season = Season.objects.get(
-            item__media_id="285404",
+            item__media_id="1668",
             item__season_number=1,
         )
         self.assertEqual(season.status, Status.IN_PROGRESS.value)
 
         episodes = Episode.objects.filter(
-            item__media_id="285404",
+            item__media_id="1668",
             item__season_number=1,
-            item__episode_number=2,
+            item__episode_number=1,
         )
         self.assertTrue(episodes)
         self.assertEqual(episodes.count(), 1)
@@ -349,13 +411,13 @@ class KodiWebhookTests(TestCase):
         payload = {
             "event": "start",
             "dbId": 593,
-            "title": "The Machine",
+            "title": "The Matrix",
             "mediaType": "movie",
-            "year": 2023,
-            "uniqueIds": {"imdb": "tt11040844", "tmdb": "647250"},
+            "year": 1999,
+            "uniqueIds": {"imdb": "tt0133093", "tmdb": "603"},
             "duration": 6744,
             "progress": {"time": 0, "percent": 0.0},
-            "premiered": "2023-05-25",
+            "premiered": "1999-03-31",
         }
 
         response = self.client.post(
@@ -368,7 +430,7 @@ class KodiWebhookTests(TestCase):
 
         # Verify movie was created and marked as in progress
         movie = Movie.objects.get(
-            item__media_id="647250",
+            item__media_id="603",
             user=self.user,
         )
         self.assertEqual(movie.status, Status.IN_PROGRESS.value)
@@ -379,13 +441,13 @@ class KodiWebhookTests(TestCase):
         payload = {
             "event": "stop",
             "dbId": 593,
-            "title": "The Machine",
+            "title": "The Matrix",
             "mediaType": "movie",
-            "year": 2023,
-            "uniqueIds": {"imdb": "tt11040844", "tmdb": "647250"},
+            "year": 1999,
+            "uniqueIds": {"imdb": "tt0133093", "tmdb": "603"},
             "duration": 6744,
             "progress": {"time": 3123, "percent": 46.3078292},
-            "premiered": "2023-05-25",
+            "premiered": "1999-03-31",
         }
 
         response = self.client.post(
@@ -398,7 +460,7 @@ class KodiWebhookTests(TestCase):
 
         # Verify movie was created and marked as in progress
         movie = Movie.objects.get(
-            item__media_id="647250",
+            item__media_id="603",
             user=self.user,
         )
         self.assertEqual(movie.status, Status.IN_PROGRESS.value)
@@ -409,13 +471,13 @@ class KodiWebhookTests(TestCase):
         payload = {
             "event": "stop",
             "dbId": 593,
-            "title": "The Machine",
+            "title": "The Matrix",
             "mediaType": "movie",
-            "year": 2023,
-            "uniqueIds": {"imdb": "tt11040844", "tmdb": "647250"},
+            "year": 1999,
+            "uniqueIds": {"imdb": "tt0133093", "tmdb": "603"},
             "duration": 6744,
             "progress": {"time": 6123, "percent": 90.7918149},
-            "premiered": "2023-05-25",
+            "premiered": "1999-03-31",
         }
 
         response = self.client.post(
@@ -428,7 +490,7 @@ class KodiWebhookTests(TestCase):
 
         # Verify movie was created and marked as completed
         movie = Movie.objects.get(
-            item__media_id="647250",
+            item__media_id="603",
             user=self.user,
         )
         self.assertEqual(movie.status, Status.COMPLETED.value)
@@ -439,13 +501,13 @@ class KodiWebhookTests(TestCase):
         payload = {
             "event": "stop",
             "dbId": 593,
-            "title": "The Machine",
+            "title": "The Matrix",
             "mediaType": "movie",
-            "year": 2023,
-            "uniqueIds": {"imdb": "tt11040844", "tmdb": "647250"},
+            "year": 1999,
+            "uniqueIds": {"imdb": "tt0133093", "tmdb": "603"},
             "duration": 6744,
             "progress": {"time": 6123, "percent": 90.7918149},
-            "premiered": "2023-05-25",
+            "premiered": "1999-03-31",
         }
 
         # First watch
@@ -467,23 +529,23 @@ class KodiWebhookTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # Verify movie was created and marked as completed
-        movie = Movie.objects.filter(item__media_id="647250")
+        movie = Movie.objects.filter(item__media_id="603")
         self.assertEqual(movie.count(), 2)
         self.assertEqual(movie[0].status, Status.COMPLETED.value)
         self.assertEqual(movie[1].status, Status.COMPLETED.value)
 
     def test_movie_end_event(self):
-        """Test webhook handles movie stop end threshold."""
+        """Test webhook handles movie end event."""
         payload = {
             "event": "end",
             "dbId": 593,
-            "title": "The Machine",
+            "title": "The Matrix",
             "mediaType": "movie",
-            "year": 2023,
-            "uniqueIds": {"imdb": "tt11040844", "tmdb": "647250"},
+            "year": 1999,
+            "uniqueIds": {"imdb": "tt0133093", "tmdb": "603"},
             "duration": 6744,
             "progress": {"time": 6744, "percent": 100.0},
-            "premiered": "2023-05-25",
+            "premiered": "1999-03-31",
         }
 
         response = self.client.post(
@@ -496,24 +558,24 @@ class KodiWebhookTests(TestCase):
 
         # Verify movie was created and marked as completed
         movie = Movie.objects.get(
-            item__media_id="647250",
+            item__media_id="603",
             user=self.user,
         )
         self.assertEqual(movie.status, Status.COMPLETED.value)
         self.assertEqual(movie.progress, 1)
 
     def test_movie_repeat_end_events(self):
-        """Test webhook handles multiple movie end post threshold."""
+        """Test webhook handles multiple movie end events."""
         payload = {
             "event": "end",
             "dbId": 593,
-            "title": "The Machine",
+            "title": "The Matrix",
             "mediaType": "movie",
-            "year": 2023,
-            "uniqueIds": {"imdb": "tt11040844", "tmdb": "647250"},
+            "year": 1999,
+            "uniqueIds": {"imdb": "tt0133093", "tmdb": "603"},
             "duration": 6744,
             "progress": {"time": 6744, "percent": 100.0},
-            "premiered": "2023-05-25",
+            "premiered": "1999-03-31",
         }
 
         # First watch
@@ -535,7 +597,7 @@ class KodiWebhookTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # Verify movie was created and marked as completed
-        movie = Movie.objects.filter(item__media_id="647250")
+        movie = Movie.objects.filter(item__media_id="603")
         self.assertEqual(movie.count(), 2)
         self.assertEqual(movie[0].status, Status.COMPLETED.value)
         self.assertEqual(movie[1].status, Status.COMPLETED.value)
@@ -545,13 +607,13 @@ class KodiWebhookTests(TestCase):
         payload = {
             "event": "somethingelse",
             "dbId": 593,
-            "title": "The Machine",
+            "title": "The Matrix",
             "mediaType": "movie",
-            "year": 2023,
-            "uniqueIds": {"imdb": "tt11040844", "tmdb": "647250"},
+            "year": 1999,
+            "uniqueIds": {"imdb": "tt0133093", "tmdb": "603"},
             "duration": 6744,
             "progress": {"time": 6738, "percent": 99.91103202846975},
-            "premiered": "2023-05-25",
+            "premiered": "1999-03-31",
         }
 
         response = self.client.post(
@@ -564,17 +626,17 @@ class KodiWebhookTests(TestCase):
         self.assertEqual(Movie.objects.count(), 0)
 
     def test_ignored_media_types(self):
-        """Test webhook ignores irrelevant event types."""
+        """Test webhook ignores unsupported media types."""
         payload = {
             "event": "end",
             "dbId": 593,
-            "title": "The Machine",
+            "title": "The Matrix",
             "mediaType": "somethingelse",
-            "year": 2023,
-            "uniqueIds": {"imdb": "tt11040844", "tmdb": "647250"},
+            "year": 1999,
+            "uniqueIds": {"imdb": "tt0133093", "tmdb": "603"},
             "duration": 6744,
             "progress": {"time": 6738, "percent": 99.91103202846975},
-            "premiered": "2023-05-25",
+            "premiered": "1999-03-31",
         }
 
         response = self.client.post(
@@ -591,13 +653,13 @@ class KodiWebhookTests(TestCase):
         payload = {
             "event": "end",
             "dbId": 593,
-            "title": "The Machine",
+            "title": "The Matrix",
             "mediaType": "movie",
-            "year": 2023,
+            "year": 1999,
             "uniqueIds": {},
             "duration": 6744,
             "progress": {"time": 6738, "percent": 99.91103202846975},
-            "premiered": "2023-05-25",
+            "premiered": "1999-03-31",
         }
 
         response = self.client.post(
@@ -614,74 +676,71 @@ class KodiWebhookTests(TestCase):
         payload = {
             "event": "end",
             "dbId": 593,
-            "title": "The Machine",
+            "title": "The Matrix",
             "mediaType": "movie",
-            "year": 2023,
-            "uniqueIds": {"imdb": "tt11040844", "tmdb": "647250"},
+            "year": 1999,
+            "uniqueIds": {"imdb": "tt0133093", "tmdb": "603"},
             "duration": 6744,
             "progress": {"time": 6738, "percent": 99.91103202846975},
-            "premiered": "2023-05-25",
+            "premiered": "1999-03-31",
         }
 
         expected = {
-            "tmdb_id": "647250",
-            "imdb_id": "tt11040844",
+            "tmdb_id": "603",
+            "imdb_id": "tt0133093",
             "tvdb_id": None,
+            "tmdb_show_id": None,
         }
 
         result = KodiWebhookProcessor()._extract_external_ids(payload)
-        if result != expected:
-            msg = f"Expected {expected}, got {result}"
-            raise AssertionError(msg)
+        self.assertEqual(result, expected)
 
     def test_extract_external_ids_empty(self):
         """Test handling empty uniqueIds payload."""
         payload = {
             "event": "end",
             "dbId": 593,
-            "title": "The Machine",
+            "title": "The Matrix",
             "mediaType": "movie",
-            "year": 2023,
+            "year": 1999,
             "uniqueIds": {},
             "duration": 6744,
             "progress": {"time": 6738, "percent": 99.91103202846975},
-            "premiered": "2023-05-25",
+            "premiered": "1999-03-31",
         }
 
         expected = {
             "tmdb_id": None,
             "imdb_id": None,
             "tvdb_id": None,
+            "tmdb_show_id": None,
         }
 
         result = KodiWebhookProcessor()._extract_external_ids(payload)
-        if result != expected:
-            msg = f"Expected {expected}, got {result}"
-            raise AssertionError(msg)
+        self.assertEqual(result, expected)
 
     def test_extract_external_ids_missing(self):
         """Test handling missing uniqueIds."""
         payload = {
             "event": "end",
             "dbId": 593,
-            "title": "The Machine",
+            "title": "The Matrix",
             "mediaType": "movie",
-            "year": 2023,
+            "year": 1999,
             "duration": 6744,
             "progress": {"time": 6738, "percent": 99.91103202846975},
-            "premiered": "2023-05-25",
+            "premiered": "1999-03-31",
         }
 
         expected = {
             "tmdb_id": None,
             "imdb_id": None,
             "tvdb_id": None,
+            "tmdb_show_id": None,
         }
 
         result = KodiWebhookProcessor()._extract_external_ids(payload)
-        if result != expected:
-            msg = f"Expected {expected}, got {result}"
-            raise AssertionError(msg)
+        self.assertEqual(result, expected)
 
     def test_get_episode_number(self):
         """Test extracting episode number from Kodi payload."""
@@ -692,3 +751,9 @@ class KodiWebhookTests(TestCase):
         result = KodiWebhookProcessor()._get_episode_number(payload)
 
         self.assertEqual(result, 7)
+
+    def test_get_season_number(self):
+        """Test extracting season number from Kodi payload."""
+        result = KodiWebhookProcessor()._get_season_number({"season": 3})
+
+        self.assertEqual(result, 3)

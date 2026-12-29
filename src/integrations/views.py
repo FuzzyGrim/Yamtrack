@@ -676,15 +676,17 @@ def kodi_webhook(request, token):
     # Attach User instance so history_user_id is populated
     request.user = user
 
-    # The payload is sent in JSON format as the body of a
-    # HTTP POST request.
-
     data = request.body
     if not data:
         logger.warning("Missing payload in Kodi webhook request")
-        return HttpResponse("Missing payload", status=400)
+        return HttpResponse(_("Missing payload"), status=400)
 
-    payload = json.loads(data)
+    try:
+        payload = json.loads(data, strict=False)
+    except json.JSONDecodeError as exc:
+        logger.warning("Invalid JSON in Kodi webhook request: %s", exc)
+        return HttpResponse("Invalid JSON payload", status=400)
+
     processor = kodi.KodiWebhookProcessor()
     processor.process_payload(payload, user)
     return HttpResponse(status=200)
