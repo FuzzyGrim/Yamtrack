@@ -402,11 +402,6 @@ class YamtrackImporter:
             if children:
                 self.bulk_media[media_type] = children
 
-        # Media is created in this order, so shows go before seasons and episodes
-        for media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
-            if media_type in self.bulk_media:
-                self.bulk_media[media_type] = self.bulk_media.pop(media_type)
-
     def _add_parent(self, media_type, child):
         """Add the show or season of a row, return whether it could be added."""
         item = child.item
