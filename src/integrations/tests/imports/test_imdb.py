@@ -9,9 +9,11 @@ from django.utils import timezone
 
 from app.models import (
     TV,
+    Episode,
     Item,
     MediaTypes,
     Movie,
+    Season,
     Sources,
     Status,
 )
@@ -142,9 +144,10 @@ class ImportIMDB(TestCase):
         self.assertIn("They were matched to the same TMDB ID 155", warnings)
 
 
-class ImportIMDBNewMode(TestCase):
-    """Test that "new" mode only imports what is missing from Yamtrack."""
+class ImportIMDBExistingMedia(TestCase):
+    """Base for tests that import one row into a library that already has media."""
 
+    MODE = None
     HEADER = "Const,Title,Title Type,Created,Modified,Your Rating,Date Rated\n"
 
     def setUp(self):
@@ -164,7 +167,7 @@ class ImportIMDBNewMode(TestCase):
         model.objects.bulk_create([model(item=item, user=self.user, **kwargs)])
 
     def run_import(self, title_type, rating):
-        """Run an IMDB import in "new" mode with one row."""
+        """Run an IMDB import with one row."""
         csv = self.HEADER + (
             f"tt0000001,Title,{title_type},2025-01-01,2025-01-02,{rating},2025-02-03\n"
         )
@@ -178,7 +181,13 @@ class ImportIMDBNewMode(TestCase):
             "app.providers.tmdb.find",
             return_value={"movie_results": [result], "tv_results": [result]},
         ):
-            return imdb.importer(BytesIO(csv.encode()), self.user, "new")
+            return imdb.importer(BytesIO(csv.encode()), self.user, self.MODE)
+
+
+class ImportIMDBNewMode(ImportIMDBExistingMedia):
+    """Test that "new" mode only imports what is missing from Yamtrack."""
+
+    MODE = "new"
 
     def test_rated_planned_movie_is_completed(self):
         """A planned movie rated on IMDB gets the score and is completed."""
@@ -221,3 +230,91 @@ class ImportIMDBNewMode(TestCase):
         tv = TV.objects.get(user=self.user)
         self.assertEqual(tv.score, 9)
         self.assertEqual(tv.status, Status.IN_PROGRESS.value)
+
+
+class ImportIMDBOverwriteMode(ImportIMDBExistingMedia):
+    """Test that "overwrite" mode keeps what an IMDB file doesn't have."""
+
+    MODE = "overwrite"
+
+    def create_show(self, **kwargs):
+        """Create an existing show with one watched episode."""
+        self.create_media(TV, MediaTypes.TV.value, notes="With Ben", **kwargs)
+        item = {"media_id": "1", "source": Sources.TMDB.value, "season_number": 1}
+        season = Season(
+            item=Item.objects.create(media_type=MediaTypes.SEASON.value, **item),
+            user=self.user,
+            related_tv=TV.objects.get(user=self.user),
+            status=Status.IN_PROGRESS.value,
+        )
+        Season.objects.bulk_create([season])
+        episode = Episode(
+            item=Item.objects.create(
+                media_type=MediaTypes.EPISODE.value, episode_number=1, **item
+            ),
+            related_season=Season.objects.get(user=self.user),
+            end_date=datetime(2024, 1, 1, tzinfo=UTC),
+        )
+        Episode.objects.bulk_create([episode])
+
+    def assert_show(self, status, score):
+        """Check the show, and that its notes and watched episode are kept."""
+        tv = TV.objects.get(user=self.user)
+        self.assertEqual(tv.status, status)
+        self.assertEqual(tv.score, score)
+        self.assertEqual(tv.notes, "With Ben")
+        episode = Episode.objects.get(related_season__related_tv=tv)
+        self.assertEqual(episode.end_date, datetime(2024, 1, 1, tzinfo=UTC))
+
+    def test_rated_show_keeps_episodes(self):
+        """A rated show gets the new score and keeps its status and episodes."""
+        self.create_show(status=Status.IN_PROGRESS.value, score=6)
+
+        imported_counts, _ = self.run_import("TV Series", 9)
+
+        self.assertEqual(imported_counts, {MediaTypes.TV.value: 1})
+        self.assert_show(Status.IN_PROGRESS.value, 9)
+        self.assertEqual(TV.history.count(), 1)
+
+    def test_show_with_same_score_is_not_changed(self):
+        """A show that already has the score of the file gets no history record."""
+        self.create_show(status=Status.COMPLETED.value, score=9)
+
+        imported_counts, _ = self.run_import("TV Series", 9)
+
+        self.assertEqual(imported_counts, {})
+        self.assert_show(Status.COMPLETED.value, 9)
+        self.assertEqual(TV.history.count(), 0)
+
+    def test_watchlist_show_is_not_reset(self):
+        """A show without a rating in the file is left untouched."""
+        self.create_show(status=Status.IN_PROGRESS.value, score=6)
+
+        self.run_import("TV Series", "")
+
+        self.assert_show(Status.IN_PROGRESS.value, 6)
+
+    def test_rated_planned_show_is_completed(self):
+        """A planned show rated on IMDB is completed, like in a fresh import."""
+        self.create_media(TV, MediaTypes.TV.value, status=Status.PLANNING.value)
+
+        self.run_import("TV Series", 9)
+
+        tv = TV.objects.get(user=self.user)
+        self.assertEqual(tv.score, 9)
+        self.assertEqual(tv.status, Status.COMPLETED.value)
+
+    def test_movie_is_replaced(self):
+        """A movie gets the values of the file."""
+        self.create_media(
+            Movie,
+            MediaTypes.MOVIE.value,
+            status=Status.COMPLETED.value,
+            progress=1,
+            score=6,
+        )
+
+        imported_counts, _ = self.run_import("Movie", 8)
+
+        self.assertEqual(imported_counts, {MediaTypes.MOVIE.value: 1})
+        self.assertEqual(Movie.objects.get(user=self.user).score, 8)

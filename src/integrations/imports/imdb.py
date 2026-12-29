@@ -61,10 +61,10 @@ class IMDBImporter:
         self.mode = mode
         self.warnings = []
 
-        # Track existing media for "new" mode
+        # Track existing media
         self.existing_media = helpers.get_existing_media(user)
 
-        # Track existing media changed in "new" mode, by primary key
+        # Track existing media to update, by primary key
         self.to_update = defaultdict(dict)
 
         # Track media IDs to delete in overwrite mode
@@ -125,6 +125,11 @@ class IMDBImporter:
             media_type: len(media_list)
             for media_type, media_list in self.bulk_media.items()
         }
+        updated_shows = len(self.to_update[MediaTypes.TV.value])
+        if self.mode == "overwrite" and updated_shows:
+            imported_counts[MediaTypes.TV.value] = (
+                imported_counts.get(MediaTypes.TV.value, 0) + updated_shows
+            )
 
         deduplicated_messages = "\n".join(dict.fromkeys(self.warnings))
         return imported_counts, deduplicated_messages if self.warnings else None
@@ -191,10 +196,16 @@ class IMDBImporter:
 
         media_type = IMDB_TYPE_MAPPING[title_type].value
 
-        # Existing media only gets the rating it is missing
-        existing = self._get_existing(media_type, str(media_id))
-        if existing:
-            self._sync_existing(media_type, existing, row)
+        existing = self.existing_media[media_type][Sources.TMDB.value].get(
+            str(media_id)
+        )
+
+        # Deleting a show also deletes its episodes, which the file doesn't have
+        if existing and (self.mode == "new" or media_type == MediaTypes.TV.value):
+            if self.mode == "new":
+                self._sync_existing(media_type, existing, row)
+            else:
+                self._overwrite_show(existing, row)
             return
 
         # Check if we should process this entry based on mode
@@ -212,13 +223,6 @@ class IMDBImporter:
         instance = self._create_media_instance(item, row, media_type)
         self.bulk_media[media_type].append(instance)
 
-    def _get_existing(self, media_type, media_id):
-        """Get the media already in Yamtrack, only tracked in "new" mode."""
-        if self.mode != "new":
-            return None
-
-        return self.existing_media[media_type][Sources.TMDB.value].get(media_id)
-
     def _sync_existing(self, media_type, media, row):
         """Fill the missing score of existing media and complete rated movies."""
         rating = self._parse_rating(row.get("Your Rating", ""))
@@ -232,6 +236,21 @@ class IMDBImporter:
 
         if helpers.sync_existing_media(media, values):
             self.to_update[media_type][media.pk] = media
+
+    def _overwrite_show(self, show, row):
+        """Set the score of an existing show and complete it if it was planned."""
+        rating = self._parse_rating(row.get("Your Rating", ""))
+        if rating is None:
+            return
+
+        planned = show.status == Status.PLANNING.value
+        if show.score == rating and not planned:
+            return
+
+        show.score = rating
+        if planned:
+            show.status = Status.COMPLETED.value
+        self.to_update[MediaTypes.TV.value][show.pk] = show
 
     def _add_duplicate_warnings(self, media_id_counts, media_id_titles):
         """Add warnings for duplicate entries."""
