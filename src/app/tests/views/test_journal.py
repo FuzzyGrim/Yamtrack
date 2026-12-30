@@ -89,6 +89,7 @@ class JournalViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "app/journal.html")
         self.assertGreater(len(response.context["entries"]), 0)
+        self.assertContains(response, 'max="9999-12-31"', count=2)
 
     def test_journal_entry_descriptions(self):
         """Entries expose human-readable change descriptions and their item."""

@@ -36,6 +36,7 @@ class CreateEntryViewTests(TestCase):
         self.assertIn("media_types", response.context)
 
         self.assertEqual(response.context["media_types"], MediaTypes.values)
+        self.assertContains(response, 'max="9999-12-31"', count=2)
 
     def test_create_entry_status_options_are_translated(self):
         """Status options show the translated label and submit the stored value."""
