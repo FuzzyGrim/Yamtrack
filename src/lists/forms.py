@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext as _
 from django_select2 import forms as s2forms
 
 from lists.models import CustomList
@@ -38,6 +39,21 @@ class CustomListForm(forms.ModelForm):
             self.instance.owner = owner
         if not can_manage_collaborators:
             del self.fields["collaborators"]
+
+    def clean_name(self):
+        """Check that the owner has no other list with the same name.
+
+        The owner isn't a field of the form, so Django doesn't validate the
+        constraint of the model.
+        """
+        name = self.cleaned_data["name"]
+        if (
+            CustomList.objects.filter(owner_id=self.instance.owner_id, name=name)
+            .exclude(pk=self.instance.pk)
+            .exists()
+        ):
+            raise forms.ValidationError(_("A list with this name already exists."))
+        return name
 
 
 def get_list_update_form(custom_list, user, changes):

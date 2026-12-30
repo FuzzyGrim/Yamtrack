@@ -55,7 +55,7 @@ jobs:
           uv run manage.py makemessages --all --keep-pot -d djangojs
 
       - name: Upload source strings
-        uses: crowdin/github-action@v3.5.0
+        uses: crowdin/github-action@v3.6.1
         with:
           upload_sources: true
           upload_translations: ${{ inputs.upload_translations == true }}
@@ -66,11 +66,13 @@ jobs:
       # The generated templates stay in place because Crowdin needs them to map
       # translations to files; they are gitignored so the download commit skips them.
       - name: Download translations
-        uses: crowdin/github-action@v3.5.0
+        uses: crowdin/github-action@v3.6.1
         with:
           upload_sources: false
           upload_translations: false
           download_translations: true
+          # Text that nobody has approved in Crowdin stays in English
+          export_only_approved: true
           localization_branch_name: l10n_dev
           commit_message: "update translations from crowdin"
           create_pull_request: true

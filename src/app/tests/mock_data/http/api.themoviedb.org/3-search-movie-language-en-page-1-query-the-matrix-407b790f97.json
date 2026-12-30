@@ -1,0 +1,400 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/search/movie?language=en&page=1&query=The+Matrix",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "page": 1,
+  "results": [
+   {
+    "adult": false,
+    "backdrop_path": "/bFrAd2tAgmuS81EOSrNobqZ0eks.jpg",
+    "genre_ids": [
+     28,
+     878
+    ],
+    "id": 603,
+    "title": "The Matrix",
+    "original_language": "en",
+    "original_title": "The Matrix",
+    "overview": "The Matrix tells the story of a computer hacker who joins a group of underground insurgents fighting the vast and powerful computers who now rule the earth.",
+    "popularity": 51.5621,
+    "poster_path": "/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg",
+    "release_date": "1999-03-31",
+    "softcore": false,
+    "video": false,
+    "vote_average": 8.268,
+    "vote_count": 29645
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/ihOJcrorpDQtHTzIOrobbOhpJsj.jpg",
+    "genre_ids": [
+     28,
+     53,
+     878
+    ],
+    "id": 604,
+    "title": "The Matrix Reloaded",
+    "original_language": "en",
+    "original_title": "The Matrix Reloaded",
+    "overview": "The Resistance builds in numbers as humans are freed from the Matrix and brought to the city of Zion. Neo discovers his superpowers, including the ability to see the code inside the Matrix. With machine sentinels digging to Zion in 72 hours, Neo, Morpheus and Trinity must find the Keymaker to ultimately reach the Source.",
+    "popularity": 17.6386,
+    "poster_path": "/8xEVAe84zlL9rkfYT6dZXero4KK.jpg",
+    "release_date": "2003-05-15",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.09,
+    "vote_count": 12726
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/eNI7PtK6DEYgZmHWP9gQNuff8pv.jpg",
+    "genre_ids": [
+     878,
+     28,
+     12
+    ],
+    "id": 624860,
+    "title": "The Matrix Resurrections",
+    "original_language": "en",
+    "original_title": "The Matrix Resurrections",
+    "overview": "Plagued by strange memories, Neo's life takes an unexpected turn when he finds himself back inside the Matrix.",
+    "popularity": 11.9565,
+    "poster_path": "/8c4a8kE7PizaGQQnditMmI1xbRp.jpg",
+    "release_date": "2021-12-16",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.291,
+    "vote_count": 6994
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/533xAMhhVyjTy8hwMUFEt5TuDfR.jpg",
+    "genre_ids": [
+     28,
+     53,
+     878
+    ],
+    "id": 605,
+    "title": "The Matrix Revolutions",
+    "original_language": "en",
+    "original_title": "The Matrix Revolutions",
+    "overview": "The human city of Zion defends itself against the massive invasion of the machines as Neo fights to end the war at another front while also opposing the rogue Agent Smith.",
+    "popularity": 12.0267,
+    "poster_path": "/qEWiBXJGXK28jGBAm8oFKKTB0WD.jpg",
+    "release_date": "2003-11-05",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.767,
+    "vote_count": 11491
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/lBdXACywnLwKUZmZkZ87djDQBeV.jpg",
+    "genre_ids": [
+     99
+    ],
+    "id": 14543,
+    "title": "The Matrix Revisited",
+    "original_language": "en",
+    "original_title": "The Matrix Revisited",
+    "overview": "The film goes behind the scenes of the 1999 sci-fi movie The Matrix.",
+    "popularity": 1.4725,
+    "poster_path": "/fNG2JOskhQnttmAaj2knM5h59Io.jpg",
+    "release_date": "2001-11-19",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.954,
+    "vote_count": 218
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/4FuxMYW1E1LHqSkWov2YwaziID3.jpg",
+    "genre_ids": [
+     99
+    ],
+    "id": 684431,
+    "title": "Making \"The Matrix\"",
+    "original_language": "en",
+    "original_title": "Making \"The Matrix\"",
+    "overview": "A promotional making-of documentary for the film The Matrix (1999) that devotes its time to explaining the digital and practical effects contained in the film. This is very interesting, seeing as how they're giving away the cinematic secrets that they created solely for the this movie, that have now been spoofed and referenced in countless other films.",
+    "popularity": 0.8354,
+    "poster_path": "/m2yIfRJYwpCgHON1Ig1pNKMWTxp.jpg",
+    "release_date": "1999-09-21",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.483,
+    "vote_count": 60
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     99,
+     878
+    ],
+    "id": 221495,
+    "title": "The Matrix Recalibrated",
+    "original_language": "en",
+    "original_title": "The Matrix Recalibrated",
+    "overview": "The making of Matrix Revolutions, The (2003) is briefly touched on here in this documentary. Interviews with various cast and crew members inform us how they were affected by the deaths of Gloria Foster and Aaliyah, and also delve into the making of the visual effects that takes up a lot of screen time. Written by Rhyl Donnelly",
+    "popularity": 0.68,
+    "poster_path": "/gRni1Q651AZPnLqZczmahiIxG0s.jpg",
+    "release_date": "2004-04-06",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.9,
+    "vote_count": 61
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/2P3FyI9ZTe9duRIGpGPiDC3mQMf.jpg",
+    "genre_ids": [
+     99
+    ],
+    "id": 1217455,
+    "title": "The Matrix: Generation",
+    "original_language": "fr",
+    "original_title": "Matrix génération",
+    "overview": "After the 1999 premiere of the first Matrix movie, it became a pop culture phenomenon. A special documentary about the Matrix saga and its prophetic aspects.",
+    "popularity": 2.2097,
+    "poster_path": "/53McB8R9RUBxfINRxWaPwUMtL5Q.jpg",
+    "release_date": "2023-12-13",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.923,
+    "vote_count": 26
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/kYZhvlmKHUuAhXPBzTkZy42oZ3h.jpg",
+    "genre_ids": [
+     35
+    ],
+    "id": 344225,
+    "title": "Sex and the Matrix",
+    "original_language": "en",
+    "original_title": "Sex and the Matrix",
+    "overview": "A spoof created for the 2000 MTV Movie Awards, combining The Matrix and \"Sex in the City\".",
+    "popularity": 1.236,
+    "poster_path": "/oCYKLcutQzMIeeonk8xhXxlDmq.jpg",
+    "release_date": "2000-06-03",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.8,
+    "vote_count": 10
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [],
+    "id": 1386216,
+    "title": "The Matrix",
+    "original_language": "fr",
+    "original_title": "The Matrix",
+    "overview": "A large electronics store welcomes vendors and customers. Cameras are there to show that the company’s slogans are not lies. A manipulation transforms the recordings and instils doubt.",
+    "popularity": 0.269,
+    "poster_path": "/u9Mt7yFDTEqtZ9R6O5Cu3ECSiBV.jpg",
+    "release_date": "2004-12-27",
+    "softcore": false,
+    "video": false,
+    "vote_average": 0.0,
+    "vote_count": 0
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/oIfSEQveCEk8W7FZPiGigwYM6Vh.jpg",
+    "genre_ids": [
+     878
+    ],
+    "id": 1712133,
+    "title": "Exit the matrix",
+    "original_language": "es",
+    "original_title": "Exit the matrix",
+    "overview": "",
+    "popularity": 0.1211,
+    "poster_path": "/fVgzuNUOmsJUYpCmvmMQjNtL3ZZ.jpg",
+    "release_date": "2026-06-15",
+    "softcore": false,
+    "video": true,
+    "vote_average": 5.0,
+    "vote_count": 1
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     99
+    ],
+    "id": 591955,
+    "title": "The Matrix Reloaded Revisited",
+    "original_language": "en",
+    "original_title": "The Matrix Reloaded Revisited",
+    "overview": "The making of The Matrix Reloaded:  Go to the middle movie's furthest reaches via five documentary paths revealing 21 featurettes.",
+    "popularity": 0.5654,
+    "poster_path": "/gb7C4oRzYWXWCuZMR1cwtHa53Pz.jpg",
+    "release_date": "2004-12-07",
+    "softcore": false,
+    "video": true,
+    "vote_average": 6.952,
+    "vote_count": 31
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     99
+    ],
+    "id": 503880,
+    "title": "The Matrix Revolutions Revisited",
+    "original_language": "en",
+    "original_title": "The Matrix Revolutions Revisited",
+    "overview": "The making of The Matrix Revolutions:  The cataclysmic final confrontation chronicled through six documentary pods revealing 28 featurettes",
+    "popularity": 0.5272,
+    "poster_path": "/61ASnmqvzpuz9VEfFElo3e2nIft.jpg",
+    "release_date": "2004-12-07",
+    "softcore": false,
+    "video": true,
+    "vote_average": 7.177,
+    "vote_count": 31
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/zLNBAxQ4gVNk5sFfeiqbzI1hWyy.jpg",
+    "genre_ids": [
+     99
+    ],
+    "id": 684735,
+    "title": "Making 'Enter the Matrix'",
+    "original_language": "en",
+    "original_title": "Making 'Enter the Matrix'",
+    "overview": "A look at Enter the Matrix: The game's story picks up just before The Matrix Reloaded and runs parallel to that of the film. Bend the rules of the Matrix with martial arts, pilot the fastest hovercraft in the fleet, or just fight with lots of guns.",
+    "popularity": 0.6134,
+    "poster_path": "/9dYkNzrjfVpgABgssYUReQTXGsz.jpg",
+    "release_date": "2003-10-14",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.1,
+    "vote_count": 9
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/5nxDn3mrdmeUHJOZi1Wfqya8Vji.jpg",
+    "genre_ids": [
+     99
+    ],
+    "id": 696109,
+    "title": "A Glitch in the Matrix",
+    "original_language": "en",
+    "original_title": "A Glitch in the Matrix",
+    "overview": "Are we in fact living in a simulation? This is the question postulated, wrestled with, and ultimately argued for through archival footage, compelling interviews with real people shrouded in digital avatars, and a collection of cases from some of our most iconoclastic figures in contemporary culture.",
+    "popularity": 1.1075,
+    "poster_path": "/bn0BLVadmvzq6MmJ0n97MLxGpNQ.jpg",
+    "release_date": "2021-02-05",
+    "softcore": false,
+    "video": false,
+    "vote_average": 5.5,
+    "vote_count": 49
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     99,
+     36
+    ],
+    "id": 1502836,
+    "title": "The Matrix",
+    "original_language": "en",
+    "original_title": "A Matriz",
+    "overview": "\"A Matriz\" is a short documentary about Praça da Matriz, an important square in Porto Alegre. Through images, stories, and reflections, it explores the place’s history, architecture, and role in everyday life.",
+    "popularity": 0.134,
+    "poster_path": "/6MYvRQnzeiTFoa628YC9IPEZBIv.jpg",
+    "release_date": "",
+    "softcore": false,
+    "video": false,
+    "vote_average": 0.0,
+    "vote_count": 0
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     99
+    ],
+    "id": 1128583,
+    "title": "The Religion Matrix",
+    "original_language": "en",
+    "original_title": "The Religion Matrix",
+    "overview": "Explores the various ways humanity is striving to find salvation. Take a journey through the various religions of the world and you will look at your life with a clearer vision.",
+    "popularity": 0.1254,
+    "poster_path": "/leFJDPvLoJKuzWY8iXFgHuyazgN.jpg",
+    "release_date": "2021-01-01",
+    "softcore": false,
+    "video": false,
+    "vote_average": 0.0,
+    "vote_count": 0
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [
+     99
+    ],
+    "id": 119742,
+    "title": "The Living Matrix",
+    "original_language": "de",
+    "original_title": "The Living Matrix",
+    "overview": "Becker's documentary presents the arguments of the new-age practice of \"bio-energetic medicine.\"  Presented as a medical documentary, The Living Matrix, promotes healing through energy reading and manipulation.  Director Greg Becker presents his arguments through anecdotal patient stories, and interviews with parapsychology professionals.",
+    "popularity": 0.2266,
+    "poster_path": "/ydEBvI3tAp719EbHvhBDUcU3k3V.jpg",
+    "release_date": "2009-10-22",
+    "softcore": false,
+    "video": false,
+    "vote_average": 6.0,
+    "vote_count": 6
+   },
+   {
+    "adult": false,
+    "backdrop_path": "/htYaLEQ41N2Ls7mhWvgP8JD21E3.jpg",
+    "genre_ids": [
+     99
+    ],
+    "id": 505806,
+    "title": "A Glitch in the Matrix",
+    "original_language": "en",
+    "original_title": "A Glitch in the Matrix",
+    "overview": "In 'A Glitch in the Matrix', journalist David Fuller analyzes and assesses Dr. Jordan B Peterson's recent viral interview with Cathy Newman, unpacking the deeper political, psychological and archetypal levels of the clash.",
+    "popularity": 0.2159,
+    "poster_path": "/qtbYBuXIYKRaajfrjTR3zp4TuBf.jpg",
+    "release_date": "2018-02-17",
+    "softcore": false,
+    "video": false,
+    "vote_average": 7.3,
+    "vote_count": 3
+   },
+   {
+    "adult": false,
+    "backdrop_path": null,
+    "genre_ids": [],
+    "id": 1568732,
+    "title": "The Matrix REdeZIONized",
+    "original_language": "en",
+    "original_title": "The Matrix REdeZIONized",
+    "overview": "This combines Matrix Reloaded and Matrix Revolutions to one improved movie, leaving out all scenes on and about Zion.  A worthy sequel to a masterpiece.",
+    "popularity": 0.0414,
+    "poster_path": "/6MA2V52jvL89cFE1kjkw4B2gdTx.jpg",
+    "release_date": "2022-01-01",
+    "softcore": false,
+    "video": false,
+    "vote_average": 0.0,
+    "vote_count": 0
+   }
+  ],
+  "total_pages": 3,
+  "total_results": 56
+ }
+}

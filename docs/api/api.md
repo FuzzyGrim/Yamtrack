@@ -3,6 +3,8 @@
 !!! warning
     The API is still in development and may change at any time.
 
+The API is disabled by default. Set the `API_ENABLED` environment variable to `True` to enable it; while it's disabled, every path under `/api/` returns `404`.
+
 The Yamtrack's API is reachable at `/api/v1/`.
 
 ## Integrated Swagger docs
@@ -39,7 +41,7 @@ You can get your token using the web interface. Go to the `Integrations` section
 
 ### Authentication errors
 
-Requests with a missing or invalid token return a `401 Unauthorized` response, while `403 Forbidden` is returned when the authenticated user can't access a resource (e.g. another user's list).
+Requests with a missing or invalid token return a `401 Unauthorized` response, while `403 Forbidden` is returned when the authenticated user can't access a resource (e.g. another user's list). Private profiles return `404 Not Found` on the `/users/{username}/` endpoints, as if the user didn't exist, except to their owner.
 
 ## Endpoints
 

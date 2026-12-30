@@ -115,6 +115,8 @@ class MediaDetailsViewTests(TestCase):
                 "name": "Episode 1",
                 "air_date": "2023-01-01",
                 "watched": False,
+                "score": 7.9,
+                "score_count": 1200,
             },
         ]
 
@@ -139,12 +141,126 @@ class MediaDetailsViewTests(TestCase):
         self.assertContains(response, "line-clamp-1 blur cursor-pointer")
         max_date = "9999-12-31T23:59" if settings.TRACK_TIME else "9999-12-31"
         self.assertContains(response, f'max="{max_date}"', count=1)
+        self.assertContains(response, "inline-flex items-center blur cursor-pointer")
 
         mock_get_metadata.assert_called_once_with(
             "tv_with_seasons",
             "1668",
             Sources.TMDB.value,
             [1],
+        )
+
+    @patch("app.providers.services.get_media_metadata")
+    @patch("app.providers.tmdb.process_episodes")
+    def test_season_details_shows_provider_episode_score(
+        self, mock_process_episodes, mock_get_metadata
+    ):
+        """The provider score is shown when it has more than one vote."""
+        mock_get_metadata.return_value = {
+            "title": "Test TV Show",
+            "media_id": "1668",
+            "source": Sources.TMDB.value,
+            "media_type": MediaTypes.TV.value,
+            "image": "http://example.com/image.jpg",
+            "season/1": {
+                "title": "Season 1",
+                "media_id": "1668",
+                "media_type": MediaTypes.SEASON.value,
+                "source": Sources.TMDB.value,
+                "image": "http://example.com/season.jpg",
+                "episodes": [],
+            },
+        }
+
+        mock_process_episodes.return_value = [
+            {
+                "media_id": "1668",
+                "source": Sources.TMDB.value,
+                "media_type": MediaTypes.EPISODE.value,
+                "season_number": 1,
+                "episode_number": 1,
+                "title": "Episode 1",
+                "name": "Episode 1",
+                "air_date": "2023-01-01",
+                "score": 7.9,
+                "score_count": 2,
+                "history": [],
+            },
+            {
+                "media_id": "1668",
+                "source": Sources.TMDB.value,
+                "media_type": MediaTypes.EPISODE.value,
+                "season_number": 1,
+                "episode_number": 2,
+                "title": "Episode 2",
+                "air_date": "2023-01-08",
+                "score": 9.9,
+                "score_count": 1,
+                "history": [],
+            },
+        ]
+
+        response = self.client.get(
+            reverse(
+                "season_details",
+                kwargs={
+                    "source": Sources.TMDB.value,
+                    "media_id": "1668",
+                    "title": "test-tv-show",
+                    "season_number": 1,
+                },
+            ),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertRegex(content, r'title="2 votes">\s*TMDB\s*<svg')
+        self.assertRegex(content, r"</svg>\s*7\.9\s*</span>")
+        # a single vote is not meaningful
+        self.assertNotRegex(content, r"</svg>\s*9\.9\s*</span>")
+        self.assertNotIn("inline-flex items-center blur", content)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_untracked_season_card_shows_episode_count(self, mock_get_metadata):
+        """An untracked season card shows its episode count in the progress badge."""
+        mock_get_metadata.return_value = {
+            "title": "Test TV Show",
+            "media_id": "1668",
+            "source": Sources.TMDB.value,
+            "media_type": MediaTypes.TV.value,
+            "image": "http://example.com/image.jpg",
+            "related": {
+                "seasons": [
+                    {
+                        "media_id": "1668",
+                        "source": Sources.TMDB.value,
+                        "media_type": MediaTypes.SEASON.value,
+                        "title": "Test TV Show",
+                        "season_title": "Season 1",
+                        "season_number": 1,
+                        "image": "http://example.com/season.jpg",
+                        "max_progress": 24,
+                    },
+                ],
+            },
+        }
+
+        response = self.client.get(
+            reverse(
+                "media_details",
+                kwargs={
+                    "source": Sources.TMDB.value,
+                    "media_type": MediaTypes.TV.value,
+                    "media_id": "1668",
+                    "title": "test-tv-show",
+                },
+            ),
+        )
+
+        self.assertContains(
+            response,
+            '<span class="text-sm text-white">0 / 24</span>',
+            html=True,
         )
 
     @patch("app.providers.services.get_media_metadata")

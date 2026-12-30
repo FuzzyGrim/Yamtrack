@@ -5,8 +5,9 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
+import requests
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from app.models import (
     TV,
@@ -52,6 +53,66 @@ class ImportTrakt(TestCase):
             trakt_importer._get_date("2023-01-02T10:04:54.000Z"),
             datetime(2023, 1, 2, 10, 4, 0, tzinfo=UTC),
         )
+
+    def test_get_date_unknown(self):
+        """Plays with an unknown date have a null watched_at."""
+        trakt_importer = TraktImporter("test", self.user, "new")
+        self.assertIsNone(trakt_importer._get_date(None))
+
+    @patch("integrations.imports.trakt.TraktImporter._get_metadata")
+    def test_process_watched_movie_unknown_date(self, mock_get_metadata):
+        """A movie play with an unknown date is imported without an end date."""
+        movie_entry = {
+            "type": "movie",
+            "movie": {"title": "Test Movie", "ids": {"tmdb": 67890}},
+            "watched_at": None,
+        }
+        mock_get_metadata.return_value = {
+            "title": "Test Movie",
+            "image": "movie_image.jpg",
+        }
+
+        trakt_importer = TraktImporter("test", self.user, "new")
+        trakt_importer.process_watched_movie(movie_entry)
+
+        movie_obj = trakt_importer.bulk_media[MediaTypes.MOVIE.value][0]
+        self.assertIsNone(movie_obj.end_date)
+        self.assertEqual(movie_obj.status, Status.COMPLETED.value)
+        self.assertIsNotNone(movie_obj._history_date)
+
+    @patch("integrations.imports.trakt.TraktImporter._get_metadata")
+    def test_process_watched_episode_unknown_date(self, mock_get_metadata):
+        """An episode play with an unknown date is imported without an end date."""
+        episode_entry = {
+            "type": "episode",
+            "episode": {"season": 1, "number": 1, "title": "Pilot"},
+            "show": {"title": "Test Show", "ids": {"tmdb": 12345}},
+            "watched_at": None,
+        }
+
+        def mock_metadata_side_effect(media_type, _, __, ___=None):
+            if media_type == MediaTypes.TV.value:
+                return {
+                    "title": "Test Show",
+                    "image": "tv_image.jpg",
+                    "last_episode_season": 1,
+                    "max_progress": 1,
+                }
+            return {
+                "title": "Season 1",
+                "image": "season_image.jpg",
+                "episodes": [{"episode_number": 1, "still_path": "/still.jpg"}],
+                "max_progress": 1,
+            }
+
+        mock_get_metadata.side_effect = mock_metadata_side_effect
+
+        trakt_importer = TraktImporter("testuser", self.user, "new")
+        trakt_importer.process_watched_episode(episode_entry)
+
+        episode_obj = trakt_importer.bulk_media[MediaTypes.EPISODE.value][0]
+        self.assertIsNone(episode_obj.end_date)
+        self.assertIsNotNone(episode_obj._history_date)
 
     @patch("integrations.imports.trakt.TraktImporter._get_metadata")
     def test_process_watched_movie(self, mock_get_metadata):
@@ -297,6 +358,7 @@ class ImportTrakt(TestCase):
         self.assertEqual(importer.username, "testuser")
         self.assertEqual(importer.refresh_token, encrypted_token)
         self.assertEqual(importer.mode, "new")
+        self.assertEqual(importer.user_base_url, "https://api.trakt.tv/users/me")
 
     def test_trakt_importer_without_refresh_token(self):
         """Test TraktImporter initialization without refresh token (public)."""
@@ -305,6 +367,34 @@ class ImportTrakt(TestCase):
         self.assertEqual(importer.username, "testuser")
         self.assertIsNone(importer.refresh_token)
         self.assertEqual(importer.mode, "new")
+        self.assertEqual(
+            importer.user_base_url,
+            "https://api.trakt.tv/users/testuser",
+        )
+
+    @override_settings(TRAKT_API="client")
+    @patch("app.providers.services.api_request")
+    def test_rejected_client_id_raises(self, mock_api_request):
+        """A 403 from Trakt is reported as a rejected client ID."""
+        response = requests.Response()
+        response.status_code = requests.codes.forbidden
+        mock_api_request.side_effect = requests.exceptions.HTTPError(response=response)
+
+        with self.assertRaisesMessage(
+            MediaImportError, "Trakt rejected the client ID."
+        ):
+            importer(None, self.user, "new", username="testuser")
+
+    @override_settings(TRAKT_API="")
+    @patch("app.providers.services.api_request")
+    def test_missing_client_id_raises(self, mock_api_request):
+        """An import without a client ID fails before contacting Trakt."""
+        with self.assertRaisesMessage(
+            MediaImportError, "Trakt client ID is not configured."
+        ):
+            importer(None, self.user, "new", username="testuser")
+
+        mock_api_request.assert_not_called()
 
     @patch("integrations.imports.trakt.update_refresh_token")
     @patch("app.providers.services.api_request")
@@ -422,6 +512,32 @@ class ImportTraktNewMode(TestCase):
                 ),
             ),
             [1, 2],
+        )
+
+    def test_episodes_from_existing_and_new_seasons(self):
+        """Import a new season even when the first new watch is in a tracked season."""
+        self.last_episode_season = 2
+        first_watch = self.episode_watch(1, "2023-01-01T10:00:00.000Z")
+        self.run_import(history=[first_watch])
+
+        imported_counts, _ = self.run_import(
+            history=[
+                self.episode_watch(1, "2023-01-03T10:00:00.000Z", season_number=2),
+                self.episode_watch(2, "2023-01-02T10:00:00.000Z"),
+                first_watch,
+            ],
+        )
+
+        self.assertEqual(
+            imported_counts,
+            {MediaTypes.SEASON.value: 1, MediaTypes.EPISODE.value: 2},
+        )
+        self.assertCountEqual(
+            Episode.objects.filter(related_season__user=self.user).values_list(
+                "related_season__item__season_number",
+                "item__episode_number",
+            ),
+            [(1, 1), (1, 2), (2, 1)],
         )
 
     def test_import_twice_adds_nothing(self):

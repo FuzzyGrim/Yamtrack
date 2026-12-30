@@ -349,9 +349,8 @@ def fetch_and_cache_seasons(media_id, season_numbers, tv_data):
                     details=msg,
                 )
 
-            season_data = process_season(
-                response[season_key], response[f"{season_key}/watch/providers"]
-            )
+            providers = response.get(f"{season_key}/watch/providers") or {}
+            season_data = process_season(response[season_key], providers)
             season_data = enrich_season_with_tv_data(
                 season_data,
                 fetched_tv_data,
@@ -741,6 +740,8 @@ def process_episodes(season_metadata, tracked_episodes):
                 "history": tracked_episodes.get(episode_number, []),
                 "runtime": get_readable_duration(episode["runtime"]),
                 "runtime_minutes": episode["runtime"],
+                "score": get_score(episode["vote_average"]),
+                "score_count": episode["vote_count"],
             },
         )
     return episodes_metadata

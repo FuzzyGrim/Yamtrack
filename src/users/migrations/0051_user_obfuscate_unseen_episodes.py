@@ -4,6 +4,7 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Add the obfuscate unseen episodes preference."""
 
     dependencies = [
         ("users", "0050_user_watch_provider_region"),

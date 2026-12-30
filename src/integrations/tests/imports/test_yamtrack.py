@@ -3,6 +3,7 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
@@ -20,6 +21,7 @@ from app.models import (
     Sources,
     Status,
 )
+from app.providers import services
 from integrations.imports import (
     yamtrack,
 )
@@ -600,6 +602,146 @@ class ImportYamtrackNewMode(TestCase):
         self.assertEqual(item.image, "https://example.com/image.jpg")
 
     @patch("integrations.imports.yamtrack.services.search")
+    def test_rows_without_id_are_searched_if_they_have_an_image(self, mock_search):
+        """Rows with only the ID missing don't share an item with a blank ID."""
+        media_ids = {"Perfect Blue": "10494", "Paprika": "4977"}
+        mock_search.side_effect = lambda _media_type, title, *_args, **_kwargs: {
+            "results": [
+                {
+                    "title": title,
+                    "source": Sources.TMDB.value,
+                    "media_id": media_ids[title],
+                    "image": "https://example.com/image.jpg",
+                },
+            ],
+        }
+
+        _, warnings = self.run_import(
+            *[
+                self.row(
+                    MediaTypes.MOVIE.value,
+                    "",
+                    title=title,
+                    status=Status.PLANNING.value,
+                )
+                for title in media_ids
+            ],
+        )
+
+        self.assertEqual(warnings, "")
+        self.assertEqual(
+            dict(
+                Movie.objects.filter(user=self.user).values_list(
+                    "item__title",
+                    "item__media_id",
+                ),
+            ),
+            media_ids,
+        )
+
+    @patch("integrations.imports.yamtrack.services.search")
+    def test_rows_without_match_are_skipped(self, mock_search):
+        """A row that can't be identified doesn't stop the rest of the import."""
+        mock_search.return_value = {"results": []}
+
+        counts, warnings = self.run_import(
+            self.row(
+                MediaTypes.MOVIE.value,
+                "",
+                title="Unknown",
+                status=Status.PLANNING.value,
+            ),
+            self.row(
+                MediaTypes.MOVIE.value,
+                "",
+                title="",
+                status=Status.PLANNING.value,
+            ),
+            self.row(
+                MediaTypes.MOVIE.value,
+                "10494",
+                status=Status.PLANNING.value,
+            ),
+        )
+
+        self.assertEqual(counts, {MediaTypes.MOVIE.value: 1})
+        self.assertIn("No results found for Unknown", warnings)
+        self.assertIn("Missing metadata for", warnings)
+        self.assertFalse(Item.objects.filter(media_id="").exists())
+
+    def test_manual_rows_without_id(self):
+        """Manual items without an ID reuse the one of the media with their title."""
+        existing = Item.objects.create(
+            media_id=Item.generate_manual_id(),
+            source=Sources.MANUAL.value,
+            media_type=MediaTypes.MOVIE.value,
+            title="Home video",
+            image=settings.IMG_NONE,
+        )
+        Movie.objects.bulk_create(
+            [Movie(item=existing, user=self.user, status=Status.PLANNING.value)],
+        )
+        rows = [
+            self.row(
+                media_type,
+                "",
+                source=Sources.MANUAL.value,
+                title=title,
+                image=image,
+                status="" if media_type == MediaTypes.EPISODE.value else status,
+                **numbers,
+            )
+            for media_type, title, image, status, numbers in (
+                (MediaTypes.MOVIE.value, "Home video", "", Status.PLANNING.value, {}),
+                (
+                    MediaTypes.MOVIE.value,
+                    "Other",
+                    "https://i.url/a.jpg",
+                    Status.PLANNING.value,
+                    {},
+                ),
+                (MediaTypes.TV.value, "Show", "", Status.IN_PROGRESS.value, {}),
+                (
+                    MediaTypes.SEASON.value,
+                    "Show",
+                    "",
+                    Status.IN_PROGRESS.value,
+                    {"season_number": "1"},
+                ),
+                (
+                    MediaTypes.EPISODE.value,
+                    "Show",
+                    "",
+                    "",
+                    {"season_number": "1", "episode_number": "1"},
+                ),
+            )
+        ]
+
+        for _ in range(2):
+            _, warnings = self.run_import(*rows)
+            self.assertEqual(warnings, "")
+
+        self.assertEqual(
+            set(
+                Movie.objects.filter(user=self.user).values_list(
+                    "item__title",
+                    "item__image",
+                ),
+            ),
+            {("Home video", settings.IMG_NONE), ("Other", "https://i.url/a.jpg")},
+        )
+        self.assertEqual(Movie.objects.filter(user=self.user).count(), 2)
+        self.assertTrue(Movie.objects.filter(user=self.user, item=existing).exists())
+        show = TV.objects.get(user=self.user)
+        season = Season.objects.get(user=self.user)
+        episode = Episode.objects.get(related_season=season)
+        self.assertEqual(season.related_tv, show)
+        self.assertEqual(season.item.media_id, show.item.media_id)
+        self.assertEqual(episode.item.media_id, show.item.media_id)
+        self.assertFalse(Item.objects.filter(media_id="").exists())
+
+    @patch("integrations.imports.yamtrack.services.search")
     def test_title_only_row_overwrites_existing_media(self, mock_search):
         """In overwrite mode, a row without an ID replaces the matched media."""
         mock_search.return_value = {
@@ -632,6 +774,142 @@ class ImportYamtrackNewMode(TestCase):
 
         movie = Movie.objects.get(user=self.user)
         self.assertEqual(movie.status, Status.PLANNING.value)
+
+    def test_episode_without_show_and_season_rows(self):
+        """The show and season missing for an episode are created."""
+        rows = (
+            self.row(
+                MediaTypes.EPISODE.value,
+                title="",
+                image="",
+                season_number=7,
+                episode_number=7,
+                end_date="2026-09-27 19:59:53+00:00",
+            ),
+        )
+        _, warnings = self.run_import(*rows)
+
+        self.assertEqual(warnings, "")
+        tv = TV.objects.get(user=self.user)
+        season = Season.objects.get(user=self.user)
+        self.assertEqual(tv.item.title, "Friends")
+        self.assertEqual(tv.status, Status.IN_PROGRESS.value)
+        self.assertEqual(season.related_tv, tv)
+        self.assertEqual(season.item.season_number, 7)
+        self.assertEqual(season.status, Status.IN_PROGRESS.value)
+        self.assertEqual(season.episodes.get().item.episode_number, 7)
+        self.assertEqual(
+            season.history.get().history_date,
+            datetime(2026, 9, 27, 19, 59, 53, tzinfo=UTC),
+        )
+
+    def test_episode_of_missing_season_added_to_existing_show(self):
+        """Only the missing season is created for a show already in Yamtrack."""
+        self.create_show(Status.IN_PROGRESS.value, [])
+
+        self.run_import(
+            self.row(MediaTypes.EPISODE.value, season_number=2, episode_number=1),
+        )
+
+        tv = TV.objects.get(user=self.user)
+        season = Season.objects.get(user=self.user, item__season_number=2)
+        self.assertEqual(season.related_tv, tv)
+        self.assertEqual(season.episodes.count(), 1)
+
+    def test_season_without_show_row(self):
+        """The show missing for a season is created."""
+        self.run_import(
+            self.row(
+                MediaTypes.SEASON.value,
+                season_number=1,
+                status=Status.COMPLETED.value,
+            ),
+        )
+
+        season = Season.objects.get(user=self.user)
+        self.assertEqual(season.status, Status.COMPLETED.value)
+        self.assertEqual(season.related_tv, TV.objects.get(user=self.user))
+
+    def test_episode_row_before_season_row(self):
+        """The season row is used even if it comes after its episodes."""
+        self.run_import(
+            self.row(MediaTypes.EPISODE.value, season_number=1, episode_number=1),
+            self.row(
+                MediaTypes.SEASON.value,
+                season_number=1,
+                status=Status.PAUSED.value,
+            ),
+        )
+
+        season = Season.objects.get(user=self.user)
+        self.assertEqual(season.status, Status.PAUSED.value)
+        self.assertEqual(season.episodes.count(), 1)
+
+    def test_missing_show_created_before_seasons_of_existing_show(self):
+        """A new show is created before any season, even one of another show."""
+        self.create_show(Status.IN_PROGRESS.value, [])
+
+        self.run_import(
+            self.row(
+                MediaTypes.SEASON.value,
+                season_number=2,
+                status=Status.PLANNING.value,
+            ),
+            self.row(
+                MediaTypes.EPISODE.value,
+                "1396",
+                season_number=1,
+                episode_number=1,
+            ),
+        )
+
+        self.assertEqual(TV.objects.filter(user=self.user).count(), 2)
+        self.assertEqual(Season.objects.filter(user=self.user).count(), 3)
+        self.assertEqual(Episode.objects.get().related_season.item.media_id, "1396")
+
+    def test_episode_skipped_if_show_cannot_be_fetched(self):
+        """An episode is skipped with a warning if its show can't be fetched."""
+        error = services.ProviderAPIError(Sources.TMDB.value, Exception("Down"))
+        with patch.object(services, "get_media_metadata", side_effect=error):
+            _, warnings = self.run_import(
+                self.row(MediaTypes.EPISODE.value, season_number=1, episode_number=1),
+                self.row(MediaTypes.MOVIE.value, "10494", status="Completed"),
+            )
+
+        self.assertIn("1668", warnings)
+        self.assertEqual(Episode.objects.count(), 0)
+        self.assertEqual(Movie.objects.filter(user=self.user).count(), 1)
+
+    def test_metadata_of_existing_items_is_never_replaced(self):
+        """The title and image of an item are shared, so no mode replaces them."""
+        for source in (Sources.TMDB.value, Sources.MANUAL.value):
+            for mode in ("new", "overwrite", "invalid"):
+                with self.subTest(source=source, mode=mode):
+                    item, _ = Item.objects.get_or_create(
+                        media_id="shared-id",
+                        source=source,
+                        media_type=MediaTypes.MOVIE.value,
+                        defaults={
+                            "title": "Original",
+                            "image": "https://example.com/original.jpg",
+                        },
+                    )
+                    csv = self.HEADER + self.row(
+                        MediaTypes.MOVIE.value,
+                        "shared-id",
+                        source=source,
+                        title="Replaced",
+                        image="https://example.com/replaced.jpg",
+                        status=Status.PLANNING.value,
+                    )
+                    yamtrack.importer(BytesIO(csv.encode()), self.user, mode)
+
+                    item.refresh_from_db()
+                    self.assertEqual(item.title, "Original")
+                    self.assertEqual(item.image, "https://example.com/original.jpg")
+                    self.assertTrue(
+                        Movie.objects.filter(user=self.user, item=item).exists(),
+                    )
 
 
 class ImportYamtrackShowAdultTitles(TestCase):

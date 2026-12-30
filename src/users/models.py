@@ -318,6 +318,11 @@ class User(AbstractUser):
     )
 
     # Tracking settings
+    include_specials = models.BooleanField(
+        default=True,
+        help_text="Count specials towards TV show status and list them as seasons",
+    )
+
     quick_watch_date = models.CharField(
         max_length=20,
         default=QuickWatchDateChoices.CURRENT_DATE,
@@ -432,6 +437,12 @@ class User(AbstractUser):
         unique=True,
         default=generate_token,
         help_text=_("Token for external integrations"),
+    )
+    calendar_token = models.CharField(
+        max_length=32,
+        unique=True,
+        default=generate_token,
+        help_text=_("Read-only token for the calendar link"),
     )
     plex_usernames = models.TextField(
         blank=True,
@@ -680,6 +691,7 @@ class User(AbstractUser):
             "steam": "Import from Steam",
             "imdb": "Import from IMDB",
             "goodreads": "Import from GoodReads",
+            "netflix": "Import from Netflix",
         }
 
         # Reverse mapping to get source from task name
@@ -749,6 +761,7 @@ class User(AbstractUser):
         }
 
     def regenerate_token(self):
-        """Regenerate the user's token."""
+        """Regenerate the user's integrations and calendar tokens."""
         self.token = generate_token()
-        self.save(update_fields=["token"])
+        self.calendar_token = generate_token()
+        self.save(update_fields=["token", "calendar_token"])

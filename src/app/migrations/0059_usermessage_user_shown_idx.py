@@ -4,6 +4,7 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Index the user messages by user and shown date."""
 
     dependencies = [
         ("app", "0058_usermessage"),

@@ -296,7 +296,41 @@ class DownloadCalendarViewTests(TestCase):
         """Set up test data."""
         self.credentials = {"username": "testuser", "password": "testpassword"}
         self.user = get_user_model().objects.create_user(**self.credentials)
-        self.url = reverse("download_calendar", args=[self.user.token])
+        self.url = reverse("download_calendar", args=[self.user.calendar_token])
+
+    def test_calendar_page_shows_the_calendar_token(self):
+        """The export link must not contain the token of the integrations."""
+        self.client.login(**self.credentials)
+        response = self.client.get(reverse("calendar"))
+
+        self.assertContains(response, self.url)
+        self.assertNotContains(response, self.user.token)
+
+    def test_calendar_token_is_read_only(self):
+        """The calendar link must not give access to the webhooks or the API."""
+        for name in ("jellyfin_webhook", "plex_webhook", "emby_webhook"):
+            with self.subTest(name=name):
+                response = self.client.post(
+                    reverse(name, args=[self.user.calendar_token]),
+                    data="{}",
+                    content_type="application/json",
+                )
+                self.assertEqual(response.status_code, 401)
+
+        for headers in (
+            {"X-API-Key": self.user.calendar_token},
+            {"Authorization": f"Bearer {self.user.calendar_token}"},
+        ):
+            with self.subTest(headers=headers):
+                response = self.client.get(reverse("api_calendar"), headers=headers)
+                self.assertEqual(response.status_code, 401)
+
+    def test_download_calendar_rejects_the_integrations_token(self):
+        """The token of the integrations is not a calendar token."""
+        response = self.client.get(
+            reverse("download_calendar", args=[self.user.token]),
+        )
+        self.assertEqual(response.status_code, 401)
 
     def test_download_calendar_invalid_token(self):
         """Test that an invalid token returns 401."""

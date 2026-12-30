@@ -133,7 +133,7 @@ def reload_calendar(request):
 def download_calendar(_, token: str):
     """Download the calendar as a iCalendar file."""
     try:
-        user = User.objects.get(token=token)
+        user = User.objects.get(calendar_token=token)
     except ObjectDoesNotExist:
         logger.warning(
             "Could not process Calendar request: Invalid token: %s",

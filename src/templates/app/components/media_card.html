@@ -36,11 +36,12 @@
       {% endif %}
     {% endwith %}
 
-    {% if media.progress and media_type != MediaTypes.MOVIE.value %}
+    {% firstof media.max_progress item.max_progress as max_progress %}
+    {% if media.progress and media_type != MediaTypes.MOVIE.value or item.media_type == MediaTypes.SEASON.value and max_progress %}
       <div class="absolute bottom-2 left-2 bg-gray-900/90 text-white text-xs px-2 py-1 rounded-md flex items-center shadow-md">
         <span class="text-sm text-white">
-          {{ media.formatted_progress }}
-          {% if media.max_progress %}/ {{ media.max_progress }}{% endif %}
+          {{ media.formatted_progress|default:0 }}
+          {% if max_progress %}/ {{ max_progress }}{% endif %}
         </span>
       </div>
     {% endif %}
@@ -58,7 +59,8 @@
         {% if request.user == user %}
           <div class="relative flex items-center justify-center space-x-2.5">
             {% if item.media_type == MediaTypes.EPISODE.value %}
-              <button @click="trackOpen = true"
+              <button type="button"
+                      @click="trackOpen = true"
                       class="p-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full hover:scale-110 hover:shadow-[0_0_15px_rgba(99,102,241,0.5)] transition-all duration-200 cursor-pointer">
                 {% if media %}
                   {% include "app/icons/eye.svg" with classes="w-4 h-4" %}
@@ -68,7 +70,8 @@
               </button>
             {% else %}
               {# Track Button #}
-              <button class="p-2.5 bg-indigo-600 text-white rounded-full hover:bg-indigo-500 hover:scale-110 hover:shadow-[0_0_15px_rgba(99,102,241,0.5)] transition-all duration-200 cursor-pointer"
+              <button type="button"
+                      class="p-2.5 bg-indigo-600 text-white rounded-full hover:bg-indigo-500 hover:scale-110 hover:shadow-[0_0_15px_rgba(99,102,241,0.5)] transition-all duration-200 cursor-pointer"
                       title="{% trans 'Add to tracker' %}"
                       hx-get="{% media_view_url 'track_modal' item %}"
                       hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}", "instance_id": "{{ media.id }}"}'
@@ -78,7 +81,8 @@
             {% endif %}
 
             {# Lists Button #}
-            <button class="p-2.5 bg-emerald-600 text-white rounded-full hover:bg-emerald-500 hover:scale-110 hover:shadow-[0_0_15px_rgba(16,185,129,0.5)] transition-all duration-200 cursor-pointer"
+            <button type="button"
+                    class="p-2.5 bg-emerald-600 text-white rounded-full hover:bg-emerald-500 hover:scale-110 hover:shadow-[0_0_15px_rgba(16,185,129,0.5)] transition-all duration-200 cursor-pointer"
                     title="{% trans 'Add to custom lists' %}"
                     hx-get="{% media_view_url 'lists_modal' item %}"
                     hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}"}'
@@ -87,7 +91,8 @@
                     @click="listsOpen = true">{% include "app/icons/list-add.svg" with classes="w-4 h-4" %}</button>
 
             {# History Button #}
-            <button class="p-2.5 bg-amber-600 text-white rounded-full hover:bg-amber-500 hover:scale-110 hover:shadow-[0_0_15px_rgba(245,158,11,0.5)] transition-all duration-200 cursor-pointer"
+            <button type="button"
+                    class="p-2.5 bg-amber-600 text-white rounded-full hover:bg-amber-500 hover:scale-110 hover:shadow-[0_0_15px_rgba(245,158,11,0.5)] transition-all duration-200 cursor-pointer"
                     title="{% trans 'View your activity history' %}"
                     hx-get="{% media_view_url 'history_modal' item %}"
                     hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}"}'

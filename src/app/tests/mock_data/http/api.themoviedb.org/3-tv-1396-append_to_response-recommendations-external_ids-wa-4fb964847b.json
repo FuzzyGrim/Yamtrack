@@ -1,0 +1,1878 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/tv/1396?append_to_response=recommendations%2Cexternal_ids%2Cwatch%2Fproviders%2Cseason%2F2%2Cseason%2F2%2Fwatch%2Fproviders%2Cseason%2F3%2Cseason%2F3%2Fwatch%2Fproviders%2Cseason%2F4%2Cseason%2F4%2Fwatch%2Fproviders%2Cseason%2F5%2Cseason%2F5%2Fwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+  "created_by": [
+   {
+    "id": 66633,
+    "credit_id": "52542286760ee31328001a7b",
+    "name": "Vince Gilligan",
+    "original_name": "Vince Gilligan",
+    "gender": 2,
+    "profile_path": "/wJIxATESjzsjSgvRhVavOmdamXc.jpg"
+   }
+  ],
+  "episode_run_time": [],
+  "first_air_date": "2008-01-20",
+  "genres": [
+   {
+    "id": 18,
+    "name": "Drama"
+   },
+   {
+    "id": 80,
+    "name": "Crime"
+   }
+  ],
+  "homepage": "https://www.sonypictures.com/tv/breakingbad",
+  "id": 1396,
+  "in_production": false,
+  "languages": [
+   "en",
+   "de",
+   "es"
+  ],
+  "last_air_date": "2013-09-29",
+  "last_episode_to_air": {
+   "id": 62161,
+   "name": "Felina",
+   "overview": "All bad things must come to an end.",
+   "vote_average": 9.241,
+   "vote_count": 348,
+   "air_date": "2013-09-29",
+   "episode_number": 16,
+   "episode_type": "finale",
+   "production_code": null,
+   "runtime": 56,
+   "season_number": 5,
+   "show_id": 1396,
+   "still_path": "/pA0YwyhvdDXP3BEGL2grrIhq8aM.jpg"
+  },
+  "name": "Breaking Bad",
+  "next_episode_to_air": null,
+  "networks": [
+   {
+    "id": 174,
+    "logo_path": "/pmvRmATOCaDykE6JrVoeYxlFHw3.png",
+    "name": "AMC",
+    "origin_country": "US"
+   }
+  ],
+  "number_of_episodes": 62,
+  "number_of_seasons": 5,
+  "origin_country": [
+   "US"
+  ],
+  "original_language": "en",
+  "original_name": "Breaking Bad",
+  "overview": "Walter White, a New Mexico chemistry teacher, is diagnosed with Stage III cancer and given a prognosis of only two years left to live. He becomes filled with a sense of fearlessness and an unrelenting desire to secure his family's financial future at any cost as he enters the dangerous world of drugs and crime.",
+  "popularity": 144.7367,
+  "poster_path": "/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
+  "production_companies": [
+   {
+    "id": 11073,
+    "logo_path": "/wHs44fktdoj6c378ZbSWfzKsM2Z.png",
+    "name": "Sony Pictures Television",
+    "origin_country": "US"
+   },
+   {
+    "id": 33742,
+    "logo_path": "/2jdh2sEa0R6y6uT0F7g0IgA2WO8.png",
+    "name": "High Bridge Productions",
+    "origin_country": "US"
+   },
+   {
+    "id": 2605,
+    "logo_path": "/laozEkjKJlxkbAnhUmqbtTT5z60.png",
+    "name": "Gran Via Productions",
+    "origin_country": "US"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "US",
+    "name": "United States"
+   }
+  ],
+  "seasons": [
+   {
+    "air_date": "2009-02-17",
+    "episode_count": 9,
+    "id": 3577,
+    "name": "Specials",
+    "overview": "",
+    "poster_path": "/4RaIvSQgHHHPfaI1jFqaMR8UJWM.jpg",
+    "season_number": 0,
+    "vote_average": 0.0
+   },
+   {
+    "air_date": "2008-01-20",
+    "episode_count": 7,
+    "id": 3572,
+    "name": "Season 1",
+    "overview": "High school chemistry teacher Walter White's life is suddenly transformed by a dire medical diagnosis. Street-savvy former student Jesse Pinkman \"teaches\" Walter a new trade.",
+    "poster_path": "/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg",
+    "season_number": 1,
+    "vote_average": 8.4
+   },
+   {
+    "air_date": "2009-03-08",
+    "episode_count": 13,
+    "id": 3573,
+    "name": "Season 2",
+    "overview": "Walt must deal with the chain reaction of his choice, as he and Jesse face new and severe consequences. When danger and suspicion around Walt escalate, he is pushed to new levels of desperation. Just how much higher will the stakes rise? How far is Walt willing to go to ensure his family's security? Will his grand plan spiral out of control?",
+    "poster_path": "/e3oGYpoTUhOFK0BJfloru5ZmGV.jpg",
+    "season_number": 2,
+    "vote_average": 8.5
+   },
+   {
+    "air_date": "2010-03-21",
+    "episode_count": 13,
+    "id": 3575,
+    "name": "Season 3",
+    "overview": "Walt continues to battle dueling identities: a desperate husband and father trying to provide for his family, and a newly appointed key player in the Albuquerque drug trade. As the danger around him escalates, Walt is now entrenched in the complex worlds of an angst-ridden family on the verge of dissolution, and the ruthless and unrelenting drug cartel.",
+    "poster_path": "/ffP8Q8ew048YofHRnFVM18B2fPG.jpg",
+    "season_number": 3,
+    "vote_average": 8.4
+   },
+   {
+    "air_date": "2011-07-17",
+    "episode_count": 13,
+    "id": 3576,
+    "name": "Season 4",
+    "overview": "Walt and Jesse must cope with the fallout of their previous actions, both personally and professionally. Tension mounts as Walt faces a true standoff with his employer, Gus, with neither side willing or able to back down. Walt must also adjust to a new relationship with Skyler, whom while still reconciling her relationship with Walt, is committed to properly laundering Walt’s money and ensuring her sister Marie and an ailing Hank are financially stable.",
+    "poster_path": "/5ewrnKp4TboU4hTLT5cWO350mHj.jpg",
+    "season_number": 4,
+    "vote_average": 8.6
+   },
+   {
+    "air_date": "2012-07-15",
+    "episode_count": 16,
+    "id": 3578,
+    "name": "Season 5",
+    "overview": "Walt is faced with the prospect of moving on in a world without his enemy. As the pressure of a criminal life starts to build, Skyler struggles to keep Walt’s terrible secrets. Facing resistance from sometime adversary and former Fring lieutenant Mike, Walt tries to keep his world from falling apart even as his DEA Agent brother in law, Hank, finds numerous leads that could blaze a path straight to Walt. ",
+    "poster_path": "/r3z70vunihrAkjILQKWHX0G2xzO.jpg",
+    "season_number": 5,
+    "vote_average": 8.9
+   }
+  ],
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   },
+   {
+    "english_name": "German",
+    "iso_639_1": "de",
+    "name": "Deutsch"
+   },
+   {
+    "english_name": "Spanish",
+    "iso_639_1": "es",
+    "name": "Español"
+   }
+  ],
+  "status": "Ended",
+  "tagline": "Change the equation.",
+  "type": "Scripted",
+  "vote_average": 8.963,
+  "vote_count": 19417,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/rfxryDIv8huejujg4JueDJx8zCz.jpg",
+     "genre_ids": [
+      80,
+      18
+     ],
+     "id": 60059,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Better Call Saul",
+     "overview": "Six years before Saul Goodman meets Walter White. We meet him when the man who will become Saul Goodman is known as Jimmy McGill, a small-time lawyer searching for his destiny, and, more immediately, hustling to make ends meet. Working alongside, and, often, against Jimmy, is “fixer” Mike Ehrmantraut. The series tracks Jimmy’s transformation into Saul Goodman, the man who puts “criminal” in “criminal lawyer\".",
+     "popularity": 64.0183,
+     "poster_path": "/fC2HDm5t0kHl7mTm7jxMR31b7by.jpg",
+     "first_air_date": "2015-02-08",
+     "softcore": false,
+     "name": "Better Call Saul",
+     "vote_average": 8.717,
+     "vote_count": 7235,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/64jEzC7YeKEpnn1YwjCGRo9ZvOX.jpg",
+     "genre_ids": [
+      18,
+      80
+     ],
+     "id": 80968,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Narcos: Mexico",
+     "overview": "See the rise of the Guadalajara Cartel as an American DEA agent learns the danger of targeting narcos in 1980s Mexico.",
+     "popularity": 19.8532,
+     "poster_path": "/aXwMx8OvRFMfI1RmkbJm6Bq1jVg.jpg",
+     "first_air_date": "2018-11-16",
+     "softcore": false,
+     "name": "Narcos: Mexico",
+     "vote_average": 7.926,
+     "vote_count": 1590,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/eEXwPg7nIERmRHC1yJoBf3Q5C7k.jpg",
+     "genre_ids": [
+      18,
+      80
+     ],
+     "id": 71694,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Snowfall",
+     "overview": "Los Angeles. 1983. A storm is coming and its name is crack. Set against the infancy of the crack cocaine epidemic and its ultimate radical impact on the culture as we know it, the story follows numerous characters on a violent collision course.",
+     "popularity": 34.96,
+     "poster_path": "/y7ntzl7msiaS6o7dvDbNG7XFYcR.jpg",
+     "first_air_date": "2017-07-05",
+     "softcore": false,
+     "name": "Snowfall",
+     "vote_average": 8.4,
+     "vote_count": 854,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/y9ekzkPFmWSqUU3Kj0wHmYUM8qu.jpg",
+     "genre_ids": [
+      80,
+      18
+     ],
+     "id": 63351,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Narcos",
+     "overview": "A gritty chronicle of the war against Colombia's infamously violent and powerful drug cartels.",
+     "popularity": 36.5141,
+     "poster_path": "/rTmal9fDbwh5F0waol2hq35U4ah.jpg",
+     "first_air_date": "2015-08-28",
+     "softcore": false,
+     "name": "Narcos",
+     "vote_average": 8.103,
+     "vote_count": 3629,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/eQJwfyMqSra10ck8HOoiCrbQR32.jpg",
+     "genre_ids": [
+      80,
+      18
+     ],
+     "id": 66025,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Animal Kingdom",
+     "overview": "17-year-old Joshua \"J\" Cody moves in with his freewheeling relatives in their Southern California beach town after his mother dies of a heroin overdose. Headed by boot-tough matriarch Janine \"Smurf\" Cody and her right-hand Baz, who runs the business and calls the shots, the clan also consists of Pope, the oldest and most dangerous of the Cody boys; Craig, the tough and fearless middle son; and Deran, the troubled, suspicious \"baby\" of the family.",
+     "popularity": 47.3423,
+     "poster_path": "/rzvdKrnSRKPFI0pgqMQknDPpRC9.jpg",
+     "first_air_date": "2016-06-14",
+     "softcore": false,
+     "name": "Animal Kingdom",
+     "vote_average": 7.8,
+     "vote_count": 593,
+     "media_type": "tv"
+    }
+   ],
+   "total_pages": 34,
+   "total_results": 680
+  },
+  "external_ids": {
+   "imdb_id": "tt0903747",
+   "freebase_mid": "/m/03d34x8",
+   "freebase_id": "/en/breaking_bad",
+   "tvdb_id": 81189,
+   "tvrage_id": 18164,
+   "wikidata_id": "Q1079",
+   "facebook_id": "BreakingBad",
+   "instagram_id": "breakingbad",
+   "twitter_id": "BreakingBad"
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 52
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 87
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 2
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 156
+      }
+     ]
+    }
+   }
+  },
+  "season/2": {
+   "_id": "52542273760ee31328000635",
+   "air_date": "2009-03-08",
+   "episodes": [
+    {
+     "air_date": "2009-03-08",
+     "episode_number": 1,
+     "episode_type": "standard",
+     "id": 972873,
+     "name": "Seven Thirty-Seven",
+     "overview": "Walt and Jesse are vividly reminded of Tuco’s volatile nature, and try to figure a way out of their business partnership. Hank attempts to mend fences between the estranged Marie and Skyler.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 2,
+     "show_id": 1396,
+     "still_path": "/6Uo1z56uKnX60JXvYYFWACHR31u.jpg",
+     "vote_average": 8.315,
+     "vote_count": 248,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2009-03-15",
+     "episode_number": 2,
+     "episode_type": "standard",
+     "id": 972874,
+     "name": "Grilled",
+     "overview": "Walt and Jesse find themselves in close quarters with an unhinged Tuco. Marie and Hank comfort Skyler, who is distraught over Walt’s disappearance. Hank pays a visit to Mrs. Pinkman on some not-so-official business.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 2,
+     "show_id": 1396,
+     "still_path": "/th3SNe0gNgRguv8VveLd4f2JcaH.jpg",
+     "vote_average": 8.852,
+     "vote_count": 244,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2009-03-22",
+     "episode_number": 3,
+     "episode_type": "standard",
+     "id": 62094,
+     "name": "Bit by a Dead Bee",
+     "overview": "Walt and Jesse become short on cash when they try to cover their tracks. Meanwhile, the DEA has a lead that could them straight to Walt and Jesse.",
+     "production_code": "",
+     "runtime": 47,
+     "season_number": 2,
+     "show_id": 1396,
+     "still_path": "/abgJTOWYPdZGxAWhsg6lmtM8qcU.jpg",
+     "vote_average": 7.98,
+     "vote_count": 228,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2009-03-29",
+     "episode_number": 4,
+     "episode_type": "standard",
+     "id": 62095,
+     "name": "Down",
+     "overview": "Walt attempts to reconnect with his family, while Jesse struggles to rebuild his life.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 2,
+     "show_id": 1396,
+     "still_path": "/gMXeL0qcQZi5Tfd4UhnkRJeI9oa.jpg",
+     "vote_average": 7.907,
+     "vote_count": 227,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2009-04-05",
+     "episode_number": 5,
+     "episode_type": "standard",
+     "id": 62096,
+     "name": "Breakage",
+     "overview": "Hank suffers from the aftermath of his encounter with Tuco. Meanwhile, Jesse hires a crew to get their product out on the streets.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 2,
+     "show_id": 1396,
+     "still_path": "/bPQxF63jhfT5eNYjhzuGEO7oMQg.jpg",
+     "vote_average": 8.05,
+     "vote_count": 222,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2009-04-12",
+     "episode_number": 6,
+     "episode_type": "standard",
+     "id": 62097,
+     "name": "Peekaboo",
+     "overview": "Walt's secret is in jeopardy when Skyler thanks Gretchen for paying for his treatment.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 2,
+     "show_id": 1396,
+     "still_path": "/tfCuh20gNHGGF6A1te3NmiqML6D.jpg",
+     "vote_average": 8.478,
+     "vote_count": 229,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2009-04-19",
+     "episode_number": 7,
+     "episode_type": "standard",
+     "id": 62098,
+     "name": "Negro y Azul",
+     "overview": "Jesse and Walt discuss expanding into new territories; Hank struggles to fit in; Skyler pursues a new job opportunity; Jesse gets to know his landlord.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 2,
+     "show_id": 1396,
+     "still_path": "/1IOnhCCeru1BZUPeppu7tMmtxvL.jpg",
+     "vote_average": 8.334,
+     "vote_count": 223,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2009-04-26",
+     "episode_number": 8,
+     "episode_type": "standard",
+     "id": 62099,
+     "name": "Better Call Saul",
+     "overview": "Walt and Jesse seek advice from a shady attorney when Badger gets in trouble with the law; the DEA believes they have caught up with \"Heisenberg\" ; Hank returns.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 2,
+     "show_id": 1396,
+     "still_path": "/KmFdF23FtbPwwz3FJF2T885r2Z.jpg",
+     "vote_average": 8.887,
+     "vote_count": 230,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2009-05-03",
+     "episode_number": 9,
+     "episode_type": "standard",
+     "id": 62100,
+     "name": "4 Days Out",
+     "overview": "Walt and his family wait for news after he undergoes a PET-CT scan. Walt follows Saul's advice; Jesse's relationship with Jane is put on hold when he and Walt head to the desert for a marathon of cooking.",
+     "production_code": null,
+     "runtime": 48,
+     "season_number": 2,
+     "show_id": 1396,
+     "still_path": "/etUWlVbdQ7PzbGeUOBNpmFRm1Z9.jpg",
+     "vote_average": 8.804,
+     "vote_count": 230,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2009-05-10",
+     "episode_number": 10,
+     "episode_type": "standard",
+     "id": 62101,
+     "name": "Over",
+     "overview": "Walt and Hank get into a heated argument at a party. Skyler opens up to her boss. Jane hides her relationship with Jesse from her father.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 2,
+     "show_id": 1396,
+     "still_path": "/3HkNEX9JEpFBOWF2e4FPu0ctFPe.jpg",
+     "vote_average": 8.193,
+     "vote_count": 228,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2009-05-17",
+     "episode_number": 11,
+     "episode_type": "standard",
+     "id": 62102,
+     "name": "Mandala",
+     "overview": "As the end of her pregnancy finds Skyler conflicted about her feelings, a dealer's death forces Walt to look for somewhere to unload a load of meth.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 2,
+     "show_id": 1396,
+     "still_path": "/4NTvAU3WwavUHGv42bESzWA1nqU.jpg",
+     "vote_average": 8.526,
+     "vote_count": 229,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2009-05-24",
+     "episode_number": 12,
+     "episode_type": "standard",
+     "id": 62103,
+     "name": "Phoenix",
+     "overview": "As Walt explores money laundering options, he and Jesse spar over the profits from their latest deal. Jesse and Jane clash with her father. Walt makes a fatal decision.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 2,
+     "show_id": 1396,
+     "still_path": "/pAFTBbAR2EEZ8jrX3A6c1Pb2TlF.jpg",
+     "vote_average": 8.842,
+     "vote_count": 225,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2009-05-31",
+     "episode_number": 13,
+     "episode_type": "finale",
+     "id": 62104,
+     "name": "ABQ",
+     "overview": "Skyler confronts Walt about his secrecy; Jesse falls apart; and Jane's grief-stricken father takes action that results in further tragedy.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 2,
+     "show_id": 1396,
+     "still_path": "/nNAYdHo3v3c043XKgn3wrVnjoXr.jpg",
+     "vote_average": 8.73,
+     "vote_count": 230,
+     "crew": [],
+     "guest_stars": []
+    }
+   ],
+   "name": "Season 2",
+   "networks": [
+    {
+     "id": 174,
+     "logo_path": "/pmvRmATOCaDykE6JrVoeYxlFHw3.png",
+     "name": "AMC",
+     "origin_country": "US"
+    }
+   ],
+   "overview": "Walt must deal with the chain reaction of his choice, as he and Jesse face new and severe consequences. When danger and suspicion around Walt escalate, he is pushed to new levels of desperation. Just how much higher will the stakes rise? How far is Walt willing to go to ensure his family's security? Will his grand plan spiral out of control?",
+   "poster_path": "/e3oGYpoTUhOFK0BJfloru5ZmGV.jpg",
+   "season_number": 2,
+   "vote_average": 8.5
+  },
+  "season/2/watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 52
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 87
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 2
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 156
+      }
+     ]
+    }
+   }
+  },
+  "season/3": {
+   "_id": "525423c9760ee31328001ef1",
+   "air_date": "2010-03-21",
+   "episodes": [
+    {
+     "air_date": "2010-03-21",
+     "episode_number": 1,
+     "episode_type": "standard",
+     "id": 62105,
+     "name": "No Más",
+     "overview": "Walt faces a new threat, on a new front and deals with an increasingly angry Skyler, who must consider what to do next with her life and the kids. Meanwhile, Jesse comes face-to-face with some startling self-revelations.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 3,
+     "show_id": 1396,
+     "still_path": "/g4taqxGFx9z8ovHhiaa2jvQFd0Z.jpg",
+     "vote_average": 8.173,
+     "vote_count": 231,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2010-03-28",
+     "episode_number": 2,
+     "episode_type": "standard",
+     "id": 62106,
+     "name": "Caballo sin Nombre",
+     "overview": "Despite ever-increasing tension between Walt and Skyler, he pulls out all the stops in an effort to reconcile with the family. Elsewhere, Saul is instrumental in getting Jesse involved in a most-unusual investment opportunity.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 3,
+     "show_id": 1396,
+     "still_path": "/eQYTr6cH834QyF3cE1VQymwolE1.jpg",
+     "vote_average": 8.343,
+     "vote_count": 220,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2010-04-04",
+     "episode_number": 3,
+     "episode_type": "standard",
+     "id": 62107,
+     "name": "I.F.T.",
+     "overview": "Walt ignores Skyler's demands, furthering the rift between them and pushing her to break bad. Still suffering from panic and anxiety attacks, Hank crosses a line at work.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 3,
+     "show_id": 1396,
+     "still_path": "/jH2nkMFxuX5tXc832jyDNU4AjKq.jpg",
+     "vote_average": 8.131,
+     "vote_count": 218,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2010-04-11",
+     "episode_number": 4,
+     "episode_type": "standard",
+     "id": 62108,
+     "name": "Green Light",
+     "overview": "Walt loses control as he reacts to Skyler's news, endangering his job and relationships with Saul and Jesse. Hank throws himself into his blue meth investigation. Jesse enacts a new plan.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 3,
+     "show_id": 1396,
+     "still_path": "/1Se5PpvIgUey9MgXmrKkgO8HVye.jpg",
+     "vote_average": 7.938,
+     "vote_count": 217,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2010-04-18",
+     "episode_number": 5,
+     "episode_type": "standard",
+     "id": 62109,
+     "name": "Más",
+     "overview": "Gus increases his efforts to lure Walt back into business, forcing a rift between Walt and Jesse. Skyler doubts her new relationship. Marie confides in Skyler about her concern for Hank's well-being.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 3,
+     "show_id": 1396,
+     "still_path": "/m2cipfAKEdLR4MIZKA3EiOcTYiZ.jpg",
+     "vote_average": 8.29,
+     "vote_count": 212,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2010-04-25",
+     "episode_number": 6,
+     "episode_type": "standard",
+     "id": 62110,
+     "name": "Sunset",
+     "overview": "Walt settles into his new surroundings; Walt, Jr. wants answers about his parents' relationship; Hank's investigation causes problems for Walt and Jesse.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 3,
+     "show_id": 1396,
+     "still_path": "/sl5zRr0u0kYcIyCdQjOTsexq4bL.jpg",
+     "vote_average": 8.877,
+     "vote_count": 228,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2010-05-02",
+     "episode_number": 7,
+     "episode_type": "standard",
+     "id": 62111,
+     "name": "One Minute",
+     "overview": "Hank's increasing volatility forces a confrontation with Jesse and trouble at work. Skyler pressures Walt to make a deal. Gus' actions have severe consequences.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 3,
+     "show_id": 1396,
+     "still_path": "/4yyVAkAQhzc5URhJJiy21biH3FJ.jpg",
+     "vote_average": 9.107,
+     "vote_count": 229,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2010-05-09",
+     "episode_number": 8,
+     "episode_type": "standard",
+     "id": 62112,
+     "name": "I See You",
+     "overview": "The family waits for news about Hank. While Jesse covers at the lab, Walt attempts to placate Gus. After witnessing a disturbing outburst, Walt worries he and his family are in danger.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 3,
+     "show_id": 1396,
+     "still_path": "/vTP1Z3Ysmj7BCudHKOh4zHiSyPf.jpg",
+     "vote_average": 8.4,
+     "vote_count": 211,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2010-05-16",
+     "episode_number": 9,
+     "episode_type": "standard",
+     "id": 62113,
+     "name": "Kafkaesque",
+     "overview": "As Hank's hospital bills stack up, Skyler hatches a plan. Walt and Gus come to a better understanding. Jesse, looking for more independence, pursues a new opportunity.",
+     "production_code": null,
+     "runtime": 48,
+     "season_number": 3,
+     "show_id": 1396,
+     "still_path": "/ztG7AnGy4YKs1vxLbpK9euPwjaK.jpg",
+     "vote_average": 8.15,
+     "vote_count": 210,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2010-05-23",
+     "episode_number": 10,
+     "episode_type": "standard",
+     "id": 62114,
+     "name": "Fly",
+     "overview": "Walt becomes obsessed with a contaminant in the lab and refuses to finish the cook until it is eliminated. A frustrated Jesse attempts to get Walt back on track.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 3,
+     "show_id": 1396,
+     "still_path": "/3ns0vN3bEl7elFWoodHJ9nDBogC.jpg",
+     "vote_average": 7.778,
+     "vote_count": 243,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2010-05-30",
+     "episode_number": 11,
+     "episode_type": "standard",
+     "id": 62115,
+     "name": "Abiquiu",
+     "overview": "Skyler gets involved with Walt's business. Hank struggles with his recovery. Jesse makes a startling discovery after meeting a girl at group therapy.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 3,
+     "show_id": 1396,
+     "still_path": "/llw7fwOmOMs6OSqwK96XrPPQZD3.jpg",
+     "vote_average": 8.15,
+     "vote_count": 214,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2010-06-06",
+     "episode_number": 12,
+     "episode_type": "standard",
+     "id": 62116,
+     "name": "Half Measures",
+     "overview": "Against Walt's advice, Jesse lashes out. Fearing for Jesse's safety, Walt takes drastic action to intervene and tragic event leads to a shocking confrontation.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 3,
+     "show_id": 1396,
+     "still_path": "/mOvMekI0YKm20I42XK93mPCQ4ru.jpg",
+     "vote_average": 9.038,
+     "vote_count": 225,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2010-06-13",
+     "episode_number": 13,
+     "episode_type": "finale",
+     "id": 62117,
+     "name": "Full Measure",
+     "overview": "With Jesse on the run and Mike in hot pursuit, Walt negotiates a bargain with Gus and concocts a disturbing plan to provide for his and Jesse's safety.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 3,
+     "show_id": 1396,
+     "still_path": "/mDUs18asTVVfqd56scRQ7W9r781.jpg",
+     "vote_average": 9.15,
+     "vote_count": 233,
+     "crew": [],
+     "guest_stars": []
+    }
+   ],
+   "name": "Season 3",
+   "networks": [
+    {
+     "id": 174,
+     "logo_path": "/pmvRmATOCaDykE6JrVoeYxlFHw3.png",
+     "name": "AMC",
+     "origin_country": "US"
+    }
+   ],
+   "overview": "Walt continues to battle dueling identities: a desperate husband and father trying to provide for his family, and a newly appointed key player in the Albuquerque drug trade. As the danger around him escalates, Walt is now entrenched in the complex worlds of an angst-ridden family on the verge of dissolution, and the ruthless and unrelenting drug cartel.",
+   "poster_path": "/ffP8Q8ew048YofHRnFVM18B2fPG.jpg",
+   "season_number": 3,
+   "vote_average": 8.4
+  },
+  "season/3/watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 52
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 87
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 2
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 156
+      }
+     ]
+    }
+   }
+  },
+  "season/4": {
+   "_id": "525423c9760ee31328001f20",
+   "air_date": "2011-07-17",
+   "episodes": [
+    {
+     "air_date": "2011-07-17",
+     "episode_number": 1,
+     "episode_type": "standard",
+     "id": 62118,
+     "name": "Box Cutter",
+     "overview": "Walt and Jesse face the deadly consequences of their actions. Skyler deals with a puzzling disappearance, as Marie struggles to help Hank with his recovery.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 4,
+     "show_id": 1396,
+     "still_path": "/1voCxDEPeYXcKAaoDvdGUMyAjps.jpg",
+     "vote_average": 8.751,
+     "vote_count": 227,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2011-07-24",
+     "episode_number": 2,
+     "episode_type": "standard",
+     "id": 62119,
+     "name": "Thirty-Eight Snub",
+     "overview": "Walt attempts to form a new alliance as he plans his next move. Skyler pushes Walt towards a business opportunity, in hopes of protecting the family.",
+     "production_code": "",
+     "runtime": 46,
+     "season_number": 4,
+     "show_id": 1396,
+     "still_path": "/ra0R3q9jEOObo6gspjYcbqPmIM.jpg",
+     "vote_average": 7.92,
+     "vote_count": 206,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2011-07-31",
+     "episode_number": 3,
+     "episode_type": "standard",
+     "id": 62120,
+     "name": "Open House",
+     "overview": "Events spiral out of control at Jesse's place. Skyler reluctantly asks for Saul's help. Marie returns to an old pastime and a friend asks Hank for help.",
+     "production_code": "",
+     "runtime": 47,
+     "season_number": 4,
+     "show_id": 1396,
+     "still_path": "/Ac0wu93r4LaZk07wa7PiWpNOOru.jpg",
+     "vote_average": 7.847,
+     "vote_count": 206,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2011-08-07",
+     "episode_number": 4,
+     "episode_type": "standard",
+     "id": 62122,
+     "name": "Bullet Points",
+     "overview": "The Cartel takes steps to gain the upper hand. Walt and Skyler share an embarrassing secret with the rest of the family. Jesse's activities draw unwanted attention.",
+     "production_code": "",
+     "runtime": 46,
+     "season_number": 4,
+     "show_id": 1396,
+     "still_path": "/gzHp77NjrkDOu9sgkLB5PYmwArK.jpg",
+     "vote_average": 8.166,
+     "vote_count": 202,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2011-08-14",
+     "episode_number": 5,
+     "episode_type": "standard",
+     "id": 62123,
+     "name": "Shotgun",
+     "overview": "When Jesse goes missing, Walt fears the worst. Skyler has an unlikely reunion. Hank shares some bad news with Detective Tim Roberts.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 4,
+     "show_id": 1396,
+     "still_path": "/wbCdpu4qlciRQMyKmcstoadcFak.jpg",
+     "vote_average": 8.16,
+     "vote_count": 206,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2011-08-21",
+     "episode_number": 6,
+     "episode_type": "standard",
+     "id": 62124,
+     "name": "Cornered",
+     "overview": "Skyler makes an unsettling discovery. Walter, Jr. pushes his dad into a questionable purchase. Jesse offers Mike some unexpected help.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 4,
+     "show_id": 1396,
+     "still_path": "/3tuFJVKzlWRqstoAOxwWF6lPzJY.jpg",
+     "vote_average": 8.085,
+     "vote_count": 205,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2011-08-28",
+     "episode_number": 7,
+     "episode_type": "standard",
+     "id": 62121,
+     "name": "Problem Dog",
+     "overview": "A frustrated Walt gambles on a risky new plan. Skyler's business venture hits a snag. Hank recruits Walter, Jr. for an unusual outing.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 4,
+     "show_id": 1396,
+     "still_path": "/gNEKyOzFK6ce79Od7A92UdK3Dhc.jpg",
+     "vote_average": 8.45,
+     "vote_count": 201,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2011-09-04",
+     "episode_number": 8,
+     "episode_type": "standard",
+     "id": 62127,
+     "name": "Hermanos",
+     "overview": "Skyler develops an unusual solution to her money troubles. Hank enlists Walt to investigate a theory. Walt's impatience with Jesse grows.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 4,
+     "show_id": 1396,
+     "still_path": "/vf9uFwIaZRLKv8npuz3eJJnjd99.jpg",
+     "vote_average": 8.779,
+     "vote_count": 208,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2011-09-11",
+     "episode_number": 9,
+     "episode_type": "standard",
+     "id": 62125,
+     "name": "Bug",
+     "overview": "Skyler's past mistakes come back to haunt her. Gus takes action to thwart his rivals. Jesse seeks Walt's help, with mixed results.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 4,
+     "show_id": 1396,
+     "still_path": "/kCNs0VV2ZBu9JuvFtTXFMf9gbV8.jpg",
+     "vote_average": 8.493,
+     "vote_count": 202,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2011-09-18",
+     "episode_number": 10,
+     "episode_type": "standard",
+     "id": 62126,
+     "name": "Salud",
+     "overview": "Walt's family worries when he doesn't turn up for Walter, Jr.'s 16th birthday. Jesse is forced to put his lab skills to the test without Mr. White's help.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 4,
+     "show_id": 1396,
+     "still_path": "/dBrs0Npmn76g81yel2mjK7mTaOj.jpg",
+     "vote_average": 9.069,
+     "vote_count": 211,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2011-09-25",
+     "episode_number": 11,
+     "episode_type": "standard",
+     "id": 62129,
+     "name": "Crawl Space",
+     "overview": "Walt takes drastic action to protect his secret and Gus. Skyler's efforts to solve Ted's financial problems hit a wall.",
+     "production_code": null,
+     "runtime": 47,
+     "season_number": 4,
+     "show_id": 1396,
+     "still_path": "/mySdUn0ab1rrWUuoribRZilCqAF.jpg",
+     "vote_average": 9.3,
+     "vote_count": 223,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2011-10-02",
+     "episode_number": 12,
+     "episode_type": "standard",
+     "id": 62128,
+     "name": "End Times",
+     "overview": "Hank pushes Gomez to pursue one last lead, while Walt struggles to protect the family. Jesse gets alarming news and rushes to meet with Mr. White.",
+     "production_code": "",
+     "runtime": 46,
+     "season_number": 4,
+     "show_id": 1396,
+     "still_path": "/ffIjlpJndsel3FkPMpHCnpJ71lw.jpg",
+     "vote_average": 8.972,
+     "vote_count": 212,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2011-10-09",
+     "episode_number": 13,
+     "episode_type": "finale",
+     "id": 62130,
+     "name": "Face Off",
+     "overview": "Walt and Jesse team up to take on Gus. With Saul's help, Walt finds an unexpected ally.",
+     "production_code": "",
+     "runtime": 51,
+     "season_number": 4,
+     "show_id": 1396,
+     "still_path": "/Apl61kYZF2zQlUMh13t8zmUD7Vr.jpg",
+     "vote_average": 9.271,
+     "vote_count": 264,
+     "crew": [],
+     "guest_stars": []
+    }
+   ],
+   "name": "Season 4",
+   "networks": [
+    {
+     "id": 174,
+     "logo_path": "/pmvRmATOCaDykE6JrVoeYxlFHw3.png",
+     "name": "AMC",
+     "origin_country": "US"
+    }
+   ],
+   "overview": "Walt and Jesse must cope with the fallout of their previous actions, both personally and professionally. Tension mounts as Walt faces a true standoff with his employer, Gus, with neither side willing or able to back down. Walt must also adjust to a new relationship with Skyler, whom while still reconciling her relationship with Walt, is committed to properly laundering Walt’s money and ensuring her sister Marie and an ailing Hank are financially stable.",
+   "poster_path": "/5ewrnKp4TboU4hTLT5cWO350mHj.jpg",
+   "season_number": 4,
+   "vote_average": 8.6
+  },
+  "season/4/watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 52
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 87
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 2
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 156
+      }
+     ]
+    }
+   }
+  },
+  "season/5": {
+   "_id": "525423c9760ee31328001f66",
+   "air_date": "2012-07-15",
+   "episodes": [
+    {
+     "air_date": "2012-07-15",
+     "episode_number": 1,
+     "episode_type": "standard",
+     "id": 62147,
+     "name": "Live Free or Die",
+     "overview": "As Walt deals with the aftermath of the Casa Tranquila explosion, Hank works to wrap up his investigation of Gus' empire.",
+     "production_code": null,
+     "runtime": 43,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/tUQRcTWPJKMkQRMkFspcwuYDF29.jpg",
+     "vote_average": 8.585,
+     "vote_count": 248,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2012-07-22",
+     "episode_number": 2,
+     "episode_type": "standard",
+     "id": 62148,
+     "name": "Madrigal",
+     "overview": "Walt and Jesse pursue an unlikely business partner. The DEA filters through various leads in hopes of finding something.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/9WIzJqqUthdASBRE1Ts8ymrDhIv.jpg",
+     "vote_average": 8.356,
+     "vote_count": 222,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2012-07-29",
+     "episode_number": 3,
+     "episode_type": "standard",
+     "id": 62149,
+     "name": "Hazard Pay",
+     "overview": "Walt and Jesse formulate a new business plan. Walt shares a secret with Marie.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/l84H1dZVkQGgFVomKHc67RKaEC2.jpg",
+     "vote_average": 8.4,
+     "vote_count": 218,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2012-08-05",
+     "episode_number": 4,
+     "episode_type": "standard",
+     "id": 62150,
+     "name": "Fifty-One",
+     "overview": "Walt celebrates another birthday. Skyler contemplates her options, and an associate puts a crimp in Walt and Jesse's business strategy.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/zxcf3ER2rzU9IxCxJEhCCw1MyT.jpg",
+     "vote_average": 8.332,
+     "vote_count": 214,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2012-08-12",
+     "episode_number": 5,
+     "episode_type": "standard",
+     "id": 62151,
+     "name": "Dead Freight",
+     "overview": "Walt's team gets creative to obtain the methylamine they need to continue their operation.",
+     "production_code": "",
+     "runtime": 49,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/hwlpUFocWXg5dQ5JDVBKX05aqF.jpg",
+     "vote_average": 9.132,
+     "vote_count": 238,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2012-08-19",
+     "episode_number": 6,
+     "episode_type": "standard",
+     "id": 62152,
+     "name": "Buyout",
+     "overview": "Walt, Jesse, and Mike struggle over the future of their business, as occupational hazards weigh on Jesse.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/dI11Y4IHqGALCdForOXNTlJVNoX.jpg",
+     "vote_average": 8.56,
+     "vote_count": 217,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2012-08-26",
+     "episode_number": 7,
+     "episode_type": "standard",
+     "id": 62153,
+     "name": "Say My Name",
+     "overview": "Walt takes control of business matters; Mike deals with the consequences of his actions.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/2NA7ti9jsWnG4xreMEFwbq4DH1f.jpg",
+     "vote_average": 9.066,
+     "vote_count": 234,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2012-09-02",
+     "episode_number": 8,
+     "episode_type": "mid_season",
+     "id": 62154,
+     "name": "Gliding Over All",
+     "overview": "Walt takes care of loose ends; Walt makes a dangerous decision.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/3tsTIHB9vHsAZ1gD31ajjFATJGj.jpg",
+     "vote_average": 9.097,
+     "vote_count": 232,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2013-08-11",
+     "episode_number": 9,
+     "episode_type": "standard",
+     "id": 62155,
+     "name": "Blood Money",
+     "overview": "As Walt and Jesse adjust to life out of the business, Hank grapples with a troubling lead.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/uvxl7TMG4dZG9D5bzzQzKqfUdnD.jpg",
+     "vote_average": 8.967,
+     "vote_count": 229,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2013-08-18",
+     "episode_number": 10,
+     "episode_type": "standard",
+     "id": 62156,
+     "name": "Buried",
+     "overview": "While Skyler's past catches up with her, Walt covers his tracks. Jesse continues to struggle with his guilt.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/b0aRvTXslQgJpCmmcmoYqS9MsIB.jpg",
+     "vote_average": 8.74,
+     "vote_count": 219,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2013-08-25",
+     "episode_number": 11,
+     "episode_type": "standard",
+     "id": 62159,
+     "name": "Confessions",
+     "overview": "Jesse decides to make a change, while Walt and Skyler try to deal with an unexpected demand.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/iTPLXyIa50Edntd652jewJ6AsSI.jpg",
+     "vote_average": 9.157,
+     "vote_count": 232,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2013-09-01",
+     "episode_number": 12,
+     "episode_type": "standard",
+     "id": 62158,
+     "name": "Rabid Dog",
+     "overview": "An unusual strategy starts to bear fruit, while plans are set in motion that could change everything.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/5VkI8lm7Xcmlxk92pWRyW341d70.jpg",
+     "vote_average": 8.747,
+     "vote_count": 225,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2013-09-08",
+     "episode_number": 13,
+     "episode_type": "standard",
+     "id": 62157,
+     "name": "To'hajiilee",
+     "overview": "Things heat up for Walt in unexpected ways.",
+     "production_code": "",
+     "runtime": 47,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/lunoCRprYl0jEJEkGTS8v6eFq1n.jpg",
+     "vote_average": 9.378,
+     "vote_count": 249,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2013-09-15",
+     "episode_number": 14,
+     "episode_type": "standard",
+     "id": 62162,
+     "name": "Ozymandias",
+     "overview": "Everyone copes with radically changed circumstances.",
+     "production_code": "",
+     "runtime": 48,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/k80r5JYO4LLrPJbWDXmlg7IxRMI.jpg",
+     "vote_average": 9.268,
+     "vote_count": 425,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2013-09-22",
+     "episode_number": 15,
+     "episode_type": "standard",
+     "id": 62160,
+     "name": "Granite State",
+     "overview": "Events set in motion long ago move toward a conclusion.",
+     "production_code": "",
+     "runtime": 54,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/pkAdPUHvRlvTnz2uA0gAQiGXpos.jpg",
+     "vote_average": 9.188,
+     "vote_count": 252,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2013-09-29",
+     "episode_number": 16,
+     "episode_type": "finale",
+     "id": 62161,
+     "name": "Felina",
+     "overview": "All bad things must come to an end.",
+     "production_code": null,
+     "runtime": 56,
+     "season_number": 5,
+     "show_id": 1396,
+     "still_path": "/pA0YwyhvdDXP3BEGL2grrIhq8aM.jpg",
+     "vote_average": 9.241,
+     "vote_count": 348,
+     "crew": [],
+     "guest_stars": []
+    }
+   ],
+   "name": "Season 5",
+   "networks": [
+    {
+     "id": 174,
+     "logo_path": "/pmvRmATOCaDykE6JrVoeYxlFHw3.png",
+     "name": "AMC",
+     "origin_country": "US"
+    }
+   ],
+   "overview": "Walt is faced with the prospect of moving on in a world without his enemy. As the pressure of a criminal life starts to build, Skyler struggles to keep Walt’s terrible secrets. Facing resistance from sometime adversary and former Fring lieutenant Mike, Walt tries to keep his world from falling apart even as his DEA Agent brother in law, Hank, finds numerous leads that could blaze a path straight to Walt. ",
+   "poster_path": "/r3z70vunihrAkjILQKWHX0G2xzO.jpg",
+   "season_number": 5,
+   "vote_average": 8.9
+  },
+  "season/5/watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 52
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 87
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 2
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 156
+      }
+     ]
+    }
+   }
+  }
+ }
+}

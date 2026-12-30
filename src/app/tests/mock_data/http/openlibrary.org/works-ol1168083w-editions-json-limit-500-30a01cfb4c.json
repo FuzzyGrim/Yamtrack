@@ -1,0 +1,625 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://openlibrary.org/works/OL1168083W/editions.json?limit=500",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "links": {
+   "self": "/works/OL1168083W/editions.json?limit=500",
+   "work": "/works/OL1168083W",
+   "next": "/works/OL1168083W/editions.json?limit=500&offset=500"
+  },
+  "size": 742,
+  "entries": [
+   {
+    "works": [
+     {
+      "key": "/works/OL1168083W"
+     }
+    ],
+    "title": "1984",
+    "publishers": [
+     "上海译文出版社"
+    ],
+    "publish_date": "2009-7",
+    "key": "/books/OL64288144M",
+    "type": {
+     "key": "/type/edition"
+    },
+    "isbn_13": [
+     "9787532747993"
+    ],
+    "contributors": [
+     {
+      "role": "Translator",
+      "name": "董乐山"
+     }
+    ],
+    "languages": [
+     {
+      "key": "/languages/chi"
+     }
+    ],
+    "physical_format": "精装书",
+    "number_of_pages": 358,
+    "covers": [
+     15777296
+    ],
+    "latest_revision": 3,
+    "revision": 3,
+    "created": {
+     "type": "/type/datetime",
+     "value": "2026-12-26T16:36:33.177074"
+    },
+    "last_modified": {
+     "type": "/type/datetime",
+     "value": "2026-12-26T16:41:53.920476"
+    }
+   },
+   {
+    "type": {
+     "key": "/type/edition"
+    },
+    "publish_date": "2021",
+    "publish_country": "fr",
+    "languages": [
+     {
+      "key": "/languages/fre"
+     }
+    ],
+    "title": "1984",
+    "by_statement": "George Orwell",
+    "physical_format": "Texte imprimé",
+    "identifiers": {
+     "bnf": [
+      "cb468583056"
+     ]
+    },
+    "authors": [
+     {
+      "key": "/authors/OL118077A"
+     },
+     {
+      "key": "/authors/OL17151470A"
+     }
+    ],
+    "description": {
+     "type": "/type/text",
+     "value": "Winston Smith a trente-neuf ans et travaille pour le Parti, au ministère de la Vérité. Ses tâches  ? Réécrire les archives pour que le passé corresponde à la version dictée par le gouvernement. Winston est doué, mais sa conscience commence lentement à lui peser. Il a de plus en plus de mal à croire aux mensonges du monde qui l'entoure, et il décide de se rebeller. D'abord, il se met à écrire un journal, puis il se rapproche de Julia. Mais la Police de la Pensée est toujours plus près qu'il n'y paraît, et la surveillance plus étroite.Texte abrégé"
+    },
+    "translated_from": [
+     {
+      "key": "/languages/eng"
+     }
+    ],
+    "publishers": [
+     "le Livre de poche jeunesse"
+    ],
+    "publish_places": [
+     "Vanves"
+    ],
+    "isbn_13": [
+     "9782017080251"
+    ],
+    "pagination": "1 vol. (302 p.)",
+    "number_of_pages": 302,
+    "source_records": [
+     "marc:marc_bnfrance/mon_livres_2110_utf8.mrc:7042833:1329"
+    ],
+    "full_title": "1984",
+    "works": [
+     {
+      "key": "/works/OL1168083W"
+     }
+    ],
+    "key": "/books/OL64158615M",
+    "latest_revision": 1,
+    "revision": 1,
+    "created": {
+     "type": "/type/datetime",
+     "value": "2026-12-22T08:46:29.074518"
+    },
+    "last_modified": {
+     "type": "/type/datetime",
+     "value": "2026-12-22T08:46:29.074518"
+    }
+   },
+   {
+    "type": {
+     "key": "/type/edition"
+    },
+    "publish_date": "2021",
+    "publish_country": "fr",
+    "languages": [
+     {
+      "key": "/languages/fre"
+     }
+    ],
+    "work_titles": [
+     "Nineteen eighty-four"
+    ],
+    "title": "1984",
+    "by_statement": "George Orwell",
+    "physical_format": "Texte imprimé",
+    "identifiers": {
+     "bnf": [
+      "cb46833793s"
+     ]
+    },
+    "authors": [
+     {
+      "key": "/authors/OL118077A"
+     },
+     {
+      "key": "/authors/OL3113282A"
+     },
+     {
+      "key": "/authors/OL17150615A"
+     }
+    ],
+    "series": [
+     "Classico collège -- 175"
+    ],
+    "notes": {
+     "type": "/type/text",
+     "value": "Bibliogr., filmogr., webliogr. p. 442-446"
+    },
+    "description": {
+     "type": "/type/text",
+     "value": "Dossier pédagogique d'Aurélie Lagadec.   En 1984, après une catastrophe planétaire, le monde est divisé en trois blocs : l'Océania, l'Eurasia et l'Estasia. Océania est dirigée par un gouvernement totalitaire, Big Brother, qui contrôle par de nombreux écrans tous les faits et gestes de la population. Winston et Julia, qui refusent de se soumettre, vont tenter de renverser le régime... Découvrez ce récit dystopique de George Orwell qui fait toujours figure de référence dans la littérature de science-fiction. Attention, Big Brother vous regarde ! Groupements de textes :  1. Autres univers cauchemardesques 2. Résister pour exister"
+    },
+    "translated_from": [
+     {
+      "key": "/languages/eng"
+     }
+    ],
+    "publishers": [
+     "Belin",
+     "Gallimard"
+    ],
+    "publish_places": [
+     "Paris"
+    ],
+    "isbn_13": [
+     "9791035817671"
+    ],
+    "pagination": "1 vol. (446 p.-IV p. de pl.)",
+    "number_of_pages": 446,
+    "source_records": [
+     "marc:marc_bnfrance/mon_livres_2110_utf8.mrc:6216382:1650"
+    ],
+    "full_title": "1984",
+    "works": [
+     {
+      "key": "/works/OL1168083W"
+     }
+    ],
+    "key": "/books/OL64156811M",
+    "latest_revision": 1,
+    "revision": 1,
+    "created": {
+     "type": "/type/datetime",
+     "value": "2026-12-22T08:19:03.742546"
+    },
+    "last_modified": {
+     "type": "/type/datetime",
+     "value": "2026-12-22T08:19:03.742546"
+    }
+   },
+   {
+    "type": {
+     "key": "/type/edition"
+    },
+    "publish_date": "2021",
+    "publish_country": "fr",
+    "languages": [
+     {
+      "key": "/languages/eng"
+     }
+    ],
+    "title": "1984",
+    "by_statement": "George Orwell",
+    "physical_format": "Texte imprimé",
+    "identifiers": {
+     "bnf": [
+      "cb46833786h"
+     ]
+    },
+    "authors": [
+     {
+      "key": "/authors/OL118077A"
+     }
+    ],
+    "series": [
+     "Not so classic"
+    ],
+    "description": {
+     "type": "/type/text",
+     "value": "Plongez dans la version originale et intégrale de la dystopie la plus glaçante et la plus moderne du XXème siècle. Big Brother is watching you... Avec la collection NOT SO CLASSIC, lire en anglais devient un vrai plaisir grâce à : des notes de vocabulaire en marge (en français et en anglais) un dossier complet pour comprendre l'œuvre, ses personnages, ses grands thèmes et son contexte des quiz pour mémoriser l'essentiel, de façon ludique des activités pour progresser en anglais, grâce au texte d'un auteur d'exception   + les vidéos \"Previously on\" La synthèse (en anglais) du roman, chapitre par chapitre, pour ne pas perdre le fil de l'histoire.   + 1 guide pédagogique destiné aux enseignants à télécharger sur belin-education.com des mises en œuvre actionnelles et le déroulé des séances des analyses d'extraits une tâche finale un sujet BAC des fiches méthodologiques des fiches pour animer des clubs de lecture  TOUS LES CORRIGÉS"
+    },
+    "publishers": [
+     "Belin éducation"
+    ],
+    "publish_places": [
+     "Paris"
+    ],
+    "isbn_13": [
+     "9791035817701"
+    ],
+    "pagination": "1 vol. (494 p.)",
+    "number_of_pages": 494,
+    "source_records": [
+     "marc:marc_bnfrance/mon_livres_2109_utf8.mrc:5576918:1689"
+    ],
+    "full_title": "1984",
+    "works": [
+     {
+      "key": "/works/OL1168083W"
+     }
+    ],
+    "key": "/books/OL64155099M",
+    "latest_revision": 1,
+    "revision": 1,
+    "created": {
+     "type": "/type/datetime",
+     "value": "2026-12-22T07:58:36.694069"
+    },
+    "last_modified": {
+     "type": "/type/datetime",
+     "value": "2026-12-22T07:58:36.694069"
+    }
+   },
+   {
+    "type": {
+     "key": "/type/edition"
+    },
+    "publish_date": "2020",
+    "publish_country": "fr",
+    "languages": [
+     {
+      "key": "/languages/fre"
+     }
+    ],
+    "title": "1984",
+    "by_statement": "George Orwell",
+    "physical_format": "Texte imprimé",
+    "identifiers": {
+     "bnf": [
+      "cb46653200n"
+     ]
+    },
+    "authors": [
+     {
+      "key": "/authors/OL118077A"
+     },
+     {
+      "key": "/authors/OL3113282A"
+     }
+    ],
+    "series": [
+     "Folio"
+    ],
+    "description": {
+     "type": "/type/text",
+     "value": "\" De tous les carrefours importants, le visage à la moustache noire vous fixait du regard. Il y en avait un sur le mur d'en face. BIG BROTHER VOUS REGARDE, répétait la légende, tandis que le regard des yeux noirs pénétrait les yeux de Winston... Au loin, un hélicoptère glissa entre les toits, plana un moment, telle une mouche bleue, puis repartit comme une flèche, dans un vol courbe. C'était une patrouille qui venait mettre le nez aux fenêtres des gens. Mais les patrouilles n'avaient pas d'importance. Seule comptait la Police des Pensée.\" George Orwell dépeint dans la prophétie de 1984 un terrifiant monde totalitaire."
+    },
+    "translated_from": [
+     {
+      "key": "/languages/eng"
+     }
+    ],
+    "publishers": [
+     "Gallimard"
+    ],
+    "publish_places": [
+     "Paris"
+    ],
+    "isbn_13": [
+     "9782072898884"
+    ],
+    "pagination": "1 vol. (407 p.)",
+    "number_of_pages": 407,
+    "source_records": [
+     "marc:marc_bnfrance/mon_livres_2104_utf8.mrc:2656619:1399"
+    ],
+    "full_title": "1984",
+    "works": [
+     {
+      "key": "/works/OL1168083W"
+     }
+    ],
+    "key": "/books/OL64088386M",
+    "latest_revision": 1,
+    "revision": 1,
+    "created": {
+     "type": "/type/datetime",
+     "value": "2026-12-19T23:09:32.931390"
+    },
+    "last_modified": {
+     "type": "/type/datetime",
+     "value": "2026-12-19T23:09:32.931390"
+    }
+   },
+   {
+    "type": {
+     "key": "/type/edition"
+    },
+    "publish_date": "2021",
+    "publish_country": "fr",
+    "languages": [
+     {
+      "key": "/languages/fre"
+     }
+    ],
+    "title": "1984",
+    "by_statement": "adaptation de Xavier Coste",
+    "physical_format": "Texte imprimé",
+    "identifiers": {
+     "bnf": [
+      "cb46723295q"
+     ]
+    },
+    "authors": [
+     {
+      "key": "/authors/OL7667291A"
+     },
+     {
+      "key": "/authors/OL118077A"
+     }
+    ],
+    "series": [
+     "Collection dirigée par Frédéric Lavabre"
+    ],
+    "notes": {
+     "type": "/type/text",
+     "value": "La Revue des livres pour enfants 0398-8384 318"
+    },
+    "description": {
+     "type": "/type/text",
+     "value": "Une adaptation à la puissance évocatrice terrifiante dans laquelle Xavier Coste parvient à donner à un monument de la littérature, des images aussi fortes que les mots d'Orwell. Dans une Angleterre uchronique issue de la Guerre Froide, Winston est un employé ordinaire. Surveillé à chaque instant par des caméras, des espions, des voisins, il travaille à la réécriture de l'Histoire. Il sent confusément que quelque chose ne va pas dans le monde tel qu'il le connaît. Qu'il doit bien exister du sens, quelque part. Un secret. C'est alors qu'il rencontre Julia… Sous la plume de Xavier Coste, l'intemporelle dystopie Orwellienne, plus glaçante que jamais. Avec 4 nouvelles planches inédites !"
+    },
+    "publishers": [
+     "Sarbacane"
+    ],
+    "publish_places": [
+     "Paris"
+    ],
+    "isbn_13": [
+     "9782377316588"
+    ],
+    "pagination": "1 vol. (236 p.)",
+    "number_of_pages": 236,
+    "source_records": [
+     "marc:marc_bnfrance/mon_livres_2106_utf8.mrc:5173439:1593"
+    ],
+    "full_title": "1984",
+    "works": [
+     {
+      "key": "/works/OL1168083W"
+     }
+    ],
+    "key": "/books/OL64061592M",
+    "latest_revision": 1,
+    "revision": 1,
+    "created": {
+     "type": "/type/datetime",
+     "value": "2026-12-19T01:22:53.304019"
+    },
+    "last_modified": {
+     "type": "/type/datetime",
+     "value": "2026-12-19T01:22:53.304019"
+    }
+   },
+   {
+    "works": [
+     {
+      "key": "/works/OL1168083W"
+     }
+    ],
+    "title": "Nineteen Eighty-Four - bilingual edition Russian – English (to learn Russian): Synchronised line-by-line display",
+    "publishers": [
+     "Polyglot Publishing"
+    ],
+    "publish_date": "2026-09-22",
+    "key": "/books/OL63987932M",
+    "type": {
+     "key": "/type/edition"
+    },
+    "isbn_13": [
+     "9782387745187"
+    ],
+    "physical_format": "Ebook",
+    "number_of_pages": 1862,
+    "languages": [
+     {
+      "key": "/languages/rus"
+     },
+     {
+      "key": "/languages/eng"
+     }
+    ],
+    "description": {
+     "type": "/type/text",
+     "value": "THE STORY\n\nIn Oceania, screens watch every home. Posters repeat: “Big Brother is watching you.” Winston Smith works at the Ministry of Truth. There he rewrites old newspapers so that the past always says what the Party wants. One day he begins to keep a secret diary. Then he falls in love with Julia. Both acts are crimes.\n\nThis novel gave the world words we use every day: “Big Brother”, “Newspeak”, and even “Orwellian”. It is about surveillance, lies and the freedom to say that two and two make four. Its style is clear and direct. It is easy to read.\n\nTHE AUTHOR\n\nGeorge Orwell was born in India in 1903. During the Second World War, he made radio programmes for India at the BBC. That work inspired the Ministry of Truth, which controls the newspapers in the novel. To write it in peace, he moved to the island of Jura, in Scotland, to a farmhouse with no electricity.\n\nTHIS BILINGUAL EDITION\n\nThis book contains the complete novel by George Orwell in Russian. It uses the “line-by-line synced” display. Beneath every line in Russian, you find the same line translated into English, like subtitles.\n\nYou read the Russian at your own pace. When you get stuck on a word, you glance down at the line below, then go back to your reading. You don't need to open a dictionary to translate."
+    },
+    "links": [
+     {
+      "title": "Read a free excerpt — Polyglot Publishing",
+      "url": "https://www.polyglot-publishing.com/en/catalogue/nineteen-eighty-four-ru-en"
+     }
+    ],
+    "covers": [
+     15770320
+    ],
+    "latest_revision": 3,
+    "revision": 3,
+    "created": {
+     "type": "/type/datetime",
+     "value": "2026-12-16T17:08:57.932245"
+    },
+    "last_modified": {
+     "type": "/type/datetime",
+     "value": "2026-12-16T17:09:05.869126"
+    }
+   },
+   {
+    "works": [
+     {
+      "key": "/works/OL1168083W"
+     }
+    ],
+    "title": "Nineteen Eighty-Four - bilingual edition Polish – English (to learn Polish): Synchronised line-by-line display",
+    "publishers": [
+     "Polyglot Publishing"
+    ],
+    "publish_date": "2026-09-22",
+    "key": "/books/OL63987915M",
+    "type": {
+     "key": "/type/edition"
+    },
+    "isbn_13": [
+     "9782387745149"
+    ],
+    "physical_format": "Ebook",
+    "number_of_pages": 1791,
+    "languages": [
+     {
+      "key": "/languages/pol"
+     },
+     {
+      "key": "/languages/eng"
+     }
+    ],
+    "description": {
+     "type": "/type/text",
+     "value": "THE STORY\n\nIn Oceania, screens watch every home. Posters repeat: “Big Brother is watching you.” Winston Smith works at the Ministry of Truth. There he rewrites old newspapers so that the past always says what the Party wants. One day he begins to keep a secret diary. Then he falls in love with Julia. Both acts are crimes.\n\nThis novel gave the world words we use every day: “Big Brother”, “Newspeak”, and even “Orwellian”. It is about surveillance, lies and the freedom to say that two and two make four. Its style is clear and direct. It is easy to read.\n\nTHE AUTHOR\n\nGeorge Orwell was born in India in 1903. During the Second World War, he made radio programmes for India at the BBC. That work inspired the Ministry of Truth, which controls the newspapers in the novel. To write it in peace, he moved to the island of Jura, in Scotland, to a farmhouse with no electricity.\n\nTHIS BILINGUAL EDITION\n\nThis book contains the complete novel by George Orwell in Polish. It uses the “line-by-line synced” display. Beneath every line in Polish, you find the same line translated into English, like subtitles.\n\nYou read the Polish at your own pace. When you get stuck on a word, you glance down at the line below, then go back to your reading. You don't need to open a dictionary to translate."
+    },
+    "links": [
+     {
+      "title": "Read a free excerpt — Polyglot Publishing",
+      "url": "https://www.polyglot-publishing.com/en/catalogue/nineteen-eighty-four-pl-en"
+     }
+    ],
+    "covers": [
+     15770319
+    ],
+    "latest_revision": 3,
+    "revision": 3,
+    "created": {
+     "type": "/type/datetime",
+     "value": "2026-12-16T17:08:12.955661"
+    },
+    "last_modified": {
+     "type": "/type/datetime",
+     "value": "2026-12-16T17:08:22.509856"
+    }
+   },
+   {
+    "works": [
+     {
+      "key": "/works/OL1168083W"
+     }
+    ],
+    "title": "Nineteen Eighty-Four - bilingual edition French – English (to learn French): Synchronised line-by-line display",
+    "publishers": [
+     "Polyglot Publishing"
+    ],
+    "publish_date": "2026-09-22",
+    "key": "/books/OL63987902M",
+    "type": {
+     "key": "/type/edition"
+    },
+    "isbn_13": [
+     "9782387745118"
+    ],
+    "physical_format": "Ebook",
+    "number_of_pages": 1845,
+    "languages": [
+     {
+      "key": "/languages/fre"
+     },
+     {
+      "key": "/languages/eng"
+     }
+    ],
+    "description": {
+     "type": "/type/text",
+     "value": "THE STORY\n\nIn Oceania, screens watch every home. Posters repeat: “Big Brother is watching you.” Winston Smith works at the Ministry of Truth. There he rewrites old newspapers so that the past always says what the Party wants. One day he begins to keep a secret diary. Then he falls in love with Julia. Both acts are crimes.\n\nThis novel gave the world words we use every day: “Big Brother”, “Newspeak”, and even “Orwellian”. It is about surveillance, lies and the freedom to say that two and two make four. Its style is clear and direct. It is easy to read.\n\nTHE AUTHOR\n\nGeorge Orwell was born in India in 1903. During the Second World War, he made radio programmes for India at the BBC. That work inspired the Ministry of Truth, which controls the newspapers in the novel. To write it in peace, he moved to the island of Jura, in Scotland, to a farmhouse with no electricity.\n\nTHIS BILINGUAL EDITION\n\nThis book contains the complete novel by George Orwell in French. It uses the “line-by-line synced” display. Beneath every line in French, you find the same line translated into English, like subtitles.\n\nYou read the French at your own pace. When you get stuck on a word, you glance down at the line below, then go back to your reading. You don't need to open a dictionary to translate."
+    },
+    "links": [
+     {
+      "title": "Read a free excerpt — Polyglot Publishing",
+      "url": "https://www.polyglot-publishing.com/en/catalogue/nineteen-eighty-four-fr-en"
+     }
+    ],
+    "covers": [
+     15770318
+    ],
+    "latest_revision": 3,
+    "revision": 3,
+    "created": {
+     "type": "/type/datetime",
+     "value": "2026-12-16T17:07:27.898735"
+    },
+    "last_modified": {
+     "type": "/type/datetime",
+     "value": "2026-12-16T17:07:37.664787"
+    }
+   },
+   {
+    "works": [
+     {
+      "key": "/works/OL1168083W"
+     }
+    ],
+    "title": "Nineteen Eighty-Four - bilingual edition Spanish – English (to learn Spanish): Synchronised line-by-line display",
+    "publishers": [
+     "Polyglot Publishing"
+    ],
+    "publish_date": "2026-09-22",
+    "key": "/books/OL63987884M",
+    "type": {
+     "key": "/type/edition"
+    },
+    "isbn_13": [
+     "9782387745088"
+    ],
+    "physical_format": "Ebook",
+    "number_of_pages": 1812,
+    "languages": [
+     {
+      "key": "/languages/spa"
+     },
+     {
+      "key": "/languages/eng"
+     }
+    ],
+    "description": {
+     "type": "/type/text",
+     "value": "THE STORY\n\nIn Oceania, screens watch every home. Posters repeat: “Big Brother is watching you.” Winston Smith works at the Ministry of Truth. There he rewrites old newspapers so that the past always says what the Party wants. One day he begins to keep a secret diary. Then he falls in love with Julia. Both acts are crimes.\n\nThis novel gave the world words we use every day: “Big Brother”, “Newspeak”, and even “Orwellian”. It is about surveillance, lies and the freedom to say that two and two make four. Its style is clear and direct. It is easy to read.\n\nTHE AUTHOR\n\nGeorge Orwell was born in India in 1903. During the Second World War, he made radio programmes for India at the BBC. That work inspired the Ministry of Truth, which controls the newspapers in the novel. To write it in peace, he moved to the island of Jura, in Scotland, to a farmhouse with no electricity.\n\nTHIS BILINGUAL EDITION\n\nThis book contains the complete novel by George Orwell in Spanish. It uses the “line-by-line synced” display. Beneath every line in Spanish, you find the same line translated into English, like subtitles.\n\nYou read the Spanish at your own pace. When you get stuck on a word, you glance down at the line below, then go back to your reading. You don't need to open a dictionary to translate."
+    },
+    "links": [
+     {
+      "title": "Read a free excerpt — Polyglot Publishing",
+      "url": "https://www.polyglot-publishing.com/en/catalogue/nineteen-eighty-four-es-en"
+     }
+    ],
+    "covers": [
+     15770317
+    ],
+    "latest_revision": 3,
+    "revision": 3,
+    "created": {
+     "type": "/type/datetime",
+     "value": "2026-12-16T17:06:42.539411"
+    },
+    "last_modified": {
+     "type": "/type/datetime",
+     "value": "2026-12-16T17:06:52.194507"
+    }
+   }
+  ]
+ }
+}

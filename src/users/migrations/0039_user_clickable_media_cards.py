@@ -4,19 +4,22 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Add the clickable media cards preference."""
 
     dependencies = [
-        ('users', '0038_alter_user_home_sort_user_home_sort_valid'),
+        ("users", "0038_alter_user_home_sort_user_home_sort_valid"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='user',
-            name='hide_from_search',
+            model_name="user",
+            name="hide_from_search",
         ),
         migrations.AddField(
-            model_name='user',
-            name='clickable_media_cards',
-            field=models.BooleanField(default=False, help_text='Hide hover overlay on touch devices'),
+            model_name="user",
+            name="clickable_media_cards",
+            field=models.BooleanField(
+                default=False, help_text="Hide hover overlay on touch devices"
+            ),
         ),
     ]

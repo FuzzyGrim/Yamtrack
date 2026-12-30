@@ -1,0 +1,32 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/find/303821?external_source=tvdb_id&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "movie_results": [],
+  "person_results": [],
+  "tv_results": [],
+  "tv_episode_results": [
+   {
+    "air_date": "1994-09-22",
+    "episode_number": 1,
+    "episode_type": "standard",
+    "id": 85987,
+    "name": "Pilot",
+    "overview": "After Rachel leaves her fiancé at the altar, she moves in with Monica and finds that independence is not so easy, particularly without Daddy's credit cards.",
+    "production_code": "456650",
+    "runtime": 23,
+    "season_number": 1,
+    "show_id": 1668,
+    "still_path": "/Slm6IczgHJWpR4dIv33IRtNrq5.jpg",
+    "vote_average": 7.3,
+    "vote_count": 162,
+    "media_type": "tv_episode"
+   }
+  ],
+  "tv_season_results": []
+ }
+}

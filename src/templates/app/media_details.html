@@ -26,7 +26,8 @@
              x-data="{ trackOpen: false, createOpen: false, menuOpen: false }"
              @click.away="menuOpen = false"
              @keydown.escape.window="trackOpen = false; createOpen = false; menuOpen = false">
-          <button class="p-3 flex-1 text-center font-medium text-white transition duration-300 cursor-pointer {% if user_medias %}{{ current_instance.status|status_button_color }}{% else %}bg-gray-600 hover:bg-gray-700{% endif %} {% if user_medias and media_type != MediaTypes.TV.value and media_type != MediaTypes.SEASON.value %}rounded-l-lg{% else %}rounded-lg{% endif %}"
+          <button type="button"
+                  class="p-3 flex-1 text-center font-medium text-white transition duration-300 cursor-pointer {% if user_medias %}{{ current_instance.status|status_button_color }}{% else %}bg-gray-600 hover:bg-gray-700{% endif %} {% if user_medias and media_type != MediaTypes.TV.value and media_type != MediaTypes.SEASON.value %}rounded-l-lg{% else %}rounded-lg{% endif %}"
                   hx-get="{% media_view_url 'track_modal' media %}"
                   hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}", "instance_id": "{{ current_instance.id }}"}'
                   hx-target="#{% component_id 'track' media current_instance.id %}"
@@ -41,7 +42,8 @@
 
           {% if user_medias and media_type != MediaTypes.TV.value and media_type != MediaTypes.SEASON.value %}
             {# Dropdown with more tracking options #}
-            <button class="px-3 rounded-r-lg {{ current_instance.status|status_button_color }} border-l border-white/30 text-white transition duration-300 cursor-pointer"
+            <button type="button"
+                    class="px-3 rounded-r-lg {{ current_instance.status|status_button_color }} border-l border-white/30 text-white transition duration-300 cursor-pointer"
                     title="{% trans 'More tracking options' %}"
                     @click="menuOpen = !menuOpen">
               <div class="w-4 h-4 transition-transform"
@@ -56,7 +58,8 @@
                  x-transition:leave-start="opacity-100 transform scale-100"
                  x-transition:leave-end="opacity-0 transform scale-95"
                  class="absolute left-0 right-0 top-full mt-2 bg-[#2a2f35] rounded-md shadow-lg overflow-hidden z-20">
-              <button class="w-full px-4 py-3 flex items-center gap-x-3 text-sm text-gray-200 hover:bg-gray-700 transition-colors duration-200 cursor-pointer"
+              <button type="button"
+                      class="w-full px-4 py-3 flex items-center gap-x-3 text-sm text-gray-200 hover:bg-gray-700 transition-colors duration-200 cursor-pointer"
                       hx-get="{% media_view_url 'track_modal' media %}"
                       hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}", "is_create": true}'
                       hx-target="#{% component_id 'track' media %}"
@@ -106,7 +109,8 @@
                  x-data="{ open: false }"
                  @click.away="open = false"
                  @keydown.escape.window="open = false">
-              <button @click="open = !open"
+              <button type="button"
+                      @click="open = !open"
                       class="flex items-center space-x-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-md transition-colors duration-200 cursor-pointer">
                 <span class="text-sm font-medium">{{ media.season_title }}</span>
                 <div class="w-4 h-4" :class="{ 'rotate-180': open }">{% include "app/icons/chevron-down.svg" %}</div>
@@ -157,7 +161,8 @@
             <p x-ref="synopsisText"
                :class="isExpanded ? '' : '{% if media.media_type == MediaTypes.SEASON.value %}line-clamp-4{% else %}line-clamp-5{% endif %}'"
                class="text-gray-300 text-pretty">{{ media.synopsis|linebreaksbr|safe }}</p>
-            <button x-show="isClamped"
+            <button type="button"
+                    x-show="isClamped"
                     @click="isExpanded = !isExpanded"
                     class="text-indigo-400 hover:text-indigo-300 text-sm mt-2 focus:outline-none transition-colors cursor-pointer">
               <span x-text="isExpanded ? '{{ show_less_label|escapejs }}' : '{{ read_more_label|escapejs }}'"></span>
@@ -217,7 +222,8 @@
                 <div class="flex justify-between mb-1">
                   {% with rating_range=10|get_range %}
                     {% for rating_value in rating_range %}
-                      <button @click="rating = {{ rating_value }}; showRatingPopup = false; isHovering = false"
+                      <button type="button"
+                              @click="rating = {{ rating_value }}; showRatingPopup = false; isHovering = false"
                               @mouseenter="hoverRating = {{ rating_value }}"
                               hx-post="{% url 'update_media_score' media_type current_instance.id %}"
                               hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
@@ -291,7 +297,8 @@
                 <p x-ref="notesText"
                    :class="isExpanded ? '' : 'line-clamp-3'"
                    class="text-sm text-gray-300 italic">"{{ current_instance.notes|linebreaksbr }}"</p>
-                <button x-show="isClamped"
+                <button type="button"
+                        x-show="isClamped"
                         @click="isExpanded = !isExpanded"
                         class="text-indigo-400 hover:text-indigo-300 text-xs mt-1 focus:outline-none transition-colors cursor-pointer">
                   <span x-text="isExpanded ? '{{ show_less_label|escapejs }}' : '{{ read_more_label|escapejs }}'"></span>
@@ -306,7 +313,8 @@
         <div class="bg-[#2a2f35] rounded-lg overflow-hidden divide-y divide-white/5 mb-6">
           {# Custom Lists #}
           <div x-data="{ listsOpen: false }">
-            <button class="w-full flex items-center gap-x-3 px-4 py-3 text-sm text-gray-200 hover:bg-[#343a40] transition-colors duration-200 cursor-pointer"
+            <button type="button"
+                    class="w-full flex items-center gap-x-3 px-4 py-3 text-sm text-gray-200 hover:bg-[#343a40] transition-colors duration-200 cursor-pointer"
                     title="{% trans 'Add to custom lists' %}"
                     hx-get="{% media_view_url 'lists_modal' media %}"
                     hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}"}'
@@ -331,7 +339,8 @@
 
           {# Activity History #}
           <div x-data="{ historyOpen: false }">
-            <button class="w-full flex items-center gap-x-3 px-4 py-3 text-sm text-gray-200 hover:bg-[#343a40] transition-colors duration-200 cursor-pointer"
+            <button type="button"
+                    class="w-full flex items-center gap-x-3 px-4 py-3 text-sm text-gray-200 hover:bg-[#343a40] transition-colors duration-200 cursor-pointer"
                     title="{% trans 'View your activity history' %}"
                     hx-get="{% media_view_url 'history_modal' media %}"
                     hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}"}'
@@ -485,7 +494,8 @@
                     </div>
 
                     <div x-data="{ trackOpen: false }" class="shrink-0">
-                      <button class="p-1 text-gray-400 hover:text-white transition-colors cursor-pointer"
+                      <button type="button"
+                              class="p-1 text-gray-400 hover:text-white transition-colors cursor-pointer"
                               title="{% trans 'Edit entry' %}"
                               hx-get="{% media_view_url 'track_modal' media %}"
                               hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}", "instance_id": "{{ user_media.id }}"}'
@@ -536,7 +546,8 @@
                         <p x-ref="notesText"
                            :class="isExpanded ? '' : 'line-clamp-2'"
                            class="text-xs text-gray-300 italic">"{{ user_media.notes|linebreaksbr }}"</p>
-                        <button x-show="isClamped"
+                        <button type="button"
+                                x-show="isClamped"
                                 @click="isExpanded = !isExpanded"
                                 class="text-indigo-400 hover:text-indigo-300 text-xs mt-1 focus:outline-none transition-colors cursor-pointer">
                           <span x-text="isExpanded ? '{{ show_less_label|escapejs }}' : '{{ read_more_label|escapejs }}'"></span>
@@ -576,12 +587,24 @@
                             <p class="text-sm text-gray-400">
                               {% trans "Episode" %} {{ episode.episode_number }} • {{ episode.air_date|iso_date_format:request.user|default_if_none:unknown_air_date }}
                               {% if episode.runtime %}• {{ episode.runtime }}{% endif %}
+                              {% if episode.score_count > 1 %}
+                                •
+                                <span class="inline-flex items-center {% if user.obfuscate_unseen_episodes and not episode.history %}blur cursor-pointer{% endif %}"
+                                      :class="{ 'blur': obfuscated, 'cursor-pointer': obfuscated }"
+                                      @click="obfuscated = false"
+                                      title="{% blocktrans count count=episode.score_count with votes=episode.score_count|intcomma %}{{ votes }} vote{% plural %}{{ votes }} votes{% endblocktrans %}">
+                                  {{ episode.source|upper }}
+                                  {% include "app/icons/star.svg" with classes="w-4 h-4 ml-1 mr-1 fill-current" %}
+                                  {{ episode.score }}
+                                </span>
+                              {% endif %}
                             </p>
                           </div>
                           <div class="flex space-x-2">
                             {# Track Episode #}
                             <div x-data="{ trackOpen: false }">
-                              <button @click="trackOpen = true"
+                              <button type="button"
+                                      @click="trackOpen = true"
                                       title="{% trans 'Track Episode' %}"
                                       class="p-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full transition duration-300 cursor-pointer">
                                 {% if episode.history %}
@@ -597,7 +620,8 @@
 
                             {# Lists #}
                             <div x-data="{ listsOpen: false }">
-                              <button class="p-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full transition duration-300 cursor-pointer"
+                              <button type="button"
+                                      class="p-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full transition duration-300 cursor-pointer"
                                       title="{% trans 'Add to custom lists' %}"
                                       hx-get="{% media_view_url 'lists_modal' episode %}"
                                       hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}"}'
@@ -619,7 +643,8 @@
 
                             {# History #}
                             <div x-data="{ historyOpen: false }">
-                              <button class="p-2 bg-amber-600 hover:bg-amber-700 text-white rounded-full transition duration-300 cursor-pointer"
+                              <button type="button"
+                                      class="p-2 bg-amber-600 hover:bg-amber-700 text-white rounded-full transition duration-300 cursor-pointer"
                                       title="{% trans 'View your activity history' %}"
                                       hx-get="{% media_view_url 'history_modal' episode %}"
                                       hx-vals='{"return_url": "{{ request.get_full_path|urlencode }}"}'

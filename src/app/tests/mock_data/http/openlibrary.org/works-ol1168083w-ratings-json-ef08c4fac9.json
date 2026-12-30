@@ -1,0 +1,22 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://openlibrary.org/works/OL1168083W/ratings.json",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "summary": {
+   "average": 4.314814814814815,
+   "count": 486,
+   "sortable": 4.230736455677231
+  },
+  "counts": {
+   "1": 11,
+   "2": 16,
+   "3": 46,
+   "4": 149,
+   "5": 264
+  }
+ }
+}

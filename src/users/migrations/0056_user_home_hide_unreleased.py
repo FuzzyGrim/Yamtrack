@@ -4,6 +4,7 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Add the hide unreleased preference of the home page."""
 
     dependencies = [
         ("users", "0055_user_jellyfin_mark_events"),

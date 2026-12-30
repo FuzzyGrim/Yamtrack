@@ -1,9 +1,10 @@
-import apprise
 from allauth.account.forms import LoginForm, SignupForm
 from django import forms
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
+
+from events import apprise_client
 
 from .models import User
 
@@ -106,14 +107,11 @@ class NotificationSettingsForm(forms.ModelForm):
         if not notification_urls.strip():
             return notification_urls
 
-        # Create Apprise instance for validation
-        apobj = apprise.Apprise()
-
         # Check each URL
         urls = [url.strip() for url in notification_urls.splitlines() if url.strip()]
 
         for url in urls:
-            if not apobj.add(url):
+            if not apprise_client.is_valid_url(url):
                 message = _("'%(url)s' is not a valid Apprise URL.") % {"url": url}
                 raise ValidationError(message)
 

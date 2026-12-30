@@ -25,6 +25,21 @@
 - [x] `/api/v1/lists/{list_id}/items/{list_item_id}/`
     - [x] DELETE: Delete item from list
     - [x] GET: Get tracked item
+- [x] `/api/v1/me/`
+    - [x] GET: Get the account of the authenticated user (username, profile visibility, demo account)
+    - [x] PATCH: Update the username or the profile visibility
+- [x] `/api/v1/me/password/`
+    - [x] POST: Change the password (signs out the web sessions)
+- [x] `/api/v1/me/preferences/`
+    - [x] GET: Get the general preferences (enabled media types, language, adult titles, week start, watch provider region)
+    - [x] PATCH: Update the general preferences
+- [x] `/api/v1/me/preferences/webui/`
+    - [x] GET: Get the preferences that only affect the web UI (home, layouts, sorting, status filters, date and time formats, ...)
+    - [x] PATCH: Update the web UI preferences
+- [x] `/api/v1/me/search-cache/`
+    - [x] DELETE: Clear the search cache
+- [x] `/api/v1/me/token/`
+    - [x] POST: Regenerate the API token
 - [x] `/api/v1/media/`
     - [x] GET: List tracked media
 - [x] `/api/v1/media/{media_type}/`
@@ -38,6 +53,7 @@
     - [x] GET: Get changes history of tracked item
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/history/`
     - [x] GET: Get consumption history of tracked item
+    - [x] POST: Add consumption to tracked item
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/history/{consumption_id}/`
     - [x] DELETE: Delete specific consumption entry
     - [x] GET: Get specific consumption entry
@@ -63,6 +79,7 @@
     - [x] GET: Get changes history of tracked season
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/history/`
     - [x] GET: Get consumption history of tracked season
+    - [x] POST: Add consumption to tracked season
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/history/{consumption_id}/`
     - [x] DELETE: Delete specific consumption entry
     - [x] GET: Get specific consumption entry
@@ -82,6 +99,7 @@
     - [x] GET: Get changes history of tracked episode
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/history/`
     - [x] GET: Get consumption history of tracked episode
+    - [x] POST: Add consumption to tracked episode
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/history/{consumption_id}/`
     - [x] DELETE: Delete specific consumption entry
     - [x] GET: Get specific consumption entry
@@ -97,6 +115,10 @@
     - [x] GET: Search for media using the specified provider
 - [x] `/api/v1/statistics/`
     - [x] GET: Get user statistics
+- [x] `/api/v1/users/{username}/`
+    - [x] GET: Get a public profile
+- [x] `/api/v1/users/{username}/media/{media_type}/`
+    - [x] GET: Get the media list by type of a public profile
 - [x] `/api/v1/health/`
     - [x] GET: Health check endpoint
 - [x] `/api/v1/info/`

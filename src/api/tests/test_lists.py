@@ -118,6 +118,18 @@ class ListsTests(YamtrackApiTestCase):
             CustomList.objects.filter(name="New List", owner=self.user1).exists()
         )
 
+    def test_lists_post_with_existing_name_returns_bad_request(self):
+        """Posting the name of another list of the user should return 400."""
+        response = self.call_api(
+            "post",
+            "api_lists",
+            payload={"name": "Favorites"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("name", response.json()["errors"])
+
     def test_lists_post_with_name_too_long_returns_bad_request(self):
         """List names should have the length limit of the web form."""
         response = self.call_api(

@@ -1,0 +1,40 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/find/tt0944947?external_source=imdb_id&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "movie_results": [],
+  "person_results": [],
+  "tv_results": [
+   {
+    "adult": false,
+    "backdrop_path": "/zZqpAXxVSBtxV9qPBcscfXBcL2w.jpg",
+    "genre_ids": [
+     10765,
+     18,
+     10759
+    ],
+    "id": 1399,
+    "origin_country": [
+     "US"
+    ],
+    "original_language": "en",
+    "original_name": "Game of Thrones",
+    "overview": "Seven noble families fight for control of the mythical land of Westeros. Friction between the houses leads to full-scale war. All while a very ancient evil awakens in the farthest north. Amidst the war, a neglected military order of misfits, the Night's Watch, is all that stands between the realms of men and icy horrors beyond.",
+    "popularity": 267.0112,
+    "poster_path": "/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg",
+    "first_air_date": "2011-04-17",
+    "softcore": false,
+    "name": "Game of Thrones",
+    "vote_average": 8.477,
+    "vote_count": 28436,
+    "media_type": "tv"
+   }
+  ],
+  "tv_episode_results": [],
+  "tv_season_results": []
+ }
+}
