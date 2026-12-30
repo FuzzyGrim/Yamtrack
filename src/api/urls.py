@@ -170,6 +170,36 @@ urlpatterns = [
         name="api_me_export_csv",
     ),
     re_path(
+        r"^me/imports/source/goodreads/?$",
+        views.ImportGoodreadsView.as_view(),
+        name="api_me_import_source_goodreads",
+    ),
+    re_path(
+        r"^me/imports/source/hltb/?$",
+        views.ImportHltbView.as_view(),
+        name="api_me_import_source_hltb",
+    ),
+    re_path(
+        r"^me/imports/source/imdb/?$",
+        views.ImportImdbView.as_view(),
+        name="api_me_import_source_imdb",
+    ),
+    re_path(
+        r"^me/imports/source/netflix/?$",
+        views.ImportNetflixView.as_view(),
+        name="api_me_import_source_netflix",
+    ),
+    re_path(
+        r"^me/imports/source/trakt/export/?$",
+        views.ImportTraktExportView.as_view(),
+        name="api_me_import_source_trakt_export",
+    ),
+    re_path(
+        r"^me/imports/source/yamtrack/?$",
+        views.ImportYamtrackView.as_view(),
+        name="api_me_import_source_yamtrack",
+    ),
+    re_path(
         r"^me/password/?$",
         views.PasswordView.as_view(),
         name="api_me_password",

@@ -30,6 +30,18 @@
     - [x] PATCH: Update the username or the profile visibility
 - [x] `/api/v1/me/export/csv/`
     - [x] GET: Export the tracked media as CSV
+- [x] `/api/v1/me/imports/source/goodreads/`
+    - [x] POST: Import from the Goodreads CSV export
+- [x] `/api/v1/me/imports/source/hltb/`
+    - [x] POST: Import from the HowLongToBeat CSV export
+- [x] `/api/v1/me/imports/source/imdb/`
+    - [x] POST: Import from the IMDb CSV export
+- [x] `/api/v1/me/imports/source/netflix/`
+    - [x] POST: Import from the Netflix watch history CSV
+- [x] `/api/v1/me/imports/source/trakt/export/`
+    - [x] POST: Import from the Trakt export archive
+- [x] `/api/v1/me/imports/source/yamtrack/`
+    - [x] POST: Import from the Yamtrack CSV export
 - [x] `/api/v1/me/password/`
     - [x] POST: Change the password (signs out the web sessions)
 - [x] `/api/v1/me/preferences/`

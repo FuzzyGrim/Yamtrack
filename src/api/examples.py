@@ -560,6 +560,11 @@ TOKEN_EXAMPLE = _example(
 
 SEARCH_CACHE_EXAMPLE = _example("Search cache cleared", {"deleted": 12})
 
+IMPORT_QUEUED_EXAMPLE = _example(
+    "Import queued",
+    {"task_id": "6b8f5a52-5d3c-4a0e-9a53-1f1f5f0c7c11"},
+)
+
 PREFERENCES_EXAMPLE = _example(
     "Preferences",
     {

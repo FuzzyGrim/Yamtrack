@@ -20,6 +20,14 @@ from .episodes import (
 from .export import (
     ExportCsvView,
 )
+from .imports import (
+    ImportGoodreadsView,
+    ImportHltbView,
+    ImportImdbView,
+    ImportNetflixView,
+    ImportTraktExportView,
+    ImportYamtrackView,
+)
 from .lists import (
     ListDetailView,
     ListItemsView,
@@ -75,6 +83,12 @@ __all__ = [
     "CalendarView",
     "ExportCsvView",
     "HealthView",
+    "ImportGoodreadsView",
+    "ImportHltbView",
+    "ImportImdbView",
+    "ImportNetflixView",
+    "ImportTraktExportView",
+    "ImportYamtrackView",
     "InfoView",
     "ListDetailView",
     "ListItemView",

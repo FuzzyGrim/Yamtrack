@@ -695,6 +695,26 @@ class SearchCacheSerializer(serializers.Serializer):
     deleted = serializers.IntegerField(help_text="Number of cached searches deleted.")
 
 
+class ImportFileSerializer(serializers.Serializer):
+    """Serializer for the upload of an import file."""
+
+    file = serializers.FileField(help_text="File exported from the source.")
+    mode = serializers.ChoiceField(
+        choices=[("new", "new"), ("overwrite", "overwrite")],
+        default="new",
+        help_text=(
+            "`new` imports only the items and watches missing from Yamtrack, "
+            "`overwrite` also overwrites the existing ones."
+        ),
+    )
+
+
+class ImportQueuedSerializer(serializers.Serializer):
+    """Serializer for a queued import."""
+
+    task_id = serializers.CharField(help_text="Id of the background import task.")
+
+
 class UntrackedMedia:
     """Media-like wrapper of an Item that the user doesn't track."""
 
