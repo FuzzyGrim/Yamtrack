@@ -695,6 +695,78 @@ class SearchCacheSerializer(serializers.Serializer):
     deleted = serializers.IntegerField(help_text="Number of cached searches deleted.")
 
 
+class ImportModeSerializer(serializers.Serializer):
+    """Serializer for the mode of an import."""
+
+    mode = serializers.ChoiceField(
+        choices=[("new", "new"), ("overwrite", "overwrite")],
+        default="new",
+        help_text=(
+            "`new` imports only the items and watches missing from Yamtrack, "
+            "`overwrite` also overwrites the existing ones."
+        ),
+    )
+
+
+class ImportFileSerializer(ImportModeSerializer):
+    """Serializer for the upload of an import file."""
+
+    file = serializers.FileField(help_text="File exported from the source.")
+
+
+class ImportUsernameSerializer(ImportModeSerializer):
+    """Serializer for an import of the public profile of a username."""
+
+    username = serializers.CharField(help_text="Username of the profile to import.")
+
+
+class ImportUserIdSerializer(ImportModeSerializer):
+    """Serializer for an import of the public profile of a user id."""
+
+    user_id = serializers.CharField(help_text="Id of the profile to import.")
+
+
+class ImportQueuedSerializer(serializers.Serializer):
+    """Serializer for a queued import."""
+
+    task_id = serializers.CharField(help_text="Id of the background import task.")
+
+
+class ImportHistorySerializer(serializers.Serializer):
+    """Serializer for the status and result of an import."""
+
+    task_id = serializers.CharField(help_text="Id of the background import task.")
+    source = serializers.CharField(
+        help_text="Where the media was imported from, e.g. `yamtrack` or `trakt`.",
+    )
+    status = serializers.ChoiceField(
+        choices=["pending", "started", "success", "failure"],
+        help_text=(
+            "`pending` is queued, `started` is running. A `success` import can "
+            "still have `errors` for the items that couldn't be imported."
+        ),
+    )
+    summary = serializers.CharField(
+        help_text="What was imported, or why the import failed.",
+    )
+    errors = serializers.CharField(
+        allow_null=True,
+        help_text="The items that couldn't be imported, null if all were imported.",
+    )
+    created_at = serializers.DateTimeField(help_text="When the import was queued.")
+    finished_at = serializers.DateTimeField(
+        allow_null=True,
+        help_text="When the import ended, null while it is pending or running.",
+    )
+
+
+class PaginatedImportHistorySerializer(serializers.Serializer):
+    """Serializer for the paginated import history."""
+
+    pagination = PaginationSerializer()
+    results = ImportHistorySerializer(many=True)
+
+
 class UntrackedMedia:
     """Media-like wrapper of an Item that the user doesn't track."""
 

@@ -28,6 +28,34 @@
 - [x] `/api/v1/me/`
     - [x] GET: Get the account of the authenticated user (username, profile visibility, demo account)
     - [x] PATCH: Update the username or the profile visibility
+- [x] `/api/v1/me/export/csv/`
+    - [x] GET: Export the tracked media as CSV
+- [x] `/api/v1/me/imports/history/`
+    - [x] GET: List the imports and their status
+- [x] `/api/v1/me/imports/history/{task_id}/`
+    - [x] GET: Get the status and result of an import
+- [x] `/api/v1/me/imports/source/anilist/public/`
+    - [x] POST: Import from the public AniList profile of a username
+- [x] `/api/v1/me/imports/source/goodreads/`
+    - [x] POST: Import from the Goodreads CSV export
+- [x] `/api/v1/me/imports/source/hltb/`
+    - [x] POST: Import from the HowLongToBeat CSV export
+- [x] `/api/v1/me/imports/source/imdb/`
+    - [x] POST: Import from the IMDb CSV export
+- [x] `/api/v1/me/imports/source/kitsu/`
+    - [x] POST: Import from the Kitsu profile of a user id
+- [x] `/api/v1/me/imports/source/mal/`
+    - [x] POST: Import from the public MyAnimeList list of a username
+- [x] `/api/v1/me/imports/source/netflix/`
+    - [x] POST: Import from the Netflix watch history CSV
+- [x] `/api/v1/me/imports/source/steam/`
+    - [x] POST: Import from the Steam library of a Steam id
+- [x] `/api/v1/me/imports/source/trakt/export/`
+    - [x] POST: Import from the Trakt export archive
+- [x] `/api/v1/me/imports/source/trakt/public/`
+    - [x] POST: Import from the public Trakt profile of a username
+- [x] `/api/v1/me/imports/source/yamtrack/`
+    - [x] POST: Import from the Yamtrack CSV export
 - [x] `/api/v1/me/password/`
     - [x] POST: Change the password (signs out the web sessions)
 - [x] `/api/v1/me/preferences/`

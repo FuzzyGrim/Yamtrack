@@ -560,6 +560,25 @@ TOKEN_EXAMPLE = _example(
 
 SEARCH_CACHE_EXAMPLE = _example("Search cache cleared", {"deleted": 12})
 
+IMPORT_QUEUED_EXAMPLE = _example(
+    "Import queued",
+    {"task_id": "6b8f5a52-5d3c-4a0e-9a53-1f1f5f0c7c11"},
+)
+
+IMPORT_HISTORY_ITEM = {
+    "task_id": "6b8f5a52-5d3c-4a0e-9a53-1f1f5f0c7c11",
+    "source": "yamtrack",
+    "status": "success",
+    "summary": "Imported 12 movies and 3 TV shows.",
+    "errors": None,
+    "created_at": "2026-12-30T10:41:00Z",
+    "finished_at": "2026-12-30T10:41:09Z",
+}
+
+IMPORT_HISTORY_EXAMPLE = _example("Import history", _page([IMPORT_HISTORY_ITEM]))
+
+IMPORT_HISTORY_ITEM_EXAMPLE = _example("Import", IMPORT_HISTORY_ITEM)
+
 PREFERENCES_EXAMPLE = _example(
     "Preferences",
     {

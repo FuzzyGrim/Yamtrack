@@ -165,6 +165,76 @@ urlpatterns = [
     ),
     re_path(r"^me/?$", views.AccountView.as_view(), name="api_me"),
     re_path(
+        r"^me/export/csv/?$",
+        views.ExportCsvView.as_view(),
+        name="api_me_export_csv",
+    ),
+    re_path(
+        r"^me/imports/history/?$",
+        views.ImportHistoryView.as_view(),
+        name="api_me_import_history",
+    ),
+    re_path(
+        r"^me/imports/history/(?P<task_id>[^/]+)/?$",
+        views.ImportHistoryDetailView.as_view(),
+        name="api_me_import_history_detail",
+    ),
+    re_path(
+        r"^me/imports/source/anilist/public/?$",
+        views.ImportAnilistPublicView.as_view(),
+        name="api_me_import_source_anilist_public",
+    ),
+    re_path(
+        r"^me/imports/source/goodreads/?$",
+        views.ImportGoodreadsView.as_view(),
+        name="api_me_import_source_goodreads",
+    ),
+    re_path(
+        r"^me/imports/source/hltb/?$",
+        views.ImportHltbView.as_view(),
+        name="api_me_import_source_hltb",
+    ),
+    re_path(
+        r"^me/imports/source/imdb/?$",
+        views.ImportImdbView.as_view(),
+        name="api_me_import_source_imdb",
+    ),
+    re_path(
+        r"^me/imports/source/kitsu/?$",
+        views.ImportKitsuView.as_view(),
+        name="api_me_import_source_kitsu",
+    ),
+    re_path(
+        r"^me/imports/source/mal/?$",
+        views.ImportMalView.as_view(),
+        name="api_me_import_source_mal",
+    ),
+    re_path(
+        r"^me/imports/source/netflix/?$",
+        views.ImportNetflixView.as_view(),
+        name="api_me_import_source_netflix",
+    ),
+    re_path(
+        r"^me/imports/source/steam/?$",
+        views.ImportSteamView.as_view(),
+        name="api_me_import_source_steam",
+    ),
+    re_path(
+        r"^me/imports/source/trakt/export/?$",
+        views.ImportTraktExportView.as_view(),
+        name="api_me_import_source_trakt_export",
+    ),
+    re_path(
+        r"^me/imports/source/trakt/public/?$",
+        views.ImportTraktPublicView.as_view(),
+        name="api_me_import_source_trakt_public",
+    ),
+    re_path(
+        r"^me/imports/source/yamtrack/?$",
+        views.ImportYamtrackView.as_view(),
+        name="api_me_import_source_yamtrack",
+    ),
+    re_path(
         r"^me/password/?$",
         views.PasswordView.as_view(),
         name="api_me_password",

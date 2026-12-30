@@ -9,10 +9,9 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
 from django.core.exceptions import ObjectDoesNotExist
-from django.http import HttpResponse, StreamingHttpResponse
+from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
@@ -543,14 +542,7 @@ def import_netflix(request):
 @require_GET
 def export_csv(request):
     """View for exporting all media data to a CSV file."""
-    now = timezone.localtime()
-    response = StreamingHttpResponse(
-        streaming_content=exports.generate_rows(request.user),
-        content_type="text/csv",
-        headers={"Content-Disposition": f'attachment; filename="yamtrack_{now}.csv"'},
-    )
-    logger.info("User %s started CSV export", request.user.username)
-    return response
+    return exports.csv_response(request.user)
 
 
 @login_not_required

@@ -3,6 +3,8 @@ import logging
 
 from django.apps import apps
 from django.db.models import Field, Prefetch
+from django.http import StreamingHttpResponse
+from django.utils import timezone
 
 from app import helpers
 from app.models import Episode, Item, MediaTypes, Season
@@ -16,6 +18,18 @@ class Echo:
     def write(self, value):
         """Write the value by returning it, instead of storing in a buffer."""
         return value
+
+
+def csv_response(user):
+    """Return a streamed CSV download with all the media of the user."""
+    now = timezone.localtime()
+    response = StreamingHttpResponse(
+        streaming_content=generate_rows(user),
+        content_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="yamtrack_{now}.csv"'},
+    )
+    logger.info("User %s started CSV export", user.username)
+    return response
 
 
 def generate_rows(user):
