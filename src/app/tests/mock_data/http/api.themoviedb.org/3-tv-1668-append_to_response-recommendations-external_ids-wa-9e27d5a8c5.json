@@ -1,0 +1,786 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/tv/1668?append_to_response=recommendations%2Cexternal_ids%2Cwatch%2Fproviders%2Cseason%2F7%2Cseason%2F7%2Fwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/l0qVZIpXtIo7km9u5Yqh0nKPOr5.jpg",
+  "created_by": [
+   {
+    "id": 163461,
+    "credit_id": "525710bf19c295731c03280b",
+    "name": "Marta Kauffman",
+    "original_name": "Marta Kauffman",
+    "gender": 1,
+    "profile_path": "/AsX4ZOoQP5oQVLiA51zdRiTNKTm.jpg"
+   },
+   {
+    "id": 1216352,
+    "credit_id": "525710bf19c295731c032811",
+    "name": "David Crane",
+    "original_name": "David Crane",
+    "gender": 2,
+    "profile_path": "/1NYo5ZYCSqoxQ5sqXLMDm3cqvKp.jpg"
+   }
+  ],
+  "episode_run_time": [],
+  "first_air_date": "1994-09-22",
+  "genres": [
+   {
+    "id": 35,
+    "name": "Comedy"
+   }
+  ],
+  "homepage": "",
+  "id": 1668,
+  "in_production": false,
+  "languages": [
+   "en"
+  ],
+  "last_air_date": "2004-05-06",
+  "last_episode_to_air": {
+   "id": 87632,
+   "name": "The Last One",
+   "overview": "Erica goes into labor and the new parents, Monica and Chandler, get a bit more than they bargained for. Meanwhile, Joey gets them a housewarming gift - Chick Jr. and Duck Jr., who unfortunately get trapped inside the foosball table. Also, after their night together, Ross realizes that he's still in love with Rachel and doesn't want her to leave. Other friends convince him to go after her and Phoebe races Ross to the airport in a bid to stop Rachel from leaving for Paris.\n\nThe six friends prepare to say goodbye and embark on the next chapters of their lives.",
+   "vote_average": 8.9,
+   "vote_count": 82,
+   "air_date": "2004-05-06",
+   "episode_number": 17,
+   "episode_type": "finale",
+   "production_code": "176266 / 176267",
+   "runtime": 48,
+   "season_number": 10,
+   "show_id": 1668,
+   "still_path": "/7XmwmXkJtObpt6ABPENanrJHlg9.jpg"
+  },
+  "name": "Friends",
+  "next_episode_to_air": null,
+  "networks": [
+   {
+    "id": 6,
+    "logo_path": "/tosPgLoyVqTNtf4xCbSeVTnOLbV.png",
+    "name": "NBC",
+    "origin_country": "US"
+   }
+  ],
+  "number_of_episodes": 228,
+  "number_of_seasons": 10,
+  "origin_country": [
+   "US"
+  ],
+  "original_language": "en",
+  "original_name": "Friends",
+  "overview": "Six young people from New York City, on their own and struggling to survive in the real world, find the companionship, comfort and support they get from each other to be the perfect antidote to the pressures of life.",
+  "popularity": 130.5803,
+  "poster_path": "/2koX1xLkpTQM4IZebYvKysFW1Nh.jpg",
+  "production_companies": [
+   {
+    "id": 1957,
+    "logo_path": "/pJJw98MtNFC9cHn3o15G7vaUnnX.png",
+    "name": "Warner Bros. Television",
+    "origin_country": "US"
+   },
+   {
+    "id": 31810,
+    "logo_path": "/3oyBCnFO3tIRmny3yzYQpF5n2cS.png",
+    "name": "Bright/Kauffman/Crane Productions",
+    "origin_country": "US"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "US",
+    "name": "United States"
+   }
+  ],
+  "seasons": [
+   {
+    "air_date": "2001-02-15",
+    "episode_count": 39,
+    "id": 4583,
+    "name": "Specials",
+    "overview": "",
+    "poster_path": "/xaEj0Vw0LOmp7kBeX2vmYPb5sTg.jpg",
+    "season_number": 0,
+    "vote_average": 0.0
+   },
+   {
+    "air_date": "1994-09-22",
+    "episode_count": 24,
+    "id": 4573,
+    "name": "Season 1",
+    "overview": "",
+    "poster_path": "/odCW88Cq5hAF0ZFVOkeJmeQv1nV.jpg",
+    "season_number": 1,
+    "vote_average": 8.0
+   },
+   {
+    "air_date": "1995-09-21",
+    "episode_count": 24,
+    "id": 4574,
+    "name": "Season 2",
+    "overview": "",
+    "poster_path": "/kC9VHoMh1KkoAYfsY3QlHpZRxDy.jpg",
+    "season_number": 2,
+    "vote_average": 8.2
+   },
+   {
+    "air_date": "1996-09-16",
+    "episode_count": 25,
+    "id": 4575,
+    "name": "Season 3",
+    "overview": "",
+    "poster_path": "/n9u4pslqb6tpiLc8soldL5IbAyG.jpg",
+    "season_number": 3,
+    "vote_average": 8.2
+   },
+   {
+    "air_date": "1997-09-25",
+    "episode_count": 23,
+    "id": 4576,
+    "name": "Season 4",
+    "overview": "",
+    "poster_path": "/3WdH3FNMXgp3Qlx21T7kwKS8Mtc.jpg",
+    "season_number": 4,
+    "vote_average": 8.3
+   },
+   {
+    "air_date": "1998-09-24",
+    "episode_count": 23,
+    "id": 4577,
+    "name": "Season 5",
+    "overview": "",
+    "poster_path": "/aEwLXWbo6gV1TNIv9veu4rRwsPZ.jpg",
+    "season_number": 5,
+    "vote_average": 8.3
+   },
+   {
+    "air_date": "1999-09-23",
+    "episode_count": 23,
+    "id": 4578,
+    "name": "Season 6",
+    "overview": "",
+    "poster_path": "/7EU6bV6d8j1Xbc1F8QoNkOZrpsi.jpg",
+    "season_number": 6,
+    "vote_average": 8.2
+   },
+   {
+    "air_date": "2000-10-12",
+    "episode_count": 23,
+    "id": 4579,
+    "name": "Season 7",
+    "overview": "",
+    "poster_path": "/yvUZVChjOnqCjB9rjdEqEmpDdnQ.jpg",
+    "season_number": 7,
+    "vote_average": 8.2
+   },
+   {
+    "air_date": "2001-09-27",
+    "episode_count": 23,
+    "id": 4580,
+    "name": "Season 8",
+    "overview": "",
+    "poster_path": "/eh6PPkrzkXsEksRJDcdtx9lZsqX.jpg",
+    "season_number": 8,
+    "vote_average": 8.3
+   },
+   {
+    "air_date": "2002-09-26",
+    "episode_count": 23,
+    "id": 4581,
+    "name": "Season 9",
+    "overview": "",
+    "poster_path": "/1IvIdN4I5jJ0bwC3BkmDCy4pQ9j.jpg",
+    "season_number": 9,
+    "vote_average": 8.2
+   },
+   {
+    "air_date": "2003-09-25",
+    "episode_count": 17,
+    "id": 4582,
+    "name": "Season 10",
+    "overview": "",
+    "poster_path": "/67ETB6XIqYc5vZkyAjN8XINOX5i.jpg",
+    "season_number": 10,
+    "vote_average": 8.4
+   }
+  ],
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "English",
+    "iso_639_1": "en",
+    "name": "English"
+   }
+  ],
+  "status": "Ended",
+  "tagline": "I'll be there for you.",
+  "type": "Scripted",
+  "vote_average": 8.398,
+  "vote_count": 9740,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/pIPMPMEZErCxTvQG9HDt4AsnAfn.jpg",
+     "genre_ids": [
+      35
+     ],
+     "id": 4454,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Will & Grace",
+     "overview": "Will Truman and Grace Adler are best friends living in New York, and when Grace's engagement falls apart, she moves in with Will. Together, along with their friends, they go through the trials of dating, sex, relationships and their careers, butting heads at times but ultimately supporting one another while exchanging plenty of witty banter along the way.",
+     "popularity": 47.5873,
+     "poster_path": "/aEaYdyHcpHN3fIXHhXHtXOs8Rtk.jpg",
+     "first_air_date": "1998-09-21",
+     "softcore": false,
+     "name": "Will & Grace",
+     "vote_average": 6.889,
+     "vote_count": 623,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/3f8aW6vcYRP6mTZdgXm83BiuB9t.jpg",
+     "genre_ids": [
+      35
+     ],
+     "id": 1100,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "How I Met Your Mother",
+     "overview": "A father recounts to his children - through a series of flashbacks - the journey he and his four best friends took leading up to him meeting their mother.",
+     "popularity": 80.3035,
+     "poster_path": "/b34jPzmB0wZy7EjUZoleXOl2RRI.jpg",
+     "first_air_date": "2005-09-19",
+     "softcore": false,
+     "name": "How I Met Your Mother",
+     "vote_average": 8.103,
+     "vote_count": 6201,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/7Ls73KYosHXFYOmgUE6zSflRJpA.jpg",
+     "genre_ids": [
+      35
+     ],
+     "id": 33,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "What I Like About You",
+     "overview": "Valerie Tyler is a 28-year-old organization freak who loves her 16-year-old sister Holly. Even if Holly is rambunctious. Spontaneous. Impulsive. Disconcerting. And definitely disorganized. Then Holly moves in with Val, and the sisters discover they may make better siblings than roomies.",
+     "popularity": 14.2292,
+     "poster_path": "/zSBXCHUwMR3uCCeheTCeb6lzpEI.jpg",
+     "first_air_date": "2002-09-20",
+     "softcore": false,
+     "name": "What I Like About You",
+     "vote_average": 6.351,
+     "vote_count": 77,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/l3xAsPkZiIMeA9mGMFwMtUYaMbT.jpg",
+     "genre_ids": [
+      35
+     ],
+     "id": 39331,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Don't Trust the B---- in Apartment 23",
+     "overview": "After a naive Midwestern girl's big city dreams are dashed her first week in New York, she finds herself living with her worst nightmare in this hilarious, contemporary comedy about a female odd couple who are surrounded by an outrageous cast of characters.",
+     "popularity": 9.3461,
+     "poster_path": "/ice3QRGMPs7JpwV8Fb8BpfWtYxP.jpg",
+     "first_air_date": "2012-04-11",
+     "softcore": false,
+     "name": "Don't Trust the B---- in Apartment 23",
+     "vote_average": 6.799,
+     "vote_count": 363,
+     "media_type": "tv"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/tMRdEsMg9MyXAkcufK9YJEeIaNW.jpg",
+     "genre_ids": [
+      35
+     ],
+     "id": 1400,
+     "origin_country": [
+      "US"
+     ],
+     "original_language": "en",
+     "original_name": "Seinfeld",
+     "overview": "A stand-up comedian and his three offbeat friends weather the pitfalls and payoffs of life in New York City in the '90s. It's a show about nothing.",
+     "popularity": 121.5478,
+     "poster_path": "/aCw8ONfyz3AhngVQa1E2Ss4KSUQ.jpg",
+     "first_air_date": "1989-07-05",
+     "softcore": false,
+     "name": "Seinfeld",
+     "vote_average": 8.23,
+     "vote_count": 2587,
+     "media_type": "tv"
+    }
+   ],
+   "total_pages": 16,
+   "total_results": 312
+  },
+  "external_ids": {
+   "imdb_id": "tt0108778",
+   "freebase_mid": "/m/030cx",
+   "freebase_id": "/en/friends",
+   "tvdb_id": 79168,
+   "tvrage_id": 3616,
+   "wikidata_id": "Q79784",
+   "facebook_id": "friends.tv",
+   "instagram_id": "friends",
+   "twitter_id": "FriendsTV"
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/tv/1668-friends/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/o2B6Vnw6yDdl1d0S2YfB5O8iqfb.png",
+       "provider_id": 149,
+       "provider_name": "Movistar Plus+ Ficción Total ",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/726xnvmkuvv7jkz1byAdffROEX4.png",
+       "provider_id": 1899,
+       "provider_name": "HBO Max",
+       "display_priority": 19
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 52
+      },
+      {
+       "logo_path": "/kbqOWAT52UIK7MJfhcfwriUGYTL.png",
+       "provider_id": 1838,
+       "provider_name": "Tivify",
+       "display_priority": 53
+      },
+      {
+       "logo_path": "/m7cewZTFp8XPc8srBKeEwdnOQCv.png",
+       "provider_id": 1825,
+       "provider_name": "HBO Max Amazon Channel",
+       "display_priority": 87
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/tv/1668-friends/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/m7cewZTFp8XPc8srBKeEwdnOQCv.png",
+       "provider_id": 1825,
+       "provider_name": "HBO Max Amazon Channel",
+       "display_priority": 17
+      },
+      {
+       "logo_path": "/726xnvmkuvv7jkz1byAdffROEX4.png",
+       "provider_id": 1899,
+       "provider_name": "HBO Max",
+       "display_priority": 176
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/tv/1668-friends/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/m7cewZTFp8XPc8srBKeEwdnOQCv.png",
+       "provider_id": 1825,
+       "provider_name": "HBO Max Amazon Channel",
+       "display_priority": 17
+      },
+      {
+       "logo_path": "/8IZzPSbNeBX72X5Jb3iRUVbSnK7.png",
+       "provider_id": 2528,
+       "provider_name": "YouTube TV",
+       "display_priority": 45
+      },
+      {
+       "logo_path": "/rjWg8HVRMuJpznrlD8r28dbMEYi.png",
+       "provider_id": 506,
+       "provider_name": "TBS",
+       "display_priority": 122
+      },
+      {
+       "logo_path": "/726xnvmkuvv7jkz1byAdffROEX4.png",
+       "provider_id": 1899,
+       "provider_name": "HBO Max",
+       "display_priority": 157
+      }
+     ]
+    }
+   }
+  },
+  "season/7": {
+   "_id": "52570fcf19c295731c0203c1",
+   "air_date": "2000-10-12",
+   "episodes": [
+    {
+     "air_date": "2000-10-12",
+     "episode_number": 1,
+     "episode_type": "standard",
+     "id": 87008,
+     "name": "The One with Monica's Thunder",
+     "overview": "The gang celebrate Monica and Chandler's engagement. Phoebe wants to be the musician at the wedding and comes up with a new song, while Joey tries to dress and act like a 19-year-old for an audition. Ross and Rachel briefly reunite and after Monica catches them kissing, she's convinced that Rachel is trying to steal her thunder.",
+     "production_code": "226401",
+     "runtime": 22,
+     "season_number": 7,
+     "show_id": 1668,
+     "still_path": "/imDBzYIzNH5iSOarKkq84I5L167.jpg",
+     "vote_average": 8.2,
+     "vote_count": 73,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2000-10-12",
+     "episode_number": 2,
+     "episode_type": "standard",
+     "id": 87009,
+     "name": "The One with Rachel's Book",
+     "overview": "As Monica starts planning her wedding she's shocked to find out that her parents have spent her entire wedding fund. However, her spirits are restored when she discovers that Chandler has enough savings for her dream wedding scenario. Phoebe temporarily moves into Ross's apartment, bringing her massage clients with her. This leads to some weird encounters for Ross. Meanwhile, Joey mocks Rachel when he finds an erotic novel she is reading.",
+     "production_code": "226402",
+     "runtime": 22,
+     "season_number": 7,
+     "show_id": 1668,
+     "still_path": "/yV05qgkIsfjEN33gDsuNMgqPjAT.jpg",
+     "vote_average": 8.1,
+     "vote_count": 60,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2000-10-19",
+     "episode_number": 3,
+     "episode_type": "standard",
+     "id": 87010,
+     "name": "The One with Phoebe's Cookies",
+     "overview": "Monica tries to figure out Phoebe's grandmother's secret chocolate chip cookie recipe. Meanwhile, Rachel tries to teach Joey how to sail, and Chandler has an awkward encounter when he tries to bond with Monica's father.",
+     "production_code": "226405",
+     "runtime": 21,
+     "season_number": 7,
+     "show_id": 1668,
+     "still_path": "/s2jCzF7wnHJMs0gLrJzgPEbd1Zd.jpg",
+     "vote_average": 8.0,
+     "vote_count": 66,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2000-10-26",
+     "episode_number": 4,
+     "episode_type": "standard",
+     "id": 87011,
+     "name": "The One with Rachel's Assistant",
+     "overview": "While hiring a new assistant, Rachel is torn between hiring a much more qualified woman, or a handsome but inexperienced young man. Monica, Chandler and Ross engage in a war of secret sharing after Monica and Chandler vow to be more honest. Meanwhile, Joey has problems when his TV show is cancelled after just one airing.",
+     "production_code": "226403",
+     "runtime": 22,
+     "season_number": 7,
+     "show_id": 1668,
+     "still_path": "/o8pwwXI3buttxvgjBvn1ShmFb89.jpg",
+     "vote_average": 7.8,
+     "vote_count": 66,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2000-11-02",
+     "episode_number": 5,
+     "episode_type": "standard",
+     "id": 87017,
+     "name": "The One with the Engagement Picture",
+     "overview": "While taking an engagement picture for himself and Monica, Chandler cannot make anything but a weird face. Meanwhile, Rachel enlists Joey to take Tag out for a night on the town. Also, Phoebe and Ross date a couple in the middle of a divorce.",
+     "production_code": "226404",
+     "runtime": 22,
+     "season_number": 7,
+     "show_id": 1668,
+     "still_path": "/9SKIbk7GXFVk7o95eLrNXsTboNl.jpg",
+     "vote_average": 7.8,
+     "vote_count": 67,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2000-11-09",
+     "episode_number": 6,
+     "episode_type": "standard",
+     "id": 87023,
+     "name": "The One with the Nap Partners",
+     "overview": "Joey and Ross accidentally take a nap together - and much to their dismay, find that they liked it. Phoebe and Rachel compete to become Monica's maid of honor.",
+     "production_code": "226406",
+     "runtime": 22,
+     "season_number": 7,
+     "show_id": 1668,
+     "still_path": "/d2DIHHrmqqyaEEzwVF6kXGEFUuQ.jpg",
+     "vote_average": 8.5,
+     "vote_count": 67,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2000-11-16",
+     "episode_number": 7,
+     "episode_type": "standard",
+     "id": 87198,
+     "name": "The One with Ross's Library Book",
+     "overview": "Rachel and Phoebe befriend a girl Joey's dating and they try to convince him to get more serious with her, however he's reluctant to do so. At least at first. Meanwhile, Ross discovers that his doctoral dissertation is hosted at university's library and is very excited about the fact. Unfortunately, he soon finds out that students aren't exactly reading it, but rather engaging in other 'physical activities' in the paleontology section. Also, Monica runs into Janice and before she knows it, Janice has invited herself to Monica's wedding. Needless to say that neither she nor Chandler are exactly ecstatic about it and they both try to find a way to tactfully uninvite her.",
+     "production_code": "226410",
+     "runtime": 22,
+     "season_number": 7,
+     "show_id": 1668,
+     "still_path": "/st1Om9JiUPGUNuF2gnYfAspMDNY.jpg",
+     "vote_average": 8.3,
+     "vote_count": 65,
+     "crew": [],
+     "guest_stars": []
+    },
+    {
+     "air_date": "2000-11-23",
+     "episode_number": 8,
+     "episode_type": "standard",
+     "id": 87200,
+     "name": "The One Where Chandler Doesn't Like Dogs",
+     "overview": "Ross drives himself insane when he can't name all 50 states in a simple game. Tag joins the gang for Thanksgiving dinner, where Joey accidentally spills the beans about Rachel's crush on him. Phoebe sneaks a dog into the apartment, making Chandler extremely nervous.",
+     "production_code": "226407",
+     "runtime": 22,
+     "season_number": 7,
+     "show_id": 1668,
+     "still_path": "/yWoxm88Cqir55r6QMQX5ZT4eLQ1.jpg",
+     "vote_average": 8.0,
+     "vote_count": 65,
+     "crew": [],
+     "guest_stars": []
+    }
+   ],
+   "name": "Season 7",
+   "networks": [
+    {
+     "id": 6,
+     "logo_path": "/tosPgLoyVqTNtf4xCbSeVTnOLbV.png",
+     "name": "NBC",
+     "origin_country": "US"
+    }
+   ],
+   "overview": "",
+   "poster_path": "/yvUZVChjOnqCjB9rjdEqEmpDdnQ.jpg",
+   "season_number": 7,
+   "vote_average": 8.2
+  },
+  "season/7/watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/tv/1668-friends/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 34
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/o2B6Vnw6yDdl1d0S2YfB5O8iqfb.png",
+       "provider_id": 149,
+       "provider_name": "Movistar Plus+ Ficción Total ",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/726xnvmkuvv7jkz1byAdffROEX4.png",
+       "provider_id": 1899,
+       "provider_name": "HBO Max",
+       "display_priority": 19
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 52
+      },
+      {
+       "logo_path": "/m7cewZTFp8XPc8srBKeEwdnOQCv.png",
+       "provider_id": 1825,
+       "provider_name": "HBO Max Amazon Channel",
+       "display_priority": 87
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/tv/1668-friends/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/m7cewZTFp8XPc8srBKeEwdnOQCv.png",
+       "provider_id": 1825,
+       "provider_name": "HBO Max Amazon Channel",
+       "display_priority": 17
+      },
+      {
+       "logo_path": "/726xnvmkuvv7jkz1byAdffROEX4.png",
+       "provider_id": 1899,
+       "provider_name": "HBO Max",
+       "display_priority": 176
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/tv/1668-friends/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/m7cewZTFp8XPc8srBKeEwdnOQCv.png",
+       "provider_id": 1825,
+       "provider_name": "HBO Max Amazon Channel",
+       "display_priority": 17
+      },
+      {
+       "logo_path": "/8IZzPSbNeBX72X5Jb3iRUVbSnK7.png",
+       "provider_id": 2528,
+       "provider_name": "YouTube TV",
+       "display_priority": 45
+      },
+      {
+       "logo_path": "/726xnvmkuvv7jkz1byAdffROEX4.png",
+       "provider_id": 1899,
+       "provider_name": "HBO Max",
+       "display_priority": 157
+      }
+     ]
+    }
+   }
+  }
+ }
+}

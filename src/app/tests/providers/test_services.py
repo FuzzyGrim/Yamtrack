@@ -1,8 +1,10 @@
+import time
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import requests
 from django.test import TestCase
+from django.utils import translation
 
 from app.models import MediaTypes, Sources
 from app.providers import (
@@ -17,6 +19,25 @@ mock_path = Path(__file__).resolve().parent.parent / "mock_data"
 
 class ServicesTests(TestCase):
     """Test the services module functions."""
+
+    def test_rate_limiter_survives_leaker_restart(self):
+        """A new bucket can be scheduled after the leak thread has stopped.
+
+        pyrate-limiter < 4.4 kept the finished leak thread and called
+        ``start()`` on it again, so every request needing a new bucket raised
+        ``RuntimeError: threads can only be started once`` until a restart.
+        """
+        adapter = services.session.get_adapter("https://api.myanimelist.net/v2/anime")
+        limiter = adapter.limiter
+        factory = limiter.bucket_factory
+
+        self.assertTrue(limiter.try_acquire("leaker-test-a", blocking=False))
+        for bucket in factory.get_buckets():
+            factory.dispose(bucket)
+        # the leak thread exits once it has no buckets left to leak
+        time.sleep(factory.leak_interval / 1000 * 3)
+
+        self.assertTrue(limiter.try_acquire("leaker-test-b", blocking=False))
 
     @patch("app.providers.services.session.get")
     def test_api_request_get(self, mock_get):
@@ -64,6 +85,27 @@ class ServicesTests(TestCase):
         self.assertEqual(kwargs["data"], {"form_data": "value"})
         self.assertIn("timeout", kwargs)
 
+    @patch("app.providers.services.session.post")
+    def test_api_request_network_error(self, mock_post):
+        """Test the api_request function raises network errors as provider errors."""
+        for error in (
+            requests.exceptions.ReadTimeout("Read timed out."),
+            requests.exceptions.ConnectionError("Connection refused"),
+        ):
+            with self.subTest(error=type(error).__name__):
+                mock_post.side_effect = error
+
+                with self.assertRaises(services.ProviderAPIError) as cm:
+                    services.api_request(
+                        Sources.HARDCOVER.value,
+                        "POST",
+                        "https://example.com/api",
+                    )
+
+                self.assertIsNone(cm.exception.status_code)
+                self.assertIs(cm.exception.__cause__, error)
+                self.assertIn("Hardcover API (network error)", str(cm.exception))
+
     @patch("app.providers.services.api_request")
     def test_request_error_handling_rate_limit(self, mock_api_request):
         """Test the request_error_handling function with rate limiting."""
@@ -89,6 +131,61 @@ class ServicesTests(TestCase):
         mock_api_request.assert_called_once()
 
         self.assertEqual(result, {"data": "retry_success"})
+
+    def _rate_limited_response(self, retry_after):
+        response = MagicMock()
+        response.status_code = 429
+        response.headers = {"Retry-After": retry_after}
+        response.raise_for_status.side_effect = requests.exceptions.HTTPError(
+            "429 Too Many Requests",
+            response=response,
+        )
+        return response
+
+    @patch("app.providers.services.time.sleep")
+    @patch("app.providers.services.session.get")
+    def test_api_request_long_rate_limit_fails_fast(self, mock_get, mock_sleep):
+        """A Retry-After past the cap is raised instead of blocking the worker."""
+        mock_get.return_value = self._rate_limited_response("36708")
+
+        with self.assertRaises(requests.exceptions.HTTPError):
+            services.api_request("TEST", "GET", "https://example.com/api")
+
+        mock_sleep.assert_not_called()
+        mock_get.assert_called_once()
+
+    @patch("app.providers.services.time.sleep")
+    @patch("app.providers.services.session.get")
+    def test_api_request_short_rate_limit_retries(self, mock_get, mock_sleep):
+        """A short Retry-After is waited out and the request retried."""
+        ok = MagicMock()
+        ok.json.return_value = {"data": "test"}
+        mock_get.side_effect = [self._rate_limited_response("2"), ok]
+
+        result = services.api_request("TEST", "GET", "https://example.com/api")
+
+        self.assertEqual(result, {"data": "test"})
+        mock_sleep.assert_called_once_with(5)
+
+    @patch("app.providers.services.time.sleep")
+    @patch("app.providers.services.session.get")
+    def test_api_request_http_date_retry_after_uses_default(
+        self,
+        mock_get,
+        mock_sleep,
+    ):
+        """A Retry-After HTTP date falls back to the default wait."""
+        ok = MagicMock()
+        ok.json.return_value = {"data": "test"}
+        mock_get.side_effect = [
+            self._rate_limited_response("Wed, 21 Oct 2015 07:28:00 GMT"),
+            ok,
+        ]
+
+        result = services.api_request("TEST", "GET", "https://example.com/api")
+
+        self.assertEqual(result, {"data": "test"})
+        mock_sleep.assert_called_once_with(8)
 
     @patch("app.providers.igdb.cache.delete")
     def test_handle_error_igdb_unauthorized(
@@ -160,6 +257,22 @@ class ServicesTests(TestCase):
         self.assertIsNone(exception.status_code)
         self.assertIn("Open Library API (network error)", str(exception))
 
+    def test_provider_api_error_message_is_translated(self):
+        """Test ProviderAPIError builds its message in the active language."""
+        mock_response = MagicMock()
+        mock_response.status_code = 500
+        error = requests.exceptions.HTTPError(response=mock_response)
+
+        with translation.override("it-it"):
+            exception = services.ProviderAPIError(Sources.TMDB.value, error)
+            expected = translation.gettext(
+                "There was an error contacting the %(provider)s API "
+                "(HTTP %(status_code)s). Check the logs for more details.",
+            ) % {"provider": Sources.TMDB.label, "status_code": 500}
+
+        self.assertEqual(str(exception), expected)
+        self.assertNotIn("There was an error", expected)
+
     @patch("app.providers.mal.anime")
     def test_get_media_metadata_anime(self, mock_anime):
         """Test the get_media_metadata function for anime."""
@@ -199,6 +312,36 @@ class ServicesTests(TestCase):
             MediaTypes.MANGA.value,
             "1",
             Sources.MAL.value,
+        )
+
+        self.assertEqual(result, {"title": "Test Manga"})
+
+        mock_manga.assert_called_once_with("1")
+
+    @patch("app.providers.anilist.anime")
+    def test_get_media_metadata_anime_anilist(self, mock_anime):
+        """Test the get_media_metadata function for anime from AniList."""
+        mock_anime.return_value = {"title": "Test Anime"}
+
+        result = services.get_media_metadata(
+            MediaTypes.ANIME.value,
+            "1",
+            Sources.ANILIST.value,
+        )
+
+        self.assertEqual(result, {"title": "Test Anime"})
+
+        mock_anime.assert_called_once_with("1")
+
+    @patch("app.providers.anilist.manga")
+    def test_get_media_metadata_manga_anilist(self, mock_manga):
+        """Test the get_media_metadata function for manga from AniList."""
+        mock_manga.return_value = {"title": "Test Manga"}
+
+        result = services.get_media_metadata(
+            MediaTypes.MANGA.value,
+            "1",
+            Sources.ANILIST.value,
         )
 
         self.assertEqual(result, {"title": "Test Manga"})
@@ -430,7 +573,9 @@ class ServicesTests(TestCase):
 
         self.assertEqual(result, [{"title": "Test Anime"}])
 
-        mock_search.assert_called_once_with(MediaTypes.ANIME.value, "test", 1)
+        mock_search.assert_called_once_with(
+            MediaTypes.ANIME.value, "test", 1, show_adult_titles=True
+        )
 
     @patch("app.providers.mangaupdates.search")
     def test_search_manga_mangaupdates(self, mock_search):
@@ -446,7 +591,7 @@ class ServicesTests(TestCase):
 
         self.assertEqual(result, [{"title": "Test Manga"}])
 
-        mock_search.assert_called_once_with("test", 1)
+        mock_search.assert_called_once_with("test", 1, show_adult_titles=True)
 
     @patch("app.providers.mal.search")
     def test_search_manga_mal(self, mock_search):
@@ -457,7 +602,45 @@ class ServicesTests(TestCase):
 
         self.assertEqual(result, [{"title": "Test Manga"}])
 
-        mock_search.assert_called_once_with(MediaTypes.MANGA.value, "test", 1)
+        mock_search.assert_called_once_with(
+            MediaTypes.MANGA.value, "test", 1, show_adult_titles=True
+        )
+
+    @patch("app.providers.anilist.search")
+    def test_search_anime_anilist(self, mock_search):
+        """Test the search function for anime from AniList."""
+        mock_search.return_value = [{"title": "Test Anime"}]
+
+        result = services.search(
+            MediaTypes.ANIME.value,
+            "test",
+            1,
+            source=Sources.ANILIST.value,
+        )
+
+        self.assertEqual(result, [{"title": "Test Anime"}])
+
+        mock_search.assert_called_once_with(
+            MediaTypes.ANIME.value, "test", 1, show_adult_titles=True
+        )
+
+    @patch("app.providers.anilist.search")
+    def test_search_manga_anilist(self, mock_search):
+        """Test the search function for manga from AniList."""
+        mock_search.return_value = [{"title": "Test Manga"}]
+
+        result = services.search(
+            MediaTypes.MANGA.value,
+            "test",
+            1,
+            source=Sources.ANILIST.value,
+        )
+
+        self.assertEqual(result, [{"title": "Test Manga"}])
+
+        mock_search.assert_called_once_with(
+            MediaTypes.MANGA.value, "test", 1, show_adult_titles=True
+        )
 
     @patch("app.providers.tmdb.search")
     def test_search_tv(self, mock_search):
@@ -468,7 +651,9 @@ class ServicesTests(TestCase):
 
         self.assertEqual(result, [{"title": "Test TV"}])
 
-        mock_search.assert_called_once_with(MediaTypes.TV.value, "test", 1)
+        mock_search.assert_called_once_with(
+            MediaTypes.TV.value, "test", 1, show_adult_titles=True
+        )
 
     @patch("app.providers.tmdb.search")
     def test_search_movie(self, mock_search):
@@ -479,7 +664,9 @@ class ServicesTests(TestCase):
 
         self.assertEqual(result, [{"title": "Test Movie"}])
 
-        mock_search.assert_called_once_with(MediaTypes.MOVIE.value, "test", 1)
+        mock_search.assert_called_once_with(
+            MediaTypes.MOVIE.value, "test", 1, show_adult_titles=True
+        )
 
     @patch("app.providers.igdb.search")
     def test_search_game(self, mock_search):
@@ -490,7 +677,7 @@ class ServicesTests(TestCase):
 
         self.assertEqual(result, [{"title": "Test Game"}])
 
-        mock_search.assert_called_once_with("test", 1)
+        mock_search.assert_called_once_with("test", 1, show_adult_titles=True)
 
     @patch("app.providers.hardcover.search")
     def test_search_hardcover_book(self, mock_search):
@@ -534,3 +721,45 @@ class ServicesTests(TestCase):
         self.assertEqual(result, [{"title": "Test Comic"}])
 
         mock_search.assert_called_once_with("test", 1)
+
+    def test_search_forwards_show_adult_titles(self):
+        """Test the search function passes the preference to each provider."""
+        cases = [
+            ("app.providers.mal.search", MediaTypes.ANIME.value, None),
+            (
+                "app.providers.anilist.search",
+                MediaTypes.ANIME.value,
+                Sources.ANILIST.value,
+            ),
+            ("app.providers.mal.search", MediaTypes.MANGA.value, None),
+            (
+                "app.providers.anilist.search",
+                MediaTypes.MANGA.value,
+                Sources.ANILIST.value,
+            ),
+            (
+                "app.providers.mangaupdates.search",
+                MediaTypes.MANGA.value,
+                Sources.MANGAUPDATES.value,
+            ),
+            ("app.providers.tmdb.search", MediaTypes.TV.value, None),
+            ("app.providers.tmdb.search", MediaTypes.MOVIE.value, None),
+            ("app.providers.tmdb.search", MediaTypes.SEASON.value, None),
+            ("app.providers.tmdb.search", MediaTypes.EPISODE.value, None),
+            ("app.providers.igdb.search", MediaTypes.GAME.value, None),
+        ]
+
+        for target, media_type, source in cases:
+            with (
+                self.subTest(target=target, media_type=media_type),
+                patch(target, autospec=True) as mock_search,
+            ):
+                services.search(
+                    media_type,
+                    "test",
+                    1,
+                    source,
+                    show_adult_titles=False,
+                )
+
+                self.assertFalse(mock_search.call_args.kwargs["show_adult_titles"])

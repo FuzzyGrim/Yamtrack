@@ -1,0 +1,41 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://api.hardcover.app/v1/graphql",
+  "body": "{\"query\": \"\\n        query GetBookDetails($book_id: Int!) {\\n          books_by_pk(id: $book_id) {\\n            id\\n            title\\n            cached_image(path: \\\"url\\\")\\n            description\\n            cached_tags(path: \\\"Genre\\\")\\n            rating\\n            ratings_count\\n            pages\\n            release_date\\n            slug\\n            cached_contributors(path: \\\"[0]['author']['name']\\\")\\n            default_cover_edition {\\n              edition_format\\n              isbn_13\\n              isbn_10\\n              release_date\\n              publisher {\\n                name\\n              }\\n            }\\n          }\\n        }\\n        \", \"variables\": {\"book_id\": 377193}}"
+ },
+ "status": 200,
+ "body": {
+  "data": {
+   "books_by_pk": {
+    "id": 377193,
+    "title": "The Great Gatsby",
+    "cached_image": "https://assets.hardcover.app/edition/377193/cover.jpg",
+    "description": "A portrait of the Jazz Age.",
+    "cached_tags": [
+     {
+      "tag": "Classics"
+     },
+     {
+      "tag": "Fiction"
+     }
+    ],
+    "rating": 3.7,
+    "ratings_count": 1000,
+    "pages": 180,
+    "release_date": "1925-04-10",
+    "slug": "the-great-gatsby",
+    "cached_contributors": "F. Scott Fitzgerald",
+    "default_cover_edition": {
+     "edition_format": "Paperback",
+     "isbn_13": "9780743273565",
+     "isbn_10": "0743273567",
+     "release_date": "2004-09-30",
+     "publisher": {
+      "name": "Scribner"
+     }
+    }
+   }
+  }
+ }
+}

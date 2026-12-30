@@ -1,0 +1,176 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/49184761772",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 49184761772,
+  "title": "Sousou no Frieren Anthology - Kotonaru Tabi wo Tanoshimu Mahou",
+  "url": "https://www.mangaupdates.com/series/mlfc52k/sousou-no-frieren-anthology-kotonaru-tabi-wo-tanoshimu-mahou",
+  "associated": [
+   {
+    "title": "Sousou no Frieren Anthology"
+   },
+   {
+    "title": "葬送のフリーレン　アンソロジー～異なる旅を楽しむ魔法～"
+   }
+  ],
+  "description": "Sousou no Frieren Anthology Spin-off Festival!\n\n1. Frieren at the Kitchen by Kassan  \n2. The Adventures of the Hero Himmel by Miura Ren  \n3. Frieren wants to know about Humans by Jona  \n4. Himmel's Adventure Diary by Yamaguchi Kazumi  \n5. Frieren's Stopover by Igarashi Souichi",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i443286.jpg",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i443286.jpg"
+   },
+   "height": 250,
+   "width": 159
+  },
+  "type": "Manga",
+  "year": "2023",
+  "bayesian_rating": 6.28,
+  "rating_votes": 6,
+  "genres": [
+   {
+    "genre": "Adventure"
+   },
+   {
+    "genre": "Drama"
+   },
+   {
+    "genre": "Fantasy"
+   },
+   {
+    "genre": "Shounen"
+   },
+   {
+    "genre": "Slice of Life"
+   }
+  ],
+  "categories": [],
+  "latest_chapter": 0,
+  "forum_id": 61313543677,
+  "status": "1 Volume (Complete)",
+  "licensed": false,
+  "completed": true,
+  "anime": {
+   "start": null,
+   "end": null
+  },
+  "related_series": [
+   {
+    "relation_id": 100153,
+    "relation_type": "Adapted From",
+    "related_series_id": 66296374554,
+    "related_series_name": "Sousou no Frieren",
+    "related_series_url": "https://www.mangaupdates.com/series/ugf5dzu/sousou-no-frieren",
+    "triggered_by_relation_id": 100152
+   }
+  ],
+  "authors": [
+   {
+    "name": "IGARASHI Souichi",
+    "author_id": null,
+    "url": null,
+    "type": "Author"
+   },
+   {
+    "name": "Jona (城奈)",
+    "author_id": null,
+    "url": null,
+    "type": "Author"
+   },
+   {
+    "name": "Kassan",
+    "author_id": 11690109762,
+    "url": "https://www.mangaupdates.com/author/5dbzmf6/kassan",
+    "type": "Author"
+   },
+   {
+    "name": "MIURA Ren",
+    "author_id": 30567426182,
+    "url": "https://www.mangaupdates.com/author/e1j20zq/miura-ren",
+    "type": "Author"
+   },
+   {
+    "name": "YAMAGUCHI Kazumi",
+    "author_id": 8983485470,
+    "url": "https://www.mangaupdates.com/author/44kj9r2/yamaguchi-kazumi",
+    "type": "Author"
+   },
+   {
+    "name": "IGARASHI Souichi",
+    "author_id": null,
+    "url": null,
+    "type": "Artist"
+   },
+   {
+    "name": "Jona (城奈)",
+    "author_id": null,
+    "url": null,
+    "type": "Artist"
+   },
+   {
+    "name": "Kassan",
+    "author_id": 11690109762,
+    "url": "https://www.mangaupdates.com/author/5dbzmf6/kassan",
+    "type": "Artist"
+   },
+   {
+    "name": "MIURA Ren",
+    "author_id": 30567426182,
+    "url": "https://www.mangaupdates.com/author/e1j20zq/miura-ren",
+    "type": "Artist"
+   },
+   {
+    "name": "YAMAGUCHI Kazumi",
+    "author_id": 8983485470,
+    "url": "https://www.mangaupdates.com/author/44kj9r2/yamaguchi-kazumi",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388,
+    "url": "https://www.mangaupdates.com/publisher/rmcy4fo/shogakukan",
+    "type": "Original",
+    "notes": null
+   }
+  ],
+  "publications": [],
+  "recommendations": [],
+  "category_recommendations": [],
+  "rank": {
+   "position": {
+    "week": 473,
+    "month": 922,
+    "three_months": 1063,
+    "six_months": 986,
+    "year": 1332
+   },
+   "old_position": {
+    "week": 676,
+    "month": 1061,
+    "three_months": 1038,
+    "six_months": 1475,
+    "year": 717
+   },
+   "lists": {
+    "reading": 17,
+    "wish": 15,
+    "complete": 15,
+    "unfinished": 2,
+    "custom": 10
+   }
+  },
+  "last_updated": {
+   "timestamp": 1710590394,
+   "as_rfc3339": "2024-03-16T04:59:54-07:00",
+   "as_string": "March 16th, 2024 4:59am PDT"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}

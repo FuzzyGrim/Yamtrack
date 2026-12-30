@@ -1,0 +1,349 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/movie/246?append_to_response=recommendations%2Cexternal_ids%2Ccredits%2Cwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/kP6WiYHQUUXo6ZaXI06enkMsxkF.jpg",
+  "belongs_to_collection": null,
+  "budget": 2500000,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Adventure"
+   },
+   {
+    "id": 18,
+    "name": "Drama"
+   },
+   {
+    "id": 28,
+    "name": "Action"
+   }
+  ],
+  "homepage": "",
+  "id": 246,
+  "imdb_id": "tt0363226",
+  "origin_country": [
+   "JP"
+  ],
+  "original_language": "ja",
+  "original_title": "座頭市",
+  "overview": "Blind traveler Zatoichi is a master swordsman and a masseur with a fondness for gambling on dice games. When he arrives in a village torn apart by warring gangs, he sets out to protect the townspeople.",
+  "popularity": 5.6403,
+  "poster_path": "/iCIycswWbX1EDS6PYYBcR9ohrC.jpg",
+  "production_companies": [
+   {
+    "id": 567,
+    "logo_path": "/6Vfm1fYBTeHNxPvgDZsxTv9BcXu.png",
+    "name": "Office Kitano",
+    "origin_country": "JP"
+   },
+   {
+    "id": 568,
+    "logo_path": null,
+    "name": "Saito Entertainment",
+    "origin_country": ""
+   },
+   {
+    "id": 569,
+    "logo_path": "/hOurQBeeFI4OTTdAEtvGflbJgXU.png",
+    "name": "Tokyo FM",
+    "origin_country": "JP"
+   },
+   {
+    "id": 528,
+    "logo_path": "/fO3Aof3lXQclYpBByYC8aneTXwA.png",
+    "name": "Bandai Visual",
+    "origin_country": "JP"
+   },
+   {
+    "id": 1778,
+    "logo_path": "/b5rT6VbYza3LyfltCmz1OcqzWJM.png",
+    "name": "dentsu",
+    "origin_country": "JP"
+   },
+   {
+    "id": 192,
+    "logo_path": "/93eAKlnQecDdMtucfOprzcjMw9V.png",
+    "name": "Shochiku",
+    "origin_country": "JP"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "JP",
+    "name": "Japan"
+   }
+  ],
+  "release_date": "2003-09-06",
+  "revenue": 34196922,
+  "runtime": 116,
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "Japanese",
+    "iso_639_1": "ja",
+    "name": "日本語"
+   }
+  ],
+  "status": "Released",
+  "tagline": "His sword made him a hero... his courage made him a legend.",
+  "title": "Zatoichi",
+  "video": false,
+  "vote_average": 7.2,
+  "vote_count": 1034,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/AwdOSr7SMmW73t1AVnM9XewXfV.jpg",
+     "genre_ids": [
+      28,
+      12,
+      18,
+      36
+     ],
+     "id": 19506,
+     "title": "ICHI",
+     "original_language": "ja",
+     "original_title": "ICHI",
+     "overview": "Ichi is a blind entertainer that travels the countryside with her traditional Japanese guitar and walking stick. She’s in search for the kind man that brought her up as a child, but because of her beauty she encounters problems every step of the way. Fortunately for Ichi, she is also a gifted swordswoman and carries a lethal blade within her walking stick.",
+     "popularity": 4.4632,
+     "poster_path": "/oLiCuvbIci52akNwPhxI0uIOz1v.jpg",
+     "release_date": "2008-10-25",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.769,
+     "vote_count": 147,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/smkjSDuCRlOcOAASYTRCZG0MgUc.jpg",
+     "genre_ids": [
+      28,
+      12,
+      36,
+      18
+     ],
+     "id": 602063,
+     "title": "Rurouni Kenshin: The Final",
+     "original_language": "ja",
+     "original_title": "るろうに剣心 最終章 The Final",
+     "overview": "In 1879, Kenshin and his allies face their strongest enemy yet: his former brother-in-law Enishi Yukishiro and his minions, who've vowed their revenge.",
+     "popularity": 4.396,
+     "poster_path": "/7bbEASVf9XWtfxWiuWUMY3uyhTb.jpg",
+     "release_date": "2021-04-23",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.7,
+     "vote_count": 580,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/xT4EOR9S06sqomLfcAEIW93hMdc.jpg",
+     "genre_ids": [
+      12,
+      28,
+      18
+     ],
+     "id": 16692,
+     "title": "The Tale of Zatoichi",
+     "original_language": "ja",
+     "original_title": "座頭市物語",
+     "overview": "The adventures of a blind, gambling masseur and master swordsman. Zatoichi targets a yakuza-controlled village, because war with a neighbouring town's smaller gang is brewing.",
+     "popularity": 3.0677,
+     "poster_path": "/ohFJMGouR4rwH32QOM9zk4TC000.jpg",
+     "release_date": "1962-04-18",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.322,
+     "vote_count": 169,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/y2Fq7SI8U7UsOAQyVFrCxALYaV9.jpg",
+     "genre_ids": [
+      12,
+      28,
+      18
+     ],
+     "id": 16693,
+     "title": "The Tale of Zatoichi Continues",
+     "original_language": "ja",
+     "original_title": "続・座頭市物語",
+     "overview": "Returning to the village where a year before he had killed Hirate, a much-admired opponent, Zatoichi encounters another swordsman and former rival in love.",
+     "popularity": 2.6126,
+     "poster_path": "/wsKbxbughfNsvcK0JVzajyIrFqN.jpg",
+     "release_date": "1962-10-12",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.051,
+     "vote_count": 107,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/aP6MVLsZpQ51p93PwNsyy1TVUIW.jpg",
+     "genre_ids": [
+      28,
+      14,
+      12,
+      18
+     ],
+     "id": 426284,
+     "title": "Blade of the Immortal",
+     "original_language": "ja",
+     "original_title": "無限の住人",
+     "overview": "Manji, a highly skilled samurai, becomes cursed with immortality after a legendary battle. Haunted by the brutal murder of his sister, Manji knows that only fighting evil will regain his soul. He promises to help a young girl named Rin avenge her parents, who were killed by a group of master swordsmen led by ruthless warrior Anotsu. The mission will change Manji in ways he could never imagine.",
+     "popularity": 3.9235,
+     "poster_path": "/bFaxg006Dt6J1k7qa7a5YuqbAhe.jpg",
+     "release_date": "2017-04-29",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.699,
+     "vote_count": 682,
+     "media_type": "movie"
+    }
+   ],
+   "total_pages": 28,
+   "total_results": 558
+  },
+  "external_ids": {
+   "imdb_id": "tt0363226",
+   "wikidata_id": "Q148330",
+   "facebook_id": null,
+   "instagram_id": null,
+   "twitter_id": null
+  },
+  "credits": {
+   "cast": [
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 3317,
+     "known_for_department": "Directing",
+     "name": "Takeshi Kitano",
+     "original_name": "ビートたけし",
+     "popularity": 3.8218,
+     "profile_path": "/6pnXXkCx8wkCHvOrcWjaY58KA7k.jpg",
+     "cast_id": 13,
+     "character": "Zatoichi / Ichi",
+     "credit_id": "52fe422cc3a36847f8009c27",
+     "order": 0
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 13275,
+     "known_for_department": "Acting",
+     "name": "Tadanobu Asano",
+     "original_name": "浅野忠信",
+     "popularity": 3.6493,
+     "profile_path": "/3CBpfGRcPq1jEeYr51TiOiNbZzT.jpg",
+     "cast_id": 14,
+     "character": "Hattori Genosuke",
+     "credit_id": "52fe422cc3a36847f8009c2b",
+     "order": 1
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 13276,
+     "known_for_department": "Acting",
+     "name": "Michiyo Yasuda",
+     "original_name": "大楠道代",
+     "popularity": 2.3184,
+     "profile_path": "/izeL8qsSseQfEII88Pxlqnra5Pf.jpg",
+     "cast_id": 24,
+     "character": "Tante Oume",
+     "credit_id": "54b2100992514107e000238e",
+     "order": 2
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 13280,
+     "known_for_department": "Acting",
+     "name": "Yui Natsukawa",
+     "original_name": "夏川結衣",
+     "popularity": 2.3415,
+     "profile_path": "/iHyLA3cVmMecr6slSSeMoc2ISFg.jpg",
+     "cast_id": 18,
+     "character": "Oshino",
+     "credit_id": "52fe422cc3a36847f8009c3b",
+     "order": 3
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 13277,
+     "known_for_department": "Acting",
+     "name": "Guadalcanal Taka",
+     "original_name": "ガダルカナル・タカ",
+     "popularity": 1.038,
+     "profile_path": "/2IyZ3bcyflXPK02zLDDTBAv2klJ.jpg",
+     "cast_id": 16,
+     "character": "Shinkichi",
+     "credit_id": "52fe422cc3a36847f8009c33",
+     "order": 4
+    }
+   ],
+   "crew": []
+  },
+  "watch/providers": {
+   "results": {
+    "US": {
+     "link": "https://www.themoviedb.org/movie/246-zuo-tou-shi/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      }
+     ]
+    }
+   }
+  }
+ }
+}

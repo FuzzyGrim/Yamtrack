@@ -14,7 +14,31 @@ from django.utils import timezone
 from django.utils.encoding import iri_to_uri
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from app.models import BasicMedia, Item, MediaTypes, Status
+from app.models import (
+    TV,
+    Anime,
+    BasicMedia,
+    BoardGame,
+    Book,
+    Comic,
+    Game,
+    Item,
+    Manga,
+    MediaTypes,
+    Movie,
+    Status,
+)
+
+MODEL_MAP = {
+    MediaTypes.TV.value: TV,
+    MediaTypes.MOVIE.value: Movie,
+    MediaTypes.ANIME.value: Anime,
+    MediaTypes.MANGA.value: Manga,
+    MediaTypes.GAME.value: Game,
+    MediaTypes.BOOK.value: Book,
+    MediaTypes.COMIC.value: Comic,
+    MediaTypes.BOARDGAME.value: BoardGame,
+}
 
 YEAR_ONLY_PARTS = 1
 YEAR_MONTH_PARTS = 2
@@ -78,6 +102,17 @@ def minutes_to_hhmm(total_minutes):
     return f"{hours}h {minutes:02d}min"
 
 
+def safe_next_url(next_url, default="/"):
+    """Return next_url if it stays on this site, otherwise default.
+
+    Used for redirect targets that come from the request, so a crafted
+    value cannot send the browser to another site.
+    """
+    if next_url and url_has_allowed_host_and_scheme(next_url, None):
+        return next_url
+    return default
+
+
 def redirect_back(request):
     """Redirect to the previous page, removing the 'page' parameter if present.
 
@@ -123,13 +158,12 @@ def redirect_back(request):
 
 
 def form_error_messages(form, request):
-    """Display form errors as messages."""
+    """Display form errors as messages, prefixed by the translated field label."""
     for field, errors in form.errors.items():
+        form_field = form.fields.get(field)
+        label = form_field.label if form_field and form_field.label else None
         for error in errors:
-            messages.error(
-                request,
-                f"{field.replace('_', ' ').title()}: {error}",
-            )
+            messages.error(request, f"{label}: {error}" if label else error)
 
 
 def format_search_response(page, per_page, total_results, results):

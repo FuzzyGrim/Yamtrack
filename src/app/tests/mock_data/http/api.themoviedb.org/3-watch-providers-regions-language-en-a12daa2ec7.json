@@ -1,0 +1,707 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/watch/providers/regions?language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "results": [
+   {
+    "iso_3166_1": "AD",
+    "english_name": "Andorra",
+    "native_name": "Andorra"
+   },
+   {
+    "iso_3166_1": "AE",
+    "english_name": "United Arab Emirates",
+    "native_name": "United Arab Emirates"
+   },
+   {
+    "iso_3166_1": "AG",
+    "english_name": "Antigua & Barbuda",
+    "native_name": "Antigua & Barbuda"
+   },
+   {
+    "iso_3166_1": "AL",
+    "english_name": "Albania",
+    "native_name": "Albania"
+   },
+   {
+    "iso_3166_1": "AO",
+    "english_name": "Angola",
+    "native_name": "Angola"
+   },
+   {
+    "iso_3166_1": "AR",
+    "english_name": "Argentina",
+    "native_name": "Argentina"
+   },
+   {
+    "iso_3166_1": "AT",
+    "english_name": "Austria",
+    "native_name": "Austria"
+   },
+   {
+    "iso_3166_1": "AU",
+    "english_name": "Australia",
+    "native_name": "Australia"
+   },
+   {
+    "iso_3166_1": "AZ",
+    "english_name": "Azerbaijan",
+    "native_name": "Azerbaijan"
+   },
+   {
+    "iso_3166_1": "BA",
+    "english_name": "Bosnia & Herzegovina",
+    "native_name": "Bosnia & Herzegovina"
+   },
+   {
+    "iso_3166_1": "BB",
+    "english_name": "Barbados",
+    "native_name": "Barbados"
+   },
+   {
+    "iso_3166_1": "BE",
+    "english_name": "Belgium",
+    "native_name": "Belgium"
+   },
+   {
+    "iso_3166_1": "BF",
+    "english_name": "Burkina Faso",
+    "native_name": "Burkina Faso"
+   },
+   {
+    "iso_3166_1": "BG",
+    "english_name": "Bulgaria",
+    "native_name": "Bulgaria"
+   },
+   {
+    "iso_3166_1": "BH",
+    "english_name": "Bahrain",
+    "native_name": "Bahrain"
+   },
+   {
+    "iso_3166_1": "BM",
+    "english_name": "Bermuda",
+    "native_name": "Bermuda"
+   },
+   {
+    "iso_3166_1": "BO",
+    "english_name": "Bolivia",
+    "native_name": "Bolivia"
+   },
+   {
+    "iso_3166_1": "BR",
+    "english_name": "Brazil",
+    "native_name": "Brazil"
+   },
+   {
+    "iso_3166_1": "BS",
+    "english_name": "Bahamas",
+    "native_name": "Bahamas"
+   },
+   {
+    "iso_3166_1": "BY",
+    "english_name": "Belarus",
+    "native_name": "Belarus"
+   },
+   {
+    "iso_3166_1": "BZ",
+    "english_name": "Belize",
+    "native_name": "Belize"
+   },
+   {
+    "iso_3166_1": "CA",
+    "english_name": "Canada",
+    "native_name": "Canada"
+   },
+   {
+    "iso_3166_1": "CD",
+    "english_name": "Democratic Republic of the Congo (Kinshasa)",
+    "native_name": "Democratic Republic of the Congo (Kinshasa)"
+   },
+   {
+    "iso_3166_1": "CH",
+    "english_name": "Switzerland",
+    "native_name": "Switzerland"
+   },
+   {
+    "iso_3166_1": "CI",
+    "english_name": "Côte d’Ivoire",
+    "native_name": "Côte d’Ivoire"
+   },
+   {
+    "iso_3166_1": "CL",
+    "english_name": "Chile",
+    "native_name": "Chile"
+   },
+   {
+    "iso_3166_1": "CM",
+    "english_name": "Cameroon",
+    "native_name": "Cameroon"
+   },
+   {
+    "iso_3166_1": "CO",
+    "english_name": "Colombia",
+    "native_name": "Colombia"
+   },
+   {
+    "iso_3166_1": "CR",
+    "english_name": "Costa Rica",
+    "native_name": "Costa Rica"
+   },
+   {
+    "iso_3166_1": "CU",
+    "english_name": "Cuba",
+    "native_name": "Cuba"
+   },
+   {
+    "iso_3166_1": "CV",
+    "english_name": "Cape Verde",
+    "native_name": "Cape Verde"
+   },
+   {
+    "iso_3166_1": "CY",
+    "english_name": "Cyprus",
+    "native_name": "Cyprus"
+   },
+   {
+    "iso_3166_1": "CZ",
+    "english_name": "Czech Republic",
+    "native_name": "Czech Republic"
+   },
+   {
+    "iso_3166_1": "DE",
+    "english_name": "Germany",
+    "native_name": "Germany"
+   },
+   {
+    "iso_3166_1": "DK",
+    "english_name": "Denmark",
+    "native_name": "Denmark"
+   },
+   {
+    "iso_3166_1": "DO",
+    "english_name": "Dominican Republic",
+    "native_name": "Dominican Republic"
+   },
+   {
+    "iso_3166_1": "DZ",
+    "english_name": "Algeria",
+    "native_name": "Algeria"
+   },
+   {
+    "iso_3166_1": "EC",
+    "english_name": "Ecuador",
+    "native_name": "Ecuador"
+   },
+   {
+    "iso_3166_1": "EE",
+    "english_name": "Estonia",
+    "native_name": "Estonia"
+   },
+   {
+    "iso_3166_1": "EG",
+    "english_name": "Egypt",
+    "native_name": "Egypt"
+   },
+   {
+    "iso_3166_1": "ES",
+    "english_name": "Spain",
+    "native_name": "Spain"
+   },
+   {
+    "iso_3166_1": "FI",
+    "english_name": "Finland",
+    "native_name": "Finland"
+   },
+   {
+    "iso_3166_1": "FJ",
+    "english_name": "Fiji",
+    "native_name": "Fiji"
+   },
+   {
+    "iso_3166_1": "FR",
+    "english_name": "France",
+    "native_name": "France"
+   },
+   {
+    "iso_3166_1": "GB",
+    "english_name": "United Kingdom",
+    "native_name": "United Kingdom"
+   },
+   {
+    "iso_3166_1": "GF",
+    "english_name": "French Guiana",
+    "native_name": "French Guiana"
+   },
+   {
+    "iso_3166_1": "GH",
+    "english_name": "Ghana",
+    "native_name": "Ghana"
+   },
+   {
+    "iso_3166_1": "GI",
+    "english_name": "Gibraltar",
+    "native_name": "Gibraltar"
+   },
+   {
+    "iso_3166_1": "GP",
+    "english_name": "Guadeloupe",
+    "native_name": "Guadeloupe"
+   },
+   {
+    "iso_3166_1": "GQ",
+    "english_name": "Equatorial Guinea",
+    "native_name": "Equatorial Guinea"
+   },
+   {
+    "iso_3166_1": "GR",
+    "english_name": "Greece",
+    "native_name": "Greece"
+   },
+   {
+    "iso_3166_1": "GT",
+    "english_name": "Guatemala",
+    "native_name": "Guatemala"
+   },
+   {
+    "iso_3166_1": "GY",
+    "english_name": "Guyana",
+    "native_name": "Guyana"
+   },
+   {
+    "iso_3166_1": "HK",
+    "english_name": "Hong Kong SAR China",
+    "native_name": "Hong Kong SAR China"
+   },
+   {
+    "iso_3166_1": "HN",
+    "english_name": "Honduras",
+    "native_name": "Honduras"
+   },
+   {
+    "iso_3166_1": "HR",
+    "english_name": "Croatia",
+    "native_name": "Croatia"
+   },
+   {
+    "iso_3166_1": "HU",
+    "english_name": "Hungary",
+    "native_name": "Hungary"
+   },
+   {
+    "iso_3166_1": "ID",
+    "english_name": "Indonesia",
+    "native_name": "Indonesia"
+   },
+   {
+    "iso_3166_1": "IE",
+    "english_name": "Ireland",
+    "native_name": "Ireland"
+   },
+   {
+    "iso_3166_1": "IL",
+    "english_name": "Israel",
+    "native_name": "Israel"
+   },
+   {
+    "iso_3166_1": "IN",
+    "english_name": "India",
+    "native_name": "India"
+   },
+   {
+    "iso_3166_1": "IQ",
+    "english_name": "Iraq",
+    "native_name": "Iraq"
+   },
+   {
+    "iso_3166_1": "IS",
+    "english_name": "Iceland",
+    "native_name": "Iceland"
+   },
+   {
+    "iso_3166_1": "IT",
+    "english_name": "Italy",
+    "native_name": "Italy"
+   },
+   {
+    "iso_3166_1": "JM",
+    "english_name": "Jamaica",
+    "native_name": "Jamaica"
+   },
+   {
+    "iso_3166_1": "JO",
+    "english_name": "Jordan",
+    "native_name": "Jordan"
+   },
+   {
+    "iso_3166_1": "JP",
+    "english_name": "Japan",
+    "native_name": "Japan"
+   },
+   {
+    "iso_3166_1": "KE",
+    "english_name": "Kenya",
+    "native_name": "Kenya"
+   },
+   {
+    "iso_3166_1": "KR",
+    "english_name": "South Korea",
+    "native_name": "South Korea"
+   },
+   {
+    "iso_3166_1": "KW",
+    "english_name": "Kuwait",
+    "native_name": "Kuwait"
+   },
+   {
+    "iso_3166_1": "LB",
+    "english_name": "Lebanon",
+    "native_name": "Lebanon"
+   },
+   {
+    "iso_3166_1": "LC",
+    "english_name": "St. Lucia",
+    "native_name": "St. Lucia"
+   },
+   {
+    "iso_3166_1": "LI",
+    "english_name": "Liechtenstein",
+    "native_name": "Liechtenstein"
+   },
+   {
+    "iso_3166_1": "LT",
+    "english_name": "Lithuania",
+    "native_name": "Lithuania"
+   },
+   {
+    "iso_3166_1": "LU",
+    "english_name": "Luxembourg",
+    "native_name": "Luxembourg"
+   },
+   {
+    "iso_3166_1": "LV",
+    "english_name": "Latvia",
+    "native_name": "Latvia"
+   },
+   {
+    "iso_3166_1": "LY",
+    "english_name": "Libya",
+    "native_name": "Libya"
+   },
+   {
+    "iso_3166_1": "MA",
+    "english_name": "Morocco",
+    "native_name": "Morocco"
+   },
+   {
+    "iso_3166_1": "MC",
+    "english_name": "Monaco",
+    "native_name": "Monaco"
+   },
+   {
+    "iso_3166_1": "MD",
+    "english_name": "Moldova",
+    "native_name": "Moldova"
+   },
+   {
+    "iso_3166_1": "ME",
+    "english_name": "Montenegro",
+    "native_name": "Montenegro"
+   },
+   {
+    "iso_3166_1": "MG",
+    "english_name": "Madagascar",
+    "native_name": "Madagascar"
+   },
+   {
+    "iso_3166_1": "MK",
+    "english_name": "Macedonia",
+    "native_name": "Macedonia"
+   },
+   {
+    "iso_3166_1": "ML",
+    "english_name": "Mali",
+    "native_name": "Mali"
+   },
+   {
+    "iso_3166_1": "MT",
+    "english_name": "Malta",
+    "native_name": "Malta"
+   },
+   {
+    "iso_3166_1": "MU",
+    "english_name": "Mauritius",
+    "native_name": "Mauritius"
+   },
+   {
+    "iso_3166_1": "MW",
+    "english_name": "Malawi",
+    "native_name": "Malawi"
+   },
+   {
+    "iso_3166_1": "MX",
+    "english_name": "Mexico",
+    "native_name": "Mexico"
+   },
+   {
+    "iso_3166_1": "MY",
+    "english_name": "Malaysia",
+    "native_name": "Malaysia"
+   },
+   {
+    "iso_3166_1": "MZ",
+    "english_name": "Mozambique",
+    "native_name": "Mozambique"
+   },
+   {
+    "iso_3166_1": "NE",
+    "english_name": "Niger",
+    "native_name": "Niger"
+   },
+   {
+    "iso_3166_1": "NG",
+    "english_name": "Nigeria",
+    "native_name": "Nigeria"
+   },
+   {
+    "iso_3166_1": "NI",
+    "english_name": "Nicaragua",
+    "native_name": "Nicaragua"
+   },
+   {
+    "iso_3166_1": "NL",
+    "english_name": "Netherlands",
+    "native_name": "Netherlands"
+   },
+   {
+    "iso_3166_1": "NO",
+    "english_name": "Norway",
+    "native_name": "Norway"
+   },
+   {
+    "iso_3166_1": "NZ",
+    "english_name": "New Zealand",
+    "native_name": "New Zealand"
+   },
+   {
+    "iso_3166_1": "OM",
+    "english_name": "Oman",
+    "native_name": "Oman"
+   },
+   {
+    "iso_3166_1": "PA",
+    "english_name": "Panama",
+    "native_name": "Panama"
+   },
+   {
+    "iso_3166_1": "PE",
+    "english_name": "Peru",
+    "native_name": "Peru"
+   },
+   {
+    "iso_3166_1": "PF",
+    "english_name": "French Polynesia",
+    "native_name": "French Polynesia"
+   },
+   {
+    "iso_3166_1": "PG",
+    "english_name": "Papua New Guinea",
+    "native_name": "Papua New Guinea"
+   },
+   {
+    "iso_3166_1": "PH",
+    "english_name": "Philippines",
+    "native_name": "Philippines"
+   },
+   {
+    "iso_3166_1": "PK",
+    "english_name": "Pakistan",
+    "native_name": "Pakistan"
+   },
+   {
+    "iso_3166_1": "PL",
+    "english_name": "Poland",
+    "native_name": "Poland"
+   },
+   {
+    "iso_3166_1": "PS",
+    "english_name": "Palestinian Territories",
+    "native_name": "Palestinian Territories"
+   },
+   {
+    "iso_3166_1": "PT",
+    "english_name": "Portugal",
+    "native_name": "Portugal"
+   },
+   {
+    "iso_3166_1": "PY",
+    "english_name": "Paraguay",
+    "native_name": "Paraguay"
+   },
+   {
+    "iso_3166_1": "QA",
+    "english_name": "Qatar",
+    "native_name": "Qatar"
+   },
+   {
+    "iso_3166_1": "RO",
+    "english_name": "Romania",
+    "native_name": "Romania"
+   },
+   {
+    "iso_3166_1": "RS",
+    "english_name": "Serbia",
+    "native_name": "Serbia"
+   },
+   {
+    "iso_3166_1": "RU",
+    "english_name": "Russia",
+    "native_name": "Russia"
+   },
+   {
+    "iso_3166_1": "SA",
+    "english_name": "Saudi Arabia",
+    "native_name": "Saudi Arabia"
+   },
+   {
+    "iso_3166_1": "SC",
+    "english_name": "Seychelles",
+    "native_name": "Seychelles"
+   },
+   {
+    "iso_3166_1": "SE",
+    "english_name": "Sweden",
+    "native_name": "Sweden"
+   },
+   {
+    "iso_3166_1": "SG",
+    "english_name": "Singapore",
+    "native_name": "Singapore"
+   },
+   {
+    "iso_3166_1": "SI",
+    "english_name": "Slovenia",
+    "native_name": "Slovenia"
+   },
+   {
+    "iso_3166_1": "SK",
+    "english_name": "Slovakia",
+    "native_name": "Slovakia"
+   },
+   {
+    "iso_3166_1": "SM",
+    "english_name": "San Marino",
+    "native_name": "San Marino"
+   },
+   {
+    "iso_3166_1": "SN",
+    "english_name": "Senegal",
+    "native_name": "Senegal"
+   },
+   {
+    "iso_3166_1": "SV",
+    "english_name": "El Salvador",
+    "native_name": "El Salvador"
+   },
+   {
+    "iso_3166_1": "TC",
+    "english_name": "Turks & Caicos Islands",
+    "native_name": "Turks & Caicos Islands"
+   },
+   {
+    "iso_3166_1": "TD",
+    "english_name": "Chad",
+    "native_name": "Chad"
+   },
+   {
+    "iso_3166_1": "TH",
+    "english_name": "Thailand",
+    "native_name": "Thailand"
+   },
+   {
+    "iso_3166_1": "TN",
+    "english_name": "Tunisia",
+    "native_name": "Tunisia"
+   },
+   {
+    "iso_3166_1": "TR",
+    "english_name": "Turkey",
+    "native_name": "Turkey"
+   },
+   {
+    "iso_3166_1": "TT",
+    "english_name": "Trinidad & Tobago",
+    "native_name": "Trinidad & Tobago"
+   },
+   {
+    "iso_3166_1": "TW",
+    "english_name": "Taiwan",
+    "native_name": "Taiwan"
+   },
+   {
+    "iso_3166_1": "TZ",
+    "english_name": "Tanzania",
+    "native_name": "Tanzania"
+   },
+   {
+    "iso_3166_1": "UA",
+    "english_name": "Ukraine",
+    "native_name": "Ukraine"
+   },
+   {
+    "iso_3166_1": "UG",
+    "english_name": "Uganda",
+    "native_name": "Uganda"
+   },
+   {
+    "iso_3166_1": "US",
+    "english_name": "United States",
+    "native_name": "United States"
+   },
+   {
+    "iso_3166_1": "UY",
+    "english_name": "Uruguay",
+    "native_name": "Uruguay"
+   },
+   {
+    "iso_3166_1": "VA",
+    "english_name": "Vatican City",
+    "native_name": "Vatican City"
+   },
+   {
+    "iso_3166_1": "VE",
+    "english_name": "Venezuela",
+    "native_name": "Venezuela"
+   },
+   {
+    "iso_3166_1": "XK",
+    "english_name": "Kosovo",
+    "native_name": "Kosovo"
+   },
+   {
+    "iso_3166_1": "YE",
+    "english_name": "Yemen",
+    "native_name": "Yemen"
+   },
+   {
+    "iso_3166_1": "ZA",
+    "english_name": "South Africa",
+    "native_name": "South Africa"
+   },
+   {
+    "iso_3166_1": "ZM",
+    "english_name": "Zambia",
+    "native_name": "Zambia"
+   },
+   {
+    "iso_3166_1": "ZW",
+    "english_name": "Zimbabwe",
+    "native_name": "Zimbabwe"
+   }
+  ]
+ }
+}

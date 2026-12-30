@@ -1,0 +1,489 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.themoviedb.org/3/movie/129?append_to_response=recommendations%2Cexternal_ids%2Ccredits%2Cwatch%2Fproviders&language=en",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "adult": false,
+  "backdrop_path": "/mSDsSDwaP3E7dEfUPWy4J0djt4O.jpg",
+  "belongs_to_collection": null,
+  "budget": 19000000,
+  "genres": [
+   {
+    "id": 16,
+    "name": "Animation"
+   },
+   {
+    "id": 10751,
+    "name": "Family"
+   },
+   {
+    "id": 14,
+    "name": "Fantasy"
+   },
+   {
+    "id": 12,
+    "name": "Adventure"
+   }
+  ],
+  "homepage": "https://gkids.com/films/spirited-away",
+  "id": 129,
+  "imdb_id": "tt0245429",
+  "origin_country": [
+   "JP"
+  ],
+  "original_language": "ja",
+  "original_title": "千と千尋の神隠し",
+  "overview": "A young girl, Chihiro, becomes trapped in a strange new world of spirits. When her parents undergo a mysterious transformation, she must call upon the courage she never knew she had to free her family.",
+  "popularity": 48.086,
+  "poster_path": "/jUo8cNmU400WtZiJss45HNXlQ2e.jpg",
+  "production_companies": [
+   {
+    "id": 10342,
+    "logo_path": "/uFuxPEZRUcBTEiYIxjHJq62Vr77.png",
+    "name": "Studio Ghibli",
+    "origin_country": "JP"
+   },
+   {
+    "id": 1779,
+    "logo_path": "/41nGzTdCnORYZIZzaGZtfsBwQCl.png",
+    "name": "Tokuma Shoten",
+    "origin_country": "JP"
+   },
+   {
+    "id": 6755,
+    "logo_path": "/bWiM2iY82B32NGmPCOFatgfekIR.png",
+    "name": "Nippon Television Network Corporation",
+    "origin_country": "JP"
+   },
+   {
+    "id": 11847,
+    "logo_path": "/gW5RN3ylzsAwQ1uGHBpezUZ0vXF.png",
+    "name": "Mitsubishi",
+    "origin_country": "JP"
+   },
+   {
+    "id": 1778,
+    "logo_path": "/b5rT6VbYza3LyfltCmz1OcqzWJM.png",
+    "name": "dentsu",
+    "origin_country": "JP"
+   },
+   {
+    "id": 1780,
+    "logo_path": "/4Qzhr7FxVtaMwmsh7118G3yvOhO.png",
+    "name": "TFC",
+    "origin_country": "JP"
+   },
+   {
+    "id": 164892,
+    "logo_path": "/2wH2cZCfpQvMsWZCZbHFEJx0R86.png",
+    "name": "The Walt Disney Company (Japan)",
+    "origin_country": "JP"
+   }
+  ],
+  "production_countries": [
+   {
+    "iso_3166_1": "JP",
+    "name": "Japan"
+   }
+  ],
+  "release_date": "2001-07-20",
+  "revenue": 274925095,
+  "runtime": 125,
+  "softcore": false,
+  "spoken_languages": [
+   {
+    "english_name": "Japanese",
+    "iso_639_1": "ja",
+    "name": "日本語"
+   }
+  ],
+  "status": "Released",
+  "tagline": "Prepare to be spirited away.",
+  "title": "Spirited Away",
+  "video": false,
+  "vote_average": 8.537,
+  "vote_count": 19495,
+  "recommendations": {
+   "page": 1,
+   "results": [
+    {
+     "adult": false,
+     "backdrop_path": "/wdjW11Tp4w9EfDBxbjyBJvDVHDA.jpg",
+     "genre_ids": [
+      16,
+      12,
+      14,
+      10751,
+      35
+     ],
+     "id": 1538497,
+     "title": "Hexed",
+     "original_language": "en",
+     "original_title": "Hexed",
+     "overview": "An impulsive and unconventional teenage girl named Billie discovers secret magical abilities which, once unleashed, hurtle her into a spectacle-filled journey out of suburbia and into a vast witch realm called Hexe. Forced to team up with her cautious mother, Alice, they uncover family mysteries that could change the world of witches forever.",
+     "popularity": 41.9957,
+     "poster_path": "/yykeYKbDBM9eUMJUucaaDo2mi1p.jpg",
+     "release_date": "2026-11-25",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.485,
+     "vote_count": 137,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/hs83YRbjzi5JFaLbyxZti5q4ZPi.jpg",
+     "genre_ids": [
+      16,
+      14,
+      10751
+     ],
+     "id": 573683,
+     "title": "The Wonderland",
+     "original_language": "ja",
+     "original_title": "バースデー・ワンダーランド",
+     "overview": "The story follows Akane, a girl with no self-confidence. On the day before her birthday, she meets a mysterious alchemist, Hippocrates, and his student, Pipo, who both tell her they're on a mission to save the world. Together, they set out from the basement for \"Wonderland,\" and Akane finds herself labelled Wonderland's savior.",
+     "popularity": 2.9735,
+     "poster_path": "/psWXyFQfIvcKYx1tzJaqVlHXXzH.jpg",
+     "release_date": "2019-04-26",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.369,
+     "vote_count": 111,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/2vc5hXc4pMXcKOOsOuyI2MQ1AdK.jpg",
+     "genre_ids": [
+      35,
+      14,
+      16,
+      18,
+      10751
+     ],
+     "id": 100271,
+     "title": "A Letter to Momo",
+     "original_language": "ja",
+     "original_title": "ももへの手紙",
+     "overview": "A shy 11-year-old's life takes a strange turn when she discovers three hungry goblins living in the attic of her new house. She misses her old life. She misses her father so very much. Until she makes some new ghoulish friends.",
+     "popularity": 4.2446,
+     "poster_path": "/uH4c5t3Wzzv41Wq9ws2Q47N1Dzo.jpg",
+     "release_date": "2012-04-21",
+     "softcore": false,
+     "video": false,
+     "vote_average": 7.3,
+     "vote_count": 428,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/me67dwJnUBt3O9NqZaBdEQ6i4vM.jpg",
+     "genre_ids": [
+      14,
+      16,
+      10749,
+      10751
+     ],
+     "id": 10882,
+     "title": "Sleeping Beauty",
+     "original_language": "en",
+     "original_title": "Sleeping Beauty",
+     "overview": "Cursed to die by the evil fairy Maleficent when she was a baby, Princess Aurora is sent into hiding under protection from three good fairies. As she grows up far away, Maleficent becomes increasingly determined to seal the princess's fate.",
+     "popularity": 9.7857,
+     "poster_path": "/pO9YMLSmj3essVSWSGygjGxX6Kw.jpg",
+     "release_date": "1959-02-17",
+     "softcore": false,
+     "video": false,
+     "vote_average": 6.945,
+     "vote_count": 5691,
+     "media_type": "movie"
+    },
+    {
+     "adult": false,
+     "backdrop_path": "/qMxpGzmmnY1jLd4p7EhhoW43wWF.jpg",
+     "genre_ids": [
+      16,
+      14,
+      10751,
+      10402,
+      35
+     ],
+     "id": 683127,
+     "title": "Earwig and the Witch",
+     "original_language": "ja",
+     "original_title": "アーヤと魔女",
+     "overview": "A headstrong orphan discovers a world of spells and potions while living with a selfish witch.",
+     "popularity": 3.8472,
+     "poster_path": "/9oK820JieICOcfUhI6mkpFrcA9m.jpg",
+     "release_date": "2021-02-03",
+     "softcore": false,
+     "video": false,
+     "vote_average": 5.926,
+     "vote_count": 326,
+     "media_type": "movie"
+    }
+   ],
+   "total_pages": 29,
+   "total_results": 577
+  },
+  "external_ids": {
+   "imdb_id": "tt0245429",
+   "wikidata_id": "Q155653",
+   "facebook_id": null,
+   "instagram_id": null,
+   "twitter_id": null
+  },
+  "credits": {
+   "cast": [
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 19587,
+     "known_for_department": "Acting",
+     "name": "Rumi Hiiragi",
+     "original_name": "柊瑠美",
+     "popularity": 2.1662,
+     "profile_path": "/nTKM4GgfkrZvAOFL55uhEuckt7M.jpg",
+     "cast_id": 3,
+     "character": "Chihiro (voice)",
+     "credit_id": "52fe421bc3a36847f8004a97",
+     "order": 0
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 19588,
+     "known_for_department": "Acting",
+     "name": "Miyu Irino",
+     "original_name": "入野自由",
+     "popularity": 4.2407,
+     "profile_path": "/8qEEhHUObNvGQr4e6eqLu5z4qTz.jpg",
+     "cast_id": 4,
+     "character": "Haku (voice)",
+     "credit_id": "52fe421bc3a36847f8004a9b",
+     "order": 1
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 19589,
+     "known_for_department": "Acting",
+     "name": "Mari Natsuki",
+     "original_name": "夏木マリ",
+     "popularity": 2.9522,
+     "profile_path": "/MIFzUc77Sx57FQOZsoiGWEbpH2.jpg",
+     "cast_id": 5,
+     "character": "Yubaba / Zeniba (voice)",
+     "credit_id": "52fe421bc3a36847f8004a9f",
+     "order": 2
+    },
+    {
+     "adult": false,
+     "gender": 2,
+     "id": 19590,
+     "known_for_department": "Acting",
+     "name": "Takashi Naito",
+     "original_name": "内藤剛志",
+     "popularity": 1.8221,
+     "profile_path": "/xwsm0ygjG79jLIogutwo6r64igy.jpg",
+     "cast_id": 6,
+     "character": "Father (voice)",
+     "credit_id": "52fe421bc3a36847f8004aa3",
+     "order": 3
+    },
+    {
+     "adult": false,
+     "gender": 1,
+     "id": 19591,
+     "known_for_department": "Acting",
+     "name": "Yasuko Sawaguchi",
+     "original_name": "沢口靖子",
+     "popularity": 2.6251,
+     "profile_path": "/rWspusb13VeJowmctnniXYYTcqq.jpg",
+     "cast_id": 7,
+     "character": "Mother (voice)",
+     "credit_id": "52fe421bc3a36847f8004aa7",
+     "order": 4
+    }
+   ],
+   "crew": []
+  },
+  "watch/providers": {
+   "results": {
+    "ES": {
+     "link": "https://www.themoviedb.org/movie/129-qian-to-qian-xun-no-shen-yin-shi/watch?locale=ES",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 7
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 52
+      }
+     ]
+    },
+    "GB": {
+     "link": "https://www.themoviedb.org/movie/129-qian-to-qian-xun-no-shen-yin-shi/watch?locale=GB",
+     "buy": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/gkBLKY6aHLKHmlyUlZW21l6hW4X.png",
+       "provider_id": 8,
+       "provider_name": "Netflix",
+       "display_priority": 1
+      },
+      {
+       "logo_path": "/5LI5vushNklC7TYvvKit2uLZP38.png",
+       "provider_id": 1796,
+       "provider_name": "Netflix Standard with Ads",
+       "display_priority": 87
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 8
+      },
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 12
+      },
+      {
+       "logo_path": "/uF182ClYT4AyO1BsaEQFzzwVOMp.png",
+       "provider_id": 130,
+       "provider_name": "Sky Store",
+       "display_priority": 22
+      }
+     ]
+    },
+    "US": {
+     "link": "https://www.themoviedb.org/movie/129-qian-to-qian-xun-no-shen-yin-shi/watch?locale=US",
+     "buy": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      }
+     ],
+     "flatrate": [
+      {
+       "logo_path": "/m7cewZTFp8XPc8srBKeEwdnOQCv.png",
+       "provider_id": 1825,
+       "provider_name": "HBO Max Amazon Channel",
+       "display_priority": 17
+      },
+      {
+       "logo_path": "/726xnvmkuvv7jkz1byAdffROEX4.png",
+       "provider_id": 1899,
+       "provider_name": "HBO Max",
+       "display_priority": 157
+      }
+     ],
+     "rent": [
+      {
+       "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+       "provider_id": 10,
+       "provider_name": "Amazon Video",
+       "display_priority": 13
+      },
+      {
+       "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+       "provider_id": 2,
+       "provider_name": "Apple TV Store",
+       "display_priority": 14
+      },
+      {
+       "logo_path": "/qk0A1yXeGlXiQlHuwmVBWg3Zr3x.png",
+       "provider_id": 3,
+       "provider_name": "Google Play Movies",
+       "display_priority": 27
+      },
+      {
+       "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+       "provider_id": 192,
+       "provider_name": "YouTube",
+       "display_priority": 28
+      },
+      {
+       "logo_path": "/cnha7RGoPnPDfyYFDWRO1ue4nQv.png",
+       "provider_id": 7,
+       "provider_name": "Fandango At Home",
+       "display_priority": 44
+      },
+      {
+       "logo_path": "/c9uUCqNjgwqgv9K6NlwDpmDQSjg.png",
+       "provider_id": 538,
+       "provider_name": "Plex",
+       "display_priority": 131
+      }
+     ]
+    }
+   }
+  }
+ }
+}

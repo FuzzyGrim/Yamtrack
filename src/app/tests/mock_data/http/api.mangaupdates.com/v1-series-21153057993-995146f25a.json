@@ -1,0 +1,316 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/21153057993",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 21153057993,
+  "title": "Shousetsu - Sousou no Frieren: Zensou (Novel)",
+  "url": "https://www.mangaupdates.com/series/9ptzg09/shousetsu-sousou-no-frieren-zensou-novel",
+  "associated": [
+   {
+    "title": "Frieren - Beyond Journey's End - Prelude - The Novel (Novel)"
+   },
+   {
+    "title": "Frieren: Beyond Journey's End - Prelude - The Novel (Novel)"
+   },
+   {
+    "title": "Shousetsu - Sousou no Frieren - Zensou (Novel)"
+   },
+   {
+    "title": "Shousetsu—Sousou no Frieren: Zensou (Novel)"
+   },
+   {
+    "title": "小説　葬送のフリーレン　～前奏～ （小説）"
+   }
+  ],
+  "description": "From Yen Press:  \nAfter the legendary elf mage Frieren is forced to confront the cruel passage of time, she sets out on a journey to fulfill the final wishes of her friends and get to know the world a little better. Under the supervision of Kanehito Yamada, writer of the original manga, comes five original short stories! Join Frieren, Fern, Stark, Lawine, Kanne, and Aura in all-new adventures.",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i511006.jpg",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i511006.jpg"
+   },
+   "height": 400,
+   "width": 254
+  },
+  "type": "Novel",
+  "year": "2024",
+  "bayesian_rating": 6.05,
+  "rating_votes": 3,
+  "genres": [
+   {
+    "genre": "Adventure"
+   },
+   {
+    "genre": "Drama"
+   },
+   {
+    "genre": "Fantasy"
+   },
+   {
+    "genre": "Shounen"
+   }
+  ],
+  "categories": [
+   {
+    "series_id": 21153057993,
+    "category": "Adapted to English Audiobook",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 21153057993,
+    "category": "Anthology/Collection of Stories",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 21153057993,
+    "category": "Based on a Manga",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 21153057993,
+    "category": "Demon/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 21153057993,
+    "category": "Elf/ves",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 21153057993,
+    "category": "Magic",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 21153057993,
+    "category": "Monster/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 21153057993,
+    "category": "Murder/s",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 21153057993,
+    "category": "Training",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 21153057993,
+    "category": "Travel/Journey",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   },
+   {
+    "series_id": 21153057993,
+    "category": "Violence",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 2095673730
+   }
+  ],
+  "latest_chapter": 0,
+  "forum_id": 74363469609,
+  "status": "2 Volumes (Ongoing)",
+  "licensed": true,
+  "completed": false,
+  "anime": {
+   "start": null,
+   "end": null
+  },
+  "related_series": [
+   {
+    "relation_id": 102439,
+    "relation_type": "Main Story",
+    "related_series_id": 66296374554,
+    "related_series_name": "Sousou no Frieren",
+    "related_series_url": "https://www.mangaupdates.com/series/ugf5dzu/sousou-no-frieren",
+    "triggered_by_relation_id": 102438
+   },
+   {
+    "relation_id": 108463,
+    "relation_type": "Spin-Off",
+    "related_series_id": 3636063853,
+    "related_series_name": "Sousou no Frieren: Betsutan",
+    "related_series_url": "https://www.mangaupdates.com/series/1o4tgtp/sousou-no-frieren-betsutan",
+    "triggered_by_relation_id": 0
+   }
+  ],
+  "authors": [
+   {
+    "name": "HACHIMOKU Mei",
+    "author_id": 33928659335,
+    "url": "https://www.mangaupdates.com/author/fl48x3b/hachimoku-mei",
+    "type": "Author"
+   },
+   {
+    "name": "ABE Tsukasa",
+    "author_id": 54750815582,
+    "url": "https://www.mangaupdates.com/author/p5h7zoe/abe-tsukasa",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388,
+    "url": "https://www.mangaupdates.com/publisher/rmcy4fo/shogakukan",
+    "type": "Original",
+    "notes": null
+   },
+   {
+    "publisher_name": "Yen Audio",
+    "publisher_id": 62710654333,
+    "url": "https://www.mangaupdates.com/publisher/st4aykd/yen-audio",
+    "type": "English",
+    "notes": "1 Audiobook; Ongoing"
+   },
+   {
+    "publisher_name": "Yen On",
+    "publisher_id": 62710654333,
+    "url": "https://www.mangaupdates.com/publisher/st4aykd/yen-on",
+    "type": "English",
+    "notes": "2 Volumes; Ongoing"
+   }
+  ],
+  "publications": [],
+  "recommendations": [],
+  "category_recommendations": [
+   {
+    "series_name": "Mamonogatari: Itoshi no Betty",
+    "series_url": "https://www.mangaupdates.com/series/fr4wye8/mamonogatari-itoshi-no-betty",
+    "series_id": 34292577824,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i230985.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i230985.jpg"
+     },
+     "height": 228,
+     "width": 160
+    },
+    "weight": 17321
+   },
+   {
+    "series_name": "Record of Lodoss War Next Generation (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/jxy0ivp/record-of-lodoss-war-next-generation-novel",
+    "series_id": 43411379605,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i411500.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i411500.jpg"
+     },
+     "height": 227,
+     "width": 160
+    },
+    "weight": 17321
+   },
+   {
+    "series_name": "Solo Leveling: Ragnarok",
+    "series_url": "https://www.mangaupdates.com/series/m13i58t/solo-leveling-ragnarok",
+    "series_id": 47955563021,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i541451.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i541451.jpg"
+     },
+     "height": 400,
+     "width": 281
+    },
+    "weight": 17321
+   },
+   {
+    "series_name": "Lodoss Tousenki: Eiyuu Kishiden",
+    "series_url": "https://www.mangaupdates.com/series/uwuq7pu/lodoss-tousenki-eiyuu-kishiden",
+    "series_id": 67289999250,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i210236.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i210236.jpg"
+     },
+     "height": 227,
+     "width": 160
+    },
+    "weight": 17321
+   },
+   {
+    "series_name": "Inma Tsuihou: Hentai Gift o Sazukatta Sei de Outo o Owareru mo, Onnanoko to \"Nakayoku\" Suru dake de Chouzetsu Level Up (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/zt1oyci/inma-tsuihou-hentai-gift-o-sazukatta-sei-de-outo-o-owareru-mo-onnanoko-to-nakayoku-suru-dake-de-chouzetsu-level-up-novel",
+    "series_id": 77943744738,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i541612.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i541612.jpg"
+     },
+     "height": 400,
+     "width": 280
+    },
+    "weight": 17321
+   }
+  ],
+  "rank": {
+   "position": {
+    "week": 490,
+    "month": 1000,
+    "three_months": 1089,
+    "six_months": 1065,
+    "year": 1496
+   },
+   "old_position": {
+    "week": 724,
+    "month": 1076,
+    "three_months": 1101,
+    "six_months": 1668,
+    "year": 740
+   },
+   "lists": {
+    "reading": 10,
+    "wish": 2,
+    "complete": null,
+    "unfinished": null,
+    "custom": 5
+   }
+  },
+  "last_updated": {
+   "timestamp": 1796234577,
+   "as_rfc3339": "2026-12-02T10:02:57-08:00",
+   "as_string": "December 2nd, 2026 10:02am PST"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}

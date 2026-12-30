@@ -4,10 +4,10 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
+    """Do nothing, kept for the migrations that depend on it."""
 
     dependencies = [
-        ('events', '0008_delete_tv_events'),
+        ("events", "0008_delete_tv_events"),
     ]
 
-    operations = [
-    ]
+    operations = []

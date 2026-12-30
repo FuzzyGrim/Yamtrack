@@ -4,15 +4,20 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
+    """Add the watch provider region preference."""
 
     dependencies = [
-        ('users', '0049_add_hide_zero_rating'),
+        ("users", "0049_add_hide_zero_rating"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='user',
-            name='watch_provider_region',
-            field=models.CharField(default='UNSET', help_text='Region to show watch providers for', max_length=5),
+            model_name="user",
+            name="watch_provider_region",
+            field=models.CharField(
+                default="UNSET",
+                help_text="Region to show watch providers for",
+                max_length=5,
+            ),
         ),
     ]

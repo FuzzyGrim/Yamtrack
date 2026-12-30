@@ -80,6 +80,31 @@ class CreateMedia(TestCase):
             True,
         )
 
+    def test_create_tv_already_tracked(self):
+        """Tracking a TV show twice should show an error instead of failing."""
+        item = Item.objects.create(
+            media_id="1",
+            source=Sources.MANUAL.value,
+            media_type=MediaTypes.TV.value,
+            title="Show",
+            image="http://example.com/image.jpg",
+        )
+        TV.objects.create(item=item, user=self.user, status=Status.PLANNING.value)
+
+        response = self.client.post(
+            reverse("media_save"),
+            {
+                "media_id": "1",
+                "source": Sources.MANUAL.value,
+                "media_type": MediaTypes.TV.value,
+                "status": Status.IN_PROGRESS.value,
+            },
+            follow=True,
+        )
+
+        self.assertContains(response, "Show is already tracked.")
+        self.assertEqual(TV.objects.filter(user=self.user).count(), 1)
+
     def test_create_season(self):
         """Test the creation of a Season through views."""
         Item.objects.create(
@@ -125,6 +150,26 @@ class CreateMedia(TestCase):
             ).exists(),
             True,
         )
+
+    def test_create_episode_with_notes(self):
+        """Test that episode notes are saved through views."""
+        self.client.post(
+            reverse("episode_save"),
+            {
+                "media_id": "1668",
+                "season_number": 1,
+                "episode_number": 1,
+                "source": Sources.TMDB.value,
+                "end_date": "2023-06-01",
+                "notes": "Great episode",
+            },
+        )
+        episode = Episode.objects.get(
+            item__media_id="1668",
+            related_season__user=self.user,
+            item__episode_number=1,
+        )
+        self.assertEqual(episode.notes, "Great episode")
 
 
 class EditMedia(TestCase):

@@ -1,0 +1,388 @@
+{
+ "request": {
+  "method": "GET",
+  "url": "https://api.mangaupdates.com/v1/series/46523017580",
+  "body": null
+ },
+ "status": 200,
+ "body": {
+  "series_id": 46523017580,
+  "title": "Hengoku no Schwester",
+  "url": "https://www.mangaupdates.com/series/ldelq3w/hengoku-no-schwester",
+  "associated": [
+   {
+    "title": "Le couvent des damnées (French)"
+   },
+   {
+    "title": "在地狱边缘呐喊"
+   },
+   {
+    "title": "辺獄のシュヴェスタ"
+   }
+  ],
+  "description": "\"Iron Maiden\" is an instrument of torture modelled after Mother Mary's form. The interior is full with long nails, and people who are enclosed in it would be pierced to death. But the \"Iron Maiden\" that exists nowadays is simply a counterfeit made by us based off of old tales. The \"maiden\" who possesses a gentle, loving face as well as a violent \"body\"... Did the \"Iron Maiden\" really exist in the past?",
+  "image": {
+   "url": {
+    "original": "https://cdn.mangaupdates.com/image/i268822.png",
+    "thumb": "https://cdn.mangaupdates.com/image/thumb/i268822.png"
+   },
+   "height": 225,
+   "width": 160
+  },
+  "type": "Manga",
+  "year": "2014",
+  "bayesian_rating": 6.9,
+  "rating_votes": 24,
+  "genres": [
+   {
+    "genre": "Drama"
+   },
+   {
+    "genre": "Historical"
+   },
+   {
+    "genre": "Seinen"
+   },
+   {
+    "genre": "Tragedy"
+   }
+  ],
+  "categories": [
+   {
+    "series_id": 46523017580,
+    "category": "16th Century",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 1079453069
+   },
+   {
+    "series_id": 46523017580,
+    "category": "Christianity",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 46523017580,
+    "category": "Europe",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 1079453069
+   },
+   {
+    "series_id": 46523017580,
+    "category": "European Ambience",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 2,
+    "added_by": 1079453069
+   },
+   {
+    "series_id": 46523017580,
+    "category": "Historical Fiction",
+    "votes": 0,
+    "votes_plus": 0,
+    "votes_minus": 0,
+    "added_by": 54014590785
+   },
+   {
+    "series_id": 46523017580,
+    "category": "Male Demographic with Female Lead",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 46523017580,
+    "category": "Murder/s",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 1966803365
+   },
+   {
+    "series_id": 46523017580,
+    "category": "Nun/s",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 1079453069
+   },
+   {
+    "series_id": 46523017580,
+    "category": "Orphan/s",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 1079453069
+   },
+   {
+    "series_id": 46523017580,
+    "category": "Smart Female Lead",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 1079453069
+   },
+   {
+    "series_id": 46523017580,
+    "category": "Strong Female Lead",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 30749525902
+   },
+   {
+    "series_id": 46523017580,
+    "category": "Strong-Willed Female Lead",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 1079453069
+   },
+   {
+    "series_id": 46523017580,
+    "category": "Torture",
+    "votes": 2,
+    "votes_plus": 2,
+    "votes_minus": 0,
+    "added_by": 1079453069
+   },
+   {
+    "series_id": 46523017580,
+    "category": "Witch-hunt",
+    "votes": 1,
+    "votes_plus": 1,
+    "votes_minus": 0,
+    "added_by": 1079453069
+   },
+   {
+    "series_id": 46523017580,
+    "category": "Young Female Lead",
+    "votes": 3,
+    "votes_plus": 3,
+    "votes_minus": 0,
+    "added_by": 1079453069
+   }
+  ],
+  "latest_chapter": 32,
+  "forum_id": 10537953799,
+  "status": "6 Volumes (Complete)",
+  "licensed": false,
+  "completed": true,
+  "anime": {
+   "start": null,
+   "end": null
+  },
+  "related_series": [],
+  "authors": [
+   {
+    "name": "TAKEYOSHI Minoru",
+    "author_id": 59485452145,
+    "url": "https://www.mangaupdates.com/author/rbs3omp/takeyoshi-minoru",
+    "type": "Author"
+   },
+   {
+    "name": "TAKEYOSHI Minoru",
+    "author_id": 59485452145,
+    "url": "https://www.mangaupdates.com/author/rbs3omp/takeyoshi-minoru",
+    "type": "Artist"
+   }
+  ],
+  "publishers": [
+   {
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388,
+    "url": "https://www.mangaupdates.com/publisher/rmcy4fo/shogakukan",
+    "type": "Original",
+    "notes": ""
+   }
+  ],
+  "publications": [
+   {
+    "publication_name": "Gekkan! Spirits",
+    "publisher_name": "Shogakukan",
+    "publisher_id": 60125126388
+   }
+  ],
+  "recommendations": [
+   {
+    "series_name": "Sousou no Frieren",
+    "series_url": "https://www.mangaupdates.com/series/ugf5dzu/sousou-no-frieren",
+    "series_id": 66296374554,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i525134.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i525134.jpg"
+     },
+     "height": 400,
+     "width": 254
+    },
+    "weight": 2
+   },
+   {
+    "series_name": "Chang Ge Xing",
+    "series_url": "https://www.mangaupdates.com/series/tkrf8sc/chang-ge-xing",
+    "series_id": 64382072124,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i348208.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i348208.png"
+     },
+     "height": 235,
+     "width": 160
+    },
+    "weight": 2
+   },
+   {
+    "series_name": "Seirei no Moribito",
+    "series_url": "https://www.mangaupdates.com/series/tysbiy3/seirei-no-moribito",
+    "series_id": 65230104747,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i428211.png",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i428211.png"
+     },
+     "height": 250,
+     "width": 159
+    },
+    "weight": 2
+   },
+   {
+    "series_name": "A Compendium of Ghosts",
+    "series_url": "https://www.mangaupdates.com/series/qsysw42/a-compendium-of-ghosts",
+    "series_id": 58347848594,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i540667.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i540667.jpg"
+     },
+     "height": 400,
+     "width": 266
+    },
+    "weight": 2
+   },
+   {
+    "series_name": "Bring the Love",
+    "series_url": "https://www.mangaupdates.com/series/x85llom/bring-the-love",
+    "series_id": 72326952454,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i377909.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i377909.jpg"
+     },
+     "height": 227,
+     "width": 160
+    },
+    "weight": 2
+   }
+  ],
+  "category_recommendations": [
+   {
+    "series_name": "Inma Tsuihou: Hentai Gift o Sazukatta Sei de Outo o Owareru mo, Onnanoko to \"Nakayoku\" Suru dake de Chouzetsu Level Up (Novel)",
+    "series_url": "https://www.mangaupdates.com/series/zt1oyci/inma-tsuihou-hentai-gift-o-sazukatta-sei-de-outo-o-owareru-mo-onnanoko-to-nakayoku-suru-dake-de-chouzetsu-level-up-novel",
+    "series_id": 77943744738,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i541612.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i541612.jpg"
+     },
+     "height": 400,
+     "width": 280
+    },
+    "weight": 20857
+   },
+   {
+    "series_name": "Gaiaku Ane to Ketsubetsu Shimasu",
+    "series_url": "https://www.mangaupdates.com/series/wti458s/gaiaku-ane-to-ketsubetsu-shimasu",
+    "series_id": 71440980364,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i522557.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i522557.jpg"
+     },
+     "height": 400,
+     "width": 282
+    },
+    "weight": 19183
+   },
+   {
+    "series_name": "Mahou Shoujo Tokushuusen Asuka",
+    "series_url": "https://www.mangaupdates.com/series/s36awbt/mahou-shoujo-tokushuusen-asuka",
+    "series_id": 61141890089,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i524839.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i524839.jpg"
+     },
+     "height": 400,
+     "width": 281
+    },
+    "weight": 18529
+   },
+   {
+    "series_name": "Cinderella Knight",
+    "series_url": "https://www.mangaupdates.com/series/uod8op5/cinderella-knight",
+    "series_id": 66776898569,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i189526.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i189526.jpg"
+     },
+     "height": 250,
+     "width": 157
+    },
+    "weight": 18527
+   },
+   {
+    "series_name": "Majo o Mamoru.",
+    "series_url": "https://www.mangaupdates.com/series/tpbpkid/majo-o-mamoru",
+    "series_id": 64658010901,
+    "series_image": {
+     "url": {
+      "original": "https://cdn.mangaupdates.com/image/i328489.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i328489.jpg"
+     },
+     "height": 226,
+     "width": 160
+    },
+    "weight": 17407
+   }
+  ],
+  "rank": {
+   "position": {
+    "week": 380,
+    "month": 774,
+    "three_months": 833,
+    "six_months": 912,
+    "year": 1321
+   },
+   "old_position": {
+    "week": 592,
+    "month": 891,
+    "three_months": 855,
+    "six_months": 1606,
+    "year": 735
+   },
+   "lists": {
+    "reading": 150,
+    "wish": 132,
+    "complete": 36,
+    "unfinished": 6,
+    "custom": 75
+   }
+  },
+  "last_updated": {
+   "timestamp": 1798223633,
+   "as_rfc3339": "2026-12-25T10:33:53-08:00",
+   "as_string": "December 25th, 2026 10:33am PST"
+  },
+  "admin": {
+   "approved": true
+  }
+ }
+}

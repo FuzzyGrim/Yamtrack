@@ -1,0 +1,59 @@
+{
+ "request": {
+  "method": "POST",
+  "url": "https://graphql.anilist.co/",
+  "body": "{\"query\": \"\\nquery (\\n    $search: String\\n    $type: MediaType\\n    $page: Int\\n    $perPage: Int\\n    $isAdult: Boolean\\n) {\\n    Page(page: $page, perPage: $perPage) {\\n        pageInfo {\\n            hasNextPage\\n        }\\n        media(search: $search, type: $type, isAdult: $isAdult, sort: SEARCH_MATCH) {\\n            ...MediaCard\\n        }\\n    }\\n}\\n\\nfragment MediaCard on Media {\\n    id\\n    type\\n    title {\\n        userPreferred\\n    }\\n    coverImage {\\n        large\\n    }\\n}\\n\", \"variables\": {\"isAdult\": false, \"page\": 1, \"perPage\": 24, \"search\": \"Cowboy Bebop\", \"type\": \"ANIME\"}}"
+ },
+ "status": 200,
+ "body": {
+  "data": {
+   "Page": {
+    "pageInfo": {
+     "hasNextPage": false
+    },
+    "media": [
+     {
+      "id": 1,
+      "type": "ANIME",
+      "title": {
+       "userPreferred": "Cowboy Bebop"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1-GCsPm7waJ4kS.png"
+      }
+     },
+     {
+      "id": 5,
+      "type": "ANIME",
+      "title": {
+       "userPreferred": "Cowboy Bebop: Tengoku no Tobira"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx5-NozHwXWdNLCz.jpg"
+      }
+     },
+     {
+      "id": 17205,
+      "type": "ANIME",
+      "title": {
+       "userPreferred": "Cowboy Bebop: Ein no Natsuyasumi"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx17205-Dk5nmaKD7hPM.jpg"
+      }
+     },
+     {
+      "id": 4037,
+      "type": "ANIME",
+      "title": {
+       "userPreferred": "Cowboy Bebop: Yoseatsume Blues"
+      },
+      "coverImage": {
+       "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx4037-zpDbjycoZhNI.png"
+      }
+     }
+    ]
+   }
+  }
+ }
+}
