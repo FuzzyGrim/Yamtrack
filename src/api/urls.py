@@ -196,9 +196,19 @@ urlpatterns = [
         name="api_media_crew",
     ),
     re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/images/?$",
+        views.MediaImagesView.as_view(),
+        name="api_media_images",
+    ),
+    re_path(
         r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/providers/?$",
         views.MediaWatchProvidersView.as_view(),
         name="api_media_providers",
+    ),
+    re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/(?P<season_number>\d+)/images/?$",
+        views.MediaSeasonImagesView.as_view(),
+        name="api_media_season_images",
     ),
     re_path(
         r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/(?P<season_number>\d+)/providers/?$",
@@ -214,6 +224,11 @@ urlpatterns = [
         r"^people/(?P<source>[^/]+)/(?P<person_id>\d+)/?$",
         views.PersonDetailView.as_view(),
         name="api_person_detail",
+    ),
+    re_path(
+        r"^people/(?P<source>[^/]+)/(?P<person_id>\d+)/images/?$",
+        views.PersonImagesView.as_view(),
+        name="api_person_images",
     ),
     re_path(
         r"^people/(?P<source>[^/]+)/(?P<person_id>\d+)/known_for/?$",

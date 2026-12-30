@@ -431,6 +431,19 @@ KnownForDepartmentParam = OpenApiParameter(
     required=False,
 )
 
+MediaImageTypeParam = OpenApiParameter(
+    name="type",
+    type=OpenApiTypes.STR,
+    location=OpenApiParameter.QUERY,
+    description=(
+        "Only return images of this type, others are empty (default: all). "
+        "Backdrops are only available for movies, tv series and games, "
+        "screenshots only for games and logos only for movies and tv series."
+    ),
+    required=False,
+    enum=["posters", "backdrops", "screenshots", "logos"],
+)
+
 CompanyRoleParam = OpenApiParameter(
     name="role",
     type=OpenApiTypes.STR,

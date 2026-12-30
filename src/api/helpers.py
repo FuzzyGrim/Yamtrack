@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 from dateutil.relativedelta import relativedelta
 from django.apps import apps
+from django.conf import settings
 from django.core.exceptions import NON_FIELD_ERRORS
 from django.db.models import F, OrderBy
 from django.utils.dateparse import parse_date
@@ -1027,6 +1028,34 @@ def check_supported_source(supported_sources, media_type, source, feature):
         raise ApiError(msg, HTTP.BAD_REQUEST)
 
 
+def fetch_images(media_type, source, media_id):
+    """Return the images of a media from its source."""
+    fetchers = {
+        Sources.TMDB.value: lambda: tmdb.media_images(media_type, media_id),
+    }
+    return tag_images(fetchers[source](), source)
+
+
+def fetch_season_images(media_id, season_number):
+    """Return the posters of a tv season from TMDB."""
+    return tag_images(
+        tmdb.media_images(
+            MediaTypes.TV.value,
+            media_id,
+            season_number=season_number,
+        ),
+        Sources.TMDB.value,
+    )
+
+
+def tag_images(images, source):
+    """Return a copy of the image groups with the source of every image."""
+    return {
+        group: [{**image, "source": source} for image in group_images]
+        for group, group_images in images.items()
+    }
+
+
 def fetch_cast(media_type, source, media_id, language=None):
     """Return the cast of a movie, tv serie or anime from its source."""
     if source == Sources.TMDB.value:
@@ -1124,6 +1153,120 @@ def get_paginated_credits(request, media_type, source, media_id, credit_type):
 
     credits_data = fetch_credits(credit_type, media_type, source, media_id)
     return paginate_data(request, credits_data, limit, offset)
+
+
+def get_cover_state(item, provider_image):
+    """Return the current cover of a media and whether it is a custom one."""
+    custom_image = item.custom_image if item else ""
+    return {
+        "image": custom_image or provider_image,
+        "custom_image": custom_image or None,
+    }
+
+
+def get_cover_metadata(media_type, source, media_id, season_number=None):
+    """Return the metadata and the available images of a media or season."""
+    if season_number is not None:
+        metadata = services.get_media_metadata(
+            MediaTypes.SEASON.value,
+            media_id,
+            source,
+            [season_number],
+        )
+        images = fetch_season_images(media_id, season_number)
+    else:
+        metadata = services.get_media_metadata(media_type, media_id, source)
+        images = fetch_images(media_type, source, media_id)
+    return metadata, images
+
+
+def get_cover_item_filter(media_type, source, media_id, season_number=None):
+    """Return the Item lookup of the media or season whose cover is customized."""
+    return {
+        "media_id": media_id,
+        "source": source,
+        "media_type": (
+            MediaTypes.SEASON.value if season_number is not None else media_type
+        ),
+        "season_number": season_number,
+    }
+
+
+def set_custom_cover(item_filter, metadata, images, new_image):
+    """Set the custom cover of a media, returning the item or an error message."""
+    # Only images offered by the media images endpoint can be chosen
+    available = {
+        url
+        for image_list in images.values()
+        for image in image_list
+        for url in (image["image"], image["original"])
+    }
+    if new_image not in available:
+        return None, (
+            "image must be one of the images returned by the media images endpoint."
+        )
+
+    item = Item.objects.filter(**item_filter, episode_number=None).first()
+    if item is None:
+        item = Item.objects.create(
+            **item_filter,
+            title=metadata.get("title"),
+            image=new_image,
+            custom_image=new_image,
+        )
+    else:
+        item.custom_image = new_image
+        item.save()
+    return item, None
+
+
+def resolve_cover(request, media_type, source, media_id, season_number=None):
+    """Get, set or reset the custom cover of a media or season.
+
+    Return the cover state of the media. Raise a 400 ApiError if the request is
+    not valid.
+    """
+    check_supported_source(IMAGE_SOURCES, media_type, source, "covers")
+
+    if season_number is not None and media_type != MediaTypes.TV.value:
+        msg = "Seasons are supported only for 'tv' media type."
+        raise ApiError(msg, HTTP.BAD_REQUEST)
+
+    new_image = (request.data or {}).get("image")
+    if request.method == "PUT" and (not new_image or not isinstance(new_image, str)):
+        msg = "image is required."
+        raise ApiError(msg, HTTP.BAD_REQUEST)
+
+    metadata, images = get_cover_metadata(media_type, source, media_id, season_number)
+
+    item_filter = get_cover_item_filter(media_type, source, media_id, season_number)
+    item = Item.objects.filter(**item_filter, episode_number=None).first()
+
+    if request.method == "PUT":
+        item, error = set_custom_cover(item_filter, metadata, images, new_image)
+        if error:
+            raise ApiError(error, HTTP.BAD_REQUEST)
+    elif request.method == "DELETE":
+        reset_custom_cover(item, metadata)
+
+    return get_cover_state(item, metadata.get("image"))
+
+
+def reset_custom_cover(item, metadata):
+    """Remove the custom cover of an item, restoring the provider image."""
+    if item is None or not item.custom_image:
+        return
+    item.custom_image = ""
+    item.image = metadata.get("image") or settings.IMG_NONE
+    item.save(update_fields=["custom_image", "image"])
+
+
+def filter_images(images, image_type=None):
+    """Return every image type, keeping only the given type if one is set."""
+    return {
+        key: (images.get(key, []) if image_type in (None, key) else [])
+        for key in IMAGE_TYPES
+    }
 
 
 def filter_known_for(known_for, media_type=None, department=None):

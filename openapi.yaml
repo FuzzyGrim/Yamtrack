@@ -6997,6 +6997,159 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+  /api/v1/media/{media_type}/{source}/{media_id}/{season_number}/images/:
+    get:
+      operationId: season_images_get
+      description: Retrieve the posters of a specific season of a tv serie.
+      summary: Get season images
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        description: ID of the media item.
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - game
+          - manga
+          - movie
+          - tv
+        description: Type of media item.
+        required: true
+      - in: path
+        name: season_number
+        schema:
+          type: integer
+        description: Season number for the specified media item.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - anilist
+          - bgg
+          - comicvine
+          - hardcover
+          - igdb
+          - mal
+          - mangaupdates
+          - manual
+          - openlibrary
+          - tmdb
+        description: Source of the media item data.
+        required: true
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - backdrops
+          - logos
+          - posters
+          - screenshots
+        description: 'Only return images of this type, others are empty (default:
+          all). Backdrops are only available for movies, tv series and games, screenshots
+          only for games and logos only for movies and tv series.'
+      tags:
+      - media
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaImagesResponse'
+              examples:
+                Images:
+                  value:
+                    posters:
+                    - image: https://image.tmdb.org/t/p/w500/p96dm7sCMn4VYAStA6siNz30G1r.jpg
+                      original: https://image.tmdb.org/t/p/original/p96dm7sCMn4VYAStA6siNz30G1r.jpg
+                      width: 2000
+                      height: 3000
+                      aspect_ratio: 0.667
+                      language: en
+                      source: tmdb
+                      vote_average: 5.8
+                      vote_count: 20
+                    backdrops:
+                    - image: https://image.tmdb.org/t/p/w500/ncEsesgOJDNrTUED89hYbA117wo.jpg
+                      original: https://image.tmdb.org/t/p/original/ncEsesgOJDNrTUED89hYbA117wo.jpg
+                      width: 3840
+                      height: 2160
+                      aspect_ratio: 1.778
+                      language: null
+                      source: tmdb
+                      vote_average: 5.6
+                      vote_count: 12
+                    screenshots: []
+                    logos: []
+                  summary: Images
+          description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/media/{media_type}/{source}/{media_id}/{season_number}/lists/:
     get:
       operationId: season_lists_get
@@ -8789,6 +8942,153 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+  /api/v1/media/{media_type}/{source}/{media_id}/images/:
+    get:
+      operationId: media_images_get
+      description: Retrieve the images of a media.
+      summary: Get media images
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        description: ID of the media item.
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - game
+          - manga
+          - movie
+          - tv
+        description: Type of media item.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - anilist
+          - bgg
+          - comicvine
+          - hardcover
+          - igdb
+          - mal
+          - mangaupdates
+          - manual
+          - openlibrary
+          - tmdb
+        description: Source of the media item data.
+        required: true
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - backdrops
+          - logos
+          - posters
+          - screenshots
+        description: 'Only return images of this type, others are empty (default:
+          all). Backdrops are only available for movies, tv series and games, screenshots
+          only for games and logos only for movies and tv series.'
+      tags:
+      - media
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaImagesResponse'
+              examples:
+                Images:
+                  value:
+                    posters:
+                    - image: https://image.tmdb.org/t/p/w500/p96dm7sCMn4VYAStA6siNz30G1r.jpg
+                      original: https://image.tmdb.org/t/p/original/p96dm7sCMn4VYAStA6siNz30G1r.jpg
+                      width: 2000
+                      height: 3000
+                      aspect_ratio: 0.667
+                      language: en
+                      source: tmdb
+                      vote_average: 5.8
+                      vote_count: 20
+                    backdrops:
+                    - image: https://image.tmdb.org/t/p/w500/ncEsesgOJDNrTUED89hYbA117wo.jpg
+                      original: https://image.tmdb.org/t/p/original/ncEsesgOJDNrTUED89hYbA117wo.jpg
+                      width: 3840
+                      height: 2160
+                      aspect_ratio: 1.778
+                      language: null
+                      source: tmdb
+                      vote_average: 5.6
+                      vote_count: 12
+                    screenshots: []
+                    logos: []
+                  summary: Images
+          description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/media/{media_type}/{source}/{media_id}/lists/:
     get:
       operationId: media_lists_get
@@ -9807,6 +10107,123 @@ paths:
                       IMDb: https://www.imdb.com/name/nm0000206/
                       Wikidata: https://www.wikidata.org/wiki/Q43416
                   summary: Person
+          description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/people/{source}/{person_id}/images/:
+    get:
+      operationId: person_images_get
+      description: Retrieve the profile images of a specific person.
+      summary: Get person images
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+        description: 'Maximum number of results to return (default: 20).'
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+        description: 'Number of results to skip before returning items (default: 0).'
+      - in: path
+        name: person_id
+        schema:
+          type: string
+        description: ID of the person.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - tmdb
+        description: Source of person data.
+        required: true
+      tags:
+      - people
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPersonImages'
+              examples:
+                PersonImages:
+                  value:
+                    pagination:
+                      total: 1
+                      limit: 20
+                      offset: 0
+                      next: null
+                      previous: null
+                    results:
+                    - image: https://image.tmdb.org/t/p/w500/4D0PpNI0kmP58hgrwGC3wCjxhnm.jpg
+                      original: https://image.tmdb.org/t/p/original/4D0PpNI0kmP58hgrwGC3wCjxhnm.jpg
+                      width: 1000
+                      height: 1500
+                      aspect_ratio: 0.667
+                      vote_average: 5.522
+                      vote_count: 4
+                  summary: Person images
           description: Successful response
         '400':
           content:
@@ -11641,6 +12058,75 @@ components:
       - score
       - start_date
       - tracked
+    MediaImage:
+      type: object
+      description: Serializer for a single media image.
+      properties:
+        image:
+          type: string
+          format: uri
+        original:
+          type: string
+          format: uri
+        width:
+          type: integer
+          nullable: true
+        height:
+          type: integer
+          nullable: true
+        aspect_ratio:
+          type: number
+          format: double
+          nullable: true
+        vote_average:
+          type: number
+          format: double
+          nullable: true
+        vote_count:
+          type: integer
+          nullable: true
+        language:
+          type: string
+          nullable: true
+        source:
+          type: string
+          description: 'Where the image comes from: the media source, or an extra
+            artwork source (fanart, anilist, mangadex).'
+      required:
+      - aspect_ratio
+      - height
+      - image
+      - language
+      - original
+      - source
+      - vote_average
+      - vote_count
+      - width
+    MediaImagesResponse:
+      type: object
+      description: Serializer for media images endpoint.
+      properties:
+        posters:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaImage'
+        backdrops:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaImage'
+        screenshots:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaImage'
+        logos:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaImage'
+      required:
+      - backdrops
+      - logos
+      - posters
+      - screenshots
     MediaStatusEnum:
       enum:
       - 0
@@ -11826,6 +12312,19 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Media'
+      required:
+      - pagination
+      - results
+    PaginatedPersonImages:
+      type: object
+      description: Paginated response serializer for person images.
+      properties:
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonImage'
       required:
       - pagination
       - results
@@ -12453,6 +12952,41 @@ components:
       - person_id
       - place_of_birth
       - source_url
+    PersonImage:
+      type: object
+      description: Serializer for a single person image.
+      properties:
+        image:
+          type: string
+          format: uri
+        original:
+          type: string
+          format: uri
+        width:
+          type: integer
+          nullable: true
+        height:
+          type: integer
+          nullable: true
+        aspect_ratio:
+          type: number
+          format: double
+          nullable: true
+        vote_average:
+          type: number
+          format: double
+          nullable: true
+        vote_count:
+          type: integer
+          nullable: true
+      required:
+      - aspect_ratio
+      - height
+      - image
+      - original
+      - vote_average
+      - vote_count
+      - width
     PreferenceLayoutEnum:
       enum:
       - grid

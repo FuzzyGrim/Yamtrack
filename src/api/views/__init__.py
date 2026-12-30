@@ -24,6 +24,12 @@ from .episodes import (
     MediaEpisodeListsView,
     MediaEpisodeSyncView,
 )
+from .images import (
+    MediaCoverView,
+    MediaImagesView,
+    MediaSeasonCoverView,
+    MediaSeasonImagesView,
+)
 from .lists import (
     ListDetailView,
     ListItemsView,
@@ -99,6 +105,7 @@ __all__ = [
     "MediaCompaniesView",
     "MediaConsumptionEntryDetailView",
     "MediaConsumptionHistoryView",
+    "MediaCoverView",
     "MediaCreatorsView",
     "MediaCrewView",
     "MediaDetailView",
@@ -109,6 +116,7 @@ __all__ = [
     "MediaEpisodeListDetailView",
     "MediaEpisodeListsView",
     "MediaEpisodeSyncView",
+    "MediaImagesView",
     "MediaListDetailView",
     "MediaListView",
     "MediaListsView",
@@ -116,8 +124,10 @@ __all__ = [
     "MediaSeasonChangesHistoryView",
     "MediaSeasonConsumptionEntryDetailView",
     "MediaSeasonConsumptionHistoryView",
+    "MediaSeasonCoverView",
     "MediaSeasonDetailView",
     "MediaSeasonEpisodesView",
+    "MediaSeasonImagesView",
     "MediaSeasonListDetailView",
     "MediaSeasonListsView",
     "MediaSeasonSyncView",
