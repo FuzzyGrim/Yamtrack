@@ -409,6 +409,84 @@ class BookExtrasTests(YamtrackApiTestCase):
         )
         self.assertEqual(mock_request.call_count, 3)
 
+    @patch("app.providers.hardcover.services.api_request")
+    def test_hardcover_creators_and_images(self, mock_request):
+        """Hardcover should merge contributor roles and return the cover."""
+        mock_request.return_value = {
+            "data": {
+                "books_by_pk": {
+                    "cached_image": {
+                        "url": "https://assets.hardcover.app/dune.jpg",
+                        "width": 400,
+                        "height": 600,
+                    },
+                    "cached_contributors": [
+                        {
+                            "author": {
+                                "id": 5,
+                                "name": "Frank Herbert",
+                                "slug": "frank-herbert",
+                                "image": {"url": "https://assets.hardcover.app/fh.jpg"},
+                            },
+                            "contribution": None,
+                        },
+                        {
+                            "author": {
+                                "id": 6,
+                                "name": "Scott Brick",
+                                "slug": "scott-brick",
+                            },
+                            "contribution": "Narrator",
+                        },
+                    ],
+                },
+            },
+        }
+
+        creators = self.call_api(
+            "get",
+            "api_media_creators",
+            args=(MediaTypes.BOOK.value, "hardcover", "77"),
+            headers=self.auth_headers,
+        )
+        images = self.call_api(
+            "get",
+            "api_media_images",
+            args=(MediaTypes.BOOK.value, "hardcover", "77"),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(creators.status_code, 200)
+        results = creators.json()["results"]
+        self.assertEqual(results[0]["roles"], ["Author"])
+        self.assertEqual(results[0]["image"], "https://assets.hardcover.app/fh.jpg")
+        self.assertEqual(
+            results[0]["source_url"],
+            "https://hardcover.app/authors/frank-herbert",
+        )
+        self.assertEqual(results[1]["roles"], ["Narrator"])
+        self.assertEqual(images.status_code, 200)
+        self.assertEqual(
+            images.json()["posters"][0]["original"],
+            "https://assets.hardcover.app/dune.jpg",
+        )
+        mock_request.assert_called_once()
+
+    @patch(
+        "app.providers.hardcover.services.api_request",
+        return_value={"data": {"books_by_pk": None}},
+    )
+    def test_hardcover_missing_book_returns_not_found(self, _mock):
+        """Missing Hardcover books should return 404."""
+        response = self.call_api(
+            "get",
+            "api_media_creators",
+            args=(MediaTypes.BOOK.value, "hardcover", "999999"),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 404)
+
 
 BGG_THING_RESPONSE = """
 <items>

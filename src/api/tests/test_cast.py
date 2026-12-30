@@ -1167,6 +1167,50 @@ class GameExtrasTests(YamtrackApiTestCase):
         cache.clear()
 
     @patch("app.providers.igdb.services.api_request")
+    def test_game_images_returns_cover_artworks_and_screenshots(
+        self,
+        mock_request,
+        _mock_token,
+    ):
+        """Game images should map cover, artworks and screenshots."""
+        mock_request.return_value = GAME_EXTRAS_RESPONSE
+
+        response = self.call_api(
+            "get",
+            "api_media_images",
+            args=(MediaTypes.GAME.value, "igdb", 1942),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(
+            payload["posters"],
+            [
+                {
+                    "image": "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co1wyy.jpg",
+                    "original": "https://images.igdb.com/igdb/image/upload/t_original/co1wyy.jpg",
+                    "width": 600,
+                    "height": 800,
+                    "aspect_ratio": 0.75,
+                    "language": None,
+                    "vote_average": None,
+                    "vote_count": None,
+                    "source": "igdb",
+                },
+            ],
+        )
+        self.assertEqual(
+            payload["backdrops"][0]["image"],
+            "https://images.igdb.com/igdb/image/upload/t_720p/ar5l8.jpg",
+        )
+        self.assertEqual(len(payload["screenshots"]), 2)
+        self.assertIsNone(payload["screenshots"][1]["aspect_ratio"])
+        self.assertEqual(payload["logos"], [])
+        self.assertTrue(mock_request.call_args.args[2].endswith("/games"))
+        self.assertIn("where id = 1942;", mock_request.call_args.kwargs["data"])
+
+    @patch("app.providers.igdb.services.api_request")
     def test_game_images_filters_screenshots(self, mock_request, _mock_token):
         """Game images should support the screenshots type filter."""
         mock_request.return_value = GAME_EXTRAS_RESPONSE
@@ -1426,6 +1470,38 @@ class ComicExtrasTests(YamtrackApiTestCase):
             ["Batman"],
         )
         mock_request.assert_called_once()
+
+    @patch("app.providers.comicvine.services.api_request")
+    def test_comic_images_returns_unique_covers(self, mock_request):
+        """Comic images should return the volume and issue covers once each."""
+        mock_request.side_effect = [
+            COMIC_VOLUME_IMAGE_RESPONSE,
+            COMIC_ISSUES_RESPONSE,
+        ]
+
+        response = self.call_api(
+            "get",
+            "api_media_images",
+            args=(MediaTypes.COMIC.value, "comicvine", "42721"),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(
+            [image["original"].rsplit("/", 1)[1] for image in payload["posters"]],
+            ["issue1.jpg", "issue2.jpg"],
+        )
+        self.assertEqual(
+            payload["posters"][0]["image"],
+            "https://comicvine.gamespot.com/a/uploads/scale_medium/issue1.jpg",
+        )
+        self.assertEqual(payload["backdrops"], [])
+        self.assertEqual(payload["screenshots"], [])
+        self.assertEqual(payload["logos"], [])
+        issues_call = mock_request.call_args_list[1]
+        self.assertTrue(issues_call.args[2].endswith("/issues/"))
+        self.assertEqual(issues_call.kwargs["params"]["filter"], "volume:42721")
 
     @patch(
         "app.providers.comicvine.services.api_request",

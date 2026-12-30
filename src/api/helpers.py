@@ -1190,6 +1190,14 @@ def get_cover_metadata(media_type, source, media_id, season_number=None):
     return metadata, images
 
 
+def can_change_cover(media_type, source):
+    """Return whether a media has images to pick a custom cover from."""
+    base_media_type = (
+        MediaTypes.TV.value if media_type == MediaTypes.SEASON.value else media_type
+    )
+    return source in IMAGE_SOURCES.get(base_media_type, [])
+
+
 def get_cover_item_filter(media_type, source, media_id, season_number=None):
     """Return the Item lookup of the media or season whose cover is customized."""
     return {

@@ -12,6 +12,7 @@ from drf_spectacular.utils import (
 )
 from rest_framework import serializers
 
+from app.helpers import apply_custom_image
 from app.models import (
     TV,
     Anime,
@@ -187,7 +188,8 @@ class ItemSerializer(serializers.ModelSerializer):
 
     class Meta:  # noqa: D106
         model = Item
-        exclude = ("id",)
+        # The custom cover is already the item image
+        exclude = ("id", "custom_image")
 
 
 class ChangesHistoryChangeSerializer(serializers.Serializer):
@@ -1062,6 +1064,22 @@ class CompleteMediaSerializer(serializers.Serializer):
 
         media_metadata["related"]["episodes"] = processed_episodes
 
+    def _apply_custom_cover(self, media_metadata):
+        """Replace the image with the custom cover chosen for the media, if any."""
+        # Episodes have no cover to customize
+        if (
+            media_metadata.get("media_id") is None
+            or media_metadata.get("media_type") == MediaTypes.EPISODE.value
+        ):
+            return media_metadata
+        return apply_custom_image(
+            media_metadata,
+            media_metadata["media_type"],
+            str(media_metadata["media_id"]),
+            media_metadata.get("source"),
+            season_number=media_metadata.get("season_number"),
+        )
+
     @staticmethod
     def _build_details(media_metadata):
         """Build the details dict, moving and normalizing provider-specific fields."""
@@ -1104,6 +1122,7 @@ class CompleteMediaSerializer(serializers.Serializer):
         elif media_type == MediaTypes.SEASON.value:
             self._process_episodes(media_metadata, instance.get("episodes"))
 
+        media_metadata = self._apply_custom_cover(media_metadata)
         temp_media = type("TempMedia", (), media_metadata)()
 
         details = self._build_details(media_metadata)
