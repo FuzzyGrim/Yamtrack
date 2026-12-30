@@ -30,6 +30,10 @@
     - [x] PATCH: Update the username or the profile visibility
 - [x] `/api/v1/me/export/csv/`
     - [x] GET: Export the tracked media as CSV
+- [x] `/api/v1/me/imports/history/`
+    - [x] GET: List the imports and their status
+- [x] `/api/v1/me/imports/history/{task_id}/`
+    - [x] GET: Get the status and result of an import
 - [x] `/api/v1/me/imports/source/goodreads/`
     - [x] POST: Import from the Goodreads CSV export
 - [x] `/api/v1/me/imports/source/hltb/`

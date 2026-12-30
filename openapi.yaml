@@ -1676,6 +1676,177 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+  /api/v1/me/imports/history/:
+    get:
+      operationId: me_imports_history_get
+      description: The imports of the authenticated user, newest first. Results are
+        kept for 7 days. Imports don't report their progress, so a running import
+        is just `started`.
+      summary: List the imports
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+        description: 'Maximum number of results to return (default: 20).'
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+        description: 'Number of results to skip before returning items (default: 0).'
+      tags:
+      - me
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedImportHistory'
+              examples:
+                ImportHistory:
+                  value:
+                    pagination:
+                      total: 1
+                      limit: 20
+                      offset: 0
+                      next: null
+                      previous: null
+                    results:
+                    - task_id: 6b8f5a52-5d3c-4a0e-9a53-1f1f5f0c7c11
+                      source: yamtrack
+                      status: success
+                      summary: Imported 12 movies and 3 TV shows.
+                      errors: null
+                      created_at: '2026-12-30T10:41:00Z'
+                      finished_at: '2026-12-30T10:41:09Z'
+                  summary: Import history
+          description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/me/imports/history/{task_id}/:
+    get:
+      operationId: me_imports_history_detail_get
+      description: The status and result of one import, from the `task_id` returned
+        when it was queued. Poll it until the status is `success` or `failure`. Imports
+        of other users return 404.
+      summary: Get an import
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+        description: Id of the import task.
+        required: true
+      tags:
+      - me
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportHistory'
+              examples:
+                Import:
+                  value:
+                    task_id: 6b8f5a52-5d3c-4a0e-9a53-1f1f5f0c7c11
+                    source: yamtrack
+                    status: success
+                    summary: Imported 12 movies and 3 TV shows.
+                    errors: null
+                    created_at: '2026-12-30T10:41:00Z'
+                    finished_at: '2026-12-30T10:41:09Z'
+                  summary: Import
+          description: Successful response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/me/imports/source/goodreads/:
     post:
       operationId: me_imports_source_goodreads_post
@@ -10452,6 +10623,63 @@ components:
             * `overwrite` - overwrite
       required:
       - file
+    ImportHistory:
+      type: object
+      description: Serializer for the status and result of an import.
+      properties:
+        task_id:
+          type: string
+          description: Id of the background import task.
+        source:
+          type: string
+          description: Where the media was imported from, e.g. `yamtrack` or `trakt`.
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ImportHistoryStatusEnum'
+          description: |-
+            `pending` is queued, `started` is running. A `success` import can still have `errors` for the items that couldn't be imported.
+
+            * `pending` - pending
+            * `started` - started
+            * `success` - success
+            * `failure` - failure
+        summary:
+          type: string
+          description: What was imported, or why the import failed.
+        errors:
+          type: string
+          nullable: true
+          description: The items that couldn't be imported, or the traceback of a
+            failure.
+        created_at:
+          type: string
+          format: date-time
+          description: When the import was queued.
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the import ended, null while it is pending or running.
+      required:
+      - created_at
+      - errors
+      - finished_at
+      - source
+      - status
+      - summary
+      - task_id
+    ImportHistoryStatusEnum:
+      enum:
+      - pending
+      - started
+      - success
+      - failure
+      type: string
+      description: |-
+        * `pending` - pending
+        * `started` - started
+        * `success` - success
+        * `failure` - failure
     ImportQueued:
       type: object
       description: Serializer for a queued import.
@@ -10895,6 +11123,19 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/History'
+      required:
+      - pagination
+      - results
+    PaginatedImportHistory:
+      type: object
+      description: Serializer for the paginated import history.
+      properties:
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportHistory'
       required:
       - pagination
       - results

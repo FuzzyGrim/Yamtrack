@@ -22,6 +22,8 @@ from .export import (
 )
 from .imports import (
     ImportGoodreadsView,
+    ImportHistoryDetailView,
+    ImportHistoryView,
     ImportHltbView,
     ImportImdbView,
     ImportNetflixView,
@@ -84,6 +86,8 @@ __all__ = [
     "ExportCsvView",
     "HealthView",
     "ImportGoodreadsView",
+    "ImportHistoryDetailView",
+    "ImportHistoryView",
     "ImportHltbView",
     "ImportImdbView",
     "ImportNetflixView",

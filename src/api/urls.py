@@ -170,6 +170,16 @@ urlpatterns = [
         name="api_me_export_csv",
     ),
     re_path(
+        r"^me/imports/history/?$",
+        views.ImportHistoryView.as_view(),
+        name="api_me_import_history",
+    ),
+    re_path(
+        r"^me/imports/history/(?P<task_id>[^/]+)/?$",
+        views.ImportHistoryDetailView.as_view(),
+        name="api_me_import_history_detail",
+    ),
+    re_path(
         r"^me/imports/source/goodreads/?$",
         views.ImportGoodreadsView.as_view(),
         name="api_me_import_source_goodreads",

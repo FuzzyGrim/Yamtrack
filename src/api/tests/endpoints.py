@@ -244,6 +244,8 @@ def get_endpoint_cases() -> list[EndpointCase]:
             payload={"old_password": "old", "new_password": "new"},
         ),
         EndpointCase("get", "api_me_export_csv"),
+        EndpointCase("get", "api_me_import_history"),
+        EndpointCase("get", "api_me_import_history_detail", args=("missing",)),
         EndpointCase("post", "api_me_import_source_goodreads"),
         EndpointCase("post", "api_me_import_source_hltb"),
         EndpointCase("post", "api_me_import_source_imdb"),

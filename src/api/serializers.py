@@ -715,6 +715,41 @@ class ImportQueuedSerializer(serializers.Serializer):
     task_id = serializers.CharField(help_text="Id of the background import task.")
 
 
+class ImportHistorySerializer(serializers.Serializer):
+    """Serializer for the status and result of an import."""
+
+    task_id = serializers.CharField(help_text="Id of the background import task.")
+    source = serializers.CharField(
+        help_text="Where the media was imported from, e.g. `yamtrack` or `trakt`.",
+    )
+    status = serializers.ChoiceField(
+        choices=["pending", "started", "success", "failure"],
+        help_text=(
+            "`pending` is queued, `started` is running. A `success` import can "
+            "still have `errors` for the items that couldn't be imported."
+        ),
+    )
+    summary = serializers.CharField(
+        help_text="What was imported, or why the import failed.",
+    )
+    errors = serializers.CharField(
+        allow_null=True,
+        help_text="The items that couldn't be imported, or the traceback of a failure.",
+    )
+    created_at = serializers.DateTimeField(help_text="When the import was queued.")
+    finished_at = serializers.DateTimeField(
+        allow_null=True,
+        help_text="When the import ended, null while it is pending or running.",
+    )
+
+
+class PaginatedImportHistorySerializer(serializers.Serializer):
+    """Serializer for the paginated import history."""
+
+    pagination = PaginationSerializer()
+    results = ImportHistorySerializer(many=True)
+
+
 class UntrackedMedia:
     """Media-like wrapper of an Item that the user doesn't track."""
 
