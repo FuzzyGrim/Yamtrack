@@ -341,7 +341,9 @@ def page_scores(url):
 
 def get_score(score):
     """Return a score from the scorecard in the format used by the templates."""
-    value = str(score.get("score") or "").strip()
+    # reported as "scorePercent": "83%", older pages used "score": "83"
+    value = str(score.get("scorePercent") or score.get("score") or "")
+    value = value.strip().removesuffix("%")
     if not value.isdigit():
         return None
 

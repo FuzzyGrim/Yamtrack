@@ -352,3 +352,9 @@ class RottenTomatoesScores(TestCase):
             rottentomatoes.scores(["Dune"], "movie", "2021")
 
         self.assertEqual(mock_search.call_count, 2)
+
+    def test_score_percent(self):
+        """Test the scorecard format reporting the score as a percentage."""
+        score = rottentomatoes.get_score({"scorePercent": "83%", "certified": True})
+
+        self.assertEqual(score, {"value": "83", "suffix": "%", "certified": True})
