@@ -71,7 +71,7 @@ def get_ratings(response):
     for rating in response.get("Ratings", []):
         key = RATING_SOURCES.get(rating.get("Source"))
         value = rating.get("Value")
-        if key and value:
+        if key and value and value != "N/A":
             ratings[key] = split_rating(value)
 
     # OMDb reports "N/A" when there is no vote count

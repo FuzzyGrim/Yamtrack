@@ -66,7 +66,7 @@ class RottenTomatoesScores(TestCase):
         self.assertTrue(response["exact"])
         self.assertEqual(
             response["tomatometer"],
-            {"value": "83", "suffix": "%", "count": "480 reviews", "certified": True},
+            {"value": "83", "suffix": "%", "certified": True, "reviews": 480},
         )
         self.assertEqual(
             response["popcornmeter"],
@@ -318,3 +318,37 @@ class RottenTomatoesScores(TestCase):
 
         self.assertIsNone(rottentomatoes.best_match(candidates, ["Alien"], "2021"))
         self.assertIsNone(rottentomatoes.best_match([], ["Dune"], "2021"))
+
+    @patch("app.providers.rottentomatoes.services.api_request")
+    def test_scorecard_null_score(self, mock_api_request):
+        """Test a scorecard reporting a missing score as null."""
+        mock_api_request.return_value = (
+            '<script data-json="mediaScorecard" type="application/json">'
+            '{"criticsScore": null, "audienceScore": null}</script>'
+        )
+
+        self.assertEqual(
+            rottentomatoes.page_scores("https://www.rottentomatoes.com/m/x"),
+            {"tomatometer": None, "popcornmeter": None},
+        )
+
+    @patch("app.providers.rottentomatoes.search")
+    def test_cache_key_keeps_non_latin_titles_apart(self, mock_search):
+        """Test that titles without Latin characters do not share a cache entry."""
+        mock_search.return_value = []
+
+        rottentomatoes.scores(["君の名は"], "movie", "2016")
+        rottentomatoes.scores(["天気の子"], "movie", "2016")
+
+        self.assertEqual(mock_search.call_count, 2)
+
+    @patch("app.providers.rottentomatoes.search")
+    def test_cache_follows_threshold(self, mock_search):
+        """Test that a changed match threshold is used right away."""
+        mock_search.return_value = []
+
+        rottentomatoes.scores(["Dune"], "movie", "2021")
+        with override_settings(RT_TITLE_MATCH_THRESHOLD=0.9):
+            rottentomatoes.scores(["Dune"], "movie", "2021")
+
+        self.assertEqual(mock_search.call_count, 2)

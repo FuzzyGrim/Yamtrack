@@ -460,9 +460,9 @@ OMDB_API = config(
     ),
 )
 
-# Tomatometer and Popcornmeter scraped from rottentomatoes.com, matched by title.
+# Opt-in: Tomatometer and Popcornmeter scraped from rottentomatoes.com by title.
 # Search results whose title similarity (0-1) is below the threshold are ignored.
-ROTTEN_TOMATOES = config("ROTTEN_TOMATOES", default=True, cast=bool)
+ROTTEN_TOMATOES = config("ROTTEN_TOMATOES", default=False, cast=bool)
 RT_TITLE_MATCH_THRESHOLD = config("RT_TITLE_MATCH_THRESHOLD", default=0.75, cast=float)
 
 TVDB_API = config(

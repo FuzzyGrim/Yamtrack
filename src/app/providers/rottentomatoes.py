@@ -1,4 +1,5 @@
 import difflib
+import hashlib
 import json
 import logging
 import re
@@ -109,7 +110,9 @@ def scores(titles, rt_type, year=None):
     if not settings.ROTTEN_TOMATOES:
         return {}
 
-    cache_key = f"rt_scores_{rt_type}_{normalize_title(titles[0])}_{year}"
+    # hashed from the raw titles, normalizing drops non-Latin characters
+    query = json.dumps([titles, year, settings.RT_TITLE_MATCH_THRESHOLD])
+    cache_key = f"rt_scores_{rt_type}_{hashlib.sha256(query.encode()).hexdigest()}"
     data = cache.get(cache_key)
 
     if data is None:
@@ -319,18 +322,24 @@ def page_scores(url):
         logger.warning("Rotten Tomatoes: invalid scorecard on %s", url)
         return None
 
-    critics = scorecard.get("criticsScore", {})
-    audience = scorecard.get("audienceScore", {})
+    critics = scorecard.get("criticsScore") or {}
+    audience = scorecard.get("audienceScore") or {}
     if scorecard.get("hideAudienceScore"):
         audience = {}
 
-    return {
-        "tomatometer": get_score(critics, f"{critics.get('reviewCount', 0)} reviews"),
-        "popcornmeter": get_score(audience, audience.get("bandedRatingCount")),
-    }
+    tomatometer = get_score(critics)
+    if tomatometer:
+        # worded in the template, the cache is shared between languages
+        tomatometer["reviews"] = critics.get("reviewCount") or 0
+
+    popcornmeter = get_score(audience)
+    if popcornmeter:
+        popcornmeter["count"] = audience.get("bandedRatingCount")
+
+    return {"tomatometer": tomatometer, "popcornmeter": popcornmeter}
 
 
-def get_score(score, count):
+def get_score(score):
     """Return a score from the scorecard in the format used by the templates."""
     value = str(score.get("score") or "").strip()
     if not value.isdigit():
@@ -339,7 +348,6 @@ def get_score(score, count):
     return {
         "value": value,
         "suffix": "%",
-        "count": count,
         "certified": bool(score.get("certified")),
     }
 

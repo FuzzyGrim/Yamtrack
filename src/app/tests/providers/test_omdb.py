@@ -119,3 +119,14 @@ class OMDbRatings(TestCase):
         self.assertEqual(omdb.split_rating("85%"), {"value": "85", "suffix": "%"})
         self.assertEqual(omdb.split_rating("7.6/10"), {"value": "7.6", "suffix": "/10"})
         self.assertEqual(omdb.split_rating("68/100"), {"value": "68", "suffix": "/100"})
+
+    @patch("app.providers.omdb.services.api_request")
+    def test_ratings_not_available(self, mock_api_request):
+        """Test that a rating reported as N/A is left out."""
+        cache.clear()
+        mock_api_request.return_value = {
+            "Response": "True",
+            "Ratings": [{"Source": "Metacritic", "Value": "N/A"}],
+        }
+
+        self.assertEqual(omdb.ratings("tt0000001"), {})

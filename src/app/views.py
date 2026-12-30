@@ -351,7 +351,7 @@ def media_details(request, source, media_type, media_id, title):  # noqa: ARG001
     else:
         watch_providers = None
 
-    if media_type in CRITIC_SCORE_TYPES:
+    if has_critic_scores(media_type):
         critic_scores_url = reverse(
             "critic_scores", args=[source, media_type, media_id]
         )
@@ -433,9 +433,26 @@ def season_details(request, source, media_id, title, season_number):  # noqa: AR
         "critic_scores_url": reverse(
             "critic_scores",
             args=[source, MediaTypes.SEASON.value, media_id, season_number],
-        ),
+        )
+        if has_critic_scores(MediaTypes.SEASON.value)
+        else None,
     }
     return render(request, "app/media_details.html", context)
+
+
+def has_critic_scores(media_type):
+    """Return whether an enabled source has critic scores for the media type."""
+    # OMDb is looked up by IMDb ID, which only TMDB movies and shows have
+    if settings.OMDB_API and media_type in (
+        MediaTypes.MOVIE.value,
+        MediaTypes.TV.value,
+    ):
+        return True
+
+    return settings.ROTTEN_TOMATOES and media_type in (
+        *CRITIC_SCORE_TYPES,
+        MediaTypes.SEASON.value,
+    )
 
 
 @require_GET
@@ -445,6 +462,10 @@ def critic_scores(request, source, media_type, media_id, season_number=None):
     Loaded by the page after it has rendered, because OMDb and rottentomatoes.com
     are contacted for items not yet cached.
     """
+    if media_type == MediaTypes.SEASON.value and season_number is None:
+        msg = "A season needs a season number"
+        raise Http404(msg)
+
     omdb_ratings = {}
     rt_scores = {}
 
@@ -461,7 +482,11 @@ def critic_scores(request, source, media_type, media_id, season_number=None):
             media_metadata = services.get_media_metadata(media_type, media_id, source)
             omdb_ratings = omdb.ratings(media_metadata.get("imdb_id"))
             rt_scores = rottentomatoes.media_scores(media_metadata)
-            if not rt_scores and omdb_ratings.get("rotten_tomatoes"):
+            if (
+                settings.ROTTEN_TOMATOES
+                and not rt_scores
+                and omdb_ratings.get("rotten_tomatoes")
+            ):
                 # OMDb only knows the Tomatometer, used when there is no match
                 rt_scores = {
                     "tomatometer": omdb_ratings["rotten_tomatoes"],

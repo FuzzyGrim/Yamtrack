@@ -196,12 +196,12 @@
                  hx-trigger="load"
                  hx-swap="outerHTML"
                  class="bg-[#2a2f35] p-3 rounded-lg w-30">
-              <h3 class="text-xs font-semibold text-gray-400 mb-1 text-center">CRITIC SCORES</h3>
+              <h3 class="text-xs font-semibold text-gray-400 mb-1 text-center">{% trans "CRITIC SCORES" %}</h3>
               <div class="flex items-center justify-center">
                 {% include "app/icons/circle-spinning-clockwise.svg" with classes="w-5 h-5 text-gray-500 animate-spin" %}
                 <span class="text-lg font-bold">&nbsp;</span>
               </div>
-              <p class="text-xs text-gray-500 mt-0.5 text-center">Loading</p>
+              <p class="text-xs text-gray-500 mt-0.5 text-center">{% trans "Loading" %}</p>
             </div>
           {% endif %}
 

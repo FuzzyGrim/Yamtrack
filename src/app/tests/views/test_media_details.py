@@ -2,7 +2,7 @@ from unittest.mock import patch
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from app import config
@@ -24,6 +24,7 @@ class MediaDetailsViewTests(TestCase):
         self.user = get_user_model().objects.create_user(**self.credentials)
         self.client.login(**self.credentials)
 
+    @override_settings(OMDB_API="test_omdb_key", ROTTEN_TOMATOES=True)
     @patch("app.providers.services.get_media_metadata")
     def test_media_details_loads_critic_scores(self, mock_get_metadata):
         """Test that the details page loads the critic scores after rendering."""
@@ -77,6 +78,7 @@ class MediaDetailsViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "CRITIC SCORES")
 
+    @override_settings(OMDB_API="test_omdb_key", ROTTEN_TOMATOES=True)
     @patch("app.providers.rottentomatoes.media_scores")
     @patch("app.providers.omdb.ratings")
     @patch("app.providers.services.get_media_metadata")
@@ -99,7 +101,7 @@ class MediaDetailsViewTests(TestCase):
             "url": "https://www.rottentomatoes.com/m/test_movie_the_sequel",
             "year": "2023",
             "exact": False,
-            "tomatometer": {"value": "85", "suffix": "%", "count": "250 reviews"},
+            "tomatometer": {"value": "85", "suffix": "%", "reviews": 250},
             "popcornmeter": {"value": "91", "suffix": "%", "count": "5,000+ Ratings"},
         }
 
@@ -129,6 +131,7 @@ class MediaDetailsViewTests(TestCase):
         self.assertContains(response, mock_rt_scores.return_value["url"])
         self.assertNotContains(response, "250 reviews")
 
+    @override_settings(OMDB_API="test_omdb_key", ROTTEN_TOMATOES=True)
     @patch("app.providers.rottentomatoes.media_scores")
     @patch("app.providers.omdb.ratings")
     @patch("app.providers.services.get_media_metadata")
@@ -200,7 +203,7 @@ class MediaDetailsViewTests(TestCase):
             "year": None,
             "season": 2,
             "exact": True,
-            "tomatometer": {"value": "97", "suffix": "%", "count": "99 reviews"},
+            "tomatometer": {"value": "97", "suffix": "%", "reviews": 99},
             "popcornmeter": {"value": "98", "suffix": "%", "count": "5,000+ Ratings"},
         }
 
@@ -221,7 +224,68 @@ class MediaDetailsViewTests(TestCase):
         self.assertContains(response, "POPCORNMETER")
         self.assertContains(response, ">98<")
         self.assertContains(response, "5,000+ Ratings")
+        self.assertContains(response, "99 reviews")
         self.assertContains(response, "Test TV Show Season 2 on Rotten Tomatoes")
+
+    def test_critic_scores_season_without_number(self):
+        """Test that a season needs a season number."""
+        response = self.client.get(
+            reverse(
+                "critic_scores",
+                args=[Sources.TMDB.value, MediaTypes.SEASON.value, "1668"],
+            ),
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    @override_settings(OMDB_API="test_omdb_key", ROTTEN_TOMATOES=False)
+    @patch("app.providers.omdb.ratings")
+    @patch("app.providers.services.get_media_metadata")
+    def test_critic_scores_rotten_tomatoes_disabled(
+        self, mock_get_metadata, mock_ratings
+    ):
+        """Test that disabling Rotten Tomatoes also hides OMDb's Tomatometer."""
+        mock_get_metadata.return_value = {
+            "title": "Test Movie",
+            "media_type": MediaTypes.MOVIE.value,
+            "imdb_id": "tt0000238",
+        }
+        mock_ratings.return_value = {"rotten_tomatoes": {"value": "83", "suffix": "%"}}
+
+        response = self.client.get(
+            reverse(
+                "critic_scores",
+                args=[Sources.TMDB.value, MediaTypes.MOVIE.value, "238"],
+            ),
+        )
+
+        self.assertNotContains(response, "TOMATOMETER")
+
+    @override_settings(OMDB_API="", ROTTEN_TOMATOES=False)
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_details_without_critic_score_sources(self, mock_get_metadata):
+        """Test that there is no placeholder when no source is enabled."""
+        mock_get_metadata.return_value = {
+            "media_id": "238",
+            "title": "Test Movie",
+            "media_type": MediaTypes.MOVIE.value,
+            "source": Sources.TMDB.value,
+            "image": "http://example.com/image.jpg",
+        }
+
+        response = self.client.get(
+            reverse(
+                "media_details",
+                kwargs={
+                    "source": Sources.TMDB.value,
+                    "media_type": MediaTypes.MOVIE.value,
+                    "media_id": "238",
+                    "title": "test-movie",
+                },
+            ),
+        )
+
+        self.assertNotContains(response, "CRITIC SCORES")
 
     @patch("app.providers.services.get_media_metadata")
     def test_media_details_view(self, mock_get_metadata):
@@ -280,6 +344,7 @@ class MediaDetailsViewTests(TestCase):
         self.assertContains(response, "https://myanimelist.net/anime/1")
         self.assertContains(response, "Related Manga")
 
+    @override_settings(OMDB_API="test_omdb_key", ROTTEN_TOMATOES=True)
     @patch("app.providers.services.get_media_metadata")
     @patch("app.providers.tmdb.process_episodes")
     def test_season_details_view(self, mock_process_episodes, mock_get_metadata):
