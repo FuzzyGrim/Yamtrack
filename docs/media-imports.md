@@ -91,7 +91,7 @@ Steam import requires a Steam API key and your Steam ID 64.
 ### Import Requirements
 
 - **Steam ID 64**: Instead of your Steam username, you must provide your Steam ID 64. You can find it on your Steam account details page under your username.
-- **Profile Visibility**: Your Steam profile must be public if the API key you are using is not linked to the Steam ID you are requesting.
+- **Profile Visibility**: If the API key you are using is not linked to the Steam ID you are requesting, both **My profile** and **Game details** must be set to **Public** in that account's [Steam privacy settings](https://steamcommunity.com/my/edit/settings). If the game list is hidden, the import ends with "No media was imported." You can check what Steam shows to others with this [Steam privacy check](https://steamvaults.org/tools/steam-privacy-check).
 
 ## Yamtrack CSV format
 
