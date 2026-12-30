@@ -10999,8 +10999,7 @@ components:
         errors:
           type: string
           nullable: true
-          description: The items that couldn't be imported, or the traceback of a
-            failure.
+          description: The items that couldn't be imported, null if all were imported.
         created_at:
           type: string
           format: date-time

@@ -751,7 +751,7 @@ class ImportHistorySerializer(serializers.Serializer):
     )
     errors = serializers.CharField(
         allow_null=True,
-        help_text="The items that couldn't be imported, or the traceback of a failure.",
+        help_text="The items that couldn't be imported, null if all were imported.",
     )
     created_at = serializers.DateTimeField(help_text="When the import was queued.")
     finished_at = serializers.DateTimeField(

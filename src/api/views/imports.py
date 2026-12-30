@@ -392,7 +392,8 @@ class ImportTraktPublicView(drf_views.APIView):
         try:
             trakt.check_client_id()
         except helpers.MediaImportError as error:
-            raise ApiError(str(error), HTTP.BAD_REQUEST) from error
+            msg = "Trakt client ID is not configured on this server."
+            raise ApiError(msg, HTTP.BAD_REQUEST) from error
         return queued_response(
             tasks.import_trakt,
             username=serializer.validated_data["username"],
@@ -415,7 +416,7 @@ def get_import_history(user):
                 "source": result["source"],
                 "status": status,
                 "summary": result["summary"],
-                "errors": result["errors"],
+                "errors": None if status == "failure" else result["errors"],
                 "created_at": task.date_created,
                 "finished_at": task.date_done
                 if status in ("success", "failure")

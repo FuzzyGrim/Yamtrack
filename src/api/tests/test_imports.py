@@ -193,7 +193,10 @@ class ImportAccountTests(YamtrackApiTestCase):
             )
 
         self.assertEqual(response.status_code, 400)
-        self.assertIn("TRAKT_API", response.json()["detail"])
+        self.assertEqual(
+            response.json()["detail"],
+            "Trakt client ID is not configured on this server.",
+        )
         delay.assert_not_called()
 
     def test_post_requires_authentication(self):
@@ -295,7 +298,34 @@ class ImportHistoryTests(YamtrackApiTestCase):
         self.assertEqual(by_id["partial"]["errors"], "Bad row")
         self.assertEqual(by_id["failed"]["status"], "failure")
         self.assertEqual(by_id["failed"]["summary"], "Invalid CSV file.")
-        self.assertEqual(by_id["failed"]["errors"], "Traceback: boom")
+        self.assertIsNone(by_id["failed"]["errors"])
+
+    def test_get_does_not_expose_the_traceback_of_a_failure(self):
+        """An unexpected failure should return a generic summary, not the traceback."""
+        self._task(
+            self.user1,
+            "crashed",
+            "FAILURE",
+            {"exc_type": "ValueError", "exc_message": ["secret internal detail"]},
+        )
+
+        response = self.call_api(
+            "get",
+            "api_me_import_history_detail",
+            args=("crashed",),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["status"], "failure")
+        self.assertEqual(
+            data["summary"],
+            "Unexpected error occurred while processing the task.",
+        )
+        self.assertIsNone(data["errors"])
+        self.assertNotIn("Traceback", response.content.decode())
+        self.assertNotIn("secret internal detail", response.content.decode())
 
     def test_get_paginates(self):
         """The limit and offset should page through the history."""
