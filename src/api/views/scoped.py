@@ -362,18 +362,13 @@ class ConsumptionHistoryView(ScopedView):
         if path.media_type == MediaTypes.TV.value:
             msg = "TV shows are watched through their seasons and episodes."
             raise ApiError(msg, HTTP.BAD_REQUEST)
-        self.get_tracked_medias(user, path)
+        # The tracked item is reused, as manual media have no provider metadata
+        tracked = self.get_tracked_medias(user, path).first()
 
         data["status"] = data.get("status") or MediaStatusChoices.COMPLETED
         data["progress"] = data.get("progress") or 0
         try:
-            return tracking.track_media(
-                user,
-                path.media_type,
-                path.media_id,
-                path.source,
-                data,
-            )
+            return tracking.add_consumption(user, tracked.item, data)
         except tracking.InvalidFormError as error:
             raise ValidationError(get_form_errors(error.form)) from None
 

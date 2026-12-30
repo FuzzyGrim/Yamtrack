@@ -73,6 +73,7 @@
     - [x] DELETE: Delete tracked season if media is tv serie
     - [x] GET: Get tracked season if media is tv serie
     - [x] PATCH: Edit last consumption of tracked season
+    - [x] POST: Track a season of a tracked tv serie
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/episodes/`
     - [x] GET: List episodes of tracked season if media is tv serie
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/changes_history/`
@@ -95,6 +96,7 @@
     - [x] DELETE: Delete tracked episode if media is tv serie
     - [x] GET: Get tracked episode if media is tv serie
     - [x] PATCH: Edit last consumption of tracked episode
+    - [x] POST: Track an episode (a new watch) of a tracked season
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/changes_history/`
     - [x] GET: Get changes history of tracked episode
 - [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/{episode_number}/history/`
@@ -127,3 +129,57 @@
     - [x] GET: Get the OpenAPI schema (only if the Swagger docs are enabled)
 - [x] `/api/v1/docs/`
     - [x] GET: Swagger documentation (only if the Swagger docs are enabled)
+- [x] `/api/v1/me/`
+    - [x] GET: Get the authenticated user, with the general preferences
+    - [x] PATCH: Update the username or the profile visibility
+- [x] `/api/v1/me/password/`
+    - [x] POST: Change the password (signs out the web sessions)
+- [x] `/api/v1/me/preferences/`
+    - [x] GET: Get the general preferences (enabled media types, week start, watch provider region, home)
+    - [x] PATCH: Update the general preferences
+- [x] `/api/v1/me/preferences/webui/`
+    - [x] GET: Get the preferences that only affect the web UI (layouts, sorting, date and time formats, ...)
+    - [x] PATCH: Update the web UI preferences
+- [x] `/api/v1/me/search-cache/`
+    - [x] DELETE: Clear the search cache
+- [x] `/api/v1/me/token/`
+    - [x] POST: Regenerate the API token
+- [x] `/api/v1/media/{media_type}/{source}/{media_id}/cast/`
+    - [x] GET: Get cast of a movie or tv serie (TMDB), or voice actors of an anime (MAL, via AniList) in the `language` chosen (default: japanese)
+- [x] `/api/v1/media/{media_type}/{source}/{media_id}/characters/`
+    - [x] GET: Get characters of an anime or manga (MAL, via AniList) or comic (ComicVine)
+- [x] `/api/v1/media/{media_type}/{source}/{media_id}/companies/`
+    - [x] GET: Get companies involved in a game (IGDB) or publishers of a board game (BGG), optionally filtered by `role`
+- [x] `/api/v1/media/{media_type}/{source}/{media_id}/cover/`
+    - [x] DELETE: Reset the cover to the provider image
+    - [x] GET: Get the current cover
+    - [x] PUT: Set one of the media images as the cover for every user of the server
+- [x] `/api/v1/media/{media_type}/{source}/{media_id}/creators/`
+    - [x] GET: Get creators of a manga (MAL via AniList, MangaUpdates), book (Open Library, Hardcover), comic (ComicVine) or board game (BGG)
+- [x] `/api/v1/media/{media_type}/{source}/{media_id}/crew/`
+    - [x] GET: Get crew of a movie or tv serie (TMDB), optionally filtered by `department`, or staff of an anime (MAL, via AniList)
+- [x] `/api/v1/media/{media_type}/{source}/{media_id}/images/`
+    - [x] GET: Get images of any media type except manual items: movie and tv serie (posters, backdrops, logos), game (cover, artworks, screenshots), comic (volume and issue covers), anime, manga, book and board game (covers), optionally filtered by `type`
+        - Extra artwork is added from Fanart.tv for movies and tv series (only when `FANART_API` is set), from AniList for anime and manga, and from MangaDex for manga. Each image has a `source`.
+- [x] `/api/v1/media/{media_type}/{source}/{media_id}/providers/`
+    - [x] GET: Get where to watch a movie or tv serie (no charge and paid providers)
+- [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/cover/`
+    - [x] DELETE: Reset the season cover to the provider image
+    - [x] GET: Get the current season cover
+    - [x] PUT: Set one of the season images as the cover for every user of the server
+- [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/images/`
+    - [x] GET: Get posters of a season if media is tv serie
+- [x] `/api/v1/media/{media_type}/{source}/{media_id}/{season_number}/providers/`
+    - [x] GET: Get where to watch a season if media is tv serie (no charge and paid providers)
+- [x] `/api/v1/people/search/`
+    - [x] GET: Search for people (`search` query parameter)
+- [x] `/api/v1/people/{source}/{person_id}/`
+    - [x] GET: Get person details
+- [x] `/api/v1/people/{source}/{person_id}/images/`
+    - [x] GET: Get profile images of a person
+- [x] `/api/v1/people/{source}/{person_id}/known_for/`
+    - [x] GET: Get movies and tv series a person is known for as cast or crew, optionally filtered by `media_type` (`movie` or `tv`) and `department`
+- [x] `/api/v1/users/{username}/`
+    - [x] GET: Get a public profile
+- [x] `/api/v1/users/{username}/media/{media_type}/`
+    - [x] GET: List the media of a public profile

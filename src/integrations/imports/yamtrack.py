@@ -187,6 +187,11 @@ class YamtrackImporter:
         ):
             return
 
+        defaults = {"title": row["title"], "image": row["image"]}
+        # Exports made before custom covers existed have no custom_image column
+        if row.get("custom_image"):
+            defaults["custom_image"] = row["custom_image"]
+
         # Items are shared between users, so never replace the metadata of existing
         # ones with the file's
         item, _created = app.models.Item.objects.get_or_create(
@@ -195,10 +200,7 @@ class YamtrackImporter:
             media_type=media_type,
             season_number=season_number,
             episode_number=episode_number,
-            defaults={
-                "title": row["title"],
-                "image": row["image"],
-            },
+            defaults=defaults,
         )
 
         model = apps.get_model(app_label="app", model_name=media_type)

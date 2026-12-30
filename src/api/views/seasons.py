@@ -5,15 +5,18 @@ from drf_spectacular.utils import (
     extend_schema,
 )
 from rest_framework import views as drf_views
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from api.examples import (
     METADATA_SYNCED_EXAMPLE,
     SEASON_DETAILS_EXAMPLE,
     SEASON_EPISODES_EXAMPLE,
+    TRACKED_SEASON_EXAMPLE,
 )
 from api.exceptions import ApiError
 from api.helpers import (
+    get_form_errors,
     get_item_lists,
     get_lists_by_number,
     paginate_data,
@@ -29,19 +32,27 @@ from api.schemas import (
     SEASON_PATH_PARAMS,
     BadGatewayResponse,
     BadRequestResponse,
+    ConflictResponse,
+    MediaIdParam,
+    MediaTypeParam,
     NotFoundResponse,
+    SeasonNumberParam,
+    SourceCompleteParam,
     TooManyRequestsResponse,
 )
 from api.serializers import (
     ApiMessageResponseSerializer,
     CompleteMediaSerializer,
     EpisodeSerializer,
+    MediaSerializer,
     PaginatedEpisodesSerializer,
     UpdateSeasonSerializer,
 )
-from app import details
-from app.models import BasicMedia, MediaTypes
+from app import details, tracking
+from app.forms import get_form_class
+from app.models import TV, BasicMedia, MediaTypes, Season
 from app.providers import services
+from users.models import MediaStatusChoices
 
 from .scoped import (
     SEASON,
@@ -239,6 +250,93 @@ class MediaSeasonDetailView(drf_views.APIView):
                 "lists": lists,
             },
         ).data
+
+    @extend_schema(
+        operation_id="media_season_detail_post",
+        summary="Track a season",
+        parameters=[
+            MediaTypeParam,
+            SourceCompleteParam,
+            MediaIdParam,
+            SeasonNumberParam,
+        ],
+        request=UpdateSeasonSerializer,
+        responses={
+            201: OpenApiResponse(
+                MediaSerializer,
+                description="Season tracked successfully",
+                examples=[TRACKED_SEASON_EXAMPLE],
+            ),
+            400: BadRequestResponse,
+            404: NotFoundResponse,
+            409: ConflictResponse,
+        },
+    )
+    def post(self, request, media_type, source, media_id, season_number):
+        """Track a season of a tv serie for the authenticated user."""
+        user = request.user
+
+        validate_media_path(
+            media_type,
+            source,
+            child_type=MediaTypes.SEASON.value,
+        )
+
+        # The season can be tracked only if the user is tracking its tv serie
+        parent_tv = TV.objects.filter(
+            item__media_id=media_id,
+            item__source=source,
+            item__media_type=MediaTypes.TV.value,
+            user=user,
+        ).first()
+        if parent_tv is None:
+            msg = "Parent tv serie is not tracked yet."
+            raise ApiError(msg, HTTP.BAD_REQUEST)
+
+        if Season.objects.filter(
+            user=user,
+            item__media_id=media_id,
+            item__source=source,
+            item__season_number=season_number,
+            item__episode_number=None,
+        ).exists():
+            msg = "Conflict. Season is already tracked."
+            raise ApiError(msg, HTTP.CONFLICT)
+
+        serializer = UpdateSeasonSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = dict(serializer.validated_data)
+        # default status when tracking a new season will be "planning"
+        data["status"] = data.get("status") or MediaStatusChoices.PLANNING
+
+        # Validate the fields before fetching the season from the provider
+        form = get_form_class(MediaTypes.SEASON.value)(
+            {
+                **data,
+                "media_type": MediaTypes.SEASON.value,
+                "source": source,
+                "media_id": media_id,
+            },
+        )
+        if not form.is_valid():
+            raise ValidationError(get_form_errors(form))
+
+        try:
+            media = tracking.track_media(
+                user,
+                MediaTypes.SEASON.value,
+                media_id,
+                source,
+                data,
+                season_number,
+            )
+        except tracking.InvalidFormError as error:
+            raise ValidationError(get_form_errors(error.form)) from None
+        except tracking.AlreadyTrackedError:
+            msg = "Conflict. Season is already tracked."
+            raise ApiError(msg, HTTP.CONFLICT) from None
+
+        return Response(MediaSerializer(media).data, status=HTTP.CREATED)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/changes_history/
