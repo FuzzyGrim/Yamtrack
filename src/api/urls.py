@@ -165,6 +165,11 @@ urlpatterns = [
     ),
     re_path(r"^me/?$", views.AccountView.as_view(), name="api_me"),
     re_path(
+        r"^me/export/csv/?$",
+        views.ExportCsvView.as_view(),
+        name="api_me_export_csv",
+    ),
+    re_path(
         r"^me/password/?$",
         views.PasswordView.as_view(),
         name="api_me_password",

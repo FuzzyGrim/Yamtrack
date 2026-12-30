@@ -243,6 +243,7 @@ def get_endpoint_cases() -> list[EndpointCase]:
             "api_me_password",
             payload={"old_password": "old", "new_password": "new"},
         ),
+        EndpointCase("get", "api_me_export_csv"),
         EndpointCase("get", "api_me_preferences"),
         EndpointCase("patch", "api_me_preferences", payload={"tv_enabled": True}),
         EndpointCase("get", "api_me_preferences_webui"),
