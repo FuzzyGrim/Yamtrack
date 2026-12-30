@@ -782,10 +782,14 @@ class EpisodeSerializer(MediaSerializer):
     def to_representation(self, instance):
         """Serialize an Episode or an episode of the provider metadata."""
         if isinstance(instance, Episode):
-            media = EpisodeMedia(instance.item, instance)
-        else:
-            media = self._provider_episode_media(instance)
-        return super().to_representation(media)
+            return super().to_representation(EpisodeMedia(instance.item, instance))
+
+        data = super().to_representation(self._provider_episode_media(instance))
+        # Tracked episodes are saved with the show title, use the episode name
+        # like untracked episodes and the episode detail endpoint
+        if data.get("item") is not None and instance.get("name"):
+            data["item"]["title"] = instance["name"]
+        return data
 
     def _provider_episode_media(self, metadata):
         """Return the media of an episode from the provider metadata."""
@@ -940,7 +944,13 @@ class CompleteMediaSerializer(serializers.Serializer):
     source_url = serializers.URLField(allow_null=True)
     media_type = MediaTypeCompleteChoiceField()
     title = serializers.CharField()
-    max_progress = serializers.IntegerField()
+    max_progress = serializers.IntegerField(
+        allow_null=True,
+        help_text=(
+            "Total episodes, chapters, pages, issues... null when the provider "
+            "doesn't know it. Movies are always 1."
+        ),
+    )
     image = serializers.URLField(allow_null=True)
     synopsis = serializers.CharField(allow_null=True)
     genres = serializers.ListField(
@@ -1079,6 +1089,10 @@ class CompleteMediaSerializer(serializers.Serializer):
 
         details = self._build_details(media_metadata)
         max_progress = media_metadata.get("max_progress")
+        # A movie is one watch; anything else unknown stays null, so clients
+        # can tell "unknown" from a real total of 1 (a one-shot, a special).
+        if max_progress is None and media_type == MediaTypes.MOVIE.value:
+            max_progress = 1
 
         return super().to_representation(
             {
@@ -1089,7 +1103,7 @@ class CompleteMediaSerializer(serializers.Serializer):
                 "media_type": media_type,
                 "title": media_metadata.pop("season_title", None)
                 or media_metadata.get("title"),
-                "max_progress": 1 if max_progress is None else max_progress,
+                "max_progress": max_progress,
                 "image": media_metadata.get("image"),
                 "synopsis": media_metadata.get("synopsis"),
                 "genres": media_metadata.get("genres"),
@@ -1097,6 +1111,8 @@ class CompleteMediaSerializer(serializers.Serializer):
                 "score_count": media_metadata.get("score_count"),
                 "details": details,
                 "related": media_metadata.get("related", {}),
+                "external_links": media_metadata.get("external_links") or {},
+                "time_to_beat": media_metadata.get("time_to_beat"),
                 "item_id": temp_media,
                 "parent_id": temp_media,
                 "tracked": bool(user_medias),

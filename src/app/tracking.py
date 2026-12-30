@@ -81,6 +81,14 @@ def track_media(user, media_type, media_id, source, data, season_number=None):
     return _save_media(item, data, user=user)
 
 
+def add_consumption(user, item, data):
+    """Track another consumption (e.g. a re-watch) of an item for the user.
+
+    `data` holds the fields of the media form, such as the status and dates.
+    """
+    return _save_media(item, data, user=user)
+
+
 def track_manual_media(user, data):
     """Create a manual item from `data` and track it for the user, and return it.
 

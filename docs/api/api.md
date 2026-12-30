@@ -39,6 +39,8 @@ curl -H "X-API-Key: <your_api_key>" http://localhost:8000/api/v1/your_endpoint/
 
 You can get your token using the web interface. Go to the `Integrations` section of the `Settings` page.
 
+You can also regenerate it with `POST /api/v1/me/token/`: the previous token stops working immediately, so use the returned one for the next requests.
+
 ### Authentication errors
 
 Requests with a missing or invalid token return a `401 Unauthorized` response, while `403 Forbidden` is returned when the authenticated user can't access a resource (e.g. another user's list). Private profiles return `404 Not Found` on the `/users/{username}/` endpoints, as if the user didn't exist, except to their owner.

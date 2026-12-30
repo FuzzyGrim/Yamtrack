@@ -3449,6 +3449,163 @@ paths:
                   summary: Provider error example
                   description: Provider error example
           description: The metadata provider failed
+    post:
+      operationId: media_season_detail_post
+      description: Track a season of a tv serie for the authenticated user.
+      summary: Track a season
+      parameters:
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        description: ID of the media item.
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - game
+          - manga
+          - movie
+          - tv
+        description: Type of media item.
+        required: true
+      - in: path
+        name: season_number
+        schema:
+          type: integer
+        description: Season number for the specified media item.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - anilist
+          - bgg
+          - comicvine
+          - hardcover
+          - igdb
+          - mal
+          - mangaupdates
+          - manual
+          - openlibrary
+          - tmdb
+        description: Source of the media item data.
+        required: true
+      tags:
+      - media
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSeasonRequest'
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+              examples:
+                TrackedSeason:
+                  value:
+                    id: 3600
+                    consumption_id: 323
+                    item:
+                      media_id: '12345'
+                      source: tmdb
+                      media_type: season
+                      title: Van der Valk
+                      image: https://image.tmdb.org/t/p/w500/7cSyT7qrAVHOdiaUqcZAdj4Jny1.jpg
+                      season_number: 1
+                      episode_number: null
+                    item_id: season/tmdb/12345/1
+                    parent_id: tv/tmdb/12345
+                    tracked: true
+                    created_at: '2026-05-11T17:20:38.252187Z'
+                    score: null
+                    status: 0
+                    progress: 0
+                    progressed_at: null
+                    start_date: null
+                    end_date: null
+                    notes: ''
+                    lists: []
+                  summary: Tracked season
+          description: Season tracked successfully
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                AlreadyTrackedExample:
+                  value:
+                    detail: Conflict. Breaking Bad is already tracked.
+                  summary: Already tracked example
+                  description: Already tracked example
+          description: Conflict
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
     patch:
       operationId: season_detail_patch
       description: Update a tracked season item.
@@ -3935,6 +4092,157 @@ paths:
                   summary: Provider error example
                   description: Provider error example
           description: The metadata provider failed
+    post:
+      operationId: media_episode_detail_post
+      description: Track an episode of a tv serie for the authenticated user.
+      summary: Track an episode
+      parameters:
+      - in: path
+        name: episode_number
+        schema:
+          type: integer
+        description: Episode number for the specified media item.
+        required: true
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        description: ID of the media item.
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - game
+          - manga
+          - movie
+          - tv
+        description: Type of media item.
+        required: true
+      - in: path
+        name: season_number
+        schema:
+          type: integer
+        description: Season number for the specified media item.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - anilist
+          - bgg
+          - comicvine
+          - hardcover
+          - igdb
+          - mal
+          - mangaupdates
+          - manual
+          - openlibrary
+          - tmdb
+        description: Source of the media item data.
+        required: true
+      tags:
+      - media
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEpisodeRequest'
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Episode'
+              examples:
+                TrackedEpisode:
+                  value:
+                    id: 3601
+                    consumption_id: 324
+                    item:
+                      media_id: '12345'
+                      source: tmdb
+                      media_type: episode
+                      title: Van der Valk
+                      image: https://image.tmdb.org/t/p/w500/7cSyT7qrAVHOdiaUqcZAdj4Jny1.jpg
+                      season_number: 1
+                      episode_number: 1
+                    item_id: episode/tmdb/12345/1/1
+                    parent_id: season/tmdb/12345/1
+                    tracked: true
+                    created_at: '2026-05-11T17:20:38.252187Z'
+                    score: null
+                    status: 3
+                    progress: 1
+                    progressed_at: '2026-05-11T00:00:00Z'
+                    start_date: '2026-05-11T17:20:38.252187Z'
+                    end_date: '2026-05-11T00:00:00Z'
+                    notes: null
+                    lists: []
+                  summary: Tracked episode
+          description: Episode tracked successfully
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
     patch:
       operationId: episode_detail_patch
       description: Update a tracked episode item.
@@ -9568,6 +9876,9 @@ components:
           type: string
         max_progress:
           type: integer
+          nullable: true
+          description: Total episodes, chapters, pages, issues... null when the provider
+            doesn't know it. Movies are always 1.
         image:
           type: string
           format: uri
@@ -11434,6 +11745,31 @@ components:
           nullable: true
           description: '`consumption_id` of the manual season the episode belongs
             to, required for manual episodes.'
+    UpdateEpisodeRequest:
+      type: object
+      description: Serializer for updating episode media items.
+      properties:
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+    UpdateSeasonRequest:
+      type: object
+      description: Serializer for updating season media items.
+      properties:
+        score:
+          type: number
+          format: double
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MediaStatusEnum'
+          nullable: true
+        notes:
+          type: string
+          nullable: true
     User:
       type: object
       description: Serializer for user information.

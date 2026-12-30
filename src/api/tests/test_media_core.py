@@ -2581,3 +2581,331 @@ class MediaCoreTests(YamtrackApiTestCase):
         )
 
         self.assertEqual(response.status_code, 400)
+
+    def test_updated_desc_keeps_unwatched_media_last(self):
+        """Media never progressed should come last when sorting by updated."""
+        unwatched = self.create_unwatched_tv()
+        # Watch the episodes of one tracked show, the others have none watched
+        Episode.objects.filter(related_season__user=self.user1).update(
+            end_date=timezone.now(),
+        )
+
+        for url_name, args in (
+            ("api_media_list", ()),
+            ("api_media_type_list", (MediaTypes.TV.value,)),
+        ):
+            for sort in ("updated_desc", "updated_asc"):
+                response = self.call_api(
+                    "get",
+                    url_name,
+                    args=args,
+                    params={"sort": sort, "limit": 200},
+                    headers=self.auth_headers,
+                )
+
+                self.assertEqual(response.status_code, 200, (url_name, sort))
+                results = response.json()["results"]
+                dates = [media["progressed_at"] for media in results]
+                # Media with a date come first, in the requested order
+                dated = [date for date in dates if date is not None]
+                self.assertTrue(dated, (url_name, sort))
+                self.assertEqual(dates[: len(dated)], dated, (url_name, sort))
+                self.assertEqual(
+                    dated,
+                    sorted(dated, reverse=sort.endswith("desc")),
+                    (url_name, sort),
+                )
+                media_ids = [media["item"]["media_id"] for media in results]
+                self.assertGreaterEqual(
+                    media_ids.index(unwatched.media_id),
+                    len(dated),
+                    (url_name, sort),
+                )
+
+    def test_media_type_list_post_provider_season_episode_require_numbers(self):
+        """Provider seasons and episodes should require their numbers."""
+        cases = (
+            (MediaTypes.SEASON.value, {}),
+            (MediaTypes.EPISODE.value, {"season_number": 1}),
+            (MediaTypes.EPISODE.value, {"episode_number": 1}),
+        )
+        for media_type, numbers in cases:
+            with self.subTest(media_type=media_type, numbers=numbers):
+                response = self.call_api(
+                    "post",
+                    "api_media_type_list",
+                    args=(media_type,),
+                    payload={
+                        "source": Sources.TMDB.value,
+                        "media_id": "1001",
+                        **numbers,
+                    },
+                    headers=self.auth_headers,
+                )
+
+                self.assertEqual(response.status_code, 400)
+
+    def test_media_type_list_post_provider_season(self):
+        """Tracking a provider season should create it with its show."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        payload = {
+            "source": tv_item.source,
+            "media_id": tv_item.media_id,
+            "season_number": 1,
+        }
+
+        with patch(
+            "app.providers.services.get_media_metadata",
+            side_effect=self._provider_season_metadata(tv_item, 1),
+        ):
+            response = self.call_api(
+                "post",
+                "api_media_type_list",
+                args=(MediaTypes.SEASON.value,),
+                payload=payload,
+                headers=self.auth_headers2,
+            )
+            self.assertEqual(response.status_code, 201, response.content)
+
+            season = Season.objects.get(
+                user=self.user2,
+                item__media_id=tv_item.media_id,
+                item__season_number=1,
+            )
+            self.assertEqual(season.status, Status.PLANNING.value)
+            self.assertEqual(season.related_tv.user, self.user2)
+
+            response = self.call_api(
+                "post",
+                "api_media_type_list",
+                args=(MediaTypes.SEASON.value,),
+                payload=payload,
+                headers=self.auth_headers2,
+            )
+            self.assertEqual(response.status_code, 409)
+
+        self.assertEqual(Season.objects.filter(user=self.user2).count(), 1)
+
+    def test_media_type_list_post_provider_episode_rolls_back_season(self):
+        """A failed episode watch should not leave a new season behind."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+
+        with (
+            patch(
+                "app.providers.services.get_media_metadata",
+                side_effect=self._provider_season_metadata(tv_item, 1),
+            ),
+            patch.object(Season, "watch", side_effect=RuntimeError("boom")),
+        ):
+            response = self.call_api(
+                "post",
+                "api_media_type_list",
+                args=(MediaTypes.EPISODE.value,),
+                payload={
+                    "source": tv_item.source,
+                    "media_id": tv_item.media_id,
+                    "season_number": 1,
+                    "episode_number": 1,
+                },
+                headers=self.auth_headers2,
+            )
+
+        self.assertEqual(response.status_code, 500)
+        self.assertFalse(Season.objects.filter(user=self.user2).exists())
+
+    def test_media_type_list_post_saves_requested_status(self):
+        """Media-type create endpoint should save the status sent in the body."""
+        for status_value, expected in (
+            (0, Status.PLANNING.value),
+            (1, Status.IN_PROGRESS.value),
+            (2, Status.PAUSED.value),
+            (3, Status.COMPLETED.value),
+            (4, Status.DROPPED.value),
+        ):
+            response = self.call_api(
+                "post",
+                "api_media_type_list",
+                args=(MediaTypes.MOVIE.value,),
+                payload={
+                    "source": "manual",
+                    "title": f"Manual Movie {status_value}",
+                    "status": status_value,
+                },
+                headers=self.auth_headers,
+            )
+
+            self.assertEqual(response.status_code, 201, response.content)
+            payload = response.json()
+            self.assertEqual(payload["status"], status_value)
+            movie = Movie.objects.get(
+                item__media_id=payload["item"]["media_id"],
+                user=self.user1,
+            )
+            self.assertEqual(movie.status, expected)
+
+    def test_media_type_list_post_defaults_to_planning(self):
+        """Media-type create endpoint should default to planning without status."""
+        for extra in ({}, {"status": None}):
+            response = self.call_api(
+                "post",
+                "api_media_type_list",
+                args=(MediaTypes.MOVIE.value,),
+                payload={
+                    "source": "manual",
+                    "title": f"Manual Movie {bool(extra)}",
+                    **extra,
+                },
+                headers=self.auth_headers,
+            )
+
+            self.assertEqual(response.status_code, 201, response.content)
+            movie = Movie.objects.get(
+                item__media_id=response.json()["item"]["media_id"],
+                user=self.user1,
+            )
+            self.assertEqual(movie.status, Status.PLANNING.value)
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_detail_get_unknown_max_progress_is_null(self, mock_metadata):
+        """An unknown total should be null, not 1."""
+        book_item = self.items_by_type[MediaTypes.BOOK.value][0]
+        mock_metadata.return_value = {
+            "media_id": book_item.media_id,
+            "source": book_item.source,
+            "media_type": MediaTypes.BOOK.value,
+            "title": book_item.title,
+            "max_progress": None,
+            "details": {},
+            "related": {},
+        }
+
+        response = self.call_api(
+            "get",
+            "api_media_detail",
+            args=(MediaTypes.BOOK.value, book_item.source, book_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.json()["max_progress"])
+
+    @patch("app.providers.services.get_media_metadata")
+    def test_media_detail_get_movie_max_progress_is_one(self, mock_metadata):
+        """A movie's total is always 1."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+        mock_metadata.return_value = {
+            "media_id": movie_item.media_id,
+            "source": movie_item.source,
+            "media_type": MediaTypes.MOVIE.value,
+            "title": movie_item.title,
+            "details": {},
+            "related": {},
+        }
+
+        response = self.call_api(
+            "get",
+            "api_media_detail",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["max_progress"], 1)
+
+    def test_media_detail_post_adds_new_history_entry(self):
+        """Media detail POST should add a distinct entry each time (re-watch)."""
+        created = self._post_manual(
+            MediaTypes.MOVIE.value,
+            {"title": "Rewatch Movie", "status": 3},
+        ).json()
+        media_id = created["item"]["media_id"]
+
+        for _ in range(2):
+            response = self.call_api(
+                "post",
+                "api_media_consumption_history",
+                args=(MediaTypes.MOVIE.value, "manual", media_id),
+                payload={"notes": "again"},
+                headers=self.auth_headers,
+            )
+            self.assertEqual(response.status_code, 201, response.content)
+            self.assertEqual(response.json()["notes"], "again")
+
+        entries = Movie.objects.filter(item__media_id=media_id, user=self.user1)
+        self.assertEqual(entries.count(), 3)
+        self.assertEqual(entries.filter(notes="again").count(), 2)
+        self.assertEqual(
+            entries.filter(notes="again", status=Status.COMPLETED.value).count(),
+            2,
+        )
+
+    def test_media_detail_post_untracked_media_returns_404(self):
+        """Media detail POST should fail, and track nothing, if not tracked."""
+        movie_item = self.items_by_type[MediaTypes.MOVIE.value][0]
+
+        response = self.call_api(
+            "post",
+            "api_media_consumption_history",
+            args=(MediaTypes.MOVIE.value, movie_item.source, movie_item.media_id),
+            headers=self.auth_headers2,
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(Movie.objects.filter(user=self.user2).exists())
+
+    def test_media_detail_post_rejects_tv_and_unknown_manual(self):
+        """Media detail POST should reject tv and unknown manual media."""
+        tv_item = self.items_by_type[MediaTypes.TV.value][0]
+        response = self.call_api(
+            "post",
+            "api_media_consumption_history",
+            args=(MediaTypes.TV.value, tv_item.source, tv_item.media_id),
+            headers=self.auth_headers,
+        )
+        self.assertEqual(response.status_code, 400)
+
+        response = self.call_api(
+            "post",
+            "api_media_consumption_history",
+            args=(MediaTypes.MOVIE.value, "manual", str(UUID(int=1))),
+            headers=self.auth_headers,
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def create_unwatched_tv(self):
+        """Track a new tv show without any watched episode."""
+        item = Item.objects.create(
+            media_id="9999",
+            source=Sources.TMDB.value,
+            media_type=MediaTypes.TV.value,
+            title="Unwatched Show",
+            image="https://example.com/unwatched.jpg",
+        )
+        TV.objects.create(item=item, user=self.user1, status=Status.PLANNING.value)
+        return item
+
+    def _provider_season_metadata(self, tv_item, season_number, episode_count=2):
+        """Return a metadata side effect for a provider season."""
+        season_metadata = self.build_episode_metadata(
+            tv_item=tv_item,
+            season_number=season_number,
+            episode_number=1,
+            title=tv_item.title,
+            image=tv_item.image,
+        )
+        first = season_metadata["episodes"][0]
+        season_metadata["episodes"] = [
+            {**first, "episode_number": number}
+            for number in range(1, episode_count + 1)
+        ]
+        season_metadata["details"] = {"seasons": 1}
+
+        def _side_effect(media_type, *_args, **_kwargs):
+            if media_type == "tv_with_seasons":
+                return {
+                    f"season/{season_number}": season_metadata,
+                    "related": {"seasons": [{"season_number": season_number}]},
+                }
+            return season_metadata
+
+        return _side_effect

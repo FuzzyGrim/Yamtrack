@@ -1,19 +1,23 @@
 from http import HTTPStatus as HTTP  # noqa: N814
 
+from django.utils.timezone import localdate
 from drf_spectacular.utils import (
     OpenApiResponse,
     extend_schema,
 )
 from rest_framework import views as drf_views
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from api.examples import (
     EPISODE_DETAILS_EXAMPLE,
     METADATA_SYNCED_EXAMPLE,
+    TRACKED_EPISODE_EXAMPLE,
 )
 from api.exceptions import ApiError
 from api.helpers import (
     fetch_episode_metadata,
+    get_form_errors,
     get_item_lists,
     require_update_fields,
     save_update,
@@ -24,15 +28,23 @@ from api.schemas import (
     EPISODE_PATH_PARAMS,
     BadGatewayResponse,
     BadRequestResponse,
+    EpisodeNumberParam,
+    MediaIdParam,
+    MediaTypeParam,
     NotFoundResponse,
+    SeasonNumberParam,
+    SourceCompleteParam,
     TooManyRequestsResponse,
 )
 from api.serializers import (
     ApiMessageResponseSerializer,
     CompleteEpisodeSerializer,
+    EpisodeSerializer,
     UpdateEpisodeSerializer,
 )
-from app.models import BasicMedia, MediaTypes
+from app.forms import get_form_class
+from app.models import BasicMedia, Episode, Item, MediaTypes, Season
+from app.providers import services
 
 from .scoped import (
     EPISODE,
@@ -243,6 +255,90 @@ class MediaEpisodeDetailView(drf_views.APIView):
                 "lists": lists,
             },
         ).data
+
+    @extend_schema(
+        operation_id="media_episode_detail_post",
+        summary="Track an episode",
+        parameters=[
+            MediaTypeParam,
+            SourceCompleteParam,
+            MediaIdParam,
+            SeasonNumberParam,
+            EpisodeNumberParam,
+        ],
+        request=UpdateEpisodeSerializer,
+        responses={
+            201: OpenApiResponse(
+                EpisodeSerializer,
+                description="Episode tracked successfully",
+                examples=[TRACKED_EPISODE_EXAMPLE],
+            ),
+            400: BadRequestResponse,
+            404: NotFoundResponse,
+        },
+    )
+    def post(
+        self, request, media_type, source, media_id, season_number, episode_number
+    ):
+        """Track an episode of a tv serie for the authenticated user."""
+        user = request.user
+
+        validate_media_path(
+            media_type,
+            source,
+            child_type=MediaTypes.EPISODE.value,
+        )
+
+        # The episode can be tracked only if the user is tracking its season
+        season_model = Season
+        parent_season = season_model.objects.filter(
+            item__media_id=media_id,
+            item__source=source,
+            item__media_type=MediaTypes.SEASON.value,
+            item__season_number=season_number,
+            user=user,
+        ).first()
+        if parent_season is None:
+            msg = "Parent season is not tracked yet."
+            raise ApiError(msg, HTTP.BAD_REQUEST)
+
+        serializer = UpdateEpisodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = dict(serializer.validated_data)
+        # default watch date when tracking a new episode will be today
+        data.setdefault("end_date", localdate())
+
+        metadata = services.get_media_metadata(
+            "episode",
+            media_id,
+            source,
+            [season_number],
+            episode_number,
+        )
+
+        item, _ = Item.objects.get_or_create(
+            media_id=media_id,
+            source=source,
+            media_type=MediaTypes.EPISODE.value,
+            season_number=season_number,
+            episode_number=episode_number,
+            defaults={
+                "title": metadata.get("title"),
+                "image": metadata.get("image"),
+            },
+        )
+
+        episode_model = Episode
+        instance = episode_model(item=item, related_season=parent_season)
+        media_form = get_form_class(MediaTypes.EPISODE.value)(data, instance=instance)
+        if not media_form.is_valid():
+            raise ValidationError(get_form_errors(media_form))
+
+        # Episodes can be watched more than once, so there is no conflict to handle
+        media_form.save()
+
+        serialized_data = EpisodeSerializer(media_form.instance).data
+        return Response(serialized_data, status=HTTP.CREATED)
 
 
 # /api/v1/media/[media_type]/[source]/[media_id]/[season_number]/[episode_number]/changes_history/  # noqa: E501, W505

@@ -543,6 +543,64 @@ EPISODE_CHANGES_HISTORY_EXAMPLE = _example(
     ),
 )
 
+TRACKED_SEASON_EXAMPLE = _example(
+    "Tracked season",
+    {
+        "id": 3600,
+        "consumption_id": 323,
+        "item": {
+            "media_id": "12345",
+            "source": "tmdb",
+            "media_type": "season",
+            "title": "Van der Valk",
+            "image": "https://image.tmdb.org/t/p/w500/7cSyT7qrAVHOdiaUqcZAdj4Jny1.jpg",
+            "season_number": 1,
+            "episode_number": None,
+        },
+        "item_id": "season/tmdb/12345/1",
+        "parent_id": "tv/tmdb/12345",
+        "tracked": True,
+        "created_at": "2026-05-11T17:20:38.252187Z",
+        "score": None,
+        "status": 0,
+        "progress": 0,
+        "progressed_at": None,
+        "start_date": None,
+        "end_date": None,
+        "notes": "",
+        "lists": [],
+    },
+)
+
+TRACKED_EPISODE_EXAMPLE = _example(
+    "Tracked episode",
+    {
+        "id": 3601,
+        "consumption_id": 324,
+        "item": {
+            "media_id": "12345",
+            "source": "tmdb",
+            "media_type": "episode",
+            "title": "Van der Valk",
+            "image": "https://image.tmdb.org/t/p/w500/7cSyT7qrAVHOdiaUqcZAdj4Jny1.jpg",
+            "season_number": 1,
+            "episode_number": 1,
+        },
+        "item_id": "episode/tmdb/12345/1/1",
+        "parent_id": "season/tmdb/12345/1",
+        "tracked": True,
+        "created_at": "2026-05-11T17:20:38.252187Z",
+        "score": None,
+        "status": 3,
+        "progress": 1,
+        "progressed_at": "2026-05-11T00:00:00Z",
+        "start_date": "2026-05-11T17:20:38.252187Z",
+        "end_date": "2026-05-11T00:00:00Z",
+        "notes": None,
+        "lists": [],
+    },
+)
+
 PUBLIC_PROFILE_EXAMPLE = _example(
     "Public profile",
     {"username": "alice", "enabled_media_types": ["tv", "movie", "anime"]},
