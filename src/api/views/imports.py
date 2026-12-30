@@ -3,7 +3,7 @@ from http import HTTPStatus as HTTP  # noqa: N814
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import views as drf_views
-from rest_framework.parsers import MultiPartParser
+from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from api.examples import (
@@ -18,11 +18,20 @@ from api.serializers import (
     ImportFileSerializer,
     ImportHistorySerializer,
     ImportQueuedSerializer,
+    ImportUserIdSerializer,
+    ImportUsernameSerializer,
     PaginatedImportHistorySerializer,
 )
 from integrations import tasks
+from integrations.imports import helpers, trakt
 
-QUEUED_DESCRIPTION = "The import runs in the background, and its result is shown there."
+QUEUED_DESCRIPTION = "The import runs in the background."
+
+
+def queued_response(task, **kwargs):
+    """Queue the import task and return the id of the task."""
+    result = task.delay(**kwargs)
+    return Response({"task_id": result.id}, status=HTTP.ACCEPTED)
 
 
 def queue_file_import(request, task):
@@ -30,12 +39,12 @@ def queue_file_import(request, task):
     serializer = ImportFileSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
-    result = task.delay(
+    return queued_response(
+        task,
         file=serializer.validated_data["file"],
         user_id=request.user.id,
         mode=serializer.validated_data["mode"],
     )
-    return Response({"task_id": result.id}, status=HTTP.ACCEPTED)
 
 
 # /api/v1/me/imports/source/goodreads/
@@ -208,6 +217,188 @@ class ImportYamtrackView(drf_views.APIView):
     def post(self, request):
         """Queue the import of a Yamtrack CSV file."""
         return queue_file_import(request, tasks.import_yamtrack)
+
+
+# /api/v1/me/imports/source/anilist/public/
+class ImportAnilistPublicView(drf_views.APIView):
+    """Import of a public AniList profile."""
+
+    parser_classes = [JSONParser]
+    serializer_class = ImportUsernameSerializer
+
+    @extend_schema(
+        operation_id="me_imports_source_anilist_public_post",
+        summary="Import from AniList",
+        description=(
+            "Import anime and manga from the public profile of an AniList username. "
+            + QUEUED_DESCRIPTION
+        ),
+        request=ImportUsernameSerializer,
+        responses={
+            202: OpenApiResponse(
+                ImportQueuedSerializer,
+                description="Import queued",
+                examples=[IMPORT_QUEUED_EXAMPLE],
+            ),
+            400: BadRequestResponse,
+        },
+    )
+    def post(self, request):
+        """Queue the import of a public AniList profile."""
+        serializer = ImportUsernameSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return queued_response(
+            tasks.import_anilist,
+            username=serializer.validated_data["username"],
+            user_id=request.user.id,
+            mode=serializer.validated_data["mode"],
+        )
+
+
+# /api/v1/me/imports/source/kitsu/
+class ImportKitsuView(drf_views.APIView):
+    """Import of a Kitsu profile."""
+
+    parser_classes = [JSONParser]
+    serializer_class = ImportUserIdSerializer
+
+    @extend_schema(
+        operation_id="me_imports_source_kitsu_post",
+        summary="Import from Kitsu",
+        description=(
+            "Import anime and manga from the profile of a Kitsu user id. "
+            + QUEUED_DESCRIPTION
+        ),
+        request=ImportUserIdSerializer,
+        responses={
+            202: OpenApiResponse(
+                ImportQueuedSerializer,
+                description="Import queued",
+                examples=[IMPORT_QUEUED_EXAMPLE],
+            ),
+            400: BadRequestResponse,
+        },
+    )
+    def post(self, request):
+        """Queue the import of a Kitsu profile."""
+        serializer = ImportUserIdSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return queued_response(
+            tasks.import_kitsu,
+            username=serializer.validated_data["user_id"],
+            user_id=request.user.id,
+            mode=serializer.validated_data["mode"],
+        )
+
+
+# /api/v1/me/imports/source/mal/
+class ImportMalView(drf_views.APIView):
+    """Import of a MyAnimeList profile."""
+
+    parser_classes = [JSONParser]
+    serializer_class = ImportUsernameSerializer
+
+    @extend_schema(
+        operation_id="me_imports_source_mal_post",
+        summary="Import from MyAnimeList",
+        description=(
+            "Import anime and manga from the public list of a MyAnimeList username. "
+            + QUEUED_DESCRIPTION
+        ),
+        request=ImportUsernameSerializer,
+        responses={
+            202: OpenApiResponse(
+                ImportQueuedSerializer,
+                description="Import queued",
+                examples=[IMPORT_QUEUED_EXAMPLE],
+            ),
+            400: BadRequestResponse,
+        },
+    )
+    def post(self, request):
+        """Queue the import of a MyAnimeList profile."""
+        serializer = ImportUsernameSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return queued_response(
+            tasks.import_mal,
+            username=serializer.validated_data["username"],
+            user_id=request.user.id,
+            mode=serializer.validated_data["mode"],
+        )
+
+
+# /api/v1/me/imports/source/steam/
+class ImportSteamView(drf_views.APIView):
+    """Import of a Steam library."""
+
+    parser_classes = [JSONParser]
+    serializer_class = ImportUserIdSerializer
+
+    @extend_schema(
+        operation_id="me_imports_source_steam_post",
+        summary="Import from Steam",
+        description=(
+            "Import games from the library of a Steam id. " + QUEUED_DESCRIPTION
+        ),
+        request=ImportUserIdSerializer,
+        responses={
+            202: OpenApiResponse(
+                ImportQueuedSerializer,
+                description="Import queued",
+                examples=[IMPORT_QUEUED_EXAMPLE],
+            ),
+            400: BadRequestResponse,
+        },
+    )
+    def post(self, request):
+        """Queue the import of a Steam library."""
+        serializer = ImportUserIdSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return queued_response(
+            tasks.import_steam,
+            username=serializer.validated_data["user_id"],
+            user_id=request.user.id,
+            mode=serializer.validated_data["mode"],
+        )
+
+
+# /api/v1/me/imports/source/trakt/public/
+class ImportTraktPublicView(drf_views.APIView):
+    """Import of a public Trakt profile."""
+
+    parser_classes = [JSONParser]
+    serializer_class = ImportUsernameSerializer
+
+    @extend_schema(
+        operation_id="me_imports_source_trakt_public_post",
+        summary="Import from Trakt",
+        description=(
+            "Import from the public profile of a Trakt username. " + QUEUED_DESCRIPTION
+        ),
+        request=ImportUsernameSerializer,
+        responses={
+            202: OpenApiResponse(
+                ImportQueuedSerializer,
+                description="Import queued",
+                examples=[IMPORT_QUEUED_EXAMPLE],
+            ),
+            400: BadRequestResponse,
+        },
+    )
+    def post(self, request):
+        """Queue the import of a public Trakt profile."""
+        serializer = ImportUsernameSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            trakt.check_client_id()
+        except helpers.MediaImportError as error:
+            raise ApiError(str(error), HTTP.BAD_REQUEST) from error
+        return queued_response(
+            tasks.import_trakt,
+            username=serializer.validated_data["username"],
+            user_id=request.user.id,
+            mode=serializer.validated_data["mode"],
+        )
 
 
 def get_import_history(user):

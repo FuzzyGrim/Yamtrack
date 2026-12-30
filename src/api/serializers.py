@@ -695,10 +695,9 @@ class SearchCacheSerializer(serializers.Serializer):
     deleted = serializers.IntegerField(help_text="Number of cached searches deleted.")
 
 
-class ImportFileSerializer(serializers.Serializer):
-    """Serializer for the upload of an import file."""
+class ImportModeSerializer(serializers.Serializer):
+    """Serializer for the mode of an import."""
 
-    file = serializers.FileField(help_text="File exported from the source.")
     mode = serializers.ChoiceField(
         choices=[("new", "new"), ("overwrite", "overwrite")],
         default="new",
@@ -707,6 +706,24 @@ class ImportFileSerializer(serializers.Serializer):
             "`overwrite` also overwrites the existing ones."
         ),
     )
+
+
+class ImportFileSerializer(ImportModeSerializer):
+    """Serializer for the upload of an import file."""
+
+    file = serializers.FileField(help_text="File exported from the source.")
+
+
+class ImportUsernameSerializer(ImportModeSerializer):
+    """Serializer for an import of the public profile of a username."""
+
+    username = serializers.CharField(help_text="Username of the profile to import.")
+
+
+class ImportUserIdSerializer(ImportModeSerializer):
+    """Serializer for an import of the public profile of a user id."""
+
+    user_id = serializers.CharField(help_text="Id of the profile to import.")
 
 
 class ImportQueuedSerializer(serializers.Serializer):

@@ -1847,11 +1847,81 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+  /api/v1/me/imports/source/anilist/public/:
+    post:
+      operationId: me_imports_source_anilist_public_post
+      description: Import anime and manga from the public profile of an AniList username.
+        The import runs in the background.
+      summary: Import from AniList
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportUsernameRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportQueued'
+              examples:
+                ImportQueued:
+                  value:
+                    task_id: 6b8f5a52-5d3c-4a0e-9a53-1f1f5f0c7c11
+                  summary: Import queued
+          description: Import queued
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/me/imports/source/goodreads/:
     post:
       operationId: me_imports_source_goodreads_post
       description: Import books from the CSV export of Goodreads. The import runs
-        in the background, and its result is shown there.
+        in the background.
       summary: Import from Goodreads
       tags:
       - me
@@ -1921,7 +1991,7 @@ paths:
     post:
       operationId: me_imports_source_hltb_post
       description: Import games from the CSV export of HowLongToBeat. The import runs
-        in the background, and its result is shown there.
+        in the background.
       summary: Import from HowLongToBeat
       tags:
       - me
@@ -1991,7 +2061,7 @@ paths:
     post:
       operationId: me_imports_source_imdb_post
       description: Import movies and TV shows from the CSV export of IMDb. The import
-        runs in the background, and its result is shown there.
+        runs in the background.
       summary: Import from IMDb
       tags:
       - me
@@ -2057,11 +2127,151 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+  /api/v1/me/imports/source/kitsu/:
+    post:
+      operationId: me_imports_source_kitsu_post
+      description: Import anime and manga from the profile of a Kitsu user id. The
+        import runs in the background.
+      summary: Import from Kitsu
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportUserIdRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportQueued'
+              examples:
+                ImportQueued:
+                  value:
+                    task_id: 6b8f5a52-5d3c-4a0e-9a53-1f1f5f0c7c11
+                  summary: Import queued
+          description: Import queued
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/me/imports/source/mal/:
+    post:
+      operationId: me_imports_source_mal_post
+      description: Import anime and manga from the public list of a MyAnimeList username.
+        The import runs in the background.
+      summary: Import from MyAnimeList
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportUsernameRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportQueued'
+              examples:
+                ImportQueued:
+                  value:
+                    task_id: 6b8f5a52-5d3c-4a0e-9a53-1f1f5f0c7c11
+                  summary: Import queued
+          description: Import queued
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/me/imports/source/netflix/:
     post:
       operationId: me_imports_source_netflix_post
       description: Import movies and TV shows from the watch history CSV of Netflix.
-        The import runs in the background, and its result is shown there.
+        The import runs in the background.
       summary: Import from Netflix
       tags:
       - me
@@ -2127,11 +2337,81 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+  /api/v1/me/imports/source/steam/:
+    post:
+      operationId: me_imports_source_steam_post
+      description: Import games from the library of a Steam id. The import runs in
+        the background.
+      summary: Import from Steam
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportUserIdRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportQueued'
+              examples:
+                ImportQueued:
+                  value:
+                    task_id: 6b8f5a52-5d3c-4a0e-9a53-1f1f5f0c7c11
+                  summary: Import queued
+          description: Import queued
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/me/imports/source/trakt/export/:
     post:
       operationId: me_imports_source_trakt_export_post
       description: Import from the zip archive exported from the Trakt website. The
-        import runs in the background, and its result is shown there.
+        import runs in the background.
       summary: Import from a Trakt export
       tags:
       - me
@@ -2197,11 +2477,81 @@ paths:
                   summary: Internal server error
                   description: Internal server error
           description: Internal server error
+  /api/v1/me/imports/source/trakt/public/:
+    post:
+      operationId: me_imports_source_trakt_public_post
+      description: Import from the public profile of a Trakt username. The import
+        runs in the background.
+      summary: Import from Trakt
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportUsernameRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportQueued'
+              examples:
+                ImportQueued:
+                  value:
+                    task_id: 6b8f5a52-5d3c-4a0e-9a53-1f1f5f0c7c11
+                  summary: Import queued
+          description: Import queued
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/me/imports/source/yamtrack/:
     post:
       operationId: me_imports_source_yamtrack_post
       description: Import the CSV file exported by Yamtrack (see `/me/export/csv/`).
-        The import runs in the background, and its result is shown there.
+        The import runs in the background.
       summary: Import from Yamtrack
       tags:
       - me
@@ -10608,10 +10958,6 @@ components:
       type: object
       description: Serializer for the upload of an import file.
       properties:
-        file:
-          type: string
-          format: binary
-          description: File exported from the source.
         mode:
           allOf:
           - $ref: '#/components/schemas/ModeEnum'
@@ -10621,6 +10967,10 @@ components:
 
             * `new` - new
             * `overwrite` - overwrite
+        file:
+          type: string
+          format: binary
+          description: File exported from the source.
       required:
       - file
     ImportHistory:
@@ -10689,6 +11039,44 @@ components:
           description: Id of the background import task.
       required:
       - task_id
+    ImportUserIdRequest:
+      type: object
+      description: Serializer for an import of the public profile of a user id.
+      properties:
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          default: new
+          description: |-
+            `new` imports only the items and watches missing from Yamtrack, `overwrite` also overwrites the existing ones.
+
+            * `new` - new
+            * `overwrite` - overwrite
+        user_id:
+          type: string
+          minLength: 1
+          description: Id of the profile to import.
+      required:
+      - user_id
+    ImportUsernameRequest:
+      type: object
+      description: Serializer for an import of the public profile of a username.
+      properties:
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          default: new
+          description: |-
+            `new` imports only the items and watches missing from Yamtrack, `overwrite` also overwrites the existing ones.
+
+            * `new` - new
+            * `overwrite` - overwrite
+        username:
+          type: string
+          minLength: 1
+          description: Username of the profile to import.
+      required:
+      - username
     Info:
       type: object
       description: Serializer for the info endpoint.

@@ -3,6 +3,7 @@ from unittest.mock import MagicMock, patch
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
 from django.urls import reverse
 from django_celery_results.models import TaskResult
 
@@ -101,6 +102,109 @@ class ImportFileTests(YamtrackApiTestCase):
                         {"file": self._file(filename)},
                         headers=headers,
                     )
+
+                    self.assertEqual(response.status_code, 401)
+                    delay.assert_not_called()
+
+
+ACCOUNT_IMPORTS = {
+    "api_me_import_source_anilist_public": ("import_anilist", "username"),
+    "api_me_import_source_kitsu": ("import_kitsu", "user_id"),
+    "api_me_import_source_mal": ("import_mal", "username"),
+    "api_me_import_source_steam": ("import_steam", "user_id"),
+    "api_me_import_source_trakt_public": ("import_trakt", "username"),
+}
+
+
+class ImportAccountTests(YamtrackApiTestCase):
+    """Tests for the account import endpoints."""
+
+    def _post(self, url_name, body, headers=None):
+        """Post a JSON body to an import endpoint."""
+        return self.call_api(
+            "post",
+            url_name,
+            payload=body,
+            headers=self.auth_headers if headers is None else headers,
+        )
+
+    @override_settings(TRAKT_API="client-id")
+    def test_post_queues_the_import_of_the_account(self):
+        """Each endpoint should queue its task for the user with the account."""
+        for url_name, (task_name, field) in ACCOUNT_IMPORTS.items():
+            with (
+                self.subTest(url_name=url_name),
+                patch(f"integrations.tasks.{task_name}.delay") as delay,
+            ):
+                delay.return_value = MagicMock(id="task-1")
+
+                response = self._post(
+                    url_name,
+                    {field: "someone", "mode": "overwrite"},
+                )
+
+                self.assertEqual(response.status_code, 202)
+                self.assertEqual(response.json(), {"task_id": "task-1"})
+                kwargs = delay.call_args.kwargs
+                self.assertEqual(kwargs["username"], "someone")
+                self.assertEqual(kwargs["user_id"], self.user1.id)
+                self.assertEqual(kwargs["mode"], "overwrite")
+
+    @override_settings(TRAKT_API="client-id")
+    def test_post_defaults_to_the_new_mode(self):
+        """A missing mode should import only the new items."""
+        with patch("integrations.tasks.import_mal.delay") as delay:
+            delay.return_value = MagicMock(id="task-1")
+
+            response = self._post("api_me_import_source_mal", {"username": "someone"})
+
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual(delay.call_args.kwargs["mode"], "new")
+
+    @override_settings(TRAKT_API="client-id")
+    def test_post_rejects_a_missing_account_or_invalid_mode(self):
+        """A missing or blank account and an unknown mode should return 400."""
+        for url_name, (task_name, field) in ACCOUNT_IMPORTS.items():
+            bodies = {
+                "no account": {"mode": "new"},
+                "blank account": {field: "", "mode": "new"},
+                "invalid mode": {field: "someone", "mode": "merge"},
+                "the other account field": {
+                    ("user_id" if field == "username" else "username"): "someone",
+                },
+            }
+            for label, body in bodies.items():
+                with (
+                    self.subTest(url_name=url_name, label=label),
+                    patch(f"integrations.tasks.{task_name}.delay") as delay,
+                ):
+                    response = self._post(url_name, body)
+
+                    self.assertEqual(response.status_code, 400)
+                    delay.assert_not_called()
+
+    @override_settings(TRAKT_API="")
+    def test_post_trakt_requires_the_client_id(self):
+        """The Trakt import should return 400 when Trakt isn't configured."""
+        with patch("integrations.tasks.import_trakt.delay") as delay:
+            response = self._post(
+                "api_me_import_source_trakt_public",
+                {"username": "someone"},
+            )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("TRAKT_API", response.json()["detail"])
+        delay.assert_not_called()
+
+    def test_post_requires_authentication(self):
+        """Requests without a valid token should return 401 and queue nothing."""
+        for url_name, (task_name, field) in ACCOUNT_IMPORTS.items():
+            for headers in ({}, self.invalid_auth_headers):
+                with (
+                    self.subTest(url_name=url_name, headers=headers),
+                    patch(f"integrations.tasks.{task_name}.delay") as delay,
+                ):
+                    response = self._post(url_name, {field: "someone"}, headers)
 
                     self.assertEqual(response.status_code, 401)
                     delay.assert_not_called()
