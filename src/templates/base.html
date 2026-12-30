@@ -298,8 +298,7 @@
                             x-transition:leave-end="transform opacity-0 scale-95"
                             class="absolute z-20 py-1 mt-12 overflow-auto text-sm text-gray-300 bg-[#2a2e33] rounded-md shadow-lg right-0 w-32">
                           <template x-for="type in mediaTypes" :key="type.value">
-                            <li @click="selectedType = type; isOpen = false"
-                                @click.debounce.1ms="$refs.searchForm.submit()"
+                            <li @click="selectedType = type; isOpen = false; await $nextTick(); $refs.searchForm.submit()"
                                 class="px-4 py-2 cursor-pointer hover:bg-[#343a40] transition duration-150 ease-in-out"
                                 x-text="type.display"></li>
                           </template>
