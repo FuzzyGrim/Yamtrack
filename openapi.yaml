@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Yamtrack API
-  version: 0.1.6
+  version: 0.1.7
   description: OpenAPI schema for Yamtrack's API
   license:
     name: GNU AFFERO GENERAL PUBLIC LICENSE v3.0
@@ -1617,6 +1617,53 @@ paths:
                   summary: No permission example
                   description: No permission example
           description: Forbidden
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/me/export/csv/:
+    get:
+      operationId: me_export_csv_get
+      description: Download every tracked item of the authenticated user as a CSV
+        file.
+      summary: Export the tracked media as CSV
+      tags:
+      - me
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: CSV file, sent as an attachment
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
         '500':
           content:
             application/json:

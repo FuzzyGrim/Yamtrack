@@ -28,6 +28,8 @@
 - [x] `/api/v1/me/`
     - [x] GET: Get the account of the authenticated user (username, profile visibility, demo account)
     - [x] PATCH: Update the username or the profile visibility
+- [x] `/api/v1/me/export/csv/`
+    - [x] GET: Export the tracked media as CSV
 - [x] `/api/v1/me/password/`
     - [x] POST: Change the password (signs out the web sessions)
 - [x] `/api/v1/me/preferences/`
