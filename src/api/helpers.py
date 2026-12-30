@@ -33,6 +33,7 @@ from app.providers import (
     comicvine,
     hardcover,
     igdb,
+    mal,
     mangaupdates,
     openlibrary,
     services,
@@ -1032,6 +1033,15 @@ def fetch_images(media_type, source, media_id):
     """Return the images of a media from its source."""
     fetchers = {
         Sources.TMDB.value: lambda: tmdb.media_images(media_type, media_id),
+        Sources.MAL.value: lambda: mal.media_pictures(media_type, media_id),
+        Sources.MANGAUPDATES.value: lambda: mangaupdates.manga_extras(media_id)[
+            "images"
+        ],
+        Sources.IGDB.value: lambda: igdb.game_extras(media_id)["images"],
+        Sources.OPENLIBRARY.value: lambda: openlibrary.book_extras(media_id)["images"],
+        Sources.HARDCOVER.value: lambda: hardcover.book_extras(media_id)["images"],
+        Sources.COMICVINE.value: lambda: comicvine.comic_images(media_id),
+        Sources.BGG.value: lambda: bgg.boardgame_extras(media_id)["images"],
     }
     return tag_images(fetchers[source](), source)
 

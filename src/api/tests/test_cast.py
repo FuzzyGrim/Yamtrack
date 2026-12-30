@@ -1166,6 +1166,149 @@ class GameExtrasTests(YamtrackApiTestCase):
         super().setUp()
         cache.clear()
 
+    @patch("app.providers.igdb.services.api_request")
+    def test_game_images_filters_screenshots(self, mock_request, _mock_token):
+        """Game images should support the screenshots type filter."""
+        mock_request.return_value = GAME_EXTRAS_RESPONSE
+
+        response = self.call_api(
+            "get",
+            "api_media_images",
+            args=(MediaTypes.GAME.value, "igdb", 1942),
+            params={"type": "screenshots"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["posters"], [])
+        self.assertEqual(payload["backdrops"], [])
+        self.assertEqual(len(payload["screenshots"]), 2)
+
+    @patch("app.providers.igdb.services.api_request")
+    def test_game_companies_merges_roles(self, mock_request, _mock_token):
+        """Game companies should merge roles and list developers first."""
+        mock_request.return_value = GAME_EXTRAS_RESPONSE
+
+        response = self.call_api(
+            "get",
+            "api_media_companies",
+            args=(MediaTypes.GAME.value, "igdb", 1942),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        check_pagination_structure(self, payload["pagination"])
+        self.assertEqual(
+            payload["results"],
+            [
+                {
+                    "company_id": 908,
+                    "name": "CD Projekt RED",
+                    "logo": "https://images.igdb.com/igdb/image/upload/t_logo_med/cl6np.png",
+                    "roles": ["developer", "publisher"],
+                },
+                {
+                    "company_id": 1012,
+                    "name": "WB Games",
+                    "logo": None,
+                    "roles": ["publisher"],
+                },
+                {
+                    "company_id": 3020,
+                    "name": "Saber Interactive",
+                    "logo": None,
+                    "roles": ["porting"],
+                },
+            ],
+        )
+
+    @patch("app.providers.igdb.services.api_request")
+    def test_game_companies_filters_by_role(self, mock_request, _mock_token):
+        """Game companies should filter by role."""
+        mock_request.return_value = GAME_EXTRAS_RESPONSE
+
+        response = self.call_api(
+            "get",
+            "api_media_companies",
+            args=(MediaTypes.GAME.value, "igdb", 1942),
+            params={"role": "publisher"},
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [company["name"] for company in response.json()["results"]],
+            ["CD Projekt RED", "WB Games"],
+        )
+
+    @patch("app.providers.igdb.services.api_request")
+    def test_game_images_and_companies_share_cached_request(
+        self,
+        mock_request,
+        _mock_token,
+    ):
+        """Game images and companies should reuse the same provider request."""
+        mock_request.return_value = GAME_EXTRAS_RESPONSE
+
+        for url_name in ("api_media_images", "api_media_companies"):
+            response = self.call_api(
+                "get",
+                url_name,
+                args=(MediaTypes.GAME.value, "igdb", 1942),
+                headers=self.auth_headers,
+            )
+            self.assertEqual(response.status_code, 200)
+
+        mock_request.assert_called_once()
+
+    @patch("app.providers.igdb.services.api_request", return_value=[])
+    def test_game_not_found_returns_not_found(
+        self,
+        _mock_request,
+        _mock_token,
+    ):
+        """Game endpoints should surface missing games as provider errors."""
+        for url_name in ("api_media_images", "api_media_companies"):
+            response = self.call_api(
+                "get",
+                url_name,
+                args=(MediaTypes.GAME.value, "igdb", 999999),
+                headers=self.auth_headers,
+            )
+            self.assertEqual(response.status_code, 404)
+
+    def test_companies_invalid_requests_return_bad_request(self, _mock_token):
+        """Companies should reject unsupported media types, sources and roles."""
+        requests = [
+            (("invalid", "igdb", 1), None),
+            ((MediaTypes.MOVIE.value, "tmdb", 1), None),
+            ((MediaTypes.GAME.value, "manual", 1), None),
+            ((MediaTypes.GAME.value, "igdb", 1), {"role": "artist"}),
+        ]
+
+        for args, params in requests:
+            response = self.call_api(
+                "get",
+                "api_media_companies",
+                args=args,
+                params=params,
+                headers=self.auth_headers,
+            )
+            self.assertEqual(response.status_code, 400)
+
+    def test_game_images_wrong_source_returns_bad_request(self, _mock_token):
+        """Game images should only be queried from IGDB."""
+        response = self.call_api(
+            "get",
+            "api_media_images",
+            args=(MediaTypes.GAME.value, "tmdb", 1942),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+
 
 def build_comicvine_image(name):
     """Build a fake ComicVine image entry."""
@@ -1223,3 +1366,93 @@ class ComicExtrasTests(YamtrackApiTestCase):
         """Clear cached provider data between tests."""
         super().setUp()
         cache.clear()
+
+    @patch("app.providers.comicvine.services.api_request")
+    def test_comic_creators_sorted_by_issue_count(self, mock_request):
+        """Creators should be sorted by the number of issues they worked on."""
+        mock_request.return_value = COMIC_VOLUME_CREDITS_RESPONSE
+
+        response = self.call_api(
+            "get",
+            "api_media_creators",
+            args=(MediaTypes.COMIC.value, "comicvine", "42721"),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        check_pagination_structure(self, payload["pagination"])
+        self.assertEqual(
+            payload["results"][0],
+            {
+                "id": "40439",
+                "name": "Scott Snyder",
+                "roles": [],
+                "image": None,
+                "issue_count": 52,
+                "source_url": "https://comicvine.gamespot.com/scott-snyder/4040-40439/",
+            },
+        )
+        self.assertEqual(
+            [person["name"] for person in payload["results"]],
+            ["Scott Snyder", "Greg Capullo", "Unknown Count"],
+        )
+        self.assertIsNone(payload["results"][2]["issue_count"])
+        self.assertTrue(
+            mock_request.call_args.args[2].endswith("/volume/4050-42721/"),
+        )
+
+    @patch("app.providers.comicvine.services.api_request")
+    def test_comic_characters_share_cached_request(self, mock_request):
+        """Characters should reuse the creators provider request."""
+        mock_request.return_value = COMIC_VOLUME_CREDITS_RESPONSE
+
+        self.call_api(
+            "get",
+            "api_media_creators",
+            args=(MediaTypes.COMIC.value, "comicvine", "42721"),
+            headers=self.auth_headers,
+        )
+        response = self.call_api(
+            "get",
+            "api_media_characters",
+            args=(MediaTypes.COMIC.value, "comicvine", "42721"),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [character["name"] for character in response.json()["results"]],
+            ["Batman"],
+        )
+        mock_request.assert_called_once()
+
+    @patch(
+        "app.providers.comicvine.services.api_request",
+        return_value={"results": {}},
+    )
+    def test_comic_not_found_returns_not_found(self, _mock_request):
+        """Comic endpoints should return 404 for comics missing at the provider."""
+        for url_name in ("api_media_creators", "api_media_characters"):
+            response = self.call_api(
+                "get",
+                url_name,
+                args=(MediaTypes.COMIC.value, "comicvine", "999999"),
+                headers=self.auth_headers,
+            )
+            self.assertEqual(response.status_code, 404)
+
+    def test_comic_credits_invalid_requests_return_bad_request(self):
+        """Creators and characters should reject non comics and other sources."""
+        for url_name in ("api_media_creators", "api_media_characters"):
+            for args in (
+                (MediaTypes.MOVIE.value, "tmdb", 1),
+                (MediaTypes.COMIC.value, "manual", 1),
+            ):
+                response = self.call_api(
+                    "get",
+                    url_name,
+                    args=args,
+                    headers=self.auth_headers,
+                )
+                self.assertEqual(response.status_code, 400)
