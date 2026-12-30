@@ -1505,6 +1505,153 @@ serializer_map = {
 }
 
 
+class CastMemberSerializer(serializers.Serializer):
+    """Serializer for a single cast member."""
+
+    person_id = serializers.IntegerField()
+    name = serializers.CharField()
+    character = serializers.CharField(allow_null=True)
+    image = serializers.URLField(allow_null=True)
+    order = serializers.IntegerField(allow_null=True)
+    episode_count = serializers.IntegerField(allow_null=True)
+
+
+class PaginatedCastSerializer(serializers.Serializer):
+    """Paginated response serializer for cast members."""
+
+    pagination = PaginationSerializer()
+    results = CastMemberSerializer(many=True)
+
+
+class CrewMemberSerializer(serializers.Serializer):
+    """Serializer for a single crew member."""
+
+    person_id = serializers.IntegerField()
+    name = serializers.CharField()
+    department = serializers.CharField(allow_null=True)
+    jobs = serializers.ListField(child=serializers.CharField())
+    image = serializers.URLField(allow_null=True)
+    episode_count = serializers.IntegerField(allow_null=True)
+
+
+class PaginatedCrewSerializer(serializers.Serializer):
+    """Paginated response serializer for crew members."""
+
+    pagination = PaginationSerializer()
+    results = CrewMemberSerializer(many=True)
+
+
+class CreditSerializer(serializers.Serializer):
+    """Serializer for a creator or character of a media."""
+
+    id = serializers.CharField(allow_null=True)
+    name = serializers.CharField()
+    roles = serializers.ListField(child=serializers.CharField())
+    image = serializers.URLField(allow_null=True)
+    issue_count = serializers.IntegerField(allow_null=True)
+    source_url = serializers.URLField(allow_null=True)
+
+
+class PaginatedCreditsSerializer(serializers.Serializer):
+    """Paginated response serializer for creators or characters."""
+
+    pagination = PaginationSerializer()
+    results = CreditSerializer(many=True)
+
+
+class CompanySerializer(serializers.Serializer):
+    """Serializer for a company involved in a media."""
+
+    company_id = serializers.IntegerField()
+    name = serializers.CharField()
+    logo = serializers.URLField(allow_null=True)
+    roles = serializers.ListField(child=serializers.CharField())
+
+
+class PaginatedCompaniesSerializer(serializers.Serializer):
+    """Paginated response serializer for companies."""
+
+    pagination = PaginationSerializer()
+    results = CompanySerializer(many=True)
+
+
+class PersonImageSerializer(serializers.Serializer):
+    """Serializer for a single person image."""
+
+    image = serializers.URLField()
+    original = serializers.URLField()
+    width = serializers.IntegerField(allow_null=True)
+    height = serializers.IntegerField(allow_null=True)
+    aspect_ratio = serializers.FloatField(allow_null=True)
+    vote_average = serializers.FloatField(allow_null=True)
+    vote_count = serializers.IntegerField(allow_null=True)
+
+
+class PaginatedPersonImagesSerializer(serializers.Serializer):
+    """Paginated response serializer for person images."""
+
+    pagination = PaginationSerializer()
+    results = PersonImageSerializer(many=True)
+
+
+class SearchPersonSerializer(serializers.Serializer):
+    """Serializer for individual people in search results."""
+
+    person_id = serializers.IntegerField()
+    source = MediaSourceChoiceField()
+    name = serializers.CharField()
+    image = serializers.URLField(allow_null=True)
+    known_for_department = serializers.CharField(allow_null=True)
+    known_for = RelatedResponseSerializer(many=True)
+
+
+class SearchPeopleResponseSerializer(serializers.Serializer):
+    """Serializer for people search endpoint results."""
+
+    pagination = PaginationSerializer()
+    results = SearchPersonSerializer(many=True)
+
+
+class PersonSerializer(serializers.Serializer):
+    """Serializer for person details."""
+
+    person_id = serializers.IntegerField()
+    source = MediaSourceChoiceField()
+    source_url = serializers.URLField()
+    name = serializers.CharField()
+    image = serializers.URLField(allow_null=True)
+    biography = serializers.CharField(allow_null=True)
+    birthday = serializers.DateField(allow_null=True)
+    deathday = serializers.DateField(allow_null=True)
+    place_of_birth = serializers.CharField(allow_null=True)
+    known_for_department = serializers.CharField(allow_null=True)
+    also_known_as = serializers.ListField(child=serializers.CharField())
+    homepage = serializers.URLField(allow_null=True)
+    external_links = serializers.DictField(child=serializers.URLField())
+
+
+class KnownForSerializer(serializers.Serializer):
+    """Serializer for a media a person is known for."""
+
+    source = MediaSourceChoiceField()
+    media_type = MediaTypeChoiceField()
+    media_id = serializers.CharField()
+    title = serializers.CharField()
+    image = serializers.URLField(allow_null=True)
+    character = serializers.CharField(allow_null=True)
+    departments = serializers.ListField(child=serializers.CharField())
+    jobs = serializers.ListField(child=serializers.CharField())
+    release_date = serializers.DateField(allow_null=True)
+    episode_count = serializers.IntegerField(allow_null=True)
+
+
+class PaginatedKnownForSerializer(serializers.Serializer):
+    """Paginated response serializer for known for media."""
+
+    pagination = PaginationSerializer()
+    results = KnownForSerializer(many=True)
+
+
 class WatchProviderSerializer(serializers.Serializer):
     """Serializer for a single watch provider."""
 

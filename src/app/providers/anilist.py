@@ -442,3 +442,21 @@ def get_recommendations(response, media_type):
         for node in response["recommendations"]["nodes"]
         if node["mediaRecommendation"]
     ]
+
+
+# AniList returns at most 25 items per page, cap the pages fetched per media
+max_pages = 8
+
+# Voice actor languages supported by AniList
+VOICE_ACTOR_LANGUAGES = [
+    "japanese",
+    "english",
+    "korean",
+    "italian",
+    "spanish",
+    "portuguese",
+    "french",
+    "german",
+    "hebrew",
+    "hungarian",
+]

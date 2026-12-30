@@ -1304,6 +1304,10 @@ paths:
                         end_date: null
                         notes: null
                         lists: []
+                    external_links:
+                      IMDb: https://www.imdb.com/title/tt12590266/
+                      TVDB: https://www.thetvdb.com/dereferrer/series/384541
+                    time_to_beat: null
                     item_id: tv/tmdb/105248/1
                     parent_id: tv/tmdb/105248
                     tracked: true
@@ -2868,6 +2872,10 @@ paths:
                         end_date: null
                         notes: null
                         lists: []
+                    external_links:
+                      IMDb: https://www.imdb.com/title/tt0068152/
+                      TVDB: https://www.thetvdb.com/dereferrer/series/78290
+                    time_to_beat: null
                     item_id: tv/tmdb/12345
                     parent_id: null
                     tracked: true
@@ -3065,6 +3073,10 @@ paths:
                         end_date: null
                         notes: null
                         lists: []
+                    external_links:
+                      IMDb: https://www.imdb.com/title/tt0068152/
+                      TVDB: https://www.thetvdb.com/dereferrer/series/78290
+                    time_to_beat: null
                     item_id: tv/tmdb/12345
                     parent_id: null
                     tracked: true
@@ -3364,6 +3376,10 @@ paths:
                         end_date: null
                         notes: null
                         lists: []
+                    external_links:
+                      IMDb: https://www.imdb.com/title/tt12590266/
+                      TVDB: https://www.thetvdb.com/dereferrer/series/384541
+                    time_to_beat: null
                     item_id: tv/tmdb/105248/1
                     parent_id: tv/tmdb/105248
                     tracked: true
@@ -3722,6 +3738,10 @@ paths:
                         end_date: null
                         notes: null
                         lists: []
+                    external_links:
+                      IMDb: https://www.imdb.com/title/tt12590266/
+                      TVDB: https://www.thetvdb.com/dereferrer/series/384541
+                    time_to_beat: null
                     item_id: tv/tmdb/105248/1
                     parent_id: tv/tmdb/105248
                     tracked: true
@@ -7670,6 +7690,163 @@ paths:
                   summary: Provider error example
                   description: Provider error example
           description: The metadata provider failed
+  /api/v1/media/{media_type}/{source}/{media_id}/cast/:
+    get:
+      operationId: media_cast_get
+      description: Retrieve the cast of a specific movie, tv serie or anime.
+      summary: Get media cast
+      parameters:
+      - in: query
+        name: language
+        schema:
+          type: string
+          enum:
+          - english
+          - french
+          - german
+          - hebrew
+          - hungarian
+          - italian
+          - japanese
+          - korean
+          - portuguese
+          - spanish
+        description: 'Language of the voice actors, only for anime (default: japanese).
+          Characters without a voice actor in that language are left out.'
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+        description: 'Maximum number of results to return (default: 20).'
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        description: ID of the media item.
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - game
+          - manga
+          - movie
+          - tv
+        description: Type of media item.
+        required: true
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+        description: 'Number of results to skip before returning items (default: 0).'
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - anilist
+          - bgg
+          - comicvine
+          - hardcover
+          - igdb
+          - mal
+          - mangaupdates
+          - manual
+          - openlibrary
+          - tmdb
+        description: Source of the media item data.
+        required: true
+      tags:
+      - media
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCast'
+              examples:
+                Cast:
+                  value:
+                    pagination:
+                      total: 1
+                      limit: 20
+                      offset: 0
+                      next: null
+                      previous: null
+                    results:
+                    - person_id: 6384
+                      name: Keanu Reeves
+                      character: Thomas A. Anderson / Neo
+                      image: https://image.tmdb.org/t/p/w500/4D0PpNI0kmP58hgrwGC3wCjxhnm.jpg
+                      order: 0
+                      episode_count: null
+                  summary: Cast
+          description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/media/{media_type}/{source}/{media_id}/changes_history/:
     get:
       operationId: media_changes_history_get
@@ -7770,6 +7947,153 @@ paths:
                         old_value: null
                         new_value: ''
                   summary: Media changes history
+          description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/media/{media_type}/{source}/{media_id}/crew/:
+    get:
+      operationId: media_crew_get
+      description: Retrieve the crew of a specific movie, tv serie or anime.
+      summary: Get media crew
+      parameters:
+      - in: query
+        name: department
+        schema:
+          type: string
+        description: Only return crew of this department, case-insensitive (e.g. Directing,
+          Writing, Production, Sound, Camera). Anime staff have no department.
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+        description: 'Maximum number of results to return (default: 20).'
+      - in: path
+        name: media_id
+        schema:
+          type: string
+        description: ID of the media item.
+        required: true
+      - in: path
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - anime
+          - boardgame
+          - book
+          - comic
+          - game
+          - manga
+          - movie
+          - tv
+        description: Type of media item.
+        required: true
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+        description: 'Number of results to skip before returning items (default: 0).'
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - anilist
+          - bgg
+          - comicvine
+          - hardcover
+          - igdb
+          - mal
+          - mangaupdates
+          - manual
+          - openlibrary
+          - tmdb
+        description: Source of the media item data.
+        required: true
+      tags:
+      - media
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCrew'
+              examples:
+                Crew:
+                  value:
+                    pagination:
+                      total: 1
+                      limit: 20
+                      offset: 0
+                      next: null
+                      previous: null
+                    results:
+                    - person_id: 9340
+                      name: Lana Wachowski
+                      department: Directing
+                      jobs:
+                      - Director
+                      image: https://image.tmdb.org/t/p/w500/2wfpFCe3nT4d3RnmL6kSHnYWJ6j.jpg
+                      episode_count: null
+                  summary: Crew
           description: Successful response
         '400':
           content:
@@ -9432,6 +9756,355 @@ paths:
                   summary: Provider error example
                   description: Provider error example
           description: The metadata provider failed
+  /api/v1/people/{source}/{person_id}/:
+    get:
+      operationId: person_detail_get
+      description: Retrieve the details of a specific person.
+      summary: Get person
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+        description: ID of the person.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - tmdb
+        description: Source of person data.
+        required: true
+      tags:
+      - people
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+              examples:
+                Person:
+                  value:
+                    person_id: 6384
+                    source: tmdb
+                    source_url: https://www.themoviedb.org/person/6384
+                    name: Keanu Reeves
+                    image: https://image.tmdb.org/t/p/w500/4D0PpNI0kmP58hgrwGC3wCjxhnm.jpg
+                    biography: Keanu Charles Reeves is a Canadian actor.
+                    birthday: '1964-09-02'
+                    deathday: null
+                    place_of_birth: Beirut, Lebanon
+                    known_for_department: Acting
+                    also_known_as:
+                    - Keanu Charles Reeves
+                    homepage: null
+                    external_links:
+                      IMDb: https://www.imdb.com/name/nm0000206/
+                      Wikidata: https://www.wikidata.org/wiki/Q43416
+                  summary: Person
+          description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/people/{source}/{person_id}/known_for/:
+    get:
+      operationId: person_known_for_get
+      description: Retrieve the movies and tv series a person is known for as cast
+        or crew.
+      summary: Get person known for
+      parameters:
+      - in: query
+        name: department
+        schema:
+          type: string
+        description: 'Only return credits of this department, case-insensitive (e.g.
+          Acting, Directing, Writing, Production) (default: all).'
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+        description: 'Maximum number of results to return (default: 20).'
+      - in: query
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - movie
+          - tv
+        description: 'Only return media of this type (default: all).'
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+        description: 'Number of results to skip before returning items (default: 0).'
+      - in: path
+        name: person_id
+        schema:
+          type: string
+        description: ID of the person.
+        required: true
+      - in: path
+        name: source
+        schema:
+          type: string
+          enum:
+          - tmdb
+        description: Source of person data.
+        required: true
+      tags:
+      - people
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedKnownFor'
+              examples:
+                KnownFor:
+                  value:
+                    pagination:
+                      total: 1
+                      limit: 20
+                      offset: 0
+                      next: null
+                      previous: null
+                    results:
+                    - source: tmdb
+                      media_type: movie
+                      media_id: '603'
+                      title: The Matrix
+                      image: https://image.tmdb.org/t/p/w500/p96dm7sCMn4VYAStA6siNz30G1r.jpg
+                      character: Thomas A. Anderson / Neo
+                      departments:
+                      - Acting
+                      jobs: []
+                      release_date: '1999-03-31'
+                      episode_count: null
+                  summary: Known for
+          description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NotFoundExample:
+                  value:
+                    detail: Not found.
+                  summary: Not found example
+                  description: Not found example
+          description: Not found
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
+  /api/v1/people/search/:
+    get:
+      operationId: people_search_get
+      description: Search for people using the specified provider.
+      summary: Search for people
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+        description: 'Maximum number of results to return (default: 20).'
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+        description: 'Number of results to skip before returning items (default: 0).'
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Search query
+        required: true
+      - in: query
+        name: source
+        schema:
+          type: string
+          enum:
+          - tmdb
+        description: 'Source of person data (default: tmdb).'
+      tags:
+      - people
+      security:
+      - bearerAuth: []
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchPeopleResponse'
+              examples:
+                SearchPeople:
+                  value:
+                    pagination:
+                      total: 1
+                      limit: 20
+                      offset: 0
+                      next: null
+                      previous: null
+                    results:
+                    - person_id: 6384
+                      source: tmdb
+                      name: Keanu Reeves
+                      image: https://image.tmdb.org/t/p/w500/4D0PpNI0kmP58hgrwGC3wCjxhnm.jpg
+                      known_for_department: Acting
+                      known_for:
+                      - source: tmdb
+                        media_type: movie
+                        media_id: '603'
+                        title: The Matrix
+                        image: https://image.tmdb.org/t/p/w500/p96dm7sCMn4VYAStA6siNz30G1r.jpg
+                  summary: Search people
+          description: Successful response
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InvalidRequestExample:
+                  value:
+                    detail: Invalid request.
+                  summary: Invalid request example
+                  description: Invalid request example
+          description: Bad request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                NoAuthenticationExample:
+                  value:
+                    detail: Authentication credentials were not provided.
+                  summary: No authentication example
+                  description: No authentication example
+                InvalidTokenExample:
+                  value:
+                    detail: Invalid token
+                  summary: Invalid token example
+                  description: Invalid token example
+          description: Unauthorized
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                InternalServerErrorExample:
+                  value:
+                    detail: Internal server error.
+                  summary: Internal server error
+                  description: Internal server error
+          description: Internal server error
   /api/v1/search/{media_type}/:
     get:
       operationId: search_get
@@ -9991,6 +10664,34 @@ components:
       description: |-
         * `grid` - Grid
         * `list` - List
+    CastMember:
+      type: object
+      description: Serializer for a single cast member.
+      properties:
+        person_id:
+          type: integer
+        name:
+          type: string
+        character:
+          type: string
+          nullable: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+        order:
+          type: integer
+          nullable: true
+        episode_count:
+          type: integer
+          nullable: true
+      required:
+      - character
+      - episode_count
+      - image
+      - name
+      - order
+      - person_id
     ChangesHistoryChange:
       type: object
       description: Serializer for a single change in a history entry.
@@ -10268,6 +10969,35 @@ components:
             type: integer
             minimum: 0
           description: Only watch these episodes. Defaults to every released episode.
+    CrewMember:
+      type: object
+      description: Serializer for a single crew member.
+      properties:
+        person_id:
+          type: integer
+        name:
+          type: string
+        department:
+          type: string
+          nullable: true
+        jobs:
+          type: array
+          items:
+            type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        episode_count:
+          type: integer
+          nullable: true
+      required:
+      - department
+      - episode_count
+      - image
+      - jobs
+      - name
+      - person_id
     DateFormatEnum:
       enum:
       - Y-m-d
@@ -10656,6 +11386,53 @@ components:
         * `comicvine` - Comic Vine
         * `bgg` - BoardGameGeek
         * `manual` - Manual
+    KnownFor:
+      type: object
+      description: Serializer for a media a person is known for.
+      properties:
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          nullable: true
+        media_type:
+          allOf:
+          - $ref: '#/components/schemas/MediaTypeEnum'
+          nullable: true
+        media_id:
+          type: string
+        title:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        character:
+          type: string
+          nullable: true
+        departments:
+          type: array
+          items:
+            type: string
+        jobs:
+          type: array
+          items:
+            type: string
+        release_date:
+          type: string
+          format: date
+          nullable: true
+        episode_count:
+          type: integer
+          nullable: true
+      required:
+      - character
+      - departments
+      - episode_count
+      - image
+      - jobs
+      - media_id
+      - release_date
+      - title
     LanguageEnum:
       enum:
       - en
@@ -10922,6 +11699,19 @@ components:
         * `book` - book
         * `comic` - comic
         * `boardgame` - boardgame
+    PaginatedCast:
+      type: object
+      description: Paginated response serializer for cast members.
+      properties:
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CastMember'
+      required:
+      - pagination
+      - results
     PaginatedChangesHistoryResponse:
       type: object
       description: Paginated changes history serializer.
@@ -10932,6 +11722,19 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ChangesHistoryEntry'
+      required:
+      - pagination
+      - results
+    PaginatedCrew:
+      type: object
+      description: Paginated response serializer for crew members.
+      properties:
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrewMember'
       required:
       - pagination
       - results
@@ -10971,6 +11774,19 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/History'
+      required:
+      - pagination
+      - results
+    PaginatedKnownFor:
+      type: object
+      description: Paginated response serializer for known for media.
+      properties:
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/KnownFor'
       required:
       - pagination
       - results
@@ -11575,6 +12391,68 @@ components:
             * `2` - Paused
             * `3` - Completed
             * `4` - Dropped
+    Person:
+      type: object
+      description: Serializer for person details.
+      properties:
+        person_id:
+          type: integer
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          nullable: true
+        source_url:
+          type: string
+          format: uri
+        name:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        biography:
+          type: string
+          nullable: true
+        birthday:
+          type: string
+          format: date
+          nullable: true
+        deathday:
+          type: string
+          format: date
+          nullable: true
+        place_of_birth:
+          type: string
+          nullable: true
+        known_for_department:
+          type: string
+          nullable: true
+        also_known_as:
+          type: array
+          items:
+            type: string
+        homepage:
+          type: string
+          format: uri
+          nullable: true
+        external_links:
+          type: object
+          additionalProperties:
+            type: string
+            format: uri
+      required:
+      - also_known_as
+      - biography
+      - birthday
+      - deathday
+      - external_links
+      - homepage
+      - image
+      - known_for_department
+      - name
+      - person_id
+      - place_of_birth
+      - source_url
     PreferenceLayoutEnum:
       enum:
       - grid
@@ -11731,6 +12609,48 @@ components:
       - media_type
       - source
       - title
+    SearchPeopleResponse:
+      type: object
+      description: Serializer for people search endpoint results.
+      properties:
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchPerson'
+      required:
+      - pagination
+      - results
+    SearchPerson:
+      type: object
+      description: Serializer for individual people in search results.
+      properties:
+        person_id:
+          type: integer
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          nullable: true
+        name:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        known_for_department:
+          type: string
+          nullable: true
+        known_for:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelatedResponse'
+      required:
+      - image
+      - known_for
+      - known_for_department
+      - name
+      - person_id
     SearchResponse:
       type: object
       description: Serializer for search endpoint results.

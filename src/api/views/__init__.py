@@ -8,6 +8,13 @@ from .calendar import (
     CalendarUpdateView,
     CalendarView,
 )
+from .credits import (
+    MediaCastView,
+    MediaCharactersView,
+    MediaCompaniesView,
+    MediaCreatorsView,
+    MediaCrewView,
+)
 from .episodes import (
     MediaEpisodeChangesHistoryView,
     MediaEpisodeConsumptionEntryDetailView,
@@ -36,6 +43,12 @@ from .media import (
     MediaSyncView,
     MediaTypeChangesHistoryDetailView,
     MediaTypeListView,
+)
+from .people import (
+    PeopleSearchView,
+    PersonDetailView,
+    PersonImagesView,
+    PersonKnownForView,
 )
 from .preferences import (
     PreferencesView,
@@ -80,9 +93,14 @@ __all__ = [
     "ListItemView",
     "ListItemsView",
     "ListsView",
+    "MediaCastView",
     "MediaChangesHistoryView",
+    "MediaCharactersView",
+    "MediaCompaniesView",
     "MediaConsumptionEntryDetailView",
     "MediaConsumptionHistoryView",
+    "MediaCreatorsView",
+    "MediaCrewView",
     "MediaDetailView",
     "MediaEpisodeChangesHistoryView",
     "MediaEpisodeConsumptionEntryDetailView",
@@ -110,6 +128,10 @@ __all__ = [
     "MediaTypeListView",
     "MediaWatchProvidersView",
     "PasswordView",
+    "PeopleSearchView",
+    "PersonDetailView",
+    "PersonImagesView",
+    "PersonKnownForView",
     "PreferencesView",
     "SearchCacheView",
     "SearchProviderView",

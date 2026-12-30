@@ -390,3 +390,75 @@ WatchProviderRegionParam = OpenApiParameter(
     ),
     required=False,
 )
+
+PersonIdParam = _path_param("person_id", "ID of the person.")
+
+PersonSourceParam = _path_param(
+    "source",
+    "Source of person data.",
+    enum=["tmdb"],
+)
+
+KnownForMediaTypeParam = OpenApiParameter(
+    name="media_type",
+    type=OpenApiTypes.STR,
+    location=OpenApiParameter.QUERY,
+    description="Only return media of this type (default: all).",
+    required=False,
+    enum=["movie", "tv"],
+)
+
+CrewDepartmentParam = OpenApiParameter(
+    name="department",
+    type=OpenApiTypes.STR,
+    location=OpenApiParameter.QUERY,
+    description=(
+        "Only return crew of this department, case-insensitive "
+        "(e.g. Directing, Writing, Production, Sound, Camera). "
+        "Anime staff have no department."
+    ),
+    required=False,
+)
+
+KnownForDepartmentParam = OpenApiParameter(
+    name="department",
+    type=OpenApiTypes.STR,
+    location=OpenApiParameter.QUERY,
+    description=(
+        "Only return credits of this department, case-insensitive "
+        "(e.g. Acting, Directing, Writing, Production) (default: all)."
+    ),
+    required=False,
+)
+
+CompanyRoleParam = OpenApiParameter(
+    name="role",
+    type=OpenApiTypes.STR,
+    location=OpenApiParameter.QUERY,
+    description="Only return companies with this role (default: all).",
+    required=False,
+    enum=["developer", "publisher", "porting", "supporting"],
+)
+
+VoiceActorLanguageParam = OpenApiParameter(
+    name="language",
+    type=OpenApiTypes.STR,
+    location=OpenApiParameter.QUERY,
+    description=(
+        "Language of the voice actors, only for anime (default: japanese). "
+        "Characters without a voice actor in that language are left out."
+    ),
+    required=False,
+    enum=[
+        "japanese",
+        "english",
+        "korean",
+        "italian",
+        "spanish",
+        "portuguese",
+        "french",
+        "german",
+        "hebrew",
+        "hungarian",
+    ],
+)
