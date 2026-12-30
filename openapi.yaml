@@ -12461,6 +12461,18 @@ components:
           additionalProperties: {}
           description: Return the raw provider related payload.
           readOnly: true
+        external_links:
+          type: object
+          additionalProperties:
+            type: string
+            format: uri
+          description: Links to other sites (e.g. IMDb, TVDB, Wikidata, Letterboxd),
+            only for movies, tv series and seasons.
+        time_to_beat:
+          allOf:
+          - $ref: '#/components/schemas/TimeToBeat'
+          nullable: true
+          description: Time to beat the game in seconds, only for games.
         item_id:
           type: string
         parent_id:
@@ -12482,6 +12494,7 @@ components:
       - consumptions
       - consumptions_number
       - details
+      - external_links
       - genres
       - id
       - image
@@ -12495,6 +12508,7 @@ components:
       - score_count
       - source_url
       - synopsis
+      - time_to_beat
       - title
       - tracked
     Cover:
@@ -14575,6 +14589,19 @@ components:
       description: |-
         * `H:i` - 14:30 (24-hour)
         * `g:i A` - 2:30 PM (12-hour)
+    TimeToBeat:
+      type: object
+      description: Serializer for the time to beat a game, in seconds.
+      properties:
+        hastily:
+          type: integer
+          nullable: true
+        normally:
+          type: integer
+          nullable: true
+        completely:
+          type: integer
+          nullable: true
     TimelineItem:
       type: object
       description: Compact serializer used for timeline entries to reduce payload
