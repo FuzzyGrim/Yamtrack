@@ -61,6 +61,20 @@ class ServicesTests(TestCase):
         self.assertEqual(kwargs["params"], {"param": "value"})
         self.assertIn("timeout", kwargs)
 
+    @patch("app.providers.services.session.get")
+    def test_api_request_text(self, mock_get):
+        """Test that the raw body is returned for text responses."""
+        mock_get.return_value = MagicMock(text="<html></html>")
+
+        result = services.api_request(
+            "rottentomatoes",
+            "GET",
+            "https://example.com",
+            response_format="text",
+        )
+
+        self.assertEqual(result, "<html></html>")
+
     @patch("app.providers.services.session.post")
     def test_api_request_post(self, mock_post):
         """Test the api_request function with POST method."""

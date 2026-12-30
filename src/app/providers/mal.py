@@ -103,6 +103,9 @@ def anime(media_id):
         params = {
             "fields": f"{base_fields},num_episodes,average_episode_duration,studios,start_season,broadcast,source,related_anime",  # noqa: E501
         }
+        if settings.ROTTEN_TOMATOES:
+            # Rotten Tomatoes is searched by the English title
+            params["fields"] += ",alternative_titles"
 
         try:
             response = services.api_request(
@@ -123,6 +126,7 @@ def anime(media_id):
             "source_url": f"https://myanimelist.net/anime/{media_id}",
             "media_type": MediaTypes.ANIME.value,
             "title": response["title"],
+            "title_english": response.get("alternative_titles", {}).get("en") or None,
             "max_progress": num_episodes,
             "image": get_image_url(response),
             "synopsis": get_synopsis(response),

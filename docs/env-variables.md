@@ -23,6 +23,16 @@ This page outlines the environment variables used in the YamTrack project.
 
     AniList allows its data to be used in self-hosted instances, but not in instances open to the public. Don't offer AniList as a source on an instance anyone can sign up to.
 
+## Critic Scores
+
+Movie, TV show, season and anime pages can show critic and audience scores next to the source score. They are loaded after the page has rendered and cached for a week.
+
+| Name                       | Notes                                                                                                                                                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `OMDB_API`                 | [OMDb API](https://www.omdbapi.com/apikey.aspx) key, shows the IMDb score and Metascore for movies and TV shows. The free tier allows 1000 requests per day. Disabled when unset.                                                                      |
+| `ROTTEN_TOMATOES`          | Default to `False`. Set to `True` to show the Tomatometer and Popcornmeter. rottentomatoes.com has no public API, so the title is looked up on their site and the closest match by title and year is used.                                             |
+| `RT_TITLE_MATCH_THRESHOLD` | Default to `0.75`. Minimum title similarity (0 to 1) a Rotten Tomatoes search result must have to be used. When the matched title is not identical to the item's title, it is shown on the score card. Raise it for fewer, stricter matches.          |
+
 ## Media Import
 
 See [media-imports](media-imports.md).
