@@ -340,6 +340,49 @@ class MangaUpdatesExtrasTests(YamtrackApiTestCase):
         super().setUp()
         cache.clear()
 
+    @patch(
+        "api.helpers.mangadex.manga_covers",
+        return_value={"posters": []},
+    )
+    @patch("app.providers.mangaupdates.services.api_request")
+    def test_mangaupdates_creators_and_images(self, mock_request, _mock_covers):
+        """MangaUpdates should merge author roles and return the cover."""
+        mock_request.return_value = MANGAUPDATES_SERIES_RESPONSE
+
+        creators = self.call_api(
+            "get",
+            "api_media_creators",
+            args=(MediaTypes.MANGA.value, "mangaupdates", "123"),
+            headers=self.auth_headers,
+        )
+        images = self.call_api(
+            "get",
+            "api_media_images",
+            args=(MediaTypes.MANGA.value, "mangaupdates", "123"),
+            headers=self.auth_headers,
+        )
+
+        self.assertEqual(creators.status_code, 200)
+        self.assertEqual(
+            creators.json()["results"][0],
+            {
+                "id": "10",
+                "name": "MIURA Kentarou",
+                "roles": ["Author", "Artist"],
+                "image": None,
+                "issue_count": None,
+                "source_url": "https://www.mangaupdates.com/author/10",
+            },
+        )
+        self.assertIsNone(creators.json()["results"][1]["id"])
+        self.assertEqual(images.status_code, 200)
+        poster = images.json()["posters"][0]
+        self.assertEqual(
+            poster["original"], "https://cdn.mangaupdates.com/image/i1.jpg"
+        )
+        self.assertEqual(poster["aspect_ratio"], 0.667)
+        mock_request.assert_called_once()
+
     def test_mangaupdates_characters_returns_bad_request(self):
         """MangaUpdates has no characters."""
         response = self.call_api(
