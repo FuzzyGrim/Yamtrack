@@ -26,9 +26,14 @@ from app.models import (
     Sources,
     Status,
 )
-from app.providers import services
+from app.providers import services, tmdb
 from lists.models import CustomList, CustomListItem
-from users.models import ListSortChoices, MediaSortChoices, MediaStatusChoices
+from users.models import (
+    WATCH_PROVIDER_REGION_UNSET,
+    ListSortChoices,
+    MediaSortChoices,
+    MediaStatusChoices,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -917,3 +922,49 @@ def get_sorted_lists(user, sort_filter, search=""):
         descending=sort_order == "desc",
         search=search,
     )
+
+
+def group_watch_providers(all_providers, region):
+    """Group a region's watch providers into no charge and paid tiers."""
+    region_providers = (all_providers or {}).get(region, {})
+
+    def merge(*provider_types):
+        # Dedupe by provider id across provider types
+        providers = {}
+        for provider_type in provider_types:
+            for provider in region_providers.get(provider_type, []):
+                providers[provider.get("provider_id")] = {
+                    "provider_id": provider.get("provider_id"),
+                    "provider_name": provider.get("provider_name"),
+                    "image": tmdb.get_image_url(provider.get("logo_path")),
+                    "display_priority": provider.get("display_priority"),
+                }
+        return sorted(
+            providers.values(),
+            key=lambda e: (
+                e["display_priority"] if e["display_priority"] is not None else 999
+            ),
+        )
+
+    return {
+        "region": region,
+        "link": region_providers.get("link"),
+        "no_charge": merge("flatrate", "free", "ads"),
+        "paid": merge("buy", "rent"),
+    }
+
+
+def parse_watch_provider_region(request):
+    """Return the watch provider region, falling back to the user's preference.
+
+    Raise a 400 ApiError if neither is set.
+    """
+    region = request.GET.get("region") or request.user.watch_provider_region
+    if not region or region == WATCH_PROVIDER_REGION_UNSET:
+        msg = (
+            "Watch provider region not set. Pass the `region` query "
+            "parameter or set it in the user preferences."
+        )
+        raise ApiError(msg, HTTP.BAD_REQUEST)
+
+    return region.upper()

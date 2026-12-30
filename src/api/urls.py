@@ -186,6 +186,16 @@ urlpatterns = [
     ),
     re_path(r"^me/token/?$", views.TokenView.as_view(), name="api_me_token"),
     re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/providers/?$",
+        views.MediaWatchProvidersView.as_view(),
+        name="api_media_providers",
+    ),
+    re_path(
+        r"^media/(?P<media_type>[^/]+)/(?P<source>[^/]+)/(?P<media_id>[^/]+)/(?P<season_number>\d+)/providers/?$",
+        views.MediaSeasonWatchProvidersView.as_view(),
+        name="api_media_season_providers",
+    ),
+    re_path(
         r"^search/(?P<media_type>[^/]+)/?$",
         views.SearchProviderView.as_view(),
         name="api_search_provider",

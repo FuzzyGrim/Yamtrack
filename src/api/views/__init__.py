@@ -45,6 +45,10 @@ from .profiles import (
     UserMediaTypeListView,
     UserProfileView,
 )
+from .providers import (
+    MediaSeasonWatchProvidersView,
+    MediaWatchProvidersView,
+)
 from .search import (
     SearchProviderView,
 )
@@ -99,10 +103,12 @@ __all__ = [
     "MediaSeasonListDetailView",
     "MediaSeasonListsView",
     "MediaSeasonSyncView",
+    "MediaSeasonWatchProvidersView",
     "MediaSeasonsView",
     "MediaSyncView",
     "MediaTypeChangesHistoryDetailView",
     "MediaTypeListView",
+    "MediaWatchProvidersView",
     "PasswordView",
     "PreferencesView",
     "SearchCacheView",

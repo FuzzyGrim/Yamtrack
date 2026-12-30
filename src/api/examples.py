@@ -543,6 +543,30 @@ EPISODE_CHANGES_HISTORY_EXAMPLE = _example(
     ),
 )
 
+WATCH_PROVIDERS_EXAMPLE = _example(
+    "Watch providers",
+    {
+        "region": "US",
+        "link": "https://www.themoviedb.org/movie/603-the-matrix/watch?locale=US",
+        "no_charge": [
+            {
+                "provider_id": 8,
+                "provider_name": "Netflix",
+                "image": "https://image.tmdb.org/t/p/w500/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+                "display_priority": 0,
+            },
+        ],
+        "paid": [
+            {
+                "provider_id": 2,
+                "provider_name": "Apple TV",
+                "image": "https://image.tmdb.org/t/p/w500/9ghgSC0MA082EL6HLCW3GalykFD.jpg",
+                "display_priority": 4,
+            },
+        ],
+    },
+)
+
 TRACKED_SEASON_EXAMPLE = _example(
     "Tracked season",
     {
