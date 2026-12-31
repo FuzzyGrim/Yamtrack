@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 
+import requests
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
@@ -13,8 +14,10 @@ from app.models import (
     MediaTypes,
     Movie,
     Season,
+    Sources,
     Status,
 )
+from app.providers import services
 from integrations.imports import (
     helpers,
     simkl,
@@ -238,6 +241,75 @@ class ImportSimkl(TestCase):
         for episode in season1_episodes:
             self.assertIsNotNone(episode.end_date)
 
+    @patch("app.providers.services.api_request", return_value={})
+    def test_episodes_of_completed_shows_are_requested(self, mock_api_request):
+        """SIMKL leaves out the episodes of completed shows unless asked for them."""
+        self.importer.import_data()
+
+        params = mock_api_request.call_args.kwargs["params"]
+        self.assertEqual(params["include_all_episodes"], "original")
+        self.assertEqual(params["extended"], "full")
+
+    @patch("app.providers.tmdb.tv")
+    @patch("app.providers.tmdb.tv_with_seasons")
+    @patch("integrations.imports.simkl.SimklImporter._get_user_list")
+    def test_season_missing_from_tmdb_does_not_skip_show(
+        self,
+        mock_user_list,
+        mock_tv_with_seasons,
+        mock_tv,
+    ):
+        """Only the season TMDB does not have is left out, not the whole show."""
+        episode = {"number": 1, "watched_at": "2023-01-01T00:00:00Z"}
+        mock_user_list.return_value = {
+            "shows": [
+                {
+                    "last_watched_at": "2023-01-01T00:00:00Z",
+                    "show": {"title": "Breaking Bad", "ids": {"tmdb": 1396}},
+                    "status": "completed",
+                    "user_rating": 9,
+                    "seasons": [
+                        {"number": 1, "episodes": [episode]},
+                        {"number": 2, "episodes": [episode]},
+                    ],
+                    "memo": {},
+                },
+            ],
+        }
+        metadata = {
+            "title": "Breaking Bad",
+            "image": "https://image.tmdb.org/t/p/w500/test.jpg",
+            "related": {"seasons": [{"season_number": 1}]},
+        }
+
+        def tv_with_seasons(_, season_numbers):
+            if 2 in season_numbers:  # noqa: PLR2004
+                response = requests.Response()
+                response.status_code = requests.codes.not_found
+                raise services.ProviderAPIError(
+                    Sources.TMDB.value,
+                    requests.exceptions.HTTPError(response=response),
+                )
+            season = {
+                "image": "https://image.tmdb.org/t/p/w500/season1.jpg",
+                "max_progress": 1,
+                "episodes": [{"episode_number": 1, "still_path": "/ep1.jpg"}],
+            }
+            return metadata | {f"season/{number}": season for number in season_numbers}
+
+        mock_tv.return_value = metadata
+        mock_tv_with_seasons.side_effect = tv_with_seasons
+
+        _, warnings = self.importer.import_data()
+
+        self.assertEqual(TV.objects.get(user=self.user).status, Status.COMPLETED.value)
+        self.assertEqual(Season.objects.get(user=self.user).item.season_number, 1)
+        self.assertEqual(Episode.objects.count(), 1)
+        self.assertEqual(
+            warnings,
+            "Breaking Bad: season 2 not found in The Movie Database.",
+        )
+
 
 class ImportSimklNewMode(TestCase):
     """Test that "new" mode only imports what is missing from Yamtrack."""
@@ -346,6 +418,28 @@ class ImportSimklNewMode(TestCase):
             Status.COMPLETED.value,
         )
         self.assertEqual(TV.objects.get(user=self.user).status, Status.COMPLETED.value)
+
+    def test_completed_show_without_episodes_gets_them(self):
+        """Episodes missing from an earlier import of a completed show are added."""
+        show = self.show([], status="completed")
+        self.run_import(shows=[show])
+        self.assertFalse(Season.objects.filter(user=self.user).exists())
+
+        episodes = [
+            {"number": number, "watched_at": f"2023-01-0{number}T10:00:00Z"}
+            for number in (1, 2)
+        ]
+        self.run_import(shows=[self.show(episodes, status="completed")])
+
+        self.assertEqual(TV.objects.get(user=self.user).status, Status.COMPLETED.value)
+        self.assertEqual(
+            Season.objects.get(user=self.user).status,
+            Status.COMPLETED.value,
+        )
+        self.assertEqual(
+            Episode.objects.filter(related_season__user=self.user).count(),
+            2,
+        )
 
     def test_import_twice_adds_nothing(self):
         """Importing the same data again does not duplicate anything."""
