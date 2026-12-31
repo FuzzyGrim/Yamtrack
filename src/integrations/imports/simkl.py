@@ -164,6 +164,9 @@ class SimklImporter:
         params = {
             "extended": "full",
             "episode_watched_at": "yes",
+            # Completed and dropped shows come without episodes by default. "yes" would
+            # also make up the ones without a date, using the last watch of the show.
+            "include_all_episodes": "original",
             "memos": "yes",
         }
 
@@ -300,16 +303,14 @@ class SimklImporter:
                 if not self._should_process_tv(tv, existing_tv, tv_status):
                     continue
 
-                try:
-                    season_numbers = [season["number"] for season in tv["seasons"]]
-                except KeyError:
-                    season_numbers = []
+                season_numbers = [
+                    season["number"]
+                    for season in tv.get("seasons", [])
+                    if season["episodes"]
+                ]
 
                 try:
-                    metadata = app.providers.tmdb.tv_with_seasons(
-                        tmdb_id,
-                        season_numbers,
-                    )
+                    metadata = self._get_tv_metadata(tmdb_id, title, season_numbers)
                 except services.ProviderAPIError as error:
                     if error.status_code == requests.codes.not_found:
                         self.warnings.append(
@@ -345,6 +346,34 @@ class SimklImporter:
 
         logger.info("Processed %d tv shows", len(tv_list))
 
+    def _get_tv_metadata(self, tmdb_id, title, season_numbers):
+        """Get the metadata of a show, leaving out the seasons TMDB does not have."""
+        try:
+            return app.providers.tmdb.tv_with_seasons(tmdb_id, season_numbers)
+        except services.ProviderAPIError as error:
+            if error.status_code != requests.codes.not_found or not season_numbers:
+                raise
+
+        # Either the show or one of its seasons is missing, only the former raises here
+        tv_metadata = app.providers.tmdb.tv(tmdb_id)
+        tmdb_seasons = {
+            season["season_number"] for season in tv_metadata["related"]["seasons"]
+        }
+        self.warnings.extend(
+            _("%(title)s: season %(season_number)s not found in %(source)s.")
+            % {
+                "title": title,
+                "season_number": season_number,
+                "source": Sources.TMDB.label,
+            }
+            for season_number in season_numbers
+            if season_number not in tmdb_seasons
+        )
+        return app.providers.tmdb.tv_with_seasons(
+            tmdb_id,
+            [number for number in season_numbers if number in tmdb_seasons],
+        )
+
     def _create_tv(self, tv, tv_item, tv_status):
         """Create the TV instance of a show that is not in Yamtrack."""
         tv_instance = app.models.TV(
@@ -365,7 +394,9 @@ class SimklImporter:
         for season in tv["seasons"]:
             season_number = season["number"]
             episodes = season["episodes"]
-            season_metadata = metadata[f"season/{season_number}"]
+            season_metadata = metadata.get(f"season/{season_number}")
+            if not episodes or season_metadata is None:
+                continue
 
             existing_season = self._get_existing(
                 MediaTypes.SEASON.value,
@@ -718,7 +749,7 @@ class SimklImporter:
 
     def _get_start_date(self, anime):
         """Get the start date based on earliest watched episode."""
-        if "seasons" in anime:
+        if anime.get("seasons"):
             episodes = anime["seasons"][0]["episodes"]
             current_min_date = None
 
