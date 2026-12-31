@@ -456,9 +456,25 @@
           {% for name, related_items in media.related.items %}
             {% if related_items %}
               <section class="mb-8"
+                       x-data="{ expanded: {% if name == 'recommendations' %}false{% else %}true{% endif %} }"
                        x-show="tab === 'overview' || tab === 'related-{{ forloop.counter }}'">
-                <h2 class="text-xl font-bold mb-4">{{ name|related_section_label }}</h2>
-                <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
+                {% if name == 'recommendations' %}
+                  <h2 class="text-xl font-bold mb-4">
+                    <button type="button"
+                            class="flex items-center gap-2 cursor-pointer"
+                            :aria-expanded="expanded || tab !== 'overview'"
+                            @click="expanded = !expanded">
+                      {{ name|related_section_label }}
+                      <span x-show="tab === 'overview'" :class="expanded && 'rotate-180'">
+                        {% include "app/icons/chevron-down.svg" with classes="w-5 h-5" %}
+                      </span>
+                    </button>
+                  </h2>
+                {% else %}
+                  <h2 class="text-xl font-bold mb-4">{{ name|related_section_label }}</h2>
+                {% endif %}
+                <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4"
+                     x-show="expanded || tab !== 'overview'">
                   {% for result in related_items %}
                     {# Set active to highlight the current movie in a collection. Avoid TV media, since seasons have same ID as the parent show #}
                     {% if media_type == MediaTypes.MOVIE.value %}
