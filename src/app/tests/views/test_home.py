@@ -442,3 +442,18 @@ class HomeViewTests(TestCase):
         self.assertIn("media_list", response.context)
         self.assertEqual(len(response.context["media_list"]["items"]), 2)
         self.assertEqual(response.context["media_list"]["total"], 16)
+
+    def test_home_poster_action_buttons_do_not_overlap_top_search_bar(self):
+        """Ensure home poster hover actions stay below the z-10 top search bar."""
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "app/components/home_grid.html")
+        self.assertContains(
+            response,
+            'class="relative flex items-center justify-center space-x-2.5"',
+        )
+        self.assertNotContains(
+            response,
+            'class="relative z-10 flex items-center justify-center space-x-2.5"',
+        )
