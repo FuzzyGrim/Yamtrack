@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlparse
 
 import requests
 from django.contrib.auth import get_user_model
@@ -199,7 +200,7 @@ class ImportTrakt(TestCase):
             "show": {"title": "Watchlist Show", "ids": {"tmdb": 54321}},
         }
 
-        mock_make_request.return_value = [watchlist_entry]
+        mock_make_request.side_effect = [[watchlist_entry], []]
         mock_get_metadata.return_value = {
             "title": "Watchlist Show",
             "image": "show_image.jpg",
@@ -223,7 +224,7 @@ class ImportTrakt(TestCase):
             "rating": 8,
         }
 
-        mock_make_request.return_value = [rating_entry]
+        mock_make_request.side_effect = [[rating_entry], []]
         mock_get_metadata.return_value = {
             "title": "Rated Movie",
             "image": "movie_image.jpg",
@@ -291,6 +292,8 @@ class ImportTrakt(TestCase):
                     "watched_at": "2023-01-01T00:00:00.000Z",
                 },
             ],
+            [],  # Empty watchlist
+            [],  # Empty ratings
             [],  # Empty comments
         ]
 
@@ -324,6 +327,8 @@ class ImportTrakt(TestCase):
                     "watched_at": "2023-01-01T00:00:00.000Z",
                 },
             ],
+            [],  # Empty watchlist
+            [],  # Empty ratings
             [],  # Empty comments
         ]
 
@@ -470,20 +475,18 @@ class ImportTraktNewMode(TestCase):
 
     def run_import(self, history=(), watchlist=(), ratings=()):
         """Run a Trakt import in "new" mode, history is given newest first."""
+        entries = {"history": history, "watchlist": watchlist, "ratings": ratings}
 
         def make_api_request(url):
-            if url.endswith("/watchlist"):
-                return list(watchlist)
-            if url.endswith("/ratings"):
-                return list(ratings)
-            return []
+            """Return one page of an endpoint, with the page sizes Trakt uses."""
+            url = urlparse(url)
+            query = parse_qs(url.query)
+            page = int(query.get("page", ["1"])[0])
+            limit = min(int(query.get("limit", ["100"])[0]), 250)
+            data = entries.get(url.path.rsplit("/", 1)[-1], ())
+            return list(data[(page - 1) * limit : page * limit])
 
         with (
-            patch.object(
-                TraktImporter,
-                "_get_paginated_data",
-                side_effect=[list(history), []],
-            ),
             patch.object(
                 TraktImporter,
                 "_make_api_request",
@@ -682,6 +685,31 @@ class ImportTraktNewMode(TestCase):
         self.assertEqual(movie.status, Status.COMPLETED.value)
         self.assertEqual(movie.progress, 1)
         self.assertEqual(movie.end_date, datetime(2023, 1, 5, 10, 0, tzinfo=UTC))
+
+    def test_every_page_of_watchlist_and_ratings_is_imported(self):
+        """Watchlists and ratings longer than a page are imported completely."""
+        total = 260
+
+        def movie(tmdb_id):
+            return {
+                "type": "movie",
+                "movie": {"title": f"Movie {tmdb_id}", "ids": {"tmdb": tmdb_id}},
+            }
+
+        self.run_import(
+            watchlist=[
+                {**movie(tmdb_id), "listed_at": "2023-01-01T00:00:00.000Z"}
+                for tmdb_id in range(1, total + 1)
+            ],
+            ratings=[
+                {**movie(tmdb_id), "rating": 8, "rated_at": "2023-01-01T00:00:00.000Z"}
+                for tmdb_id in range(1001, 1001 + total)
+            ],
+        )
+
+        movies = Movie.objects.filter(user=self.user)
+        self.assertEqual(movies.filter(status=Status.PLANNING.value).count(), total)
+        self.assertEqual(movies.filter(score=8).count(), total)
 
     def test_rating_only_fills_missing_score(self):
         """A Trakt rating fills a missing score but never overwrites one."""
