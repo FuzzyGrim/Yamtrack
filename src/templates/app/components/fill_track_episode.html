@@ -89,7 +89,10 @@
                 const iso = new Date(Date.now() + offsetMs - new Date().getTimezoneOffset() * 60000).toISOString();
                 return this.trackTime ? iso.slice(0, 16) : iso.slice(0, 10);
               },
-              init() { this.inputDateTime = this.localNow(); }
+              init() {
+                this.inputDateTime = this.localNow();
+                this.$watch('trackOpen', (open) => { if (open) this.inputDateTime = this.localNow(); });
+              }
             }">
         {% csrf_token %}
         <input type="hidden" name="media_id" value="{{ media.media_id }}">
