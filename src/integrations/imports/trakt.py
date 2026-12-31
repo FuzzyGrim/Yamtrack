@@ -845,9 +845,12 @@ class TraktImporter:
         """Process watchlist from Trakt."""
         logger.info("Importing watchlist for user %s", self.username)
         watchlist_endpoint = f"{self.user_base_url}/watchlist"
-        watchlist_data = self._make_api_request(watchlist_endpoint)
+        full_watchlist = self._get_paginated_data(
+            watchlist_endpoint,
+            "watchlist entries",
+        )
 
-        for entry in watchlist_data:
+        for entry in full_watchlist:
             try:
                 self._process_generic_entry(
                     entry,
@@ -864,9 +867,9 @@ class TraktImporter:
         """Process ratings from Trakt."""
         logger.info("Importing ratings for user %s", self.username)
         ratings_endpoint = f"{self.user_base_url}/ratings"
-        ratings_data = self._make_api_request(ratings_endpoint)
+        full_ratings = self._get_paginated_data(ratings_endpoint, "ratings")
 
-        for entry in ratings_data:
+        for entry in full_ratings:
             try:
                 self._process_generic_entry(
                     entry,
@@ -1089,10 +1092,6 @@ class TraktExportImporter(TraktImporter):
 
         super().__init__(username or EXPORT_FALLBACK_USERNAME, user, mode)
         self.warnings = warnings
-
-    def _make_api_request(self, url):
-        """Read from the export archive instead of making API calls."""
-        return self._get_paginated_data(url)
 
     def _get_paginated_data(self, endpoint, item_type="items"):
         """Read the export files matching the endpoint."""
