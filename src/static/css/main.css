@@ -738,8 +738,8 @@
   .w-30 {
     width: calc(var(--spacing) * 30);
   }
-  .w-32 {
-    width: calc(var(--spacing) * 32);
+  .w-36 {
+    width: calc(var(--spacing) * 36);
   }
   .w-44 {
     width: calc(var(--spacing) * 44);
@@ -785,9 +785,6 @@
   }
   .max-w-6xl {
     max-width: var(--container-6xl);
-  }
-  .max-w-27\.5 {
-    max-width: calc(var(--spacing) * 27.5);
   }
   .max-w-62\.5 {
     max-width: calc(var(--spacing) * 62.5);
@@ -2453,11 +2450,8 @@
     .sm\:grid {
       display: grid;
     }
-    .sm\:w-32 {
-      width: calc(var(--spacing) * 32);
-    }
-    .sm\:max-w-none {
-      max-width: none;
+    .sm\:w-36 {
+      width: calc(var(--spacing) * 36);
     }
     .sm\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2488,9 +2482,6 @@
     }
     .sm\:px-4 {
       padding-inline: calc(var(--spacing) * 4);
-    }
-    .sm\:whitespace-normal {
-      white-space: normal;
     }
   }
   @media (width >= 48rem) {
