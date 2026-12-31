@@ -1,3 +1,4 @@
+import codecs
 from datetime import datetime
 from io import BytesIO
 from pathlib import Path
@@ -240,6 +241,15 @@ class ImportNetflixMatching(MockTMDBTestCase):
                 MediaTypes.EPISODE.value: "The Show",
             },
         )
+
+    def test_byte_order_mark_is_ignored(self):
+        """Test files saved by Excel can be imported."""
+        self.movies = {1: "Another Movie", 2: "The Movie"}
+        content = codecs.BOM_UTF8 + b"Title,Date\nThe Movie,1/1/24\n"
+
+        netflix.importer(BytesIO(content), self.user, "new")
+
+        self.assertEqual(Movie.objects.get(user=self.user).item.media_id, "2")
 
     def test_missing_season_tries_next_show(self):
         """Test a show without the season doesn't stop trying the others."""

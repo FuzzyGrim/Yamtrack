@@ -1,3 +1,4 @@
+import codecs
 from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
@@ -195,6 +196,14 @@ class ImportIMDBNewMode(TestCase):
             movie.end_date,
             datetime(2025, 2, 3, tzinfo=timezone.get_current_timezone()),
         )
+
+    def test_byte_order_mark_is_ignored(self):
+        """Files saved by Excel can be imported."""
+        with patch.object(self, "HEADER", codecs.BOM_UTF8.decode() + self.HEADER):
+            imported_counts, warnings = self.run_import("Movie", 8)
+
+        self.assertEqual(imported_counts, {MediaTypes.MOVIE.value: 1})
+        self.assertIsNone(warnings)
 
     def test_existing_score_is_kept(self):
         """The score tracked in Yamtrack is not overwritten."""
