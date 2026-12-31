@@ -1,3 +1,4 @@
+import codecs
 from csv import DictReader, DictWriter
 from datetime import UTC, datetime
 from io import BytesIO, StringIO
@@ -55,6 +56,20 @@ class ImportHowLongToBeatMultilineNotes(TestCase):
         """Create user for the tests."""
         self.credentials = {"username": "test", "password": "12345"}
         self.user = get_user_model().objects.create_user(**self.credentials)
+
+    @patch("integrations.imports.hltb.HowLongToBeatImporter._search_game")
+    def test_byte_order_mark_is_ignored(self, mock_search_game):
+        """Test that files saved by Excel can be imported."""
+        mock_search_game.return_value = {
+            "media_id": "19562",
+            "title": "Resident Evil 7: Biohazard",
+            "image": "https://example.com/image.jpg",
+        }
+        csv_content = (mock_path / "import_hltb_game.csv").read_bytes()
+
+        hltb.importer(BytesIO(codecs.BOM_UTF8 + csv_content), self.user, "new")
+
+        self.assertEqual(Game.objects.filter(user=self.user).count(), 1)
 
     @patch("integrations.imports.hltb.HowLongToBeatImporter._search_game")
     def test_multiline_notes_are_preserved(self, mock_search_game):

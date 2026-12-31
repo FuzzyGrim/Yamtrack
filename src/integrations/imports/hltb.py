@@ -60,7 +60,7 @@ class HowLongToBeatImporter:
     def import_data(self):
         """Import all user data from CSV."""
         try:
-            decoded_file = self.file.read().decode("utf-8")
+            decoded_file = self.file.read().decode("utf-8-sig")
         except UnicodeDecodeError as e:
             msg = _("Invalid file format. Please upload a CSV file.")
             raise MediaImportError(msg) from e

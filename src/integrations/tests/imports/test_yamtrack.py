@@ -1,3 +1,4 @@
+import codecs
 from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
@@ -88,6 +89,20 @@ test","2026-05-14 11:09:00+00:00","2026-05-14 11:09:00+00:00","10","2026-05-14 1
 
         tv = TV.objects.get(user=self.user, item__media_id="123192")
         self.assertEqual(tv.notes, "test\ntest")
+
+    @patch("app.providers.services.search")
+    def test_byte_order_mark_is_ignored(self, mock_search):
+        """Test that files saved by Excel keep the media ID of their rows."""
+        csv_content = b"""media_id,source,media_type,title,image,season_number,episode_number,score,progress,status,start_date,end_date,notes,progressed_at
+11021,tmdb,movie,Dune,https://image.tmdb.org/t/p/w500/dune.jpg,,,9.0,1,Completed,,2024-02-09,,
+"""  # noqa: E501
+
+        yamtrack.importer(BytesIO(codecs.BOM_UTF8 + csv_content), self.user, "new")
+
+        mock_search.assert_not_called()
+        self.assertTrue(
+            Movie.objects.filter(user=self.user, item__media_id="11021").exists()
+        )
 
     def test_missing_metadata_handling(self):
         """Test _handle_missing_metadata method directly."""
