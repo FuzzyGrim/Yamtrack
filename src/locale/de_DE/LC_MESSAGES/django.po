@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: yamtrack\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 11:50+0000\n"
-"PO-Revision-Date: 2026-12-28 13:33\n"
+"POT-Creation-Date: 2026-12-29 16:18+0000\n"
+"PO-Revision-Date: 2026-12-31 19:30\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
 "Language: de_DE\n"
@@ -592,114 +592,114 @@ msgctxt "history"
 msgid "Updated %(field)s from %(old)s to %(new)s"
 msgstr "%(field)s von %(old)s auf %(new)s aktualisiert"
 
-#: app/models.py:52
+#: app/models.py:55
 msgid "Manual"
 msgstr "Manuell"
 
-#: app/models.py:58
+#: app/models.py:61
 msgid "TV Show"
 msgstr "Serie"
 
-#: app/models.py:59
+#: app/models.py:62
 msgid "TV Season"
 msgstr "Staffel"
 
-#: app/models.py:60 templates/app/media_details.html:588
+#: app/models.py:63 templates/app/media_details.html:588
 msgid "Episode"
 msgstr "Episode"
 
-#: app/models.py:61
+#: app/models.py:64
 msgid "Movie"
 msgstr "Film"
 
-#: app/models.py:62
+#: app/models.py:65
 msgid "Anime"
 msgstr "Anime"
 
-#: app/models.py:63
+#: app/models.py:66
 msgid "Manga"
 msgstr "Manga"
 
-#: app/models.py:64
+#: app/models.py:67
 msgid "Game"
 msgstr "Spiel"
 
-#: app/models.py:65
+#: app/models.py:68
 msgid "Book"
 msgstr "Buch"
 
-#: app/models.py:66
+#: app/models.py:69
 msgid "Comic"
 msgstr "Comic"
 
-#: app/models.py:67
+#: app/models.py:70
 msgid "Boardgame"
 msgstr "Brettspiel"
 
-#: app/models.py:883
+#: app/models.py:911
 msgid "Completed"
 msgstr "Abgeschlossen"
 
-#: app/models.py:884 templates/app/statistics.html:122
+#: app/models.py:912 templates/app/statistics.html:122
 msgid "In Progress"
 msgstr "Begonnen"
 
-#: app/models.py:885
+#: app/models.py:913
 msgid "Planning"
 msgstr "Geplant"
 
-#: app/models.py:886
+#: app/models.py:914
 msgid "Paused"
 msgstr "Pausiert"
 
-#: app/models.py:887
+#: app/models.py:915
 msgid "Dropped"
 msgstr "Abgebrochen"
 
-#: app/models.py:893 templates/users/import_data.html:503
+#: app/models.py:921 templates/users/import_data.html:531
 msgid "Success"
 msgstr "Erfolgreich"
 
-#: app/models.py:894
+#: app/models.py:922
 msgid "Warning"
 msgstr "Warnung"
 
-#: app/models.py:895
+#: app/models.py:923
 msgid "Error"
 msgstr "Fehler"
 
-#: app/models.py:896
+#: app/models.py:924
 msgid "Info"
 msgstr "Info"
 
-#: app/models.py:1271 app/models.py:1519
+#: app/models.py:1309 app/models.py:1561
 #, python-format
 msgid "%(title)s had %(count)d released episode marked as watched automatically."
 msgid_plural "%(title)s had %(count)d released episodes marked as watched automatically."
 msgstr[0] "Bei %(title)s wurde %(count)d erschienene Episode automatisch als „Angesehen“ markiert."
 msgstr[1] "Bei %(title)s wurden %(count)d erschienene Episoden automatisch als „Angesehen“ markiert."
 
-#: app/models.py:1290
+#: app/models.py:1328
 #, python-format
 msgid "%(title)s was left in progress because unreleased episodes or seasons remain."
 msgstr "%(title)s bleibt auf „Begonnen“, da noch Episoden oder Staffeln ausstehen."
 
-#: app/models.py:1400
+#: app/models.py:1442
 #, python-format
 msgid "%(title)s Season %(season_number)s was marked as in progress automatically."
 msgstr "%(title)s Staffel %(season_number)s wurde automatisch als „Begonnen“ markiert."
 
-#: app/models.py:1438
+#: app/models.py:1480
 #, python-format
 msgid "%(title)s remains in progress because another season is still pending or has not aired yet."
 msgstr "%(title)s bleibt auf „Begonnen“, da eine weitere Staffel noch aussteht oder noch nicht ausgestrahlt wurde."
 
-#: app/models.py:1452 app/models.py:1941 app/tests/models/test_episode.py:257
+#: app/models.py:1494 app/models.py:2002 app/tests/models/test_episode.py:257
 #, python-format
 msgid "%(title)s was marked as completed automatically."
 msgstr "%(title)s wurde automatisch als abgeschlossen markiert."
 
-#: app/models.py:1542
+#: app/models.py:1585
 #, python-format
 msgid "%(title)s was left in progress because unreleased episodes remain."
 msgstr "%(title)s bleibt auf „Begonnen“, da noch Episoden ausstehen."
@@ -738,12 +738,12 @@ msgstr "Kein Ergebnis mit ID %(media_id)s gefunden"
 msgid "Season %(season_number)s not found for %(provider)s with ID %(media_id)s"
 msgstr "Staffel %(season_number)s für %(provider)s mit ID %(media_id)s nicht gefunden"
 
-#: app/providers/tmdb.py:783
+#: app/providers/tmdb.py:785
 #, python-format
 msgid "Episode %(episode_number)s not found in season %(season_number)s for %(provider)s with ID %(media_id)s"
 msgstr "Episode %(episode_number)s nicht in der Staffel %(season_number)s für %(provider)s mit ID %(media_id)s gefunden"
 
-#: app/providers/tmdb.py:834
+#: app/providers/tmdb.py:836
 msgid "Disabled"
 msgstr "Deaktiviert"
 
@@ -810,388 +810,388 @@ msgid_plural "Boardgame plays"
 msgstr[0] "Gespieltes Brettspiel"
 msgstr[1] "Gespielte Brettspiele"
 
-#: app/templatetags/app_tags.py:49 app/tests/test_templatetags.py:279
+#: app/templatetags/app_tags.py:50 app/tests/test_templatetags.py:280
 msgctxt "related section"
 msgid "DLCs"
 msgstr "DLCs"
 
-#: app/templatetags/app_tags.py:50
+#: app/templatetags/app_tags.py:51
 msgctxt "related section"
 msgid "Expanded Games"
 msgstr "Erweiterte Fassung"
 
-#: app/templatetags/app_tags.py:51
+#: app/templatetags/app_tags.py:52
 msgctxt "related section"
 msgid "Expansions"
 msgstr "Erweiterungen"
 
-#: app/templatetags/app_tags.py:52
+#: app/templatetags/app_tags.py:53
 msgctxt "related section"
 msgid "Other Editions"
 msgstr "Andere Editionen"
 
-#: app/templatetags/app_tags.py:53
+#: app/templatetags/app_tags.py:54
 msgctxt "related section"
 msgid "Parent Game"
 msgstr "Zugehöriges Spiel"
 
-#: app/templatetags/app_tags.py:54
+#: app/templatetags/app_tags.py:55
 msgctxt "related section"
 msgid "Recommendations"
 msgstr "Empfehlungen"
 
-#: app/templatetags/app_tags.py:55 app/tests/test_templatetags.py:275
+#: app/templatetags/app_tags.py:56 app/tests/test_templatetags.py:276
 msgctxt "related section"
 msgid "Related Anime"
 msgstr "Verwandte Anime"
 
-#: app/templatetags/app_tags.py:56
+#: app/templatetags/app_tags.py:57
 msgctxt "related section"
 msgid "Related Manga"
 msgstr "Verwandte Manga"
 
-#: app/templatetags/app_tags.py:57
+#: app/templatetags/app_tags.py:58
 msgctxt "related section"
 msgid "Remakes"
 msgstr "Remakes"
 
-#: app/templatetags/app_tags.py:58
+#: app/templatetags/app_tags.py:59
 msgctxt "related section"
 msgid "Remasters"
 msgstr "Remasters"
 
-#: app/templatetags/app_tags.py:59
+#: app/templatetags/app_tags.py:60
 msgctxt "related section"
 msgid "Seasons"
 msgstr "Staffeln"
 
-#: app/templatetags/app_tags.py:61
+#: app/templatetags/app_tags.py:62
 msgctxt "related section"
 msgid "Standalone Expansions"
 msgstr "Eigenständige Erweiterungen"
 
-#: app/templatetags/app_tags.py:75
+#: app/templatetags/app_tags.py:76
 msgctxt "media detail"
 msgid "Author"
 msgstr "Autor"
 
-#: app/templatetags/app_tags.py:76
+#: app/templatetags/app_tags.py:77
 msgctxt "media detail"
 msgid "Authors"
 msgstr "Autoren"
 
-#: app/templatetags/app_tags.py:77
+#: app/templatetags/app_tags.py:78
 msgctxt "media detail"
 msgid "Broadcast"
 msgstr "Sendetermin"
 
-#: app/templatetags/app_tags.py:78
+#: app/templatetags/app_tags.py:79
 msgctxt "media detail"
 msgid "Companies"
 msgstr "Unternehmen"
 
-#: app/templatetags/app_tags.py:79
+#: app/templatetags/app_tags.py:80
 msgctxt "media detail"
 msgid "Country"
 msgstr "Land"
 
-#: app/templatetags/app_tags.py:80
+#: app/templatetags/app_tags.py:81
 msgctxt "media detail"
 msgid "Designers"
 msgstr "Designer"
 
-#: app/templatetags/app_tags.py:81
+#: app/templatetags/app_tags.py:82
 msgctxt "media detail"
 msgid "End date"
 msgstr "Enddatum"
 
-#: app/templatetags/app_tags.py:82
+#: app/templatetags/app_tags.py:83
 msgctxt "media detail"
 msgid "Episodes"
 msgstr "Episoden"
 
-#: app/templatetags/app_tags.py:83
+#: app/templatetags/app_tags.py:84
 msgctxt "media detail"
 msgid "First air date"
 msgstr "Erstausstrahlungsdatum"
 
-#: app/templatetags/app_tags.py:84
+#: app/templatetags/app_tags.py:85
 msgctxt "media detail"
 msgid "Format"
 msgstr "Format"
 
-#: app/templatetags/app_tags.py:85
+#: app/templatetags/app_tags.py:86
 msgctxt "media detail"
 msgid "ISBN"
 msgstr "ISBN"
 
-#: app/templatetags/app_tags.py:86
+#: app/templatetags/app_tags.py:87
 msgctxt "media detail"
 msgid "Issues"
 msgstr "Ausgaben"
 
-#: app/templatetags/app_tags.py:87
+#: app/templatetags/app_tags.py:88
 msgctxt "media detail"
 msgid "Languages"
 msgstr "Sprachen"
 
-#: app/templatetags/app_tags.py:88
+#: app/templatetags/app_tags.py:89
 msgctxt "media detail"
 msgid "Last air date"
 msgstr "Letztes Ausstrahlungsdatum"
 
-#: app/templatetags/app_tags.py:89
+#: app/templatetags/app_tags.py:90
 msgctxt "media detail"
 msgid "Last issue name"
 msgstr "Name der letzten Ausgabe"
 
-#: app/templatetags/app_tags.py:90
+#: app/templatetags/app_tags.py:91
 msgctxt "media detail"
 msgid "Last issue number"
 msgstr "Nummer der letzten Ausgabe"
 
-#: app/templatetags/app_tags.py:91
+#: app/templatetags/app_tags.py:92
 msgctxt "media detail"
 msgid "Last updated"
 msgstr "Zuletzt aktualisiert"
 
-#: app/templatetags/app_tags.py:93
+#: app/templatetags/app_tags.py:94
 msgctxt "media detail"
 msgid "Latest chapter translated"
 msgstr "Neuestes übersetztes Kapitel"
 
-#: app/templatetags/app_tags.py:95
+#: app/templatetags/app_tags.py:96
 msgctxt "media detail"
 msgid "Minimum age"
 msgstr "Mindestalter"
 
-#: app/templatetags/app_tags.py:96
+#: app/templatetags/app_tags.py:97
 msgctxt "media detail"
 msgid "Chapters"
 msgstr "Kapitel"
 
-#: app/templatetags/app_tags.py:97
+#: app/templatetags/app_tags.py:98
 msgctxt "media detail"
 msgid "Pages"
 msgstr "Seiten"
 
-#: app/templatetags/app_tags.py:98
+#: app/templatetags/app_tags.py:99
 msgctxt "media detail"
 msgid "People"
 msgstr "Mitwirkende"
 
-#: app/templatetags/app_tags.py:99
+#: app/templatetags/app_tags.py:100
 msgctxt "media detail"
 msgid "Physical format"
 msgstr "Physisches Format"
 
-#: app/templatetags/app_tags.py:100
+#: app/templatetags/app_tags.py:101
 msgctxt "media detail"
 msgid "Platforms"
 msgstr "Plattformen"
 
-#: app/templatetags/app_tags.py:101
+#: app/templatetags/app_tags.py:102
 msgctxt "media detail"
 msgid "Players"
 msgstr "Spieler"
 
-#: app/templatetags/app_tags.py:102
+#: app/templatetags/app_tags.py:103
 msgctxt "media detail"
 msgid "Playtime"
 msgstr "Spielzeit"
 
-#: app/templatetags/app_tags.py:103
+#: app/templatetags/app_tags.py:104
 msgctxt "media detail"
 msgid "Publish date"
 msgstr "Veröffentlichungsdatum"
 
-#: app/templatetags/app_tags.py:104
+#: app/templatetags/app_tags.py:105
 msgctxt "media detail"
 msgid "Publisher"
 msgstr "Herausgeber"
 
-#: app/templatetags/app_tags.py:105
+#: app/templatetags/app_tags.py:106
 msgctxt "media detail"
 msgid "Publishers"
 msgstr "Herausgeber"
 
-#: app/templatetags/app_tags.py:106
+#: app/templatetags/app_tags.py:107
 msgctxt "media detail"
 msgid "Release date"
 msgstr "Veröffentlichungsdatum"
 
-#: app/templatetags/app_tags.py:107
+#: app/templatetags/app_tags.py:108
 msgctxt "media detail"
 msgid "Runtime"
 msgstr "Laufzeit"
 
 #. Translators: the anime's season of the year, e.g. "Spring 2024"
-#: app/templatetags/app_tags.py:109
+#: app/templatetags/app_tags.py:110
 msgctxt "media detail"
 msgid "Season"
 msgstr "Staffel"
 
-#: app/templatetags/app_tags.py:110
+#: app/templatetags/app_tags.py:111
 msgctxt "media detail"
 msgid "Seasons"
 msgstr "Staffeln"
 
 #. Translators: the original material an anime is adapted from
-#: app/templatetags/app_tags.py:112
+#: app/templatetags/app_tags.py:113
 msgctxt "media detail"
 msgid "Source"
 msgstr "Quelle"
 
-#: app/templatetags/app_tags.py:113 app/tests/test_templatetags.py:293
+#: app/templatetags/app_tags.py:114 app/tests/test_templatetags.py:294
 msgctxt "media detail"
 msgid "Start date"
 msgstr "Startdatum"
 
-#: app/templatetags/app_tags.py:114
+#: app/templatetags/app_tags.py:115
 msgctxt "media detail"
 msgid "Status"
 msgstr "Status"
 
-#: app/templatetags/app_tags.py:116
+#: app/templatetags/app_tags.py:117
 msgctxt "media detail"
 msgid "Status in country of origin"
 msgstr "Status im Herkunftsland"
 
-#: app/templatetags/app_tags.py:118
+#: app/templatetags/app_tags.py:119
 msgctxt "media detail"
 msgid "Studios"
 msgstr "Studios"
 
-#: app/templatetags/app_tags.py:119
+#: app/templatetags/app_tags.py:120
 msgctxt "media detail"
 msgid "Themes"
 msgstr "Themen"
 
-#: app/templatetags/app_tags.py:120
+#: app/templatetags/app_tags.py:121
 msgctxt "media detail"
 msgid "Total runtime"
 msgstr "Gesamte Laufzeit"
 
-#: app/templatetags/app_tags.py:121
+#: app/templatetags/app_tags.py:122
 msgctxt "media detail"
 msgid "Year"
 msgstr "Jahr"
 
-#: app/templatetags/app_tags.py:256
+#: app/templatetags/app_tags.py:257
 msgctxt "media type plural label"
 msgid "TV Shows"
 msgstr "Serien"
 
-#: app/templatetags/app_tags.py:258
+#: app/templatetags/app_tags.py:259
 msgctxt "media type plural label"
 msgid "TV Seasons"
 msgstr "Staffeln"
 
-#: app/templatetags/app_tags.py:261
+#: app/templatetags/app_tags.py:262
 msgctxt "media type plural label"
 msgid "Episodes"
 msgstr "Episoden"
 
-#: app/templatetags/app_tags.py:263
+#: app/templatetags/app_tags.py:264
 msgctxt "media type plural label"
 msgid "Movies"
 msgstr "Filme"
 
-#: app/templatetags/app_tags.py:264
+#: app/templatetags/app_tags.py:265
 msgctxt "media type plural label"
 msgid "Anime"
 msgstr "Anime"
 
-#: app/templatetags/app_tags.py:265
+#: app/templatetags/app_tags.py:266
 msgctxt "media type plural label"
 msgid "Manga"
 msgstr "Manga"
 
-#: app/templatetags/app_tags.py:266
+#: app/templatetags/app_tags.py:267
 msgctxt "media type plural label"
 msgid "Games"
 msgstr "Spiele"
 
-#: app/templatetags/app_tags.py:267
+#: app/templatetags/app_tags.py:268
 msgctxt "media type plural label"
 msgid "Books"
 msgstr "Bücher"
 
-#: app/templatetags/app_tags.py:268
+#: app/templatetags/app_tags.py:269
 msgctxt "media type plural label"
 msgid "Comics"
 msgstr "Comics"
 
-#: app/templatetags/app_tags.py:270
+#: app/templatetags/app_tags.py:271
 msgctxt "media type plural label"
 msgid "Boardgames"
 msgstr "Brettspiele"
 
-#: app/templatetags/app_tags.py:413
+#: app/templatetags/app_tags.py:414
 #, python-format
 msgctxt "natural day"
 msgid "Today %(time)s"
 msgstr "Heute, %(time)s"
 
-#: app/templatetags/app_tags.py:415
+#: app/templatetags/app_tags.py:416
 #, python-format
 msgctxt "natural day"
 msgid "Tomorrow %(time)s"
 msgstr "Morgen, %(time)s"
 
-#: app/tests/views/test_media_list.py:94 templates/app/media_list.html:128
+#: app/tests/views/test_media_list.py:96 templates/app/media_list.html:128
 #, python-format
 msgid "No %(media_type_label)s Tracked Yet"
 msgstr "Noch keine %(media_type_label)s erfasst"
 
-#: app/tests/views/test_media_list.py:101 templates/app/media_list.html:131
+#: app/tests/views/test_media_list.py:103 templates/app/media_list.html:131
 #, python-format
 msgid "Start tracking your %(media_type_plural)s to keep a record of what you've %(past_verb)s."
 msgstr "Erfasse deine %(media_type_plural)s, um festzuhalten, was du %(past_verb)s hast."
 
-#: app/views.py:449
+#: app/views.py:450
 msgid "Manual items cannot be synced."
 msgstr "Manuelle Einträge können nicht synchronisiert werden."
 
-#: app/views.py:457
+#: app/views.py:458
 msgid "The data was recently synced, please wait a few seconds."
 msgstr "Die Daten wurden kürzlich synchronisiert, bitte warte ein paar Sekunden."
 
-#: app/views.py:464
+#: app/views.py:465
 #, python-format
 msgid "%(title)s was synced to %(source)s successfully."
 msgstr "%(title)s wurde erfolgreich mit %(source)s synchronisiert."
 
-#: app/views.py:571
+#: app/views.py:572
 #, python-format
 msgid "%(item)s is already tracked."
 msgstr "%(item)s wird bereits getrackt."
 
-#: app/views.py:629
+#: app/views.py:630
 msgid "Invalid form data"
 msgstr "Ungültige Eingaben"
 
-#: app/views.py:659
+#: app/views.py:660
 #, python-format
 msgid "Season %(season_number)s"
 msgstr "Staffel %(season_number)s"
 
-#: app/views.py:663 templates/app/components/fill_track_episode.html:28
+#: app/views.py:664 templates/app/components/fill_track_episode.html:28
 #, python-format
 msgid "Episode %(episode_number)s"
 msgstr "Episode %(episode_number)s"
 
-#: app/views.py:669
+#: app/views.py:670
 #, python-format
 msgid "%(media_name)s already exists in the database."
 msgstr "%(media_name)s existiert bereits in der Datenbank."
 
-#: app/views.py:673
+#: app/views.py:674
 #, python-format
 msgid "%(item)s added successfully."
 msgstr "%(item)s erfolgreich hinzugefügt."
 
-#: app/views.py:808
+#: app/views.py:809
 msgid "Record not found"
 msgstr "Eintrag nicht gefunden"
 
@@ -1243,18 +1243,21 @@ msgid "User %(username)s is private."
 msgstr "Benutzer %(username)s ist privat."
 
 #: integrations/imports/goodreads.py:70 integrations/imports/hltb.py:65
-#: integrations/imports/imdb.py:87 integrations/imports/yamtrack.py:96
+#: integrations/imports/imdb.py:87 integrations/imports/netflix.py:158
+#: integrations/imports/yamtrack.py:103
 msgid "Invalid file format. Please upload a CSV file."
 msgstr "Ungültiges Dateiformat. Bitte lade eine CSV-Datei hoch."
 
-#: integrations/imports/goodreads.py:85
+#: integrations/imports/goodreads.py:85 integrations/imports/netflix.py:173
+#: integrations/imports/netflix.py:190
 #, python-format
 msgid "Error processing entry: %(description)s - %(error)s"
 msgstr "Fehler beim Verarbeiten des Eintrags: %(description)s - %(error)s"
 
 #: integrations/imports/goodreads.py:92 integrations/imports/hltb.py:80
 #: integrations/imports/hltb.py:88 integrations/imports/imdb.py:102
-#: integrations/imports/imdb.py:110 integrations/imports/yamtrack.py:116
+#: integrations/imports/imdb.py:110 integrations/imports/netflix.py:180
+#: integrations/imports/yamtrack.py:126
 #, python-format
 msgid "Error processing entry: %(row)s"
 msgstr "Fehler beim Verarbeiten des Eintrags: %(row)s"
@@ -1264,15 +1267,15 @@ msgstr "Fehler beim Verarbeiten des Eintrags: %(row)s"
 msgid "%(title)s: Couldn't find this book via Title or ISBN13 in %(source)s"
 msgstr "%(title)s: Dieses Buch konnte nicht über Titel oder ISBN13 in %(source)s gefunden werden"
 
-#: integrations/imports/helpers.py:496
+#: integrations/imports/helpers.py:498
 msgid "Invalid import time."
 msgstr "Ungültige Import-Zeit."
 
-#: integrations/imports/helpers.py:503
+#: integrations/imports/helpers.py:505
 msgid "The same import task is already scheduled."
 msgstr "Dieselbe Importaufgabe ist bereits geplant."
 
-#: integrations/imports/helpers.py:532
+#: integrations/imports/helpers.py:534
 #, python-format
 msgid "%(source)s import task scheduled."
 msgstr "%(source)s Importauftrag geplant."
@@ -1337,6 +1340,26 @@ msgstr "%(media_title)s: Keine gültige externe ID gefunden."
 msgid "Error processing entry: %(content)s"
 msgstr "Fehler beim Verarbeiten des Eintrags: %(content)s"
 
+#: integrations/imports/netflix.py:219
+#, python-format
+msgid "'%(title)s, %(date)s' information removed by Netflix"
+msgstr "'%(title)s, %(date)s' Informationen entfernt von Netflix"
+
+#: integrations/imports/netflix.py:259
+#, python-format
+msgid "'%(title)s' is ambiguous, multiple movies found. Watched %(date)s"
+msgstr "„%(title)s“ ist nicht eindeutig, es wurden mehrere Filme gefunden. Angesehen: %(date)s"
+
+#: integrations/imports/netflix.py:265
+#, python-format
+msgid "'%(title)s' could not identify movie. Watched on %(date)s"
+msgstr "„%(title)s“: Film konnte nicht identifiziert werden. Angesehen am %(date)s"
+
+#: integrations/imports/netflix.py:355
+#, python-format
+msgid "No exact match found: '%(episode)s' (%(show)s S%(season_number)s)"
+msgstr "Keine exakte Übereinstimmung gefunden: „%(episode)s“ (%(show)s S%(season_number)s)"
+
 #: integrations/imports/simkl.py:51 integrations/imports/simkl.py:76
 msgid "Invalid SIMKL secret key."
 msgstr "Ungültiger SIMKL Geheimschlüssel."
@@ -1356,7 +1379,7 @@ msgstr "%(title)s (%(tmdb_id)s) ist bereits in der Importliste vorhanden"
 msgid "Error processing entry: %(tv)s"
 msgstr "Fehler beim Verarbeiten des Eintrags: %(tv)s"
 
-#: integrations/imports/simkl.py:519 integrations/imports/trakt.py:525
+#: integrations/imports/simkl.py:519 integrations/imports/trakt.py:528
 #, python-format
 msgid "%(title)s: not found in %(source)s with ID %(tmdb_id)s."
 msgstr "%(title)s: nicht in %(source)s mit ID %(tmdb_id)s gefunden."
@@ -1433,81 +1456,86 @@ msgstr "Die Trakt-Client-ID ist nicht konfiguriert. Erstelle deine eigene Trakt-
 msgid "Invalid Trakt secret key."
 msgstr "Ungültiger Trakt Geheimschlüssel."
 
-#: integrations/imports/trakt.py:342
+#: integrations/imports/trakt.py:345
 #, python-format
 msgid "User slug %(username)s not found. User slug can be found in your Trakt profile URL."
 msgstr "Benutzer-Slug %(username)s nicht gefunden. Den Benutzer-Slug findest du in der URL deines Trakt-Profils."
 
-#: integrations/imports/trakt.py:348
+#: integrations/imports/trakt.py:351
 msgid "This account is set to private, use OAuth import instead."
 msgstr "Dieses Konto ist auf privat gesetzt, verwende stattdessen den OAuth-Import."
 
-#: integrations/imports/trakt.py:353
+#: integrations/imports/trakt.py:356
 msgid "Trakt rejected the client ID. Create your own Trakt app and set its client ID in TRAKT_API."
 msgstr "Trakt hat die Client-ID abgelehnt. Erstelle deine eigene Trakt-App und trage ihre Client-ID in TRAKT_API ein."
 
-#: integrations/imports/trakt.py:408
+#: integrations/imports/trakt.py:411
 #, python-format
 msgid "Error processing history entry: %(entry)s"
 msgstr "Fehler beim Verarbeiten des Verlaufseintrags: %(entry)s"
 
-#: integrations/imports/trakt.py:436
+#: integrations/imports/trakt.py:439
 #, python-format
 msgid "%(title)s: No %(source)s ID found."
 msgstr "%(title)s: Keine %(source)s ID gefunden."
 
-#: integrations/imports/trakt.py:670
+#: integrations/imports/trakt.py:673
 #, python-format
 msgid "%(item_identifier)s: not found in %(source)s with ID %(tmdb_id)s."
 msgstr "%(item_identifier)s: nicht in %(source)s mit ID %(tmdb_id)s gefunden."
 
-#: integrations/imports/trakt.py:855
+#: integrations/imports/trakt.py:858
 #, python-format
 msgid "Error processing watchlist entry: %(entry)s"
 msgstr "Fehler beim Verarbeiten des Watchlist-Eintrags: %(entry)s"
 
-#: integrations/imports/trakt.py:874
+#: integrations/imports/trakt.py:877
 #, python-format
 msgid "Error processing rating entry: %(entry)s"
 msgstr "Fehler beim Verarbeiten des Bewertungseintrags: %(entry)s"
 
-#: integrations/imports/trakt.py:891
+#: integrations/imports/trakt.py:894
 #, python-format
 msgid "Error processing comment entry: %(entry)s"
 msgstr "Fehler beim Verarbeiten des Kommentareintrags: %(entry)s"
 
-#: integrations/imports/trakt.py:1127
+#: integrations/imports/trakt.py:1130
 msgid "The uploaded file is not a valid Trakt export archive."
 msgstr "Die hochgeladene Datei ist kein gültiges Trakt Export-Archiv."
 
-#: integrations/imports/trakt.py:1146
+#: integrations/imports/trakt.py:1149
 msgid "The uncompressed Trakt export archive is too large to import."
 msgstr "Das unkomprimierte Trakt Export-Archiv ist zu groß zum Importieren."
 
-#: integrations/imports/trakt.py:1157
+#: integrations/imports/trakt.py:1160
 msgid "The uploaded archive does not contain any Trakt export data. Upload the ZIP file downloaded from the Trakt website."
 msgstr "Das hochgeladene Archiv enthält keine Trakt-Exportdaten. Lade die ZIP-Datei hoch, die du von der Trakt-Website heruntergeladen hast."
 
-#: integrations/imports/yamtrack.py:106 integrations/imports/yamtrack.py:427
+#: integrations/imports/yamtrack.py:113 integrations/imports/yamtrack.py:429
 #, python-format
 msgid "Error processing entry with ID %(media_id)s (%(media_type)s): %(error)s"
 msgstr "Fehler beim Verarbeiten der ID %(media_id)s (%(media_type)s): %(error)s"
 
-#: integrations/imports/yamtrack.py:222
+#: integrations/imports/yamtrack.py:229
 #, python-format
 msgid "%(title)s (%(media_type)s): %(errors)s"
 msgstr "%(title)s (%(media_type)s): %(errors)s"
 
 #: integrations/imports/yamtrack.py:480
 #, python-format
+msgid "No results found for %(title)s (%(media_type)s)"
+msgstr "Keine Ergebnisse gefunden für %(title)s (%(media_type)s)"
+
+#: integrations/imports/yamtrack.py:497
+#, python-format
 msgid "Missing metadata for: %(row)s"
 msgstr "Fehlende Metadaten für: %(row)s"
 
-#: integrations/tasks.py:48 integrations/tests/test_tasks.py:31
+#: integrations/tasks.py:49 integrations/tests/test_tasks.py:31
 msgid "No media was imported."
 msgstr "Es wurden keine Medien importiert."
 
-#: integrations/tasks.py:50
+#: integrations/tasks.py:51
 #, python-format
 msgid "Imported %(media_list)s."
 msgstr "%(media_list)s importiert."
@@ -1604,9 +1632,21 @@ msgstr "GoodReads CSV Datei ist erforderlich."
 msgid "The task to import media from GoodReads CSV file has been queued."
 msgstr "Die Aufgabe zum Importieren von Medien aus einer GoodReads CSV Datei wurde in die Warteschlange gestellt."
 
-#: integrations/views.py:588 integrations/views.py:624
+#: integrations/views.py:524
+msgid "Netflix watch history CSV file is required."
+msgstr "Die CSV-Datei mit deinem Netflix-Wiedergabeverlauf ist erforderlich."
+
+#: integrations/views.py:536
+msgid "The task to import media from the Netflix watch history CSV has been queued."
+msgstr "Die Aufgabe zum Importieren von Medien aus der CSV-Datei mit deinem Netflix-Wiedergabeverlauf wurde in die Warteschlange gestellt."
+
+#: integrations/views.py:613 integrations/views.py:649
 msgid "Missing payload"
 msgstr "Fehlende Nutzdaten"
+
+#: lists/forms.py:55
+msgid "A list with this name already exists."
+msgstr "Eine Liste mit diesem Namen existiert bereits."
 
 #: lists/views.py:82
 msgid "List not found"
@@ -1784,7 +1824,7 @@ msgid "Delete"
 msgstr "Entfernen"
 
 #: templates/app/components/fill_track_episode.html:14
-#: templates/app/media_details.html:597
+#: templates/app/media_details.html:608
 msgid "Track Episode"
 msgstr "Episode erfassen"
 
@@ -1793,7 +1833,7 @@ msgid "Watched once"
 msgstr "Einmal angesehen"
 
 #: templates/app/components/fill_track_episode.html:33
-#: templates/app/media_details.html:670
+#: templates/app/media_details.html:681
 #, python-format
 msgid "Watched %(watch_count)s times"
 msgstr "%(watch_count)s mal angesehen"
@@ -1807,7 +1847,7 @@ msgid "Previous Watches"
 msgstr "Bisher angesehen"
 
 #: templates/app/components/fill_track_episode.html:54
-#: templates/app/media_details.html:668
+#: templates/app/media_details.html:679
 msgid "No date provided"
 msgstr "Kein Datum angegeben"
 
@@ -1856,23 +1896,23 @@ msgid "Fill in no date"
 msgstr "Kein Datum eintragen"
 
 #: templates/app/components/home_grid.html:41
-#: templates/app/components/media_card.html:74
+#: templates/app/components/media_card.html:75
 #: templates/app/components/media_card_list.html:48
 #: templates/app/media_details.html:39
 msgid "Add to tracker"
 msgstr "Zum Tracker hinzufügen"
 
 #: templates/app/components/home_grid.html:50
-#: templates/app/components/media_card.html:85
+#: templates/app/components/media_card.html:86
 #: templates/app/components/media_card_list.html:58
-#: templates/app/media_details.html:318 templates/app/media_details.html:614
+#: templates/app/media_details.html:318 templates/app/media_details.html:625
 msgid "Add to custom lists"
 msgstr "Zu benutzerdefinierten Listen hinzufügen"
 
 #: templates/app/components/home_grid.html:59
-#: templates/app/components/media_card.html:95
+#: templates/app/components/media_card.html:96
 #: templates/app/components/media_card_list.html:68
-#: templates/app/media_details.html:344 templates/app/media_details.html:637
+#: templates/app/media_details.html:344 templates/app/media_details.html:648
 msgid "View your activity history"
 msgstr "Zeige deinen Aktivitätsverlauf"
 
@@ -1951,12 +1991,12 @@ msgid "Episodes"
 msgstr "Episoden"
 
 #: templates/app/components/media_section_tabs.html:59
-#: templates/app/media_details.html:685
+#: templates/app/media_details.html:696
 msgid "Streaming"
 msgstr "Streaming"
 
 #: templates/app/components/media_section_tabs.html:69
-#: templates/app/media_details.html:715
+#: templates/app/media_details.html:726
 msgid "Time to Beat"
 msgstr "Spieldauer"
 
@@ -2185,7 +2225,7 @@ msgstr[1] "%(count)s Episoden"
 msgid "%(source)s SCORE"
 msgstr "%(source)s-BEWERTUNG"
 
-#: templates/app/media_details.html:188
+#: templates/app/media_details.html:188 templates/app/media_details.html:595
 #, python-format
 msgid "%(votes)s vote"
 msgid_plural "%(votes)s votes"
@@ -2205,7 +2245,7 @@ msgid "Your History"
 msgstr "Dein Verlauf"
 
 #: templates/app/media_details.html:265 templates/app/media_details.html:533
-#: templates/users/import_data.html:507
+#: templates/users/import_data.html:535
 msgid "Started"
 msgstr "Gestartet"
 
@@ -2271,7 +2311,7 @@ msgstr "Wiederholungen (%(repeats)s)"
 msgid "Edit entry"
 msgstr "Eintrag bearbeiten"
 
-#: templates/app/media_details.html:535 templates/users/import_data.html:501
+#: templates/app/media_details.html:535 templates/users/import_data.html:529
 msgid "Finished"
 msgstr "Beendet"
 
@@ -2279,29 +2319,29 @@ msgstr "Beendet"
 msgid "Unknown air date"
 msgstr "Unbekanntes Sendedatum"
 
-#: templates/app/media_details.html:664
+#: templates/app/media_details.html:675
 msgid "Last watched:"
 msgstr "Zuletzt angesehen:"
 
 #. Translators: In "Watch provider region is not configured. Set a region or disable this feature in preferences.", this is the linked text.
-#: templates/app/media_details.html:689
+#: templates/app/media_details.html:700
 msgid "preferences"
 msgstr "Einstellungen"
 
-#: templates/app/media_details.html:692
+#: templates/app/media_details.html:703
 #, python-format
 msgid "Watch provider region is not configured. Set a region or disable this feature in %(preferences_link)s."
 msgstr "Die Region für Streaminganbieter ist nicht konfiguriert. Lege eine Region fest oder deaktiviere diese Funktion in den %(preferences_link)s."
 
-#: templates/app/media_details.html:724
+#: templates/app/media_details.html:735
 msgid "Main Story"
 msgstr "Hauptstory"
 
-#: templates/app/media_details.html:735
+#: templates/app/media_details.html:746
 msgid "Main + Extra"
 msgstr "Haupt + Extras"
 
-#: templates/app/media_details.html:746
+#: templates/app/media_details.html:757
 msgid "Completionist"
 msgstr "Komplettierung"
 
@@ -2493,7 +2533,7 @@ msgstr "Mit diesem Link kannst du deinen Kalender in jede beliebige Kalender-App
 msgid "%(number)s at %(time)s"
 msgstr "%(number)s um %(time)s"
 
-#: templates/lists/components/fill_lists.html:17
+#: templates/lists/components/fill_lists.html:22
 msgid "You haven't created any lists yet."
 msgstr "Du hast noch keine Listen erstellt."
 
@@ -2675,7 +2715,7 @@ msgstr "Konto"
 msgid "Profile Information"
 msgstr "Profilinformationen"
 
-#: templates/users/account.html:29 templates/users/import_data.html:470
+#: templates/users/account.html:29 templates/users/import_data.html:498
 msgid "Username"
 msgstr "Benutzername"
 
@@ -2810,9 +2850,9 @@ msgstr "Dein Export wird alle deine Medienelemente enthalten."
 msgid "Export as CSV"
 msgstr "Als CSV exportieren"
 
-#: templates/users/import_data.html:7 templates/users/import_data.html:119
-#: templates/users/import_data.html:196 templates/users/import_data.html:234
-#: templates/users/import_data.html:282 templates/users/import_data.html:377
+#: templates/users/import_data.html:7 templates/users/import_data.html:120
+#: templates/users/import_data.html:197 templates/users/import_data.html:235
+#: templates/users/import_data.html:283 templates/users/import_data.html:378
 msgid "Import"
 msgstr "Importieren"
 
@@ -2820,7 +2860,7 @@ msgstr "Importieren"
 msgid "Hide failed items"
 msgstr "Fehlgeschlagene Einträge ausblenden"
 
-#: templates/users/import_data.html:12 templates/users/import_data.html:528
+#: templates/users/import_data.html:12 templates/users/import_data.html:556
 msgid "Show failed items"
 msgstr "Fehlgeschlagene Einträge anzeigen"
 
@@ -2828,7 +2868,7 @@ msgstr "Fehlgeschlagene Einträge anzeigen"
 msgid "Hide traceback"
 msgstr "Fehlerdetails ausblenden"
 
-#: templates/users/import_data.html:14 templates/users/import_data.html:534
+#: templates/users/import_data.html:14 templates/users/import_data.html:562
 msgid "Show traceback"
 msgstr "Fehlerdetails einblenden"
 
@@ -2849,206 +2889,211 @@ msgid "Import from GoodReads backup"
 msgstr "Aus GoodReads Sicherung importieren"
 
 #: templates/users/import_data.html:19
+msgid "Import Netflix watch history"
+msgstr "Netflix-Wiedergabeverlauf importieren"
+
+#: templates/users/import_data.html:20
 msgid "Import TV shows and movies"
 msgstr "Serien und Filme importieren"
 
-#: templates/users/import_data.html:20
+#: templates/users/import_data.html:21
 msgid "File uploads are not available for periodic imports"
 msgstr "Datei-Uploads sind für regelmäßige Importe nicht verfügbar"
 
-#: templates/users/import_data.html:28
+#: templates/users/import_data.html:29
 msgid "Import Settings"
 msgstr "Importeinstellungen"
 
-#: templates/users/import_data.html:30
+#: templates/users/import_data.html:31
 msgid "Configure your import preferences."
 msgstr "Lege deine Importeinstellungen fest."
 
-#: templates/users/import_data.html:34
+#: templates/users/import_data.html:35
 msgid "Import Frequency"
 msgstr "Importhäufigkeit"
 
-#: templates/users/import_data.html:38
+#: templates/users/import_data.html:39
 msgid "One Time Import"
 msgstr "Einmaliger Import"
 
-#: templates/users/import_data.html:39 users/helpers.py:73
+#: templates/users/import_data.html:40 users/helpers.py:73
 msgid "Every Day"
 msgstr "Täglich"
 
-#: templates/users/import_data.html:40
+#: templates/users/import_data.html:41
 msgid "Every 2 Days"
 msgstr "Alle 2 Tage"
 
-#: templates/users/import_data.html:45
+#: templates/users/import_data.html:46
 msgid "Import Time"
 msgstr "Importzeit"
 
-#: templates/users/import_data.html:52
+#: templates/users/import_data.html:53
 msgid "Import Mode"
 msgstr "Importmodus"
 
-#: templates/users/import_data.html:56
+#: templates/users/import_data.html:57
 msgid "Only Sync New Items"
 msgstr "Nur neue Einträge synchronisieren"
 
-#: templates/users/import_data.html:57
+#: templates/users/import_data.html:58
 msgid "Sync New Items and Overwrite Existing"
 msgstr "Neue Einträge synchronisieren und vorhandene überschreiben"
 
-#: templates/users/import_data.html:70
+#: templates/users/import_data.html:71
 msgid "Import Sources"
 msgstr "Importquellen"
 
 #. Translators: In "Some of these require additional configuration, check the import configuration guide.", this is the linked text.
-#: templates/users/import_data.html:74
+#: templates/users/import_data.html:75
 msgid "import configuration guide"
 msgstr "Anleitung zur Importkonfiguration"
 
-#: templates/users/import_data.html:77
+#: templates/users/import_data.html:78
 #, python-format
 msgid "Some of these require additional configuration, check the %(import_guide_link)s."
 msgstr "Einige davon erfordern zusätzliche Konfiguration, siehe %(import_guide_link)s."
 
-#: templates/users/import_data.html:93
+#: templates/users/import_data.html:94
 msgid "Import method"
 msgstr "Importmethode"
 
-#: templates/users/import_data.html:96
+#: templates/users/import_data.html:97
 msgid "Public"
 msgstr "Öffentlich"
 
-#: templates/users/import_data.html:97
+#: templates/users/import_data.html:98
 msgid "Private (requires authentication)"
 msgstr "Privat (erfordert Authentifizierung)"
 
-#: templates/users/import_data.html:98
+#: templates/users/import_data.html:99
 msgid "Export (requires ZIP file)"
 msgstr "Export (ZIP-Datei erforderlich)"
 
-#: templates/users/import_data.html:112
+#: templates/users/import_data.html:113
 msgid "Public Trakt username"
 msgstr "Öffentlicher Trakt Benutzername"
 
-#: templates/users/import_data.html:135
+#: templates/users/import_data.html:136
 msgid "Connect with Trakt & Import"
 msgstr "Mit Trakt verbinden & importieren"
 
-#: templates/users/import_data.html:157
+#: templates/users/import_data.html:158
 msgid "Select ZIP File"
 msgstr "ZIP-Datei auswählen"
 
-#: templates/users/import_data.html:165
+#: templates/users/import_data.html:166
 msgid "Import TV shows, movies and anime"
 msgstr "Serien, Filme und Anime importieren"
 
-#: templates/users/import_data.html:173
+#: templates/users/import_data.html:174
 msgid "Connect with Simkl & Import"
 msgstr "Mit Simkl verbinden & importieren"
 
-#: templates/users/import_data.html:181 templates/users/import_data.html:206
-#: templates/users/import_data.html:258
+#: templates/users/import_data.html:182 templates/users/import_data.html:207
+#: templates/users/import_data.html:259
 msgid "Import anime and manga"
 msgstr "Anime und Manga importieren"
 
-#: templates/users/import_data.html:190
+#: templates/users/import_data.html:191
 msgid "MAL username"
 msgstr "MAL Benutzername"
 
-#: templates/users/import_data.html:213
+#: templates/users/import_data.html:214
 msgid "Import private profile (requires authentication)"
 msgstr "Privates Profil importieren (Authentifizierung erforderlich)"
 
-#: templates/users/import_data.html:227
+#: templates/users/import_data.html:228
 msgid "Public AniList username"
 msgstr "Öffentlicher AniList Benutzername"
 
-#: templates/users/import_data.html:250
+#: templates/users/import_data.html:251
 msgid "Connect with AniList & Import"
 msgstr "Mit AniList verbinden & importieren"
 
-#: templates/users/import_data.html:267
+#: templates/users/import_data.html:268
 msgid "Kitsu user ID"
 msgstr "Kitsu Benutzer-ID"
 
-#: templates/users/import_data.html:274
+#: templates/users/import_data.html:275
 msgid "Find it on your Kitsu profile URL:"
 msgstr "Du findest sie in der URL deines Kitsu-Profils:"
 
-#: templates/users/import_data.html:294
+#: templates/users/import_data.html:295
 msgid "View CSV format documentation"
 msgstr "CSV-Format Dokumentation anzeigen"
 
-#: templates/users/import_data.html:317 templates/users/import_data.html:344
-#: templates/users/import_data.html:406 templates/users/import_data.html:433
+#: templates/users/import_data.html:318 templates/users/import_data.html:345
+#: templates/users/import_data.html:407 templates/users/import_data.html:434
+#: templates/users/import_data.html:461
 msgid "Select CSV File"
 msgstr "CSV-Datei auswählen"
 
-#: templates/users/import_data.html:352
+#: templates/users/import_data.html:353
 msgid "Import games from your Steam library"
 msgstr "Spiele aus deiner Steam-Bibliothek importieren"
 
-#: templates/users/import_data.html:361
+#: templates/users/import_data.html:362
 msgid "Steam 64-bit ID"
 msgstr "Steam 64-Bit ID"
 
-#: templates/users/import_data.html:368
+#: templates/users/import_data.html:369
 msgid "Find it on your Steam account details page under your username."
 msgstr "Du findest sie auf der Seite mit deinen Steam-Kontodetails unter deinem Benutzernamen."
 
-#: templates/users/import_data.html:370
+#: templates/users/import_data.html:371
 msgid "Your profile must be public if the API key you are using is not linked to the steamid you are requesting."
 msgstr "Dein Profil muss öffentlich sein, wenn der verwendete API-Schlüssel nicht mit der angefragten Steam-ID verknüpft ist."
 
-#: templates/users/import_data.html:445
+#: templates/users/import_data.html:473
 msgid "Active Periodic Imports"
 msgstr "Aktive regelmäßige Importe"
 
-#: templates/users/import_data.html:448
+#: templates/users/import_data.html:476
 msgid "Automated imports that run on a schedule. These will continue to sync your media until disabled."
 msgstr "Automatische Importe, die nach Zeitplan ausgeführt werden. Sie synchronisieren deine Medien weiter, bis du sie deaktivierst."
 
-#: templates/users/import_data.html:471
+#: templates/users/import_data.html:499
 msgid "Mode"
 msgstr "Modus"
 
-#: templates/users/import_data.html:472
+#: templates/users/import_data.html:500
 msgid "Last Import"
 msgstr "Letzter Import"
 
-#: templates/users/import_data.html:473
+#: templates/users/import_data.html:501
 msgid "Next Import"
 msgstr "Nächster Import"
 
-#: templates/users/import_data.html:478
+#: templates/users/import_data.html:506
 msgid "No periodic imports configured"
 msgstr "Keine periodischen Importe konfiguriert"
 
-#: templates/users/import_data.html:479
+#: templates/users/import_data.html:507
 msgid "Set up an import with a daily or 2-day frequency to see it here"
 msgstr "Richte einen Import ein, der täglich oder alle zwei Tage läuft, um ihn hier zu sehen"
 
-#: templates/users/import_data.html:489
+#: templates/users/import_data.html:517
 msgid "Import History"
 msgstr "Importverlauf"
 
-#: templates/users/import_data.html:492
+#: templates/users/import_data.html:520
 msgid "Showing import activity from the last 7 days."
 msgstr "Zeige Importaktivität der letzten 7 Tage."
 
-#: templates/users/import_data.html:509
+#: templates/users/import_data.html:537
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
-#: templates/users/import_data.html:511
+#: templates/users/import_data.html:539
 msgid "Pending"
 msgstr "Ausstehend"
 
-#: templates/users/import_data.html:549
+#: templates/users/import_data.html:577
 msgid "No imports in the last 7 days"
 msgstr "Keine Importe in den letzten 7 Tagen"
 
-#: templates/users/import_data.html:550
+#: templates/users/import_data.html:578
 msgid "Import your media from any source to see the history here"
 msgstr "Importiere deine Medien aus einer beliebigen Quelle, um den Verlauf hier zu sehen"
 
@@ -3344,7 +3389,7 @@ msgstr "Tägliche Zusammenfassung aktivieren"
 msgid "Receive a single notification each day with all media scheduled to release that day"
 msgstr "Erhalte täglich eine einzige Benachrichtigung mit allen Medien, die an diesem Tag erscheinen"
 
-#: templates/users/notifications.html:104 users/models.py:422
+#: templates/users/notifications.html:104 users/models.py:427
 msgid "Receive notifications for recently released media"
 msgstr "Erhalte Benachrichtigungen zu neu erschienenen Medien"
 
@@ -3393,122 +3438,130 @@ msgid "When enabled, unseen episode images and descriptions will be blurred."
 msgstr "Wenn aktiviert, werden Bilder und Beschreibungen nicht angesehener Episoden unscharf dargestellt."
 
 #: templates/users/preferences.html:73
+msgid "Include Specials"
+msgstr "Specials einbeziehen"
+
+#: templates/users/preferences.html:76
+msgid "When disabled, specials no longer count towards the status of a TV show and are hidden from the home and TV seasons pages. They stay tracked and can still be watched from the show details page."
+msgstr "Wenn deaktiviert, zählen Specials nicht mehr zum Status einer Serie und werden auf der Startseite sowie auf der Staffelseite ausgeblendet. Sie bleiben erfasst und können weiterhin über die Detailseite der Serie als angesehen eingetragen werden."
+
+#: templates/users/preferences.html:96
 msgid "Bulk Completion Date"
 msgstr "Abschlussdatum bei Mehrfachmarkierung"
 
-#: templates/users/preferences.html:76
+#: templates/users/preferences.html:99
 msgid "When marking a TV show or season as completed, its episodes will be marked as completed with this date."
 msgstr "Wenn du eine Serie oder Staffel als „Abgeschlossen“ markierst, werden ihre Episoden mit diesem Datum als angesehen eingetragen."
 
-#: templates/users/preferences.html:95
+#: templates/users/preferences.html:118
 msgid "Show progress bar on media items"
 msgstr "Fortschrittsbalken auf Medienkarten anzeigen"
 
-#: templates/users/preferences.html:98
+#: templates/users/preferences.html:121
 msgid "Display a progress bar on media items. Items which don't have max progress will be using a dotted line."
 msgstr "Zeigt einen Fortschrittsbalken auf den Medienkarten an. Bei Einträgen ohne bekannten Gesamtumfang wird eine gepunktete Linie verwendet."
 
-#: templates/users/preferences.html:118 users/models.py:363
+#: templates/users/preferences.html:141 users/models.py:368
 msgid "Hide completed media in recommendations"
 msgstr "Abgeschlossene Medien in Empfehlungen ausblenden"
 
-#: templates/users/preferences.html:121
+#: templates/users/preferences.html:144
 msgid "Hide media you've already completed from the recommendations section on detail pages."
 msgstr "Blendet Medien, die du bereits abgeschlossen hast, im Bereich „Empfehlungen“ auf den Detailseiten aus."
 
-#: templates/users/preferences.html:141
+#: templates/users/preferences.html:164
 msgid "Hide zero ratings"
 msgstr "Nullbewertungen ausblenden"
 
-#: templates/users/preferences.html:143
+#: templates/users/preferences.html:166
 msgid "Hide the rating badge from media cards when the rating is zero."
 msgstr "Blendet die Bewertungsanzeige auf Medienkarten aus, wenn die Bewertung null ist."
 
-#: templates/users/preferences.html:162
+#: templates/users/preferences.html:185
 msgid "Date Format"
 msgstr "Datumsformat"
 
-#: templates/users/preferences.html:164
+#: templates/users/preferences.html:187
 msgid "Choose how dates are displayed throughout the application."
 msgstr "Lege fest, wie Datumsangaben in der gesamten Anwendung angezeigt werden."
 
-#: templates/users/preferences.html:182
+#: templates/users/preferences.html:205
 msgid "Time Format"
 msgstr "Zeitformat"
 
-#: templates/users/preferences.html:184
+#: templates/users/preferences.html:207
 msgid "Choose between 12-hour or 24-hour clock display."
 msgstr "Wähle zwischen 12- und 24-Stunden-Anzeige."
 
-#: templates/users/preferences.html:202
+#: templates/users/preferences.html:225
 msgid "Week Start Day"
 msgstr "Erster Wochentag"
 
-#: templates/users/preferences.html:204
+#: templates/users/preferences.html:227
 msgid "Choose which day the week starts on for calendars and statistics."
 msgstr "Lege fest, mit welchem Tag die Woche in Kalendern und Statistiken beginnt."
 
-#: templates/users/preferences.html:222
+#: templates/users/preferences.html:245
 msgid "Watch Provider Region"
 msgstr "Region für Streaminganbieter"
 
-#: templates/users/preferences.html:225
+#: templates/users/preferences.html:248
 msgid "Choose the region to show watch providers for. Setting this to disabled will hide the box from the media page."
 msgstr "Wähle die Region, für die Streaminganbieter angezeigt werden. Bei der Einstellung „Deaktiviert“ wird der Bereich auf der Medienseite ausgeblendet."
 
-#: templates/users/preferences.html:244
+#: templates/users/preferences.html:267
 msgid "Language"
 msgstr "Sprache"
 
-#: templates/users/preferences.html:246
+#: templates/users/preferences.html:269
 msgid "Select your preferred language for the application interface."
 msgstr "Wähle deine bevorzugte Sprache für die Benutzeroberfläche."
 
-#: templates/users/preferences.html:264
+#: templates/users/preferences.html:287
 msgid "Show adult titles"
 msgstr "Titel für Erwachsene anzeigen"
 
-#: templates/users/preferences.html:266
+#: templates/users/preferences.html:289
 msgid "Show adult titles in searches. Depends on them being enabled by the server."
 msgstr "Titel für Erwachsene in Suchergebnissen anzeigen. Voraussetzung ist, dass sie auf dem Server aktiviert sind."
 
-#: templates/users/preferences.html:285
+#: templates/users/preferences.html:308
 msgid "Media Types"
 msgstr "Medientypen"
 
-#: templates/users/preferences.html:288
+#: templates/users/preferences.html:311
 msgid "Control which media types are visible throughout the app (sidebar, search, calendar, notifications)."
 msgstr "Lege fest, welche Medientypen in der App sichtbar sind (Seitenleiste, Suche, Kalender, Benachrichtigungen)."
 
-#: templates/users/preferences.html:318
+#: templates/users/preferences.html:341
 msgid "Save Preferences"
 msgstr "Einstellungen speichern"
 
-#: users/forms.py:18
+#: users/forms.py:19
 msgid "Enter your username"
 msgstr "Gib deinen Benutzernamen ein"
 
-#: users/forms.py:20
+#: users/forms.py:21
 msgid "Enter your password"
 msgstr "Gib dein Passwort ein"
 
-#: users/forms.py:33
+#: users/forms.py:34
 msgid "Confirm Password"
 msgstr "Passwort wiederholen"
 
-#: users/forms.py:35
+#: users/forms.py:36
 msgid "Confirm your password"
 msgstr "Wiederhole dein Passwort"
 
-#: users/forms.py:46
+#: users/forms.py:47
 msgid "Changing the username is not allowed for the demo account."
 msgstr "Beim Demo-Konto kann der Benutzername nicht geändert werden."
 
-#: users/forms.py:69
+#: users/forms.py:70
 msgid "Changing the password is not allowed for the demo account."
 msgstr "Beim Demo-Konto kann das Passwort nicht geändert werden."
 
-#: users/forms.py:117
+#: users/forms.py:115
 #, python-format
 msgid "'%(url)s' is not a valid Apprise URL."
 msgstr "„%(url)s“ ist keine gültige Apprise-URL."
@@ -3638,131 +3691,140 @@ msgstr "Hover-Overlay auf Touch-Geräten ausblenden"
 msgid "Blur unseen episode images and descriptions"
 msgstr "Bilder und Beschreibungen nicht angesehener Episoden unscharf darstellen"
 
-#: users/models.py:325
+#: users/models.py:330
 msgid "Date to use when bulk-marking media as completed"
 msgstr "Datum, das bei der Mehrfachmarkierung als abgeschlossen verwendet wird"
 
-#: users/models.py:332
+#: users/models.py:337
 msgid "Preferred date display format"
 msgstr "Bevorzugtes Datumsformat"
 
-#: users/models.py:338
+#: users/models.py:343
 msgid "Preferred time display format"
 msgstr "Bevorzugtes Zeitformat"
 
-#: users/models.py:345
+#: users/models.py:350
 msgid "First day of the week"
 msgstr "Erster Wochentag"
 
-#: users/models.py:351
+#: users/models.py:356
 msgid "Preferred interface language"
 msgstr "Bevorzugte Sprache der Benutzeroberfläche"
 
-#: users/models.py:357
+#: users/models.py:362
 msgid "Show progress bar"
 msgstr "Fortschrittsbalken anzeigen"
 
-#: users/models.py:369
+#: users/models.py:374
 msgid "Hide zero ratings from media cards"
 msgstr "Bewertungen von null auf Medienkarten ausblenden"
 
-#: users/models.py:375
+#: users/models.py:380
 msgid "Show adult titles in search results"
 msgstr "Titel für Erwachsene in Suchergebnissen anzeigen"
 
-#: users/models.py:382
+#: users/models.py:387
 msgid "Region to show watch providers for"
 msgstr "Region, für die Streaminganbieter angezeigt werden"
 
-#: users/models.py:412
+#: users/models.py:417
 msgid "Apprise URLs for notifications"
 msgstr "Apprise-URLs für Benachrichtigungen"
 
-#: users/models.py:418
+#: users/models.py:423
 msgid "Items excluded from notifications"
 msgstr "Von Benachrichtigungen ausgeschlossene Einträge"
 
-#: users/models.py:426
+#: users/models.py:431
 msgid "Receive a daily digest of upcoming releases"
 msgstr "Erhalte eine tägliche Zusammenfassung der kommenden Neuerscheinungen"
 
-#: users/models.py:434
+#: users/models.py:439
 msgid "Token for external integrations"
 msgstr "Token für externe Integrationen"
 
-#: users/models.py:438
+#: users/models.py:445
+msgid "Read-only token for the calendar link"
+msgstr "Schreibgeschütztes Token für den Kalenderlink"
+
+#: users/models.py:449
 msgid "Comma-separated list of Plex usernames for webhook matching"
 msgstr "Kommagetrennte Liste von Plex-Benutzernamen für die Webhook-Zuordnung"
 
-#: users/models.py:442
+#: users/models.py:453
 msgid "Process Jellyfin MarkPlayed webhook events"
 msgstr "MarkPlayed-Webhook-Ereignisse von Jellyfin verarbeiten"
 
-#: users/models.py:446
+#: users/models.py:457
 msgid "Process Jellyfin MarkUnplayed webhook events"
 msgstr "MarkUnplayed-Webhook-Ereignisse von Jellyfin verarbeiten"
 
-#: users/tests/views/test_sidebar.py:232 users/views.py:294
+#: users/tests/views/test_sidebar.py:264 users/views.py:300
 msgid "Settings updated."
 msgstr "Einstellungen aktualisiert."
 
-#: users/views.py:44
+#: users/views.py:45
 msgid "Your profile has been updated!"
 msgstr "Dein Profil wurde aktualisiert!"
 
-#: users/views.py:69
+#: users/views.py:70
 msgid "Your password has been updated!"
 msgstr "Dein Passwort wurde aktualisiert!"
 
-#: users/views.py:96
+#: users/views.py:97
 msgid "Notification settings updated successfully!"
 msgstr "Benachrichtigungseinstellungen erfolgreich aktualisiert!"
 
-#: users/views.py:195
+#: users/views.py:193
 msgid "No notification URLs configured."
 msgstr "Keine Benachrichtigungs-URLs konfiguriert."
 
-#: users/views.py:203
+#: users/views.py:199
 msgid "YamTrack Test Notification"
 msgstr "YamTrack-Testbenachrichtigung"
 
-#: users/views.py:205
+#: users/views.py:201
 msgid "This is a test notification from YamTrack. If you're seeing this, your notifications are working correctly!"
 msgstr "Dies ist eine Testbenachrichtigung von YamTrack. Wenn du diese Nachricht siehst, funktionieren deine Benachrichtigungen richtig!"
 
-#: users/views.py:211
+#: users/views.py:207
 msgid "Test notification sent successfully!"
 msgstr "Testbenachrichtigung erfolgreich gesendet!"
 
-#: users/views.py:213
+#: users/views.py:212
+#, python-format
+msgid "Notifications can't be sent to %(hosts)s. Ask your administrator to allow it."
+msgstr "An %(hosts)s können keine Benachrichtigungen gesendet werden. Bitte deinen Administrator, dies zu erlauben."
+
+#: users/views.py:218
 msgid "Failed to send test notification."
 msgstr "Senden der Testbenachrichtigung fehlgeschlagen."
 
-#: users/views.py:243
+#: users/views.py:248
 msgid "This section is view-only for demo accounts."
 msgstr "Bei Demo-Konten kann dieser Bereich nur angesehen werden."
 
-#: users/views.py:340
+#: users/views.py:348
 msgid "Import schedule deleted."
 msgstr "Importzeitplan gelöscht."
 
-#: users/views.py:342
+#: users/views.py:350
 msgid "Import schedule not found."
 msgstr "Importzeitplan nicht gefunden."
 
-#: users/views.py:352
+#: users/views.py:360
 msgid "Token regenerated successfully."
 msgstr "Token erfolgreich generiert."
 
-#: users/views.py:377
+#: users/views.py:385
 msgid "Plex usernames updated successfully"
 msgstr "Plex-Benutzernamen erfolgreich aktualisiert"
 
-#: users/views.py:397
+#: users/views.py:405
 msgid "Jellyfin webhook settings updated successfully"
 msgstr "Jellyfin Webhook-Einstellungen erfolgreich aktualisiert"
 
-#: users/views.py:410
+#: users/views.py:418
 #, python-format
 msgid "Successfully cleared %(count)d search entry"
 msgid_plural "Successfully cleared %(count)d search entries"
