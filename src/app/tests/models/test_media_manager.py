@@ -736,6 +736,44 @@ class MediaManagerTests(TestCase):
 
         self.assertIsNone(anime_list[0].next_event)
 
+    def test_annotate_next_event_tie_breaks_by_content_number(self):
+        """Same-datetime future events pick the lowest content_number."""
+        manager = MediaManager()
+        same_time = timezone.now() + timedelta(days=2)
+
+        item = Item.objects.create(
+            media_id="6",
+            source=Sources.MAL.value,
+            media_type=MediaTypes.ANIME.value,
+            title="Multi-drop",
+            image="http://example.com/multi.jpg",
+        )
+        media = Anime.objects.create(
+            item=item,
+            user=self.user,
+            status=Status.PLANNING.value,
+        )
+        ev_none = Event.objects.create(
+            item=item,
+            content_number=None,
+            datetime=same_time,
+        )
+        ev_two = Event.objects.create(
+            item=item,
+            content_number=2,
+            datetime=same_time,
+        )
+        ev_one = Event.objects.create(
+            item=item,
+            content_number=1,
+            datetime=same_time,
+        )
+
+        # Deliberately pass out of content_number order
+        media.item.prefetched_events = [ev_none, ev_two, ev_one]
+        manager._annotate_next_event([media])
+        self.assertEqual(media.next_event.content_number, 1)
+
     def test_sort_home_media(self):
         """Test the _sort_home_media method."""
         manager = MediaManager()
