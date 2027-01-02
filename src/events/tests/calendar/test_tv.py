@@ -298,6 +298,38 @@ class CalendarTVTests(CalendarFixturesMixin, TestCase):
 
         self.assertEqual(get_seasons_to_process(self.tv_item), [])
 
+    @patch("events.calendar.tv.tmdb.tv")
+    def test_get_seasons_to_process_reprocesses_specials_for_active_show(self, mock_tv):
+        """Season 0 should be refreshed when the show has an upcoming season (#1428)."""
+        season_zero_item = Item.objects.create(
+            media_id=self.tv_item.media_id,
+            source=self.tv_item.source,
+            media_type=self.season_item.media_type,
+            season_number=0,
+        )
+        Event.objects.create(
+            item=season_zero_item,
+            content_number=1,
+            datetime=date_parser("2008-01-20"),
+        )
+        Event.objects.create(
+            item=self.season_item,
+            content_number=1,
+            datetime=date_parser("2008-01-20"),
+        )
+        mock_tv.return_value = {
+            "related": {
+                "seasons": [
+                    {"season_number": 0, "episodes": [1, 2]},
+                    {"season_number": 1, "episodes": [1]},
+                    {"season_number": 2, "episodes": [1]},
+                ],
+            },
+            "next_episode_season": 2,
+        }
+
+        self.assertEqual(get_seasons_to_process(self.tv_item), [0, 2])
+
     @patch("events.calendar.tv.get_seasons_to_process")
     def test_process_tv_returns_when_no_seasons_need_processing(
         self,
