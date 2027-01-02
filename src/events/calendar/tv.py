@@ -77,7 +77,10 @@ def get_seasons_to_process(tv_item):
         season_num
         for season_num in season_numbers
         if season_num not in seasons_with_events
-        or (next_episode_season and season_num >= next_episode_season)
+        or (
+            next_episode_season
+            and (season_num == 0 or season_num >= next_episode_season)
+        )
     ]
 
     if not seasons_to_process:
