@@ -507,14 +507,18 @@ class MediaManager(models.Manager):
         current_time = timezone.now()
 
         for media in media_list:
-            # Get future events sorted by datetime
+            # Get future events sorted by datetime, breaking ties by content_number
             future_events = sorted(
                 [
                     event
                     for event in getattr(media.item, "prefetched_events", [])
                     if event.datetime > current_time
                 ],
-                key=lambda e: e.datetime,
+                key=lambda e: (
+                    e.datetime,
+                    e.content_number is None,
+                    e.content_number or 0,
+                ),
             )
 
             media.next_event = future_events[0] if future_events else None
